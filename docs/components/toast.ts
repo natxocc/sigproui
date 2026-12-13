@@ -163,5 +163,11 @@ toast({ title: "Error saving", variant: "error" })`,
       type: "Element",
       description: "Mounts the toast stack once, at the app root.",
     },
+    {
+      name: "Toaster() position",
+      type: '"top-left" | "top-right" | "bottom-left" | "bottom-right"',
+      default: '"bottom-right"',
+      description: "Corner where the whole toast stack is pinned (set once).",
+    },
   ],
 };
