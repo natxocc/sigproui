@@ -17,8 +17,10 @@ export interface ToastOptions {
   variant?: ToastVariant;
   /** Optional action button, e.g. Undo. */
   action?: ToastAction;
-  /** Auto-dismiss delay in ms; 0 keeps it until dismissed. Default 4000. */
+  /** Auto-dismiss delay in ms. Default 4000. Ignored when persistent. */
   duration?: number;
+  /** Keeps the toast visible until the user closes it. */
+  persistent?: boolean;
 }
 
 interface ToastRecord extends ToastOptions {
@@ -42,7 +44,7 @@ export function toast(options: ToastOptions | string): number {
   const record: ToastRecord = { id, ...opts };
   toasts([...toasts(), record]);
 
-  const duration = opts.duration ?? 4000;
+  const duration = opts.persistent ? 0 : (opts.duration ?? 4000);
   if (duration > 0) setTimeout(() => dismissToast(id), duration);
   return id;
 }
@@ -72,14 +74,12 @@ export interface ToasterProps {
   class?: PropValue<string>;
 }
 
-/** Toaster — mount once; renders active toasts. */
+/** Toaster — mount once; renders active toasts in a vertical stack. */
 export function Toaster(props: ToasterProps = {}): Element {
   const { position = "bottom-right", class: cls } = props;
-  const expanded = signal(false);
   const isTop = position.startsWith("top");
 
-  // Newest toast is the visible one: last in the DOM for bottom positions and
-  // first for top positions.
+  // Newest toast sits nearest the corner: last for bottom, first for top.
   const ordered = (): ToastRecord[] => {
     const list = toasts();
     return isTop ? [...list].reverse() : list;
@@ -91,32 +91,10 @@ export function Toaster(props: ToasterProps = {}): Element {
       class: mergeClass(cn("sp-toaster", `sp-toaster--${position}`), cls),
       "aria-live": "polite",
       "aria-atomic": "false",
-      "data-expanded": () => (expanded() ? "true" : "false"),
-      onpointerover: (e: PointerEvent) => {
-        const root = e.currentTarget as HTMLElement;
-        const from = e.relatedTarget;
-        if (!(from instanceof Node) || !root.contains(from)) expanded(true);
-      },
-      onpointerout: (e: PointerEvent) => {
-        const root = e.currentTarget as HTMLElement;
-        const to = e.relatedTarget;
-        if (!(to instanceof Node) || !root.contains(to)) expanded(false);
-      },
-      onfocusin: () => expanded(true),
-      onfocusout: (e: FocusEvent) => {
-        const root = e.currentTarget as HTMLElement;
-        const next = e.relatedTarget;
-        if (!(next instanceof Node) || !root.contains(next)) expanded(false);
-      },
     },
-    () => {
-      const list = ordered();
-      const total = list.length;
-
-      return list.map((t, index) => {
-        const depth = isTop ? index : total - 1 - index;
-
-        return h(
+    () =>
+      ordered().map((t) =>
+        h(
           "div",
           {
             class: cn(
@@ -128,8 +106,6 @@ export function Toaster(props: ToasterProps = {}): Element {
             ),
             role: "status",
             "data-toast-id": String(t.id),
-            "data-front": depth === 0 ? "true" : undefined,
-            style: `--sp-toast-depth:${depth};z-index:${100 - depth}`,
           },
           [
             h("div", { class: "sp-toast-body" }, [
@@ -163,8 +139,7 @@ export function Toaster(props: ToasterProps = {}): Element {
               "×",
             ),
           ],
-        );
-      });
-    },
+        ),
+      ),
   );
 }

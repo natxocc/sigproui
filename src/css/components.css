@@ -150,11 +150,8 @@
   .sp-collapsible-content > .sp-collapsible-inner {
     transition: none !important;
   }
-  .sp-toast,
-  .sp-toast-body,
-  .sp-toast-action,
-  .sp-toast-close {
-    transition: none !important;
+  .sp-toast {
+    animation: none !important;
   }
   .sp-navbar-mobile {
     transition: none !important;
@@ -2017,33 +2014,6 @@
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
   pointer-events: auto;
   animation: sp-toast-in 0.2s ease-out;
-  transition:
-    margin-top var(--sp-anim-duration) var(--sp-anim-ease-out),
-    transform var(--sp-anim-duration) var(--sp-anim-ease-out),
-    box-shadow var(--sp-anim-duration) var(--sp-anim-ease-out);
-  will-change: margin-top, transform;
-}
-.sp-toaster[data-expanded="false"] .sp-toast + .sp-toast {
-  margin-top: -2.5rem;
-}
-.sp-toaster[data-expanded="false"] .sp-toast:not([data-front]) {
-  transform: scale(calc(1 - var(--sp-toast-depth) * 0.035));
-  transform-origin: bottom center;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
-}
-.sp-toaster--top-right[data-expanded="false"] .sp-toast:not([data-front]),
-.sp-toaster--top-left[data-expanded="false"] .sp-toast:not([data-front]) {
-  transform-origin: top center;
-}
-.sp-toaster[data-expanded="false"] .sp-toast:not([data-front]) .sp-toast-body,
-.sp-toaster[data-expanded="false"] .sp-toast:not([data-front]) .sp-toast-action,
-.sp-toaster[data-expanded="false"] .sp-toast:not([data-front]) .sp-toast-close {
-  opacity: 0;
-}
-.sp-toast-body,
-.sp-toast-action,
-.sp-toast-close {
-  transition: opacity var(--sp-anim-duration) var(--sp-anim-ease-out);
 }
 @keyframes sp-toast-in {
   from {

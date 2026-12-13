@@ -1425,7 +1425,7 @@ CommandDialog({
     id: "toast",
     title: "Toast",
     description:
-      "Notificaciones imperativas. Se apilan en la esquina y se desapilan al pasar el ratón o al enfocar con teclado.",
+      "Se apilan verticalmente en la esquina. Cada toast puede tener su propia duración o quedarse fijo hasta cerrarlo.",
     code: `const eventToast = () => toast({
   title: "Evento creado",
   description: "domingo, 3 de diciembre a las 9:00",
@@ -1448,6 +1448,24 @@ div({ class: "demo-row" }, [
       eventToast();
     },
   }, "3 seguidas"),
+
+  Button({
+    variant: "outline",
+    onclick: () => toast({
+      title: "Se cierra en 8s",
+      description: "Tiempo de lectura ampliado.",
+      duration: 8000,
+    }),
+  }, "8 segundos"),
+
+  Button({
+    variant: "outline",
+    onclick: () => toast({
+      title: "Fijo",
+      description: "Hasta que lo cierres manualmente.",
+      persistent: true,
+    }),
+  }, "Fijo"),
 
   Button({
     variant: "outline",
@@ -1480,6 +1498,30 @@ div({ class: "demo-row" }, [
           },
         },
         "3 seguidas",
+      ),
+      Button(
+        {
+          variant: "outline",
+          onclick: () =>
+            toast({
+              title: "Se cierra en 8s",
+              description: "Tiempo de lectura ampliado.",
+              duration: 8000,
+            }),
+        },
+        "8 segundos",
+      ),
+      Button(
+        {
+          variant: "outline",
+          onclick: () =>
+            toast({
+              title: "Fijo",
+              description: "Hasta que lo cierres manualmente.",
+              persistent: true,
+            }),
+        },
+        "Fijo",
       ),
       Button(
         {
