@@ -10,7 +10,10 @@ export type BubbleVariant =
   | "tinted"
   | "outline"
   | "ghost"
-  | "destructive";
+  | "info"
+  | "success"
+  | "warning"
+  | "error";
 
 export interface BubbleProps {
   variant?: PropValue<BubbleVariant>;

@@ -8,7 +8,10 @@ const buttonStyles = cva("sp-btn", {
     variant: {
       default: "sp-btn--default",
       secondary: "sp-btn--secondary",
-      destructive: "sp-btn--destructive",
+      info: "sp-btn--info",
+      success: "sp-btn--success",
+      warning: "sp-btn--warning",
+      error: "sp-btn--error",
       outline: "sp-btn--outline",
       ghost: "sp-btn--ghost",
       link: "sp-btn--link",
@@ -27,7 +30,10 @@ const buttonStyles = cva("sp-btn", {
 export type ButtonVariant =
   | "default"
   | "secondary"
-  | "destructive"
+  | "info"
+  | "success"
+  | "warning"
+  | "error"
   | "outline"
   | "ghost"
   | "link";
@@ -45,7 +51,7 @@ export interface ButtonProps {
 /**
  * Button — self-styling button. No classes required from the consumer.
  *
- *   Button({ variant: "destructive", onclick: save }, "Delete")
+ *   Button({ variant: "error", onclick: save }, "Delete")
  */
 export function Button(props: ButtonProps = {}, ...children: Child[]): Element {
   const { variant = "default", size = "default", class: cls, ...rest } = props;

@@ -8,14 +8,24 @@ const badgeStyles = cva("sp-badge", {
     variant: {
       default: "sp-badge--default",
       secondary: "sp-badge--secondary",
-      destructive: "sp-badge--destructive",
+      info: "sp-badge--info",
+      success: "sp-badge--success",
+      warning: "sp-badge--warning",
+      error: "sp-badge--error",
       outline: "sp-badge--outline",
     },
   },
   defaultVariants: { variant: "default" },
 });
 
-export type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+export type BadgeVariant =
+  | "default"
+  | "secondary"
+  | "info"
+  | "success"
+  | "warning"
+  | "error"
+  | "outline";
 
 export interface BadgeProps {
   variant?: PropValue<BadgeVariant>;

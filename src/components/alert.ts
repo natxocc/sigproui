@@ -2,7 +2,7 @@ import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 
-export type AlertVariant = "default" | "destructive";
+export type AlertVariant = "default" | "info" | "success" | "warning" | "error";
 
 export interface AlertProps {
   variant?: PropValue<AlertVariant>;
@@ -54,6 +54,27 @@ const ALERT_SVG = (): Element =>
     ],
   );
 
+const CHECK_SVG = (): Element =>
+  h(
+    "svg",
+    {
+      class: "sp-alert-icon",
+      viewBox: "0 0 24 24",
+      width: "16",
+      height: "16",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+    },
+    [
+      h("circle", { cx: "12", cy: "12", r: "10" }),
+      h("path", { d: "m9 12 2 2 4-4" }),
+    ],
+  );
+
 /** Alert — inline callout for statuses and notices. */
 export function Alert(props: AlertProps = {}, ...children: Child[]): Element {
   const { variant = "default", title, description, icon, class: cls, ...rest } =
@@ -62,7 +83,12 @@ export function Alert(props: AlertProps = {}, ...children: Child[]): Element {
   const iconNode =
     icon === null
       ? null
-      : (icon ?? (variant === "destructive" ? ALERT_SVG() : INFO_SVG()));
+      : (icon ??
+        (variant === "success"
+          ? CHECK_SVG()
+          : variant === "error" || variant === "warning"
+            ? ALERT_SVG()
+            : INFO_SVG()));
 
   return h(
     "div",
@@ -70,7 +96,14 @@ export function Alert(props: AlertProps = {}, ...children: Child[]): Element {
       role: "alert",
       ...rest,
       class: mergeClass(
-        cn("sp-alert", variant === "destructive" && "sp-alert--destructive"),
+        cn(
+          "sp-alert",
+          (variant === "info" ||
+            variant === "success" ||
+            variant === "warning" ||
+            variant === "error") &&
+            `sp-alert--${variant}`,
+        ),
         cls,
       ),
     },

@@ -31,7 +31,9 @@ toast({
 toast({ title: "Pinned", description: "Until you close it.", persistent: true })
 toast({ title: "8 seconds", duration: 8000 })
 toast({ title: "Changes saved", variant: "success" })
-toast({ title: "Error saving", variant: "destructive" })`,
+toast({ title: "Scheduled maintenance", variant: "info" })
+toast({ title: "Storage almost full", variant: "warning" })
+toast({ title: "Error saving", variant: "error" })`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Button(
           { variant: "outline", onclick: () => toast("Link copied") },
@@ -90,15 +92,39 @@ toast({ title: "Error saving", variant: "destructive" })`,
         ),
         Button(
           {
-            variant: "destructive",
+            variant: "outline",
+            onclick: () =>
+              toast({
+                title: "Scheduled maintenance",
+                description: "The service will restart tonight at 22:00.",
+                variant: "info",
+              }),
+          },
+          "Info",
+        ),
+        Button(
+          {
+            variant: "outline",
+            onclick: () =>
+              toast({
+                title: "Storage almost full",
+                description: "You have used 90% of your space.",
+                variant: "warning",
+              }),
+          },
+          "Warning",
+        ),
+        Button(
+          {
+            variant: "error",
             onclick: () =>
               toast({
                 title: "Error saving",
                 description: "Check your connection and try again.",
-                variant: "destructive",
+                variant: "error",
               }),
           },
-          "Destructive",
+          "Error",
         ),
       ]),
     },
@@ -111,7 +137,7 @@ toast({ title: "Error saving", variant: "destructive" })`,
     },
     {
       name: "variant",
-      type: '"default" | "success" | "destructive"',
+      type: '"default" | "info" | "success" | "warning" | "error"',
       default: '"default"',
       description: "Visual tone.",
     },

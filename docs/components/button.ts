@@ -6,7 +6,10 @@ import type { ComponentPage } from "../page.ts";
 const variants = [
   "default",
   "secondary",
-  "destructive",
+  "info",
+  "success",
+  "warning",
+  "error",
   "outline",
   "ghost",
   "link",
@@ -27,7 +30,7 @@ export const buttonPage: ComponentPage = {
   id: "button",
   title: "Button",
   description:
-    "Self-styled button with six variants and five sizes. Consumers don't write classes.",
+    "Self-styled button with nine variants and five sizes. Consumers don't write classes.",
   playground: {
     options: [
       {
@@ -61,7 +64,10 @@ export const buttonPage: ComponentPage = {
       title: "All variants",
       code: `Button({ variant: "default" }, "Default")
 Button({ variant: "secondary" }, "Secondary")
-Button({ variant: "destructive" }, "Destructive")
+Button({ variant: "info" }, "Info")
+Button({ variant: "success" }, "Success")
+Button({ variant: "warning" }, "Warning")
+Button({ variant: "error" }, "Error")
 Button({ variant: "outline" }, "Outline")
 Button({ variant: "ghost" }, "Ghost")
 Button({ variant: "link" }, "Link")`,
@@ -91,7 +97,7 @@ Button({ disabled: true }, "Disabled")`,
   options: [
     {
       name: "variant",
-      type: '"default" | "secondary" | "destructive" | "outline" | "ghost" | "link"',
+      type: '"default" | "secondary" | "info" | "success" | "warning" | "error" | "outline" | "ghost" | "link"',
       default: '"default"',
       description: "Visual style of the button.",
     },

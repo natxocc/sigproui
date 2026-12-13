@@ -9,7 +9,7 @@ const items: MenuEntry[] = [
   "-",
   {
     label: "Delete",
-    onSelect: () => toast({ title: "Deleted", variant: "destructive" }),
+    onSelect: () => toast({ title: "Deleted", variant: "error" }),
   },
 ];
 

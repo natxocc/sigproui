@@ -10,7 +10,10 @@ const variants = [
   "tinted",
   "outline",
   "ghost",
-  "destructive",
+  "info",
+  "success",
+  "warning",
+  "error",
 ] as const;
 
 const bubbleProps = (v: Record<string, string>): Record<string, unknown> => ({
@@ -32,7 +35,7 @@ export const bubblePage: ComponentPage = {
   id: "bubble",
   title: "Bubble",
   description:
-    "Message surface with seven emphasis variants and reactions anchored to the border.",
+    "Message surface with emphasis and semantic variants and reactions anchored to the border.",
   playground: {
     options: [
       {
@@ -67,7 +70,10 @@ Bubble({ variant: "muted" }, BubbleContent({}, "muted"))
 Bubble({ variant: "tinted" }, BubbleContent({}, "tinted"))
 Bubble({ variant: "outline" }, BubbleContent({}, "outline"))
 Bubble({ variant: "ghost" }, BubbleContent({}, "ghost"))
-Bubble({ variant: "destructive" }, BubbleContent({}, "destructive"))`,
+Bubble({ variant: "info" }, BubbleContent({}, "info"))
+Bubble({ variant: "success" }, BubbleContent({}, "success"))
+Bubble({ variant: "warning" }, BubbleContent({}, "warning"))
+Bubble({ variant: "error" }, BubbleContent({}, "error"))`,
       element: div(
         { class: "flex flex-wrap items-center gap-2" },
         variants.map((variant) =>
@@ -79,7 +85,7 @@ Bubble({ variant: "destructive" }, BubbleContent({}, "destructive"))`,
   options: [
     {
       name: "variant",
-      type: '"default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "destructive"',
+      type: '"default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "info" | "success" | "warning" | "error"',
       default: '"default"',
       description: "Visual emphasis of the bubble.",
     },

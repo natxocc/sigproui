@@ -3,7 +3,7 @@ import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { prefersReducedMotion } from "../primitives/animation.ts";
 
-export type ToastVariant = "default" | "success" | "destructive";
+export type ToastVariant = "default" | "info" | "success" | "warning" | "error";
 
 export interface ToastAction {
   label: Child;

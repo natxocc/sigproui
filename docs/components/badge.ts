@@ -3,7 +3,15 @@ import { div } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
-const variants = ["default", "secondary", "destructive", "outline"] as const;
+const variants = [
+  "default",
+  "secondary",
+  "info",
+  "success",
+  "warning",
+  "error",
+  "outline",
+] as const;
 
 const badgeProps = (v: Record<string, string>): Record<string, unknown> => ({
   variant: v.variant,
@@ -30,7 +38,10 @@ export const badgePage: ComponentPage = {
       title: "Variants",
       code: `Badge({ variant: "default" }, "New")
 Badge({ variant: "secondary" }, "Beta")
-Badge({ variant: "destructive" }, "Error")
+Badge({ variant: "info" }, "Info")
+Badge({ variant: "success" }, "Success")
+Badge({ variant: "warning" }, "Warning")
+Badge({ variant: "error" }, "Error")
 Badge({ variant: "outline" }, "Outline")`,
       element: div(
         { class: "flex flex-wrap items-center gap-2" },
@@ -41,7 +52,7 @@ Badge({ variant: "outline" }, "Outline")`,
   options: [
     {
       name: "variant",
-      type: '"default" | "secondary" | "destructive" | "outline"',
+      type: '"default" | "secondary" | "info" | "success" | "warning" | "error" | "outline"',
       default: '"default"',
       description: "Visual style of the label.",
     },

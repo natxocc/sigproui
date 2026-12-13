@@ -11,10 +11,10 @@ export const alertDialogPage: ComponentPage = {
     "Blocking confirmation: no close button and Escape disabled.",
   examples: [
     {
-      title: "Confirm destructive action",
+      title: "Confirm deletion",
       code: `const open = signal(false);
 
-Button({ variant: "destructive", onclick: () => open(true) }, "Delete project")
+Button({ variant: "error", onclick: () => open(true) }, "Delete project")
 AlertDialog({
   open,
   onOpenChange: (v) => open(v),
@@ -22,12 +22,12 @@ AlertDialog({
   description: "This action cannot be undone.",
   footer: [
     Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
-    Button({ variant: "destructive", onclick: () => open(false) }, "Delete"),
+    Button({ variant: "error", onclick: () => open(false) }, "Delete"),
   ],
 })`,
       element: [
         Button(
-          { variant: "destructive", onclick: () => open(true) },
+          { variant: "error", onclick: () => open(true) },
           "Delete project",
         ),
         AlertDialog({
@@ -38,7 +38,7 @@ AlertDialog({
           footer: [
             Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
             Button(
-              { variant: "destructive", onclick: () => open(false) },
+              { variant: "error", onclick: () => open(false) },
               "Delete",
             ),
           ],

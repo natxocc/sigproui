@@ -222,12 +222,33 @@
 .sp-btn--secondary:hover {
   background: color-mix(in oklch, var(--secondary) 80%, transparent);
 }
-.sp-btn--destructive {
-  background: var(--destructive);
-  color: var(--destructive-foreground);
+.sp-btn--error {
+  background: var(--error);
+  color: var(--error-foreground);
 }
-.sp-btn--destructive:hover {
-  background: color-mix(in oklch, var(--destructive) 88%, transparent);
+.sp-btn--error:hover {
+  background: color-mix(in oklch, var(--error) 88%, transparent);
+}
+.sp-btn--info {
+  background: var(--info);
+  color: var(--info-foreground);
+}
+.sp-btn--info:hover {
+  background: color-mix(in oklch, var(--info) 88%, transparent);
+}
+.sp-btn--success {
+  background: var(--success);
+  color: var(--success-foreground);
+}
+.sp-btn--success:hover {
+  background: color-mix(in oklch, var(--success) 88%, transparent);
+}
+.sp-btn--warning {
+  background: var(--warning);
+  color: var(--warning-foreground);
+}
+.sp-btn--warning:hover {
+  background: color-mix(in oklch, var(--warning) 88%, transparent);
 }
 .sp-btn--outline {
   border-color: var(--border);
@@ -316,8 +337,8 @@
 }
 .sp-input[aria-invalid="true"]:focus-visible,
 .sp-textarea[aria-invalid="true"]:focus-visible {
-  border-color: var(--destructive);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 25%, transparent);
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--error) 25%, transparent);
 }
 .sp-input:disabled,
 .sp-textarea:disabled {
@@ -326,7 +347,7 @@
 }
 .sp-input[aria-invalid="true"],
 .sp-textarea[aria-invalid="true"] {
-  border-color: var(--destructive);
+  border-color: var(--error);
 }
 
 /* ---- Label -------------------------------------------------------------- */
@@ -453,7 +474,7 @@
   background: var(--card);
 }
 .sp-file-upload-item[data-status="error"] {
-  border-color: var(--destructive);
+  border-color: var(--error);
 }
 .sp-file-upload-thumb {
   display: inline-flex;
@@ -496,7 +517,7 @@
 }
 .sp-file-upload-error {
   overflow: hidden;
-  color: var(--destructive);
+  color: var(--error);
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -514,7 +535,7 @@
   color: var(--primary);
 }
 .sp-file-upload-status.is-error {
-  color: var(--destructive);
+  color: var(--error);
 }
 .sp-file-upload-status svg {
   width: 100%;
@@ -626,7 +647,7 @@
   line-height: 1.25;
 }
 .sp-field-required {
-  color: var(--destructive);
+  color: var(--error);
 }
 .sp-field-control {
   display: flex;
@@ -648,7 +669,7 @@
 }
 .sp-field-error {
   margin: 0;
-  color: var(--destructive);
+  color: var(--error);
   font-size: 0.75rem;
   line-height: 1.45;
 }
@@ -657,7 +678,7 @@
 .sp-field--invalid .sp-select-trigger,
 .sp-field--invalid .sp-combobox-trigger,
 .sp-field--invalid .sp-datepicker-trigger {
-  border-color: var(--destructive);
+  border-color: var(--error);
 }
 
 .sp-field--float .sp-field-control {
@@ -767,9 +788,21 @@
   background: var(--secondary);
   color: var(--secondary-foreground);
 }
-.sp-badge--destructive {
-  background: var(--destructive);
-  color: var(--destructive-foreground);
+.sp-badge--error {
+  background: var(--error);
+  color: var(--error-foreground);
+}
+.sp-badge--info {
+  background: var(--info);
+  color: var(--info-foreground);
+}
+.sp-badge--success {
+  background: var(--success);
+  color: var(--success-foreground);
+}
+.sp-badge--warning {
+  background: var(--warning);
+  color: var(--warning-foreground);
 }
 .sp-badge--outline {
   border-color: var(--border);
@@ -1118,8 +1151,8 @@
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
 .sp-select-trigger[aria-invalid="true"]:focus-visible {
-  border-color: var(--destructive);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 25%, transparent);
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--error) 25%, transparent);
 }
 @media (hover: hover) {
   .sp-select-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
@@ -1443,14 +1476,41 @@
   line-height: 1.5;
   color: var(--muted-foreground);
 }
-.sp-alert--destructive {
-  border-color: color-mix(in oklch, var(--destructive) 40%, transparent);
-  background: color-mix(in oklch, var(--destructive) 6%, var(--card));
-  color: var(--destructive);
+.sp-alert--error {
+  border-color: color-mix(in oklch, var(--error) 40%, transparent);
+  background: color-mix(in oklch, var(--error) 6%, var(--card));
+  color: var(--error);
 }
-.sp-alert--destructive .sp-alert-icon,
-.sp-alert--destructive .sp-alert-description {
-  color: color-mix(in oklch, var(--destructive) 85%, var(--foreground));
+.sp-alert--error .sp-alert-icon,
+.sp-alert--error .sp-alert-description {
+  color: color-mix(in oklch, var(--error) 85%, var(--foreground));
+}
+.sp-alert--info {
+  border-color: color-mix(in oklch, var(--info) 40%, transparent);
+  background: color-mix(in oklch, var(--info) 6%, var(--card));
+  color: color-mix(in oklch, var(--info) 80%, var(--foreground));
+}
+.sp-alert--info .sp-alert-icon,
+.sp-alert--info .sp-alert-description {
+  color: color-mix(in oklch, var(--info) 85%, var(--foreground));
+}
+.sp-alert--success {
+  border-color: color-mix(in oklch, var(--success) 40%, transparent);
+  background: color-mix(in oklch, var(--success) 6%, var(--card));
+  color: color-mix(in oklch, var(--success) 80%, var(--foreground));
+}
+.sp-alert--success .sp-alert-icon,
+.sp-alert--success .sp-alert-description {
+  color: color-mix(in oklch, var(--success) 85%, var(--foreground));
+}
+.sp-alert--warning {
+  border-color: color-mix(in oklch, var(--warning) 45%, transparent);
+  background: color-mix(in oklch, var(--warning) 8%, var(--card));
+  color: color-mix(in oklch, var(--warning) 65%, var(--foreground));
+}
+.sp-alert--warning .sp-alert-icon,
+.sp-alert--warning .sp-alert-description {
+  color: color-mix(in oklch, var(--warning) 70%, var(--foreground));
 }
 
 /* ---- Message / Bubble ---------------------------------------------------- */
@@ -1558,9 +1618,21 @@
   background: transparent;
   color: var(--foreground);
 }
-.sp-bubble--destructive {
-  background: var(--destructive);
-  color: var(--destructive-foreground);
+.sp-bubble--error {
+  background: var(--error);
+  color: var(--error-foreground);
+}
+.sp-bubble--info {
+  background: var(--info);
+  color: var(--info-foreground);
+}
+.sp-bubble--success {
+  background: var(--success);
+  color: var(--success-foreground);
+}
+.sp-bubble--warning {
+  background: var(--warning);
+  color: var(--warning-foreground);
 }
 .sp-bubble-group {
   display: flex;
@@ -1703,7 +1775,7 @@
 .sp-trace-line[data-status="error"],
 .sp-trace-line[data-status="error"] .sp-trace-title,
 .sp-trace-line[data-status="error"] .sp-trace-icon {
-  color: var(--destructive);
+  color: var(--error);
 }
 .sp-trace-line[data-status="running"] .sp-trace-title {
   background: linear-gradient(
@@ -1772,7 +1844,7 @@
 }
 .sp-trace-collapsible-trigger:has(.sp-trace-line[data-status="error"])
   .sp-trace-chevron {
-  color: var(--destructive);
+  color: var(--error);
 }
 .sp-trace-collapsible-content {
   display: grid;
@@ -2581,11 +2653,17 @@
   animation-delay: var(--sp-toast-delay, 0ms);
   will-change: transform;
 }
-.sp-toast--success .sp-toast-progress-bar {
-  background: color-mix(in oklch, oklch(0.62 0.16 145) 70%, transparent);
+.sp-toast--info .sp-toast-progress-bar {
+  background: color-mix(in oklch, var(--info) 70%, transparent);
 }
-.sp-toast--destructive .sp-toast-progress-bar {
-  background: color-mix(in oklch, var(--destructive) 70%, transparent);
+.sp-toast--success .sp-toast-progress-bar {
+  background: color-mix(in oklch, var(--success) 70%, transparent);
+}
+.sp-toast--warning .sp-toast-progress-bar {
+  background: color-mix(in oklch, var(--warning) 80%, transparent);
+}
+.sp-toast--error .sp-toast-progress-bar {
+  background: color-mix(in oklch, var(--error) 70%, transparent);
 }
 @keyframes sp-toast-countdown {
   from {
@@ -2615,17 +2693,29 @@
   font-size: 0.8rem;
   line-height: 1.45;
 }
+.sp-toast--info {
+  border-color: color-mix(in oklch, var(--info) 45%, var(--border));
+}
+.sp-toast--info .sp-toast-title {
+  color: color-mix(in oklch, var(--info) 80%, var(--foreground));
+}
 .sp-toast--success {
-  border-color: color-mix(in oklch, oklch(0.72 0.19 145) 45%, var(--border));
+  border-color: color-mix(in oklch, var(--success) 45%, var(--border));
 }
 .sp-toast--success .sp-toast-title {
-  color: oklch(0.45 0.15 145);
+  color: color-mix(in oklch, var(--success) 80%, var(--foreground));
 }
-.sp-toast--destructive {
-  border-color: color-mix(in oklch, var(--destructive) 45%, var(--border));
+.sp-toast--warning {
+  border-color: color-mix(in oklch, var(--warning) 50%, var(--border));
 }
-.sp-toast--destructive .sp-toast-title {
-  color: var(--destructive);
+.sp-toast--warning .sp-toast-title {
+  color: color-mix(in oklch, var(--warning) 65%, var(--foreground));
+}
+.sp-toast--error {
+  border-color: color-mix(in oklch, var(--error) 45%, var(--border));
+}
+.sp-toast--error .sp-toast-title {
+  color: var(--error);
 }
 .sp-toast-close {
   flex-shrink: 0;
@@ -2823,8 +2913,8 @@
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
 .sp-datepicker-trigger[aria-invalid="true"]:focus-visible {
-  border-color: var(--destructive);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 25%, transparent);
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--error) 25%, transparent);
 }
 @media (hover: hover) {
   .sp-datepicker-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
@@ -2937,8 +3027,8 @@
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
 .sp-combobox-trigger[aria-invalid="true"]:focus-visible {
-  border-color: var(--destructive);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 25%, transparent);
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--error) 25%, transparent);
 }
 @media (hover: hover) {
   .sp-combobox-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
