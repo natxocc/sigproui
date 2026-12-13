@@ -1,15 +1,9 @@
 import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating, listen } from "../primitives/floating.ts";
 import type { Align, Side } from "../primitives/popper.ts";
-import {
-  attachMenuKeyboard,
-  renderMenu,
-  type MenuEntry,
-  type MenuItem,
-} from "./menu.ts";
+import { Menu, type MenuEntry } from "./menu.ts";
 
 export interface DropdownMenuProps {
   trigger: Element;
@@ -41,22 +35,11 @@ export function DropdownMenu(props: DropdownMenuProps): Element {
   const open = signal(false);
   const guard = createDismissGuard();
 
-  const select = (item: MenuItem): void => {
-    open(false);
-    item.onSelect?.();
-  };
-
-  const menu = h(
-    "div",
-    {
-      class: mergeClass("sp-menu", cls),
-      role: "menu",
-      tabindex: "-1",
-    },
-    renderMenu(items, select),
-  ) as HTMLElement;
-
-  const disposeKeys = attachMenuKeyboard(menu);
+  const menu = Menu({
+    items,
+    class: cls,
+    onSelect: () => open(false),
+  }) as HTMLElement;
 
   const disposeFloating = createFloating({
     open: () => open(),
@@ -92,7 +75,6 @@ export function DropdownMenu(props: DropdownMenuProps): Element {
   ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
     disposeClick();
     disposeKey();
-    disposeKeys();
     disposeFloating();
   });
 

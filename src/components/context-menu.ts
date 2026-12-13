@@ -1,13 +1,7 @@
 import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
 import { createFloating, listen } from "../primitives/floating.ts";
-import {
-  attachMenuKeyboard,
-  renderMenu,
-  type MenuEntry,
-  type MenuItem,
-} from "./menu.ts";
+import { Menu, type MenuEntry } from "./menu.ts";
 
 export interface ContextMenuProps {
   /** Element that opens the menu on right click. */
@@ -26,22 +20,11 @@ export function ContextMenu(props: ContextMenuProps): Element {
   const open = signal(false);
   const point = { x: 0, y: 0 };
 
-  const select = (item: MenuItem): void => {
-    open(false);
-    item.onSelect?.();
-  };
-
-  const menu = h(
-    "div",
-    {
-      class: mergeClass("sp-menu", cls),
-      role: "menu",
-      tabindex: "-1",
-    },
-    renderMenu(items, select),
-  ) as HTMLElement;
-
-  const disposeKeys = attachMenuKeyboard(menu);
+  const menu = Menu({
+    items,
+    class: cls,
+    onSelect: () => open(false),
+  }) as HTMLElement;
 
   const disposeFloating = createFloating({
     open: () => open(),
@@ -73,7 +56,6 @@ export function ContextMenu(props: ContextMenuProps): Element {
   ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
     disposeContextMenu();
     disposeKey();
-    disposeKeys();
     disposeFloating();
   });
 

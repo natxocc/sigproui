@@ -52,7 +52,7 @@ export const dropdownMenuPage: ComponentPage = {
       name: "items",
       type: "MenuEntry[]",
       description:
-        'Items with label, shortcut, checked, disabled and onSelect; "-" inserts a separator.',
+        'Items with label, shortcut, checked, disabled and onSelect; "-" inserts a separator. Items with children expand inline as headers (see Menu).',
     },
     {
       name: "side / align / sideOffset",
