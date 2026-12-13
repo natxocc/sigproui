@@ -1289,6 +1289,7 @@
 }
 
 .sp-bubble {
+  position: relative;
   display: inline-flex;
   align-self: flex-start;
   max-width: 100%;
@@ -1351,11 +1352,41 @@
   gap: 0.25rem;
   margin-top: 0.3rem;
 }
+.sp-bubble > .sp-bubble-reactions {
+  position: absolute;
+  right: 0.75rem;
+  bottom: -0.9rem;
+  z-index: 1;
+  margin-top: 0;
+}
+.sp-bubble > .sp-bubble-reactions[data-align="start"] {
+  right: auto;
+  left: 0.75rem;
+}
+.sp-bubble:has(.sp-bubble-reactions) {
+  margin-bottom: 0.9rem;
+}
 .sp-bubble-reactions[data-align="end"] {
   justify-content: flex-end;
 }
 .sp-bubble-reactions[data-align="start"] {
   justify-content: flex-start;
+}
+.sp-bubble-reaction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-size: 0.9rem;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  cursor: pointer;
 }
 .sp-typing {
   display: inline-flex;
