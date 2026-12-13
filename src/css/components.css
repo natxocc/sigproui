@@ -1509,11 +1509,12 @@
   font-size: 0.9rem;
 }
 .sp-avatar-group {
+  --sp-avatar-group-overlap: -0.75rem;
   display: inline-flex;
   align-items: center;
 }
 .sp-avatar-group > * + * {
-  margin-left: -0.5rem;
+  margin-left: var(--sp-avatar-group-overlap);
 }
 .sp-avatar-group > .sp-avatar,
 .sp-avatar-group > .sp-avatar-group-count {
