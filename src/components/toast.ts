@@ -1,4 +1,4 @@
-import { h, signal } from "sigpro";
+import { effect, h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { prefersReducedMotion } from "../primitives/animation.ts";
@@ -83,82 +83,101 @@ export interface ToasterProps {
   class?: PropValue<string>;
 }
 
-/** Toaster — mount once; renders active toasts in a vertical stack. */
-export function Toaster(props: ToasterProps = {}): Element {
-  const { position = "bottom-right", class: cls } = props;
-  const isTop = position.startsWith("top");
-
-  // Newest toast sits nearest the corner: last for bottom, first for top.
-  const ordered = (): ToastRecord[] => {
-    const list = toasts();
-    return isTop ? [...list].reverse() : list;
-  };
-
+function toastNode(t: ToastRecord): HTMLElement {
   return h(
     "div",
     {
-      class: mergeClass(cn("sp-toaster", `sp-toaster--${position}`), cls),
-      "aria-live": "polite",
-      "aria-atomic": "false",
-    },
-    () =>
-      ordered().map((t) =>
-        h(
-          "div",
-          {
-            class: cn(
-              "sp-toast",
-              t.variant && t.variant !== "default"
-                ? `sp-toast--${t.variant}`
-                : undefined,
-              t.leaving && "sp-anim sp-anim-toast sp-anim-out",
-            ),
-            role: "status",
-            "data-toast-id": String(t.id),
-          },
-          [
-            h("div", { class: "sp-toast-body" }, [
-              t.title ? h("div", { class: "sp-toast-title" }, t.title) : null,
-              t.description
-                ? h("div", { class: "sp-toast-description" }, t.description)
-                : null,
-            ]),
-            t.action
-              ? h(
-                  "button",
-                  {
-                    type: "button",
-                    class: "sp-toast-action",
-                    onclick: () => {
-                      t.action?.onClick?.();
-                      dismissToast(t.id);
-                    },
-                  },
-                  t.action.label,
-                )
-              : null,
-            h(
-              "button",
-              {
-                type: "button",
-                class: "sp-toast-close",
-                "aria-label": "Cerrar notificación",
-                onclick: () => dismissToast(t.id),
-              },
-              "×",
-            ),
-            t.timeout > 0
-              ? h(
-                  "div",
-                  { class: "sp-toast-progress", "aria-hidden": "true" },
-                  h("span", {
-                    class: "sp-toast-progress-bar",
-                    style: `--sp-toast-duration:${t.timeout}ms;--sp-toast-delay:${-Math.max(0, Date.now() - t.createdAt)}ms`,
-                  }),
-                )
-              : null,
-          ],
-        ),
+      class: cn(
+        "sp-toast",
+        t.variant && t.variant !== "default"
+          ? `sp-toast--${t.variant}`
+          : undefined,
       ),
-  );
+      role: "status",
+      "data-toast-id": String(t.id),
+    },
+    [
+      h("div", { class: "sp-toast-body" }, [
+        t.title ? h("div", { class: "sp-toast-title" }, t.title) : null,
+        t.description
+          ? h("div", { class: "sp-toast-description" }, t.description)
+          : null,
+      ]),
+      t.action
+        ? h(
+            "button",
+            {
+              type: "button",
+              class: "sp-toast-action",
+              onclick: () => {
+                t.action?.onClick?.();
+                dismissToast(t.id);
+              },
+            },
+            t.action.label,
+          )
+        : null,
+      h(
+        "button",
+        {
+          type: "button",
+          class: "sp-toast-close",
+          "aria-label": "Cerrar notificación",
+          onclick: () => dismissToast(t.id),
+        },
+        "×",
+      ),
+      t.timeout > 0
+        ? h(
+            "div",
+            { class: "sp-toast-progress", "aria-hidden": "true" },
+            h("span", {
+              class: "sp-toast-progress-bar",
+              style: `--sp-toast-duration:${t.timeout}ms;--sp-toast-delay:${-Math.max(0, Date.now() - t.createdAt)}ms`,
+            }),
+          )
+        : null,
+    ],
+  ) as HTMLElement;
+}
+
+/**
+ * Toaster — mount once; renders active toasts in a vertical stack.
+ * Toast nodes are reused between updates so adding/removing one never
+ * restarts the animations of the others.
+ */
+export function Toaster(props: ToasterProps = {}): Element {
+  const { position = "bottom-right", class: cls } = props;
+  const nodes = new Map<number, HTMLElement>();
+
+  const root = h("div", {
+    class: mergeClass(cn("sp-toaster", `sp-toaster--${position}`), cls),
+    "aria-live": "polite",
+    "aria-atomic": "false",
+  }) as HTMLElement;
+
+  effect(() => {
+    const list = toasts();
+    const ids = new Set(list.map((t) => t.id));
+
+    for (const [id, node] of [...nodes]) {
+      if (!ids.has(id)) {
+        node.remove();
+        nodes.delete(id);
+      }
+    }
+
+    for (const t of list) {
+      let node = nodes.get(t.id);
+      if (!node) {
+        node = toastNode(t);
+        nodes.set(t.id, node);
+        root.appendChild(node);
+      }
+      node.classList.toggle("sp-anim", !!t.leaving);
+      node.classList.toggle("sp-anim-out", !!t.leaving);
+    }
+  });
+
+  return root;
 }

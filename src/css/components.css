@@ -135,8 +135,8 @@
     transform: translateY(8px);
   }
 }
-.sp-anim-toast.sp-anim-out {
-  animation-name: sp-toast-out;
+.sp-toast.sp-anim-out {
+  animation: sp-toast-out var(--sp-anim-duration) var(--sp-anim-ease-in) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1993,11 +1993,13 @@
   right: 0;
   top: 0;
   align-items: flex-end;
+  flex-direction: column-reverse;
 }
 .sp-toaster--top-left {
   left: 0;
   top: 0;
   align-items: flex-start;
+  flex-direction: column-reverse;
 }
 .sp-toast {
   position: relative;
