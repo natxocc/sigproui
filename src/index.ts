@@ -137,6 +137,26 @@ export type {
   ToasterProps,
 } from "./components/toast.ts";
 
+// Components — trace
+export {
+  Trace,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+  TraceDescription,
+  TraceCollapsible,
+  TraceCollapsibleTrigger,
+  TraceCollapsibleContent,
+} from "./components/trace.ts";
+export type {
+  TraceProps,
+  TraceLineProps,
+  TraceStatus,
+  TraceCollapsibleProps,
+  TraceCollapsibleTriggerProps,
+  TraceCollapsibleContentProps,
+} from "./components/trace.ts";
+
 // Components — data, input & navigation
 export { Calendar, CalendarRange } from "./components/calendar.ts";
 export type {

@@ -74,6 +74,14 @@ import {
   Toggle,
   ToggleGroup,
   Tooltip,
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
   toast,
 } from "../src/index.ts";
 
@@ -987,9 +995,8 @@ Bubble({ variant: "destructive" }, BubbleContent({}, "destructive"))`,
       MessageHeader({}, "Rocío · 10:24"),
       Bubble({ variant: "secondary" },
         BubbleContent({}, "¿Has revisado el registro? Ayer falló el deploy."),
-        BubbleReactions({},
-          Badge({ variant: "secondary", class: "sp-bubble-reaction",
-            "aria-label": "Me gusta" }, "👍"))),
+        BubbleReactions({ "aria-label": "Reacciones: me gusta" },
+          span({}, "👍"))),
     ),
   ),
 
@@ -1032,15 +1039,8 @@ Bubble({ variant: "destructive" }, BubbleContent({}, "destructive"))`,
               { variant: "secondary" },
               BubbleContent({}, "¿Has revisado el registro? Ayer falló el deploy."),
               BubbleReactions(
-                {},
-                Badge(
-                  {
-                    variant: "secondary",
-                    class: "sp-bubble-reaction",
-                    "aria-label": "Me gusta",
-                  },
-                  "👍",
-                ),
+                { "aria-label": "Reacciones: me gusta" },
+                span({}, "👍"),
               ),
             ),
           ),
@@ -1174,32 +1174,63 @@ Marker({ role: "status" },
   demos.push({
     id: "tabs",
     title: "Tabs",
-    description: "Pestañas con teclado (flechas, Home/End) y panel ARIA.",
+    description:
+      "Pestañas con teclado (flechas, Home/End) y panel ARIA, en variante default o line.",
     code: `Tabs({
   items: [
     { value: "cuenta", label: "Cuenta", content: p("Ajustes de cuenta") },
     { value: "password", label: "Contraseña", content: p("Cambiar contraseña") },
   ],
+})
+
+Tabs({
+  variant: "line",
+  items: [
+    { value: "resumen", label: "Resumen", content: p("Vista general") },
+    { value: "actividad", label: "Actividad", content: p("Últimos cambios") },
+  ],
 })`,
-    example: Tabs({
-      items: [
-        {
-          value: "cuenta",
-          label: "Cuenta",
-          content: p("Gestiona tu nombre, email y preferencias."),
-        },
-        {
-          value: "password",
-          label: "Contraseña",
-          content: p("Cambia tu contraseña y revisa las sesiones activas."),
-        },
-        {
-          value: "facturas",
-          label: "Facturas",
-          content: p("Historial de pagos y descargas."),
-        },
-      ],
-    }),
+    example: div({ style: "display:grid;gap:1.5rem" }, [
+      Tabs({
+        items: [
+          {
+            value: "cuenta",
+            label: "Cuenta",
+            content: p("Gestiona tu nombre, email y preferencias."),
+          },
+          {
+            value: "password",
+            label: "Contraseña",
+            content: p("Cambia tu contraseña y revisa las sesiones activas."),
+          },
+          {
+            value: "facturas",
+            label: "Facturas",
+            content: p("Historial de pagos y descargas."),
+          },
+        ],
+      }),
+      Tabs({
+        variant: "line",
+        items: [
+          {
+            value: "resumen",
+            label: "Resumen",
+            content: p("Vista general de la cuenta y del uso."),
+          },
+          {
+            value: "actividad",
+            label: "Actividad",
+            content: p("Últimos cambios y eventos registrados."),
+          },
+          {
+            value: "ajustes",
+            label: "Ajustes",
+            content: p("Preferencias y configuración avanzada."),
+          },
+        ],
+      }),
+    ]),
   });
 
   demos.push({
@@ -2128,6 +2159,85 @@ Badge({ variant: "secondary" },
       { variant: "secondary" },
       Spinner({ size: "sm" }),
       "Sincronizando",
+    ),
+  ]),
+});
+
+demos.push({
+  id: "trace",
+  title: "Trace",
+  description:
+    "Líneas de razonamiento y pasos de herramientas con icono, estado, descripción y detalle expandible.",
+  code: `Trace({},
+  TraceLine({},
+    TraceIcon({}, "🔎"),
+    TraceTitle({}, "Buscó minimumReleaseAge")),
+
+  TraceLine({ status: "running" },
+    TraceIcon({}, "▸"),
+    TraceTitle({}, "Ejecutando pnpm build")),
+
+  TraceLine({ status: "error" },
+    TraceIcon({}, "!"),
+    TraceTitle({}, "Falló al ejecutar pnpm lint")),
+
+  TraceLine({ status: "pending" },
+    TraceIcon({}, "·"),
+    TraceTitle({}, "Ejecutará pnpm test")),
+
+  TraceLine({},
+    TraceIcon({}, "✎"),
+    TraceTitle({}, "Editó components/settings.tsx"),
+    TraceDescription({}, "+48 −12")),
+
+  TraceCollapsible({ defaultOpen: true },
+    TraceCollapsibleTrigger({},
+      TraceLine({},
+        TraceIcon({}, "⌘"),
+        TraceTitle({}, "Ejecutó node --version"))),
+    TraceCollapsibleContent({},
+      "v24.18.0")))`,
+  example: div({ style: "max-width: 30rem" }, [
+    Trace(
+      {},
+      TraceLine(
+        {},
+        TraceIcon({}, "🔎"),
+        TraceTitle({}, "Buscó minimumReleaseAge"),
+      ),
+      TraceLine(
+        { status: "running" },
+        TraceIcon({}, "▸"),
+        TraceTitle({}, "Ejecutando pnpm build"),
+      ),
+      TraceLine(
+        { status: "error" },
+        TraceIcon({}, "!"),
+        TraceTitle({}, "Falló al ejecutar pnpm lint"),
+      ),
+      TraceLine(
+        { status: "pending" },
+        TraceIcon({}, "·"),
+        TraceTitle({}, "Ejecutará pnpm test"),
+      ),
+      TraceLine(
+        {},
+        TraceIcon({}, "✎"),
+        TraceTitle({}, "Editó components/settings.tsx"),
+        TraceDescription({}, "+48 −12"),
+      ),
+      TraceCollapsible(
+        { defaultOpen: true },
+        TraceCollapsibleTrigger(
+          {},
+          TraceLine(
+            {},
+            TraceIcon({}, "⌘"),
+            TraceTitle({}, "Ejecutó node --version"),
+          ),
+        ),
+        TraceCollapsibleContent({}, "v24.18.0"),
+      ),
     ),
   ]),
 });

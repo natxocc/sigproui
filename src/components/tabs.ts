@@ -1,8 +1,10 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
+import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
+
+export type TabsVariant = "default" | "line";
 
 export interface TabItem {
   value: string;
@@ -13,6 +15,7 @@ export interface TabItem {
 
 export interface TabsProps {
   items: TabItem[];
+  variant?: PropValue<TabsVariant>;
   value?: PropValue<string>;
   onValueChange?: (value: string) => void;
   class?: PropValue<string>;
@@ -21,10 +24,19 @@ export interface TabsProps {
 
 /** Tabs — automatic or manual activation, ARIA-wired, roving focus. */
 export function Tabs(props: TabsProps): Element {
-  const { items, value, onValueChange, class: cls, ...rest } = props;
+  const {
+    items,
+    variant = "default",
+    value,
+    onValueChange,
+    class: cls,
+    ...rest
+  } = props;
   const first = items[0]?.value ?? "";
   const state = useStateValue<string>(value, first, onValueChange);
   const base = uid("sp-tabs");
+  const variantValue = (): TabsVariant =>
+    typeof variant === "function" ? variant() : variant;
 
   const buttons = (): HTMLButtonElement[] =>
     Array.from(
@@ -61,8 +73,13 @@ export function Tabs(props: TabsProps): Element {
   const list = h(
     "div",
     {
-      class: "sp-tabs-list",
+      class: () =>
+        cn(
+          "sp-tabs-list",
+          variantValue() === "line" && "sp-tabs-list--line",
+        ),
       role: "tablist",
+      "data-variant": variantValue,
       onkeydown: onKeyDown,
     },
     items.map((item, i) =>
