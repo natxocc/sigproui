@@ -43,6 +43,8 @@
 
   /* base radius; components derive smaller radii from it */
   --radius: 0.625rem;
+  /* spacing unit for layout.css utilities (sp-gap-4 = 4 × this = 1rem) */
+  --sp-spacing: 0.25rem;
   --sp-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Rubik,
     "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }

@@ -9,7 +9,7 @@ const popoverProps = (v: Record<string, string>): PopoverProps =>
     trigger: Button({ variant: "outline" }, "Abrir popover"),
     autoFocus: v.autoFocus === "true",
     side: v.side,
-    content: div({ class: "demo-field" }, [
+    content: div({ class: "sp-flex sp-flex-col sp-gap-2 sp-w-full sp-max-w-88" }, [
       Label({ htmlFor: "pop-name" }, "Nombre"),
       Input({ id: "pop-name", placeholder: "Ada Lovelace" }),
       p({ class: "demo-state" }, "El contenido puede ser interactivo."),
@@ -38,7 +38,7 @@ export const popoverPage: ComponentPage = {
         values: [{ value: "bottom" }, { value: "top" }],
       },
     ],
-    render: (v) => div({ class: "demo-row" }, [Popover(popoverProps(v))]),
+    render: (v) => div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [Popover(popoverProps(v))]),
     code: (v) =>
       `Popover(${propsCode({ ...popoverProps(v), trigger: "Button(…)", content: "div(…)" })})`,
   },

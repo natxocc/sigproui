@@ -11,7 +11,7 @@ export const labelPage: ComponentPage = {
       title: "Asociada a un input",
       code: `Label({ htmlFor: "label-email" }, "Email")
 Input({ id: "label-email", type: "email", placeholder: "tu@email.com" })`,
-      element: div({ class: "demo-field" }, [
+      element: div({ class: "sp-flex sp-flex-col sp-gap-2 sp-w-full sp-max-w-88" }, [
         Label({ htmlFor: "label-email" }, "Email"),
         Input({ id: "label-email", type: "email", placeholder: "tu@email.com" }),
       ]),

@@ -30,7 +30,7 @@ export const chartPage: ComponentPage = {
         values: [{ value: "bar" }, { value: "line" }],
       },
     ],
-    render: (v) => div({ style: "width:100%;max-width:30rem" }, [Chart(chartProps(v))]),
+    render: (v) => div({ class: "sp-w-full sp-max-w-120" }, [Chart(chartProps(v))]),
     code: (v) => `Chart(${propsCode({ type: v.type, data: "[…]" })})`,
   },
   options: [

@@ -44,7 +44,7 @@ export const fileUploadPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ style: "max-width: 26rem;width:100%" }, [FileUpload(uploadProps(v))]),
+      div({ class: "sp-w-full sp-max-w-104" }, [FileUpload(uploadProps(v))]),
     code: (v) => `FileUpload(${propsCode(uploadProps(v))})`,
   },
   examples: [
@@ -59,7 +59,7 @@ export const fileUploadPage: ComponentPage = {
   maxSize: 5 * 1024 * 1024,
   onUpload: (file, res) => console.log(file.name, res),
 })`,
-      element: div({ style: "max-width: 26rem" }, [
+      element: div({ class: "sp-max-w-104" }, [
         FileUpload({
           accept: "image/*",
           maxSize: 5 * 1024 * 1024,

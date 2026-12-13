@@ -39,7 +39,7 @@ export const textareaPage: ComponentPage = {
     {
       title: "Con valor",
       code: `Textarea({ value: "Hola, soy Ada.", rows: 3 })`,
-      element: div({ class: "demo-field" }, [
+      element: div({ class: "sp-flex sp-flex-col sp-gap-2 sp-w-full sp-max-w-88" }, [
         Textarea({ value: "Hola, soy Ada.", rows: 3 }),
       ]),
     },

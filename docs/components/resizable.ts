@@ -7,7 +7,8 @@ import type { ComponentPage } from "../page.ts";
 const pane = (text: string, background: string): Element =>
   div(
     {
-      style: `display:grid;place-items:center;min-height:9rem;height:100%;background:${background};color:var(--muted-foreground);font-size:.8rem`,
+      class: "sp-grid sp-place-items-center sp-h-full sp-min-h-36",
+      style: `background:${background};color:var(--muted-foreground);font-size:.8rem`,
     },
     text,
   );
@@ -40,7 +41,7 @@ export const resizablePage: ComponentPage = {
         values: [{ value: "30" }, { value: "40" }, { value: "60" }],
       },
     ],
-    render: (v) => div({ style: "width:100%;max-width:34rem" }, [Resizable(resizableProps(v))]),
+    render: (v) => div({ class: "sp-w-full sp-max-w-136" }, [Resizable(resizableProps(v))]),
     code: (v) =>
       `Resizable(${propsCode({ first: "div(…)", second: "div(…)", direction: v.direction, defaultSize: Number(v.defaultSize), min: 20, max: 80 })})`,
   },

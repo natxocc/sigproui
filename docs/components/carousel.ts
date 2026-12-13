@@ -5,8 +5,8 @@ import type { ComponentPage } from "../page.ts";
 
 const slide = (title: string, text: string): Element =>
   div({}, [
-    h("h3", { style: "margin:0 0 .375rem" }, title),
-    p({ style: "margin:0;color:var(--muted-foreground)" }, text),
+    h("h3", { class: "sp-mb-2" }, title),
+    p({ class: "sp-m-0", style: "color:var(--muted-foreground)" }, text),
   ]);
 
 export const carouselPage: ComponentPage = {

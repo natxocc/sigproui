@@ -55,7 +55,7 @@ export const inputPage: ComponentPage = {
       code: `Input({ type: "email", placeholder: "tu@email.com" })
 Input({ invalid: true, placeholder: "Campo inválido" })
 Input({ disabled: true, placeholder: "Deshabilitado", value: "No editable" })`,
-      element: div({ class: "demo-field" }, [
+      element: div({ class: "sp-flex sp-flex-col sp-gap-2 sp-w-full sp-max-w-88" }, [
         Input({ type: "email", placeholder: "tu@email.com" }),
         Input({ invalid: true, placeholder: "Campo inválido" }),
         Input({

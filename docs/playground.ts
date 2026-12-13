@@ -67,11 +67,11 @@ export function Playground(spec: PlaygroundSpec): Element {
   const control = (opt: PlaygroundOption): Element => {
     const current = (): string => values()[opt.id] ?? "";
     const chips = opt.values.length <= 4;
-    return div({ class: "playground-control" }, [
+    return div({ class: "sp-flex sp-flex-col sp-gap-1" }, [
       label({ class: "playground-label" }, opt.label),
       chips
         ? div(
-            { class: "playground-chips", role: "group", "aria-label": opt.label },
+            { class: "sp-flex sp-flex-wrap sp-gap-1", role: "group", "aria-label": opt.label },
             opt.values.map((value) =>
               button(
                 {
@@ -102,13 +102,13 @@ export function Playground(spec: PlaygroundSpec): Element {
     ]);
   };
 
-  return div({ class: "playground" }, [
-    div({ class: "playground-main" }, [
+  return div({ class: "playground sp-mt-3" }, [
+    div({ class: "playground-main sp-grid" }, [
       div(
-        { class: "playground-preview" },
+        { class: "sp-flex sp-flex-col sp-items-start sp-justify-center sp-gap-4 sp-min-h-36 sp-px-6 sp-py-8" },
         () => spec.render(values()),
       ),
-      div({ class: "playground-controls" }, [
+      div({ class: "playground-controls sp-flex sp-flex-col sp-gap-4 sp-p-4" }, [
         span({ class: "playground-controls-title" }, "Opciones"),
         ...spec.options.map(control),
       ]),

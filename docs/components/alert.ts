@@ -33,7 +33,7 @@ export const alertPage: ComponentPage = {
         ],
       },
     ],
-    render: (v) => div({ style: "max-width: 26rem" }, [Alert(alertProps(v))]),
+    render: (v) => div({ class: "sp-max-w-104" }, [Alert(alertProps(v))]),
     code: (v) => `Alert(${propsCode(alertProps(v))})`,
   },
   examples: [

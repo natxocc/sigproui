@@ -26,7 +26,7 @@ export const markerPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ style: "max-width:26rem;width:100%" }, [
+      div({ class: "sp-w-full sp-max-w-104" }, [
         Marker(markerProps(v), MarkerContent({}, "Hoy")),
       ]),
     code: (v) => `Marker(${propsCode(markerProps(v))}, MarkerContent({}, "Hoy"))`,
@@ -40,7 +40,7 @@ Marker({ role: "status" },
   MarkerIcon({}, Spinner({ size: "sm" })),
   MarkerContent({}, "Compactando conversación"))`,
       element: div(
-        { style: "display:flex;flex-direction:column;gap:1rem;max-width:30rem" },
+        { class: "sp-flex sp-flex-col sp-gap-4 sp-w-full sp-max-w-120" },
         [
           Marker({}, MarkerIcon({}, "✓"), MarkerContent({}, "Exploró 4 archivos")),
           Marker(

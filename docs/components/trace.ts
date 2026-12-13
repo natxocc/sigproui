@@ -27,7 +27,7 @@ export const tracePage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ style: "max-width:26rem;width:100%" }, [
+      div({ class: "sp-w-full sp-max-w-104" }, [
         Trace(
           {},
           TraceLine(

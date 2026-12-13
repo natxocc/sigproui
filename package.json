@@ -23,7 +23,8 @@
       "default": "./src/index.ts"
     },
     "./theme.css": "./src/css/theme.css",
-    "./components.css": "./src/css/components.css"
+    "./components.css": "./src/css/components.css",
+    "./layout.css": "./src/css/layout.css"
   },
   "sideEffects": ["**/*.css"],
   "files": ["src/", "README.md"],

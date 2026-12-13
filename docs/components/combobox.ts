@@ -40,7 +40,7 @@ export const comboboxPage: ComponentPage = {
         hint: "Muestra Crear «X» cuando lo escrito no existe.",
       },
     ],
-    render: (v) => div({ class: "demo-field" }, [Combobox(comboProps(v))]),
+    render: (v) => div({ class: "sp-flex sp-flex-col sp-gap-2 sp-w-full sp-max-w-88" }, [Combobox(comboProps(v))]),
     code: (v) =>
       `Combobox(${propsCode({ ...comboProps(v), value: "framework", items: "[…]", onValueChange: "(v) => framework(v)" })})`,
   },
@@ -48,7 +48,7 @@ export const comboboxPage: ComponentPage = {
     {
       title: "Valor seleccionado",
       code: `Combobox({ value: framework, onValueChange: (v) => framework(v), items })`,
-      element: div({ class: "demo-field" }, [
+      element: div({ class: "sp-flex sp-flex-col sp-gap-2 sp-w-full sp-max-w-88" }, [
         Combobox({
           value: framework,
           onValueChange: (v) => framework(v),

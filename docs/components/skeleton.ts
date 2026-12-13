@@ -12,7 +12,7 @@ export const skeletonPage: ComponentPage = {
       code: `Skeleton({ style: { width: "12rem", height: "1rem" } })
 Skeleton({ style: { width: "18rem", height: "1rem" } })
 Skeleton({ style: { width: "100%", height: "4rem" } })`,
-      element: div({ class: "demo-skeleton-stack" }, [
+      element: div({ class: "sp-flex sp-flex-col sp-gap-2" }, [
         Skeleton({ style: { width: "12rem", height: "1rem" } }),
         Skeleton({ style: { width: "18rem", height: "1rem" } }),
         Skeleton({ style: { width: "100%", height: "4rem" } }),

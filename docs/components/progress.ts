@@ -25,7 +25,7 @@ export const progressPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ style: "width: 16rem" }, [Progress(progressProps(v))]),
+      div({ class: "sp-w-64" }, [Progress(progressProps(v))]),
     code: (v) => `Progress(${propsCode(progressProps(v))})`,
   },
   examples: [
@@ -35,7 +35,7 @@ export const progressPage: ComponentPage = {
 Progress({ value: 40 })
 Progress({ value: 100 })
 Progress()`,
-      element: div({ class: "demo-field" }, [
+      element: div({ class: "sp-flex sp-flex-col sp-gap-2 sp-w-full sp-max-w-88" }, [
         Progress({ value: 0 }),
         Progress({ value: 40 }),
         Progress({ value: 100 }),

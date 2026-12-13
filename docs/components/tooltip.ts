@@ -39,7 +39,7 @@ export const tooltipPage: ComponentPage = {
         ],
       },
     ],
-    render: (v) => div({ class: "demo-row" }, [Tooltip(tooltipProps(v))]),
+    render: (v) => div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [Tooltip(tooltipProps(v))]),
     code: (v) =>
       `Tooltip(${propsCode({ ...tooltipProps(v), children: "Button(…)" })})`,
   },

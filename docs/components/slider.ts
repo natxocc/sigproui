@@ -28,14 +28,14 @@ export const sliderPage: ComponentPage = {
         ],
       },
     ],
-    render: (v) => div({ style: "width: 16rem" }, [Slider(sliderProps(v))]),
+    render: (v) => div({ class: "sp-w-64" }, [Slider(sliderProps(v))]),
     code: (v) => `Slider(${propsCode(sliderProps(v))})`,
   },
   examples: [
     {
       title: "Rango personalizado",
       code: `Slider({ min: 0, max: 10, step: 1, value: 3 })`,
-      element: div({ style: "width: 16rem" }, [
+      element: div({ class: "sp-w-64" }, [
         Slider({ min: 0, max: 10, step: 1, value: 3 }),
       ]),
     },

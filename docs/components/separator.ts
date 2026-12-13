@@ -31,7 +31,7 @@ export const separatorPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ class: "demo-split" }, [
+      div({ class: "sp-flex sp-items-center sp-gap-4 sp-h-12" }, [
         span("Uno"),
         Separator(separatorProps(v)),
         span("Dos"),
@@ -43,14 +43,14 @@ export const separatorPage: ComponentPage = {
       title: "Horizontal y vertical",
       code: `Separator()
 
-div({ class: "demo-split" }, [
+div({ class: "sp-flex sp-items-center sp-gap-4 sp-h-12" }, [
   span("Uno"),
   Separator({ orientation: "vertical" }),
   span("Dos"),
 ])`,
       element: [
         Separator(),
-        div({ class: "demo-split" }, [
+        div({ class: "sp-flex sp-items-center sp-gap-4 sp-h-12" }, [
           span("Uno"),
           Separator({ orientation: "vertical" }),
           span("Dos"),

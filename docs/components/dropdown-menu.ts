@@ -38,7 +38,7 @@ export const dropdownMenuPage: ComponentPage = {
         values: [{ value: "start" }, { value: "center" }, { value: "end" }],
       },
     ],
-    render: (v) => div({ class: "demo-row" }, [DropdownMenu(dropdownProps(v))]),
+    render: (v) => div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [DropdownMenu(dropdownProps(v))]),
     code: (v) =>
       `DropdownMenu(${propsCode({ ...dropdownProps(v), trigger: "Button(…)", items: "[…]" })})`,
   },

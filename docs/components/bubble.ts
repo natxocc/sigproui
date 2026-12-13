@@ -69,7 +69,7 @@ Bubble({ variant: "outline" }, BubbleContent({}, "outline"))
 Bubble({ variant: "ghost" }, BubbleContent({}, "ghost"))
 Bubble({ variant: "destructive" }, BubbleContent({}, "destructive"))`,
       element: div(
-        { class: "demo-row" },
+        { class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" },
         variants.map((variant) =>
           Bubble({ variant }, BubbleContent({}, variant)),
         ),

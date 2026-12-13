@@ -32,7 +32,7 @@ toast({ title: "Fijo", description: "Hasta que lo cierres.", persistent: true })
 toast({ title: "8 segundos", duration: 8000 })
 toast({ title: "Cambios guardados", variant: "success" })
 toast({ title: "Error al guardar", variant: "destructive" })`,
-      element: div({ class: "demo-row" }, [
+      element: div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [
         Button(
           { variant: "outline", onclick: () => toast("Enlace copiado") },
           "Toast simple",

@@ -29,7 +29,7 @@ export const spinnerPage: ComponentPage = {
       title: "Dentro de otros componentes",
       code: `Button({ disabled: true }, Spinner({ size: "sm" }), "Procesando…")
 Badge({ variant: "secondary" }, Spinner({ size: "sm" }), "Sincronizando")`,
-      element: div({ class: "demo-row" }, [
+      element: div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [
         Button({ disabled: true }, Spinner({ size: "sm" }), "Procesando…"),
         Badge(
           { variant: "secondary" },
