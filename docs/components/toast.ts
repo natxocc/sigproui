@@ -65,10 +65,20 @@ const toastSnippet = (v: Record<string, string>): string => {
       ? ['action: { label: "Undo", onClick: () => toast("Undone") }']
       : []),
   ];
-  const head = `Toaster({ position: ${JSON.stringify(
-    v.position ?? "bottom-right",
-  )} })\n\n`;
-  return `${head}toast({\n  ${lines.join(",\n  ")},\n})`;
+  const btnVariant = v.variant === "default" ? "outline" : v.variant;
+  const body = lines.map((l) => `        ${l}`).join(",\n");
+  return `Toaster({ position: ${JSON.stringify(v.position ?? "bottom-right")} })
+
+Button(
+  {
+    variant: ${JSON.stringify(btnVariant)},
+    onclick: () =>
+      toast({
+${body},
+      }),
+  },
+  "Show toast",
+)`;
 };
 
 const eventToast = (): number =>
@@ -152,20 +162,86 @@ export const toastPage: ComponentPage = {
       code: `// Mount once, at your app root:
 Toaster({ position: "bottom-right" })
 
-toast("Link copied")
+Button({ variant: "outline", onclick: () => toast("Link copied") }, "Simple toast")
 
-toast({
-  title: "Event created",
-  description: "Sunday, December 3 at 9:00",
-  action: { label: "Undo", onClick: () => toast("Event undone") },
-})
+Button({
+  variant: "outline",
+  onclick: () =>
+    toast({
+      title: "Event created",
+      description: "Sunday, December 3 at 9:00",
+      action: { label: "Undo", onClick: () => toast("Event undone") },
+    }),
+}, "With action")
 
-toast({ title: "Pinned", description: "Until you close it.", persistent: true })
-toast({ title: "8 seconds", duration: 8000 })
-toast({ title: "Changes saved", variant: "success" })
-toast({ title: "Scheduled maintenance", variant: "info" })
-toast({ title: "Storage almost full", variant: "warning" })
-toast({ title: "Error saving", variant: "error" })`,
+Button({
+  variant: "outline",
+  onclick: () => {
+    eventToast();
+    eventToast();
+    eventToast();
+  },
+}, "3 in a row")
+
+Button({
+  variant: "outline",
+  onclick: () =>
+    toast({
+      title: "Closes in 8s",
+      description: "Extended reading time.",
+      duration: 8000,
+    }),
+}, "8 seconds")
+
+Button({
+  variant: "outline",
+  onclick: () =>
+    toast({
+      title: "Pinned",
+      description: "Until you close it manually.",
+      persistent: true,
+    }),
+}, "Pinned")
+
+Button({
+  variant: "success",
+  onclick: () =>
+    toast({
+      title: "Changes saved",
+      description: "Your profile was updated successfully.",
+      variant: "success",
+    }),
+}, "Success")
+
+Button({
+  variant: "info",
+  onclick: () =>
+    toast({
+      title: "Scheduled maintenance",
+      description: "The service will restart tonight at 22:00.",
+      variant: "info",
+    }),
+}, "Info")
+
+Button({
+  variant: "warning",
+  onclick: () =>
+    toast({
+      title: "Storage almost full",
+      description: "You have used 90% of your space.",
+      variant: "warning",
+    }),
+}, "Warning")
+
+Button({
+  variant: "error",
+  onclick: () =>
+    toast({
+      title: "Error saving",
+      description: "Check your connection and try again.",
+      variant: "error",
+    }),
+}, "Error")`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Button(
           { variant: "outline", onclick: () => toast("Link copied") },
