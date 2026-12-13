@@ -96,6 +96,10 @@ body {
 .docs-nav a:hover {
   color: var(--foreground);
 }
+.docs-nav a.is-active {
+  color: var(--foreground);
+  font-weight: 600;
+}
 
 .docs-main {
   min-width: 0;
@@ -114,7 +118,7 @@ body {
 }
 
 .demo {
-  margin-top: 3rem;
+  margin-top: 0;
   scroll-margin-top: 4.5rem;
 }
 .demo-head h2 {

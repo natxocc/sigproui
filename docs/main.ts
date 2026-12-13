@@ -20,6 +20,15 @@ effect(() => {
   localStorage.setItem("docs-theme", theme());
 });
 
+/* --------------------------------------------------------------- routing -- */
+/* One section at a time: the hash selects the view ("" = home/hero).       */
+
+const route = signal<string>(window.location.hash.slice(1));
+window.addEventListener("hashchange", () => {
+  route(window.location.hash.slice(1));
+  requestAnimationFrame(() => window.scrollTo(0, 0));
+});
+
 /* -------------------------------------------------------------- helpers -- */
 
 const codeBlock = (src: string): Element =>
@@ -58,7 +67,23 @@ const app = (): Element => {
     },
   ];
   const navList = (list: typeof componentEntries): Element =>
-    ul({}, list.map((entry) => li({}, a({ href: `#${entry.id}` }, entry.title))));
+    ul(
+      {},
+      list.map((entry) =>
+        li(
+          {},
+          a(
+            {
+              href: `#${entry.id}`,
+              class: () => (route() === entry.id ? "is-active" : ""),
+            },
+            entry.title,
+          ),
+        ),
+      ),
+    );
+  const view = (entry: (typeof componentEntries)[number]): Element =>
+    div({ class: () => (route() === entry.id ? "" : "hidden") }, entry.element);
   return div({ class: "docs" }, [
     header({ class: "docs-header flex items-center justify-between" }, [
       a({ class: "docs-title", href: "#" }, [
@@ -84,9 +109,9 @@ const app = (): Element => {
       main(
         { class: "docs-main" },
         [
-          hero,
-          ...cssEntries.map((entry) => entry.element),
-          ...componentEntries.map((entry) => entry.element),
+          div({ class: () => (route() ? "hidden" : "") }, hero),
+          ...cssEntries.map(view),
+          ...componentEntries.map(view),
         ],
       ),
     ]),
