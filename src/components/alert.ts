@@ -26,17 +26,18 @@ const INFO_SVG = (): Element =>
       viewBox: "0 0 24 24",
       width: "16",
       height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
+      fill: "currentColor",
+      "fill-rule": "evenodd",
       "aria-hidden": "true",
     },
-    [h("circle", { cx: "12", cy: "12", r: "10" }), h("path", { d: "M12 16v-4" }), h("path", { d: "M12 8h.01" })],
+    [
+      h("path", {
+        d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 9h2v5h-2Zm0-4h2v2h-2Z",
+      }),
+    ],
   );
 
-const ALERT_SVG = (): Element =>
+const WARNING_SVG = (): Element =>
   h(
     "svg",
     {
@@ -44,17 +45,14 @@ const ALERT_SVG = (): Element =>
       viewBox: "0 0 24 24",
       width: "16",
       height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
+      fill: "currentColor",
+      "fill-rule": "evenodd",
       "aria-hidden": "true",
     },
     [
-      h("path", { d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" }),
-      h("path", { d: "M12 9v4" }),
-      h("path", { d: "M12 17h.01" }),
+      h("path", {
+        d: "M12 3.5 21.5 20h-19Zm-1 6.5h2v5h-2Zm0 6h2v2h-2Z",
+      }),
     ],
   );
 
@@ -66,16 +64,33 @@ const CHECK_SVG = (): Element =>
       viewBox: "0 0 24 24",
       width: "16",
       height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
+      fill: "currentColor",
+      "fill-rule": "evenodd",
       "aria-hidden": "true",
     },
     [
-      h("circle", { cx: "12", cy: "12", r: "10" }),
-      h("path", { d: "m9 12 2 2 4-4" }),
+      h("path", {
+        d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-3.8 10.2 2.4 2.4 6.2-6.2-1.4-1.4-4.8 4.8-1-1Z",
+      }),
+    ],
+  );
+
+const ERROR_SVG = (): Element =>
+  h(
+    "svg",
+    {
+      class: "sp-alert-icon",
+      viewBox: "0 0 24 24",
+      width: "16",
+      height: "16",
+      fill: "currentColor",
+      "fill-rule": "evenodd",
+      "aria-hidden": "true",
+    },
+    [
+      h("path", {
+        d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-3.2 5.5L12 10.7l3.2-3.2 1.3 1.3L13.3 12l3.2 3.2-1.3 1.3L12 13.3l-3.2 3.2-1.3-1.3L10.7 12 7.5 8.8Z",
+      }),
     ],
   );
 
@@ -97,9 +112,11 @@ export function Alert(props: AlertProps = {}, ...children: Child[]): Element {
       : (icon ??
         (variant === "success"
           ? CHECK_SVG()
-          : variant === "error" || variant === "warning"
-            ? ALERT_SVG()
-            : INFO_SVG()));
+          : variant === "warning"
+            ? WARNING_SVG()
+            : variant === "error"
+              ? ERROR_SVG()
+              : INFO_SVG()));
 
   return h(
     "div",
