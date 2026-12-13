@@ -4,7 +4,7 @@ import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
 
-export type TabsVariant = "default" | "line";
+export type TabsVariant = "default" | "line" | "boxed";
 
 export interface TabItem {
   value: string;
@@ -169,5 +169,15 @@ export function Tabs(props: TabsProps): Element {
     () => getItems().find((t) => t.value === state.read())?.content ?? null,
   );
 
-  return h("div", { ...rest, class: mergeClass("sp-tabs", cls) }, [list, panel]);
+  return h(
+    "div",
+    {
+      ...rest,
+      class: mergeClass(
+        () => cn("sp-tabs", variantValue() === "boxed" && "sp-tabs--boxed"),
+        cls,
+      ),
+    },
+    [list, panel],
+  );
 }

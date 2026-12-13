@@ -14,7 +14,16 @@ const items = [
 const tabsProps = (v: Record<string, string>): TabsProps =>
   ({
     variant: v.variant,
-    items,
+    ...(v.closable === "true"
+      ? {
+          items: playgroundTabs,
+          closable: true,
+          onClose: (value: string) =>
+            playgroundTabs(
+              playgroundTabs().filter((t) => t.value !== value),
+            ),
+        }
+      : { items }),
   }) as TabsProps;
 
 const makeClosableItems = (): TabItem[] => [
@@ -25,22 +34,60 @@ const makeClosableItems = (): TabItem[] => [
 
 const closableItems = signal<TabItem[]>(makeClosableItems());
 
+const playgroundTabs = signal<TabItem[]>(makeClosableItems());
+
 export const tabsPage: ComponentPage = {
   id: "tabs",
   title: "Tabs",
   description:
-    "Tabs with keyboard support (arrow keys, Home/End) and ARIA panel, in default or line variant.",
+    "Tabs with keyboard support (arrow keys, Home/End) and ARIA panel, in default, line, or boxed variant.",
   playground: {
     options: [
       {
         id: "variant",
         label: "Variant",
-        values: [{ value: "default" }, { value: "line" }],
-        hint: "line removes the background and underlines the active tab.",
+        values: [
+          { value: "default" },
+          { value: "line" },
+          { value: "boxed" },
+        ],
+        hint: "line underlines the active tab; boxed frames list and panel in a bordered box.",
+      },
+      {
+        id: "closable",
+        label: "Closable",
+        values: [
+          { value: "false", label: "No" },
+          { value: "true", label: "Yes" },
+        ],
+        hint: "Close buttons on every tab; onClose removes the item.",
       },
     ],
-    render: (v) => Tabs(tabsProps(v)),
-    code: (v) => `Tabs(${propsCode({ variant: v.variant, items: "[…]" })})`,
+    render: (v) =>
+      v.closable === "true"
+        ? [
+            Tabs(tabsProps(v)),
+            Button(
+              {
+                variant: "outline",
+                size: "sm",
+                onclick: () => playgroundTabs(makeClosableItems()),
+              },
+              "Reset tabs",
+            ),
+          ]
+        : Tabs(tabsProps(v)),
+    code: (v) =>
+      v.closable === "true"
+        ? `const tabs = signal<TabItem[]>([/* ... */])
+
+Tabs({
+  variant: ${JSON.stringify(v.variant)},
+  items: tabs,
+  closable: true,
+  onClose: (v) => tabs(tabs().filter((t) => t.value !== v)),
+})`
+        : `Tabs(${propsCode({ variant: v.variant, items: "[…]" })})`,
   },
   examples: [
     {
@@ -87,7 +134,7 @@ Tabs({
     },
     {
       name: "variant",
-      type: '"default" | "line"',
+      type: '"default" | "line" | "boxed"',
       default: '"default"',
       description: "Style of the tab list.",
     },

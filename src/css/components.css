@@ -2209,6 +2209,27 @@
   font-size: 0.9rem;
   line-height: 1.6;
 }
+.sp-tabs--boxed {
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.sp-tabs--boxed .sp-tabs-list {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+}
+.sp-tabs--boxed .sp-tabs-trigger[data-state="active"] {
+  background: var(--card);
+}
+.sp-tabs--boxed .sp-tabs-panel {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--card);
+}
 
 /* ---- Accordion / Collapsible -------------------------------------------- */
 .sp-accordion {
