@@ -1,5 +1,5 @@
 import { Checkbox } from "../../src/index.ts";
-import { div } from "../dom.ts";
+import { div, label } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
@@ -42,8 +42,9 @@ export const checkboxPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ class: "inline-flex items-center gap-2 demo-inline" }, [Checkbox(checkboxProps(v)), "I accept the terms"]),
-    code: (v) => `Checkbox(${propsCode(checkboxProps(v))})`,
+      label({ class: "inline-flex items-center gap-2 demo-inline" }, [Checkbox(checkboxProps(v)), "I accept the terms"]),
+    code: (v) =>
+      `label({ class: "inline-flex items-center gap-2" }, [\n  Checkbox(${propsCode(checkboxProps(v))}),\n  "I accept the terms",\n])`,
   },
   examples: [
     {

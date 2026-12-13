@@ -1,5 +1,5 @@
 import { Switch } from "../../src/index.ts";
-import { div, span } from "../dom.ts";
+import { div, label, span } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
@@ -32,11 +32,12 @@ export const switchPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ class: "inline-flex items-center gap-2 demo-inline" }, [
+      label({ class: "inline-flex items-center gap-2 demo-inline" }, [
         Switch(switchProps(v)),
         span("Notifications"),
       ]),
-    code: (v) => `Switch(${propsCode(switchProps(v))})`,
+    code: (v) =>
+      `label({ class: "inline-flex items-center gap-2" }, [\n  Switch(${propsCode(switchProps(v))}),\n  "Notifications",\n])`,
   },
   examples: [
     {
@@ -46,13 +47,19 @@ Switch({
   checked: enabled,
   onCheckedChange: (v) => enabled(v),
 })`,
-      element: div({ class: "inline-flex items-center gap-2 demo-inline" }, [
-        Switch({ checked: true }),
-        span("Active"),
-        Switch({ checked: false }),
-        span("Inactive"),
-        Switch({ disabled: true }),
-        span("Disabled"),
+      element: div({ class: "flex flex-wrap gap-4" }, [
+        label({ class: "inline-flex items-center gap-2 demo-inline" }, [
+          Switch({ checked: true }),
+          span("Active"),
+        ]),
+        label({ class: "inline-flex items-center gap-2 demo-inline" }, [
+          Switch({ checked: false }),
+          span("Inactive"),
+        ]),
+        label({ class: "inline-flex items-center gap-2 demo-inline" }, [
+          Switch({ disabled: true }),
+          span("Disabled"),
+        ]),
       ]),
     },
   ],
