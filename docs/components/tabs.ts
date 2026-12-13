@@ -36,6 +36,12 @@ const closableItems = signal<TabItem[]>(makeClosableItems());
 
 const playgroundTabs = signal<TabItem[]>(makeClosableItems());
 
+const boxedItems: TabItem[] = [
+  { value: "account", label: "Account", content: p("Manage your name, email and preferences.") },
+  { value: "password", label: "Password", content: p("Change your password and review sessions.") },
+  { value: "invoices", label: "Invoices", content: p("Payment history and downloads.") },
+];
+
 export const tabsPage: ComponentPage = {
   id: "tabs",
   title: "Tabs",
@@ -90,6 +96,20 @@ Tabs({
         : `Tabs(${propsCode({ variant: v.variant, items: "[…]" })})`,
   },
   examples: [
+    {
+      title: "Boxed variant",
+      description:
+        "A bordered frame in muted tones wraps the tab list and the panel card.",
+      code: `Tabs({
+  variant: "boxed",
+  items: [
+    { value: "account", label: "Account", content: p("Manage your name, email and preferences.") },
+    { value: "password", label: "Password", content: p("Change your password and review sessions.") },
+    { value: "invoices", label: "Invoices", content: p("Payment history and downloads.") },
+  ],
+})`,
+      element: Tabs({ variant: "boxed", items: boxedItems }),
+    },
     {
       title: "Closable tabs",
       description:
