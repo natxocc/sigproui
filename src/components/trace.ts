@@ -38,7 +38,7 @@ const CHEVRON = (): Element =>
       "stroke-linejoin": "round",
       "aria-hidden": "true",
     },
-    h("path", { d: "m6 9 6 6 6-6" }),
+    h("path", { d: "m9 18 6-6-6-6" }),
   );
 
 /**
@@ -214,6 +214,10 @@ export function TraceCollapsibleContent(
   return h(
     "div",
     { ...rest, class: mergeClass("sp-trace-collapsible-content", cls) },
-    h("div", { class: "sp-trace-collapsible-inner" }, children),
+    h(
+      "div",
+      { class: "sp-trace-collapsible-inner" },
+      h("div", { class: "sp-trace-collapsible-box" }, children),
+    ),
   );
 }

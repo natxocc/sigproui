@@ -2163,68 +2163,140 @@ Badge({ variant: "secondary" },
   ]),
 });
 
+const traceCheckIcon = (): Element =>
+  h(
+    "svg",
+    {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.75",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    [
+      h("circle", { cx: "12", cy: "12", r: "9" }),
+      h("path", { d: "m8.5 12.5 2.5 2.5 4.5-5" }),
+    ],
+  );
+
+const traceAlertIcon = (): Element =>
+  h(
+    "svg",
+    {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.75",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    [
+      h("circle", { cx: "12", cy: "12", r: "9" }),
+      h("path", { d: "M12 7.5v5.5" }),
+      h("path", { d: "M12 16.5h.01" }),
+    ],
+  );
+
+const traceGlobeIcon = (): Element =>
+  h(
+    "svg",
+    {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.75",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    [
+      h("circle", { cx: "12", cy: "12", r: "9" }),
+      h("path", { d: "M3.5 12h17" }),
+      h("path", {
+        d: "M12 3.5c2.4 2.3 3.7 5.2 3.7 8.5s-1.3 6.2-3.7 8.5c-2.4-2.3-3.7-5.2-3.7-8.5S9.6 5.8 12 3.5Z",
+      }),
+    ],
+  );
+
 demos.push({
   id: "trace",
   title: "Trace",
   description:
-    "Líneas de razonamiento y pasos de herramientas con icono, estado, descripción y detalle expandible.",
+    "Pasos de un agente con icono de estado, título y detalle expandible.",
   code: `Trace({},
-  TraceLine({},
-    TraceIcon({}, "🔎"),
-    TraceTitle({}, "Buscó minimumReleaseAge")),
+  TraceCollapsible({},
+    TraceCollapsibleTrigger({},
+      TraceLine({},
+        TraceIcon({}, CheckIcon()),
+        TraceTitle({}, "Thought for 5s"))),
+    TraceCollapsibleContent({},
+      "Revisó el error de instalación en CI.")),
 
-  TraceLine({ status: "running" },
-    TraceIcon({}, "▸"),
-    TraceTitle({}, "Ejecutando pnpm build")),
-
-  TraceLine({ status: "error" },
-    TraceIcon({}, "!"),
-    TraceTitle({}, "Falló al ejecutar pnpm lint")),
-
-  TraceLine({ status: "pending" },
-    TraceIcon({}, "·"),
-    TraceTitle({}, "Ejecutará pnpm test")),
-
-  TraceLine({},
-    TraceIcon({}, "✎"),
-    TraceTitle({}, "Editó components/settings.tsx"),
-    TraceDescription({}, "+48 −12")),
+  TraceCollapsible({},
+    TraceCollapsibleTrigger({},
+      TraceLine({},
+        TraceIcon({}, CheckIcon()),
+        TraceTitle({}, "Ran pnpm --version"))),
+    TraceCollapsibleContent({},
+      h("pre", { class: "sp-trace-code" }, "10.0.0"))),
 
   TraceCollapsible({ defaultOpen: true },
     TraceCollapsibleTrigger({},
       TraceLine({},
-        TraceIcon({}, "⌘"),
-        TraceTitle({}, "Ejecutó node --version"))),
+        TraceIcon({}, CheckIcon()),
+        TraceTitle({},
+          "Ran git diff --stat HEAD~1 -- package.json pnpm-lock.yaml"))),
     TraceCollapsibleContent({},
-      "v24.18.0")))`,
-  example: div({ style: "max-width: 30rem" }, [
+      h("pre", { class: "sp-trace-code" },
+        "package.json | 2 +-\\n" +
+        "1 file changed, 1 insertion(+), 1 deletion(-)"))),
+
+  TraceCollapsible({},
+    TraceCollapsibleTrigger({},
+      TraceLine({ status: "error" },
+        TraceIcon({}, AlertIcon()),
+        TraceTitle({}, "Failed to run pnpm install --frozen-lockfile"))),
+    TraceCollapsibleContent({},
+      h("pre", { class: "sp-trace-code" },
+        "ERR_PNPM_OUTDATED_LOCKFILE\\n" +
+        "Cannot install with frozen-lockfile"))),
+
+  TraceCollapsible({},
+    TraceCollapsibleTrigger({},
+      TraceLine({},
+        TraceIcon({}, GlobeIcon()),
+        TraceTitle({}, "Used 2 sources"))),
+    TraceCollapsibleContent({},
+      "pnpm.io · docs.astro.build")))`,
+  example: div({ style: "max-width: 24rem" }, [
     Trace(
       {},
-      TraceLine(
+      TraceCollapsible(
         {},
-        TraceIcon({}, "🔎"),
-        TraceTitle({}, "Buscó minimumReleaseAge"),
+        TraceCollapsibleTrigger(
+          {},
+          TraceLine(
+            {},
+            TraceIcon({}, traceCheckIcon()),
+            TraceTitle({}, "Thought for 5s"),
+          ),
+        ),
+        TraceCollapsibleContent({}, "Revisó el error de instalación en CI."),
       ),
-      TraceLine(
-        { status: "running" },
-        TraceIcon({}, "▸"),
-        TraceTitle({}, "Ejecutando pnpm build"),
-      ),
-      TraceLine(
-        { status: "error" },
-        TraceIcon({}, "!"),
-        TraceTitle({}, "Falló al ejecutar pnpm lint"),
-      ),
-      TraceLine(
-        { status: "pending" },
-        TraceIcon({}, "·"),
-        TraceTitle({}, "Ejecutará pnpm test"),
-      ),
-      TraceLine(
+      TraceCollapsible(
         {},
-        TraceIcon({}, "✎"),
-        TraceTitle({}, "Editó components/settings.tsx"),
-        TraceDescription({}, "+48 −12"),
+        TraceCollapsibleTrigger(
+          {},
+          TraceLine(
+            {},
+            TraceIcon({}, traceCheckIcon()),
+            TraceTitle({}, "Ran pnpm --version"),
+          ),
+        ),
+        TraceCollapsibleContent(
+          {},
+          h("pre", { class: "sp-trace-code" }, "10.0.0"),
+        ),
       ),
       TraceCollapsible(
         { defaultOpen: true },
@@ -2232,11 +2304,54 @@ demos.push({
           {},
           TraceLine(
             {},
-            TraceIcon({}, "⌘"),
-            TraceTitle({}, "Ejecutó node --version"),
+            TraceIcon({}, traceCheckIcon()),
+            TraceTitle(
+              {},
+              "Ran git diff --stat HEAD~1 -- package.json pnpm-lock.yaml",
+            ),
           ),
         ),
-        TraceCollapsibleContent({}, "v24.18.0"),
+        TraceCollapsibleContent(
+          {},
+          h(
+            "pre",
+            { class: "sp-trace-code" },
+            "package.json | 2 +-\n" +
+              "1 file changed, 1 insertion(+), 1 deletion(-)",
+          ),
+        ),
+      ),
+      TraceCollapsible(
+        {},
+        TraceCollapsibleTrigger(
+          {},
+          TraceLine(
+            { status: "error" },
+            TraceIcon({}, traceAlertIcon()),
+            TraceTitle({}, "Failed to run pnpm install --frozen-lockfile"),
+          ),
+        ),
+        TraceCollapsibleContent(
+          {},
+          h(
+            "pre",
+            { class: "sp-trace-code" },
+            "ERR_PNPM_OUTDATED_LOCKFILE\n" +
+              "Cannot install with frozen-lockfile",
+          ),
+        ),
+      ),
+      TraceCollapsible(
+        {},
+        TraceCollapsibleTrigger(
+          {},
+          TraceLine(
+            {},
+            TraceIcon({}, traceGlobeIcon()),
+            TraceTitle({}, "Used 2 sources"),
+          ),
+        ),
+        TraceCollapsibleContent({}, "pnpm.io · docs.astro.build"),
       ),
     ),
   ]),
