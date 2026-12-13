@@ -167,6 +167,13 @@
   .sp-trace-chevron {
     transition: none !important;
   }
+  .sp-file-upload-dropzone {
+    transition: none !important;
+  }
+  .sp-file-upload-spinner {
+    animation: none;
+    opacity: 0.6;
+  }
   .sp-navbar-mobile {
     transition: none !important;
   }
@@ -347,6 +354,211 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+}
+
+/* ---- FileUpload ---------------------------------------------------------- */
+.sp-file-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.sp-file-upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sp-file-upload-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1rem;
+  border: 1px dashed var(--border);
+  border-radius: calc(var(--radius) * 0.8);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.sp-file-upload-dropzone:hover {
+  border-color: color-mix(in oklch, var(--ring) 65%, transparent);
+  background: var(--accent);
+}
+.sp-file-upload-dropzone.is-dragover {
+  border-color: var(--ring);
+  background: var(--accent);
+}
+.sp-file-upload-dropzone:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+.sp-file-upload-dropzone:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.sp-file-upload-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--muted-foreground);
+}
+.sp-file-upload-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.sp-file-upload-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.sp-file-upload-label {
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sp-file-upload-hint {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+.sp-file-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.sp-file-upload-list:empty {
+  display: none;
+}
+.sp-file-upload-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.8);
+  background: var(--card);
+}
+.sp-file-upload-item[data-status="error"] {
+  border-color: var(--destructive);
+}
+.sp-file-upload-thumb {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.sp-file-upload-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sp-file-upload-thumb svg {
+  width: 1rem;
+  height: 1rem;
+}
+.sp-file-upload-meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.0625rem;
+  min-width: 0;
+}
+.sp-file-upload-name {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-file-upload-size {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+.sp-file-upload-error {
+  overflow: hidden;
+  color: var(--destructive);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-file-upload-status {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+.sp-file-upload-status.is-done {
+  color: var(--primary);
+}
+.sp-file-upload-status.is-error {
+  color: var(--destructive);
+}
+.sp-file-upload-status svg {
+  width: 100%;
+  height: 100%;
+}
+.sp-file-upload-spinner {
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--muted-foreground);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: sp-file-upload-spin 0.7s linear infinite;
+}
+@keyframes sp-file-upload-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sp-file-upload-remove {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.5);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.sp-file-upload-remove:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.sp-file-upload-remove:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.sp-file-upload-remove svg {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
 /* ---- Field / Form ------------------------------------------------------- */

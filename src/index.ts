@@ -7,6 +7,7 @@ export { cn, mergeClass } from "./core/cn.ts";
 export type { ClassValue, ReactiveClass } from "./core/cn.ts";
 export { cva } from "./core/variants.ts";
 export type { VariantMap, VariantOptions } from "./core/variants.ts";
+export { db } from "sigpro";
 
 // Components — forms & basics
 export { Button } from "./components/button.ts";
@@ -17,6 +18,11 @@ export type {
 } from "./components/button.ts";
 export { Input, Textarea } from "./components/input.ts";
 export type { InputProps, TextareaProps } from "./components/input.ts";
+export { FileUpload } from "./components/file-upload.ts";
+export type {
+  FileUploadProps,
+  FileUploadStatus,
+} from "./components/file-upload.ts";
 export { Label } from "./components/label.ts";
 export type { LabelProps } from "./components/label.ts";
 export { Field, FieldGroup, FieldSet, FieldLegend } from "./components/field.ts";

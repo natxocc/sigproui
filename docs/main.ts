@@ -36,6 +36,7 @@ import {
   FieldGroup,
   FieldLegend,
   FieldSet,
+  FileUpload,
   Form,
   HoverCard,
   Input,
@@ -448,6 +449,29 @@ Form({
     ),
   });
 }
+
+demos.push({
+  id: "file-upload",
+  title: "FileUpload",
+  description:
+    "Zona de arrastre con previsualización de imágenes, lista de archivos y subida opcional vía db().",
+  code: `FileUpload({
+  accept: "image/*",
+  multiple: true,
+  maxSize: 5 * 1024 * 1024,
+  label: "Sube tus imágenes",
+  hint: "PNG, JPG o WebP · máx. 5 MB",
+})`,
+  example: div({ style: "max-width: 28rem" }, [
+    FileUpload({
+      accept: "image/*",
+      multiple: true,
+      maxSize: 5 * 1024 * 1024,
+      label: "Sube tus imágenes",
+      hint: "PNG, JPG o WebP · máx. 5 MB",
+    }),
+  ]),
+});
 
 {
   const page = signal("inicio");
