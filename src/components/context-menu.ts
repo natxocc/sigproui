@@ -23,6 +23,7 @@ export function ContextMenu(props: ContextMenuProps): Element {
   const menu = Menu({
     items,
     class: cls,
+    framed: true,
     onSelect: () => open(false),
   }) as HTMLElement;
 

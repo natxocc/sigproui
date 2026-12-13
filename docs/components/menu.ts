@@ -185,6 +185,13 @@ Sheet({
         "Called when a leaf item is selected, after its own onSelect. Headers never trigger it.",
     },
     {
+      name: "framed",
+      type: "boolean",
+      default: "false",
+      description:
+        "Add the floating menu frame (border, shadow, background). Default false: headless, for use inside a drawer/panel. DropdownMenu and ContextMenu pass framed: true internally.",
+    },
+    {
       name: "children (MenuItem)",
       type: "MenuEntry[]",
       description:

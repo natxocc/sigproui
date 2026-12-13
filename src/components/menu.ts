@@ -1,6 +1,6 @@
 import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
+import { mergeClass, cn } from "../core/cn.ts";
 
 export interface MenuItem {
   label?: Child;
@@ -27,6 +27,11 @@ export interface MenuProps {
   items: PropValue<MenuEntry[]>;
   /** Called after a leaf item's own onSelect. Headers never trigger it. */
   onSelect?: (item: MenuItem) => void;
+  /**
+   * Add the floating menu frame (border, shadow, background). Default
+   * `false`: Menu is headless, usable inside a drawer/panel.
+   */
+  framed?: PropValue<boolean>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -180,7 +185,7 @@ function renderEntry(
  *   ] })
  */
 export function Menu(props: MenuProps): Element {
-  const { items, onSelect, class: cls, ...rest } = props;
+  const { items, onSelect, framed, class: cls, ...rest } = props;
   const getItems = (): MenuEntry[] =>
     typeof items === "function" ? (items as () => MenuEntry[])() : items;
   const expanded = signal<string[]>(collectExpanded(getItems()));
@@ -199,11 +204,15 @@ export function Menu(props: MenuProps): Element {
     isOpen: (path) => expanded().includes(path),
   };
 
+  const base = cn(
+    "sp-menu",
+    framed ? "sp-menu--panel" : undefined,
+  );
   const root = h(
     "div",
     {
       ...rest,
-      class: mergeClass("sp-menu", cls),
+      class: mergeClass(base, cls),
       role: "menu",
       tabindex: "-1",
     },

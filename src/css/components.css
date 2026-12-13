@@ -2591,13 +2591,16 @@
   z-index: 60;
   min-width: 12rem;
   max-width: calc(100vw - 1rem);
+  outline: none;
+}
+/* Floating menus (DropdownMenu / ContextMenu) opt in with `framed: true`. */
+.sp-menu--panel {
   padding: 0.25rem;
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) * 0.8);
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.16);
-  outline: none;
 }
 .sp-menu-item {
   display: flex;
@@ -2641,8 +2644,11 @@
 }
 .sp-menu-separator {
   height: 1px;
-  margin: 0.25rem -0.25rem;
+  margin: 0;
   background: var(--border);
+}
+.sp-menu--panel .sp-menu-separator {
+  margin: 0.25rem -0.25rem;
 }
 /* Nested items: headers only expand/collapse their subtree. */
 .sp-menu-header {
