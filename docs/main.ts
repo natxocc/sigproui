@@ -8,6 +8,8 @@ import {
   AlertDialog,
   AspectRatio,
   Avatar,
+  AvatarGroup,
+  AvatarGroupCount,
   Badge,
   Breadcrumb,
   Bubble,
@@ -905,17 +907,32 @@ Alert({
   demos.push({
     id: "avatar",
     title: "Avatar",
-    description: "Imagen con fallback de iniciales.",
+    description: "Imagen con fallback de iniciales y grupos solapados.",
     code: `Avatar({ alt: "Natxo CC", size: "sm" })
 Avatar({ alt: "Natxo CC" })
 Avatar({ alt: "Natxo CC", size: "lg" })
-Avatar({ src: "/no-existe.jpg", alt: "Fallback" })`,
-    example: div({ class: "demo-row" }, [
-      Avatar({ alt: "Natxo CC", size: "sm" }),
-      Avatar({ alt: "Natxo CC" }),
-      Avatar({ alt: "Natxo CC", size: "lg" }),
-      Avatar({ src: "/no-existe.jpg", alt: "Fallback" }),
-    ]),
+Avatar({ src: "/no-existe.jpg", alt: "Fallback" })
+
+AvatarGroup({ "aria-label": "Equipo" },
+  Avatar({ alt: "Ada Lovelace", size: "sm" }),
+  Avatar({ alt: "Alan Turing", size: "sm" }),
+  Avatar({ alt: "Grace Hopper", size: "sm" }),
+  AvatarGroupCount({ size: "sm" }, "+3"))`,
+    example: [
+      div({ class: "demo-row" }, [
+        Avatar({ alt: "Natxo CC", size: "sm" }),
+        Avatar({ alt: "Natxo CC" }),
+        Avatar({ alt: "Natxo CC", size: "lg" }),
+        Avatar({ src: "/no-existe.jpg", alt: "Fallback" }),
+      ]),
+      AvatarGroup(
+        { "aria-label": "Equipo" },
+        Avatar({ alt: "Ada Lovelace", size: "sm" }),
+        Avatar({ alt: "Alan Turing", size: "sm" }),
+        Avatar({ alt: "Grace Hopper", size: "sm" }),
+        AvatarGroupCount({ size: "sm" }, "+3"),
+      ),
+    ],
   });
 
   demos.push({

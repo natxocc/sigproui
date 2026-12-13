@@ -1477,6 +1477,50 @@
   height: 3rem;
   font-size: 0.9rem;
 }
+.sp-avatar-group {
+  display: inline-flex;
+  align-items: center;
+}
+.sp-avatar-group > * + * {
+  margin-left: -0.5rem;
+}
+.sp-avatar-group > .sp-avatar,
+.sp-avatar-group > .sp-avatar-group-count {
+  border: 2px solid var(--background);
+  border-radius: 999px;
+}
+.sp-avatar-group > * {
+  transition:
+    transform 0.15s ease,
+    z-index 0.15s ease;
+}
+.sp-avatar-group > *:hover {
+  z-index: 1;
+  transform: translateY(-2px);
+}
+.sp-avatar-group-count {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  user-select: none;
+}
+.sp-avatar-group-count--sm {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.65rem;
+}
+.sp-avatar-group-count--lg {
+  width: 3rem;
+  height: 3rem;
+  font-size: 0.85rem;
+}
 
 /* ---- AspectRatio --------------------------------------------------------- */
 .sp-aspect-ratio {

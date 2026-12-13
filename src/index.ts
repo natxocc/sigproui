@@ -91,8 +91,12 @@ export type {
   BubbleVariant,
   BubbleReactionsProps,
 } from "./components/bubble.ts";
-export { Avatar } from "./components/avatar.ts";
-export type { AvatarProps } from "./components/avatar.ts";
+export { Avatar, AvatarGroup, AvatarGroupCount } from "./components/avatar.ts";
+export type {
+  AvatarProps,
+  AvatarGroupProps,
+  AvatarGroupCountProps,
+} from "./components/avatar.ts";
 export { AspectRatio } from "./components/aspect-ratio.ts";
 export type { AspectRatioProps } from "./components/aspect-ratio.ts";
 export { Table } from "./components/table.ts";
