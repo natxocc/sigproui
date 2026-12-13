@@ -1,0 +1,96 @@
+import { h } from "sigpro";
+import type { Child, PropValue } from "sigpro";
+import { cn, mergeClass } from "../core/cn.ts";
+import { useStateValue } from "../core/state.ts";
+
+export interface SidebarItem {
+  label: Child;
+  href?: string;
+  icon?: Child;
+  active?: boolean;
+}
+
+export interface SidebarProps {
+  items: SidebarItem[];
+  header?: Child;
+  footer?: Child;
+  collapsed?: PropValue<boolean>;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Main content rendered next to the sidebar. */
+  children?: Child | Child[];
+  class?: PropValue<string>;
+  [key: string]: unknown;
+}
+
+/** Sidebar — collapsible navigation layout with header/footer slots. */
+export function Sidebar(props: SidebarProps): Element {
+  const {
+    items,
+    header,
+    footer,
+    collapsed,
+    onCollapsedChange,
+    children,
+    class: cls,
+    ...rest
+  } = props;
+
+  const state = useStateValue<boolean>(collapsed, false, onCollapsedChange);
+
+  return h("div", { ...rest, class: mergeClass("sp-sidebar-layout", cls) }, [
+    h(
+      "aside",
+      {
+        class: "sp-sidebar",
+        "data-state": () => (state.read() ? "collapsed" : "expanded"),
+      },
+      [
+        h("div", { class: "sp-sidebar-header" }, [
+          h("div", { class: "sp-sidebar-brand" }, header),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "sp-sidebar-toggle",
+              "aria-label": "Alternar barra lateral",
+              "aria-expanded": () => (state.read() ? "false" : "true"),
+              onclick: () => state.write(!state.read()),
+            },
+            "☰",
+          ),
+        ]),
+        h(
+          "nav",
+          { class: "sp-sidebar-nav" },
+          h(
+            "ul",
+            { class: "sp-sidebar-list" },
+            items.map((item) =>
+              h(
+                "li",
+                {},
+                h(
+                  item.href ? "a" : "button",
+                  {
+                    ...(item.href
+                      ? { href: item.href }
+                      : { type: "button" }),
+                    class: cn("sp-sidebar-item", item.active && "is-active"),
+                  },
+                  [
+                    item.icon
+                      ? h("span", { class: "sp-sidebar-icon" }, item.icon)
+                      : null,
+                    h("span", { class: "sp-sidebar-label" }, item.label),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        footer ? h("div", { class: "sp-sidebar-footer" }, footer) : null,
+      ],
+    ),
+    h("main", { class: "sp-sidebar-main" }, children),
+  ]);
+}

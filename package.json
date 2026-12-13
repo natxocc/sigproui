@@ -1,0 +1,42 @@
+{
+  "name": "sigproui",
+  "version": "0.1.0",
+  "description": "shadcn-style UI component library for SigPro — self-styling reactive components, zero CSS frameworks.",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "NatxoCC",
+    "email": "sigpro@natxocc.com",
+    "url": "https://sigpro.natxocc.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/natxocc/sigproui"
+  },
+  "module": "./src/index.ts",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./theme.css": "./src/css/theme.css",
+    "./components.css": "./src/css/components.css"
+  },
+  "sideEffects": ["**/*.css"],
+  "files": ["src/", "README.md"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "playground": "bun run scripts/serve-playground.ts"
+  },
+  "peerDependencies": {
+    "sigpro": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "sigpro": "^2.1.9",
+    "typescript": "^5.7.0"
+  }
+}
