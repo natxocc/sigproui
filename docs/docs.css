@@ -73,6 +73,11 @@ body {
   letter-spacing: 0.08em;
   color: var(--muted-foreground);
 }
+.docs-nav-title:not(:first-child) {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
 .docs-nav ul {
   list-style: none;
   margin: 0.5rem 0 0;

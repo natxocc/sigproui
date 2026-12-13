@@ -78,7 +78,7 @@ const app = (): Element => {
       aside({ class: "docs-nav" }, [
         p({ class: "docs-nav-title" }, "CSS"),
         navList(cssEntries),
-        p({ class: "docs-nav-title sp-mt-5" }, "Componentes"),
+        p({ class: "docs-nav-title" }, "Componentes"),
         navList(componentEntries),
       ]),
       main(
