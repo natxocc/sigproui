@@ -2771,29 +2771,83 @@
   font-size: 0.8rem;
   line-height: 1.45;
 }
+/* Colored variants paint an Alert-like tinted background by default. */
 .sp-toast--info {
-  border-color: color-mix(in srgb, var(--info) 45%, var(--border));
+  border-color: color-mix(in srgb, var(--info) 40%, transparent);
+  background: color-mix(in srgb, var(--info) 6%, var(--popover));
 }
 .sp-toast--info .sp-toast-title {
   color: color-mix(in srgb, var(--info) 80%, var(--foreground));
 }
+.sp-toast--info .sp-toast-description {
+  color: color-mix(in srgb, var(--info) 85%, var(--foreground));
+}
 .sp-toast--success {
-  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 6%, var(--popover));
 }
 .sp-toast--success .sp-toast-title {
   color: color-mix(in srgb, var(--success) 80%, var(--foreground));
 }
+.sp-toast--success .sp-toast-description {
+  color: color-mix(in srgb, var(--success) 85%, var(--foreground));
+}
 .sp-toast--warning {
-  border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+  background: color-mix(in srgb, var(--warning) 8%, var(--popover));
 }
 .sp-toast--warning .sp-toast-title {
   color: color-mix(in srgb, var(--warning) 65%, var(--foreground));
 }
+.sp-toast--warning .sp-toast-description {
+  color: color-mix(in srgb, var(--warning) 70%, var(--foreground));
+}
 .sp-toast--error {
-  border-color: color-mix(in srgb, var(--error) 45%, var(--border));
+  border-color: color-mix(in srgb, var(--error) 40%, transparent);
+  background: color-mix(in srgb, var(--error) 6%, var(--popover));
+  color: var(--error);
 }
 .sp-toast--error .sp-toast-title {
   color: var(--error);
+}
+.sp-toast--error .sp-toast-description {
+  color: color-mix(in srgb, var(--error) 85%, var(--foreground));
+}
+/* Soft style (like Alert): stronger tinted background, no border. */
+.sp-toast--soft {
+  border-color: transparent;
+  background: var(--muted);
+}
+.sp-toast--soft.sp-toast--info {
+  background: color-mix(in srgb, var(--info) 14%, var(--popover));
+}
+.sp-toast--soft.sp-toast--success {
+  background: color-mix(in srgb, var(--success) 12%, var(--popover));
+}
+.sp-toast--soft.sp-toast--warning {
+  background: color-mix(in srgb, var(--warning) 16%, var(--popover));
+}
+.sp-toast--soft.sp-toast--error {
+  background: color-mix(in srgb, var(--error) 12%, var(--popover));
+}
+/* Outline style: popover background (toasts float over any content, so a
+   transparent background like Alert's would lose contrast) with a
+   full-color border. */
+.sp-toast--outline.sp-toast--info {
+  border-color: var(--info);
+  background: var(--popover);
+}
+.sp-toast--outline.sp-toast--success {
+  border-color: var(--success);
+  background: var(--popover);
+}
+.sp-toast--outline.sp-toast--warning {
+  border-color: var(--warning);
+  background: var(--popover);
+}
+.sp-toast--outline.sp-toast--error {
+  border-color: var(--error);
+  background: var(--popover);
 }
 .sp-toast-close {
   flex-shrink: 0;

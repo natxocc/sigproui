@@ -1,6 +1,6 @@
 import { signal } from "sigpro";
 import { Button, toast } from "../../src/index.ts";
-import type { ToasterPosition, ToastVariant } from "../../src/index.ts";
+import type { ToasterPosition, ToastStyle, ToastVariant } from "../../src/index.ts";
 import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
@@ -38,6 +38,9 @@ const showToast = (v: Record<string, string>): void => {
     ...(v.variant !== "default"
       ? { variant: v.variant as ToastVariant }
       : {}),
+    ...(v.style && v.style !== "default"
+      ? { style: v.style as ToastStyle }
+      : {}),
     ...(v.duration === "pinned"
       ? { persistent: true }
       : { duration: Number(v.duration) * 1000 }),
@@ -56,6 +59,9 @@ const toastSnippet = (v: Record<string, string>): string => {
     `title: ${JSON.stringify(c.title)}`,
     `description: ${JSON.stringify(c.description)}`,
     ...(v.variant !== "default" ? [`variant: ${JSON.stringify(v.variant)}`] : []),
+    ...(v.style && v.style !== "default"
+      ? [`style: ${JSON.stringify(v.style)}`]
+      : []),
     ...(v.duration === "pinned"
       ? ["persistent: true"]
       : v.duration !== "4"
@@ -109,6 +115,16 @@ export const toastPage: ComponentPage = {
           { value: "error" },
         ],
         hint: "Visual tone of the toast.",
+      },
+      {
+        id: "style",
+        label: "Style",
+        values: [
+          { value: "default" },
+          { value: "soft" },
+          { value: "outline" },
+        ],
+        hint: "Same background treatments as Alert: soft tints the background, outline strengthens the border.",
       },
       {
         id: "duration",
@@ -336,6 +352,119 @@ Button({
         ),
       ]),
     },
+    {
+      title: "Alert-like backgrounds",
+      description:
+        "The style prop paints the background like Alert: soft tints it, outline keeps the popover background with a full-color border. A Toaster({ style }) sets the default for every toast.",
+      code: `Button({
+  variant: "success",
+  onclick: () =>
+    toast({
+      title: "Changes saved",
+      description: "Your profile was updated successfully.",
+      variant: "success",
+      style: "soft",
+      persistent: true,
+    }),
+}, "Soft success")
+
+Button({
+  variant: "error",
+  onclick: () =>
+    toast({
+      title: "Error saving",
+      description: "Check your connection and try again.",
+      variant: "error",
+      style: "soft",
+      persistent: true,
+    }),
+}, "Soft error")
+
+Button({
+  variant: "info",
+  onclick: () =>
+    toast({
+      title: "Scheduled maintenance",
+      description: "The service will restart tonight at 22:00.",
+      variant: "info",
+      style: "outline",
+      persistent: true,
+    }),
+}, "Outline info")
+
+Button({
+  variant: "warning",
+  onclick: () =>
+    toast({
+      title: "Storage almost full",
+      description: "You have used 90% of your space.",
+      variant: "warning",
+      style: "outline",
+      persistent: true,
+    }),
+}, "Outline warning")
+
+// Or set it once for the whole stack:
+Toaster({ position: "bottom-right", style: "soft" })`,
+      element: div({ class: "flex flex-wrap items-center gap-2" }, [
+        Button(
+          {
+            variant: "success",
+            onclick: () =>
+              toast({
+                title: "Changes saved",
+                description: "Your profile was updated successfully.",
+                variant: "success",
+                style: "soft",
+                persistent: true,
+              }),
+          },
+          "Soft success",
+        ),
+        Button(
+          {
+            variant: "error",
+            onclick: () =>
+              toast({
+                title: "Error saving",
+                description: "Check your connection and try again.",
+                variant: "error",
+                style: "soft",
+                persistent: true,
+              }),
+          },
+          "Soft error",
+        ),
+        Button(
+          {
+            variant: "info",
+            onclick: () =>
+              toast({
+                title: "Scheduled maintenance",
+                description: "The service will restart tonight at 22:00.",
+                variant: "info",
+                style: "outline",
+                persistent: true,
+              }),
+          },
+          "Outline info",
+        ),
+        Button(
+          {
+            variant: "warning",
+            onclick: () =>
+              toast({
+                title: "Storage almost full",
+                description: "You have used 90% of your space.",
+                variant: "warning",
+                style: "outline",
+                persistent: true,
+              }),
+          },
+          "Outline warning",
+        ),
+      ]),
+    },
   ],
   options: [
     {
@@ -347,7 +476,14 @@ Button({
       name: "variant",
       type: '"default" | "info" | "success" | "warning" | "error"',
       default: '"default"',
-      description: "Visual tone.",
+      description: "Visual tone. Colored variants paint a light Alert-like tinted background.",
+    },
+    {
+      name: "style",
+      type: '"soft" | "outline"',
+      default: '"default" (omitted)',
+      description:
+        "Background treatment like Alert: soft tints the background, outline keeps the popover background with a full-color border. Toaster({ style }) sets the default.",
     },
     {
       name: "duration",

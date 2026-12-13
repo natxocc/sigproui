@@ -2,8 +2,16 @@ import { effect, h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { prefersReducedMotion } from "../primitives/animation.ts";
+import type { AlertStyle } from "./alert.ts";
 
 export type ToastVariant = "default" | "info" | "success" | "warning" | "error";
+
+/**
+ * Visual treatment of the colored variants — same vocabulary as Alert:
+ * "soft" tints the background, "outline" strengthens the colored border.
+ * Omitted = the default style (a light tinted background, like Alert).
+ */
+export type ToastStyle = AlertStyle;
 
 export interface ToastAction {
   label: Child;
@@ -15,6 +23,12 @@ export interface ToastOptions {
   title?: Child;
   description?: Child;
   variant?: ToastVariant;
+  /**
+   * Background treatment like Alert: "soft" tints the background with the
+   * variant color, "outline" keeps the popover background and a full-color
+   * border. Colored variants already get Alert's light tint by default.
+   */
+  style?: ToastStyle;
   /** Optional action button, e.g. Undo. */
   action?: ToastAction;
   /** Auto-dismiss delay in ms. Default 4000. Ignored when persistent. */
@@ -86,10 +100,12 @@ export type ToasterPosition =
 
 export interface ToasterProps {
   position?: PropValue<ToasterPosition>;
+  /** Default background style for toasts that don't set their own `style`. */
+  style?: PropValue<ToastStyle>;
   class?: PropValue<string>;
 }
 
-function toastNode(t: ToastRecord): HTMLElement {
+function toastNode(t: ToastRecord, style?: ToastStyle): HTMLElement {
   return h(
     "div",
     {
@@ -98,6 +114,7 @@ function toastNode(t: ToastRecord): HTMLElement {
         t.variant && t.variant !== "default"
           ? `sp-toast--${t.variant}`
           : undefined,
+        style ? `sp-toast--${style}` : undefined,
       ),
       role: "status",
       "data-toast-id": String(t.id),
@@ -153,11 +170,15 @@ function toastNode(t: ToastRecord): HTMLElement {
  * restarts the animations of the others.
  */
 export function Toaster(props: ToasterProps = {}): Element {
-  const { position, class: cls } = props;
+  const { position, style, class: cls } = props;
   const resolved = (): ToasterPosition =>
     typeof position === "function"
       ? (position as () => ToasterPosition)()
       : (position ?? "bottom-right");
+  const resolvedStyle = (): ToastStyle | undefined =>
+    typeof style === "function"
+      ? (style as () => ToastStyle | undefined)()
+      : style;
   const nodes = new Map<number, HTMLElement>();
 
   const root = h("div", {
@@ -171,6 +192,7 @@ export function Toaster(props: ToasterProps = {}): Element {
 
   effect(() => {
     const list = toasts();
+    const defaultStyle = resolvedStyle();
     const ids = new Set(list.map((t) => t.id));
 
     for (const [id, node] of [...nodes]) {
@@ -181,12 +203,16 @@ export function Toaster(props: ToasterProps = {}): Element {
     }
 
     for (const t of list) {
+      const effectiveStyle = t.style ?? defaultStyle;
       let node = nodes.get(t.id);
       if (!node) {
-        node = toastNode(t);
+        node = toastNode(t, effectiveStyle);
         nodes.set(t.id, node);
         root.appendChild(node);
       }
+      // A toast's own style wins; otherwise follow the Toaster default.
+      node.classList.toggle("sp-toast--soft", effectiveStyle === "soft");
+      node.classList.toggle("sp-toast--outline", effectiveStyle === "outline");
       node.classList.toggle("sp-anim", !!t.leaving);
       node.classList.toggle("sp-anim-out", !!t.leaving);
     }

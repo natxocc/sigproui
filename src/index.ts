@@ -139,6 +139,7 @@ export type {
 export { toast, dismissToast, Toaster } from "./components/toast.ts";
 export type {
   ToastOptions,
+  ToastStyle,
   ToastVariant,
   ToasterPosition,
   ToasterProps,
