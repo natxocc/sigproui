@@ -28,7 +28,7 @@ export const carouselPage: ComponentPage = {
         label: "What's new",
         slides: [
           slide("Slide 1", "Fine-grained reactivity, no Virtual DOM."),
-          slide("Slide 2", "Self-styled components with shadcn tokens."),
+          slide("Slide 2", "Self-styled components with design tokens."),
           slide("Slide 3", "Zero runtime dependencies."),
         ],
       }),

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   sigproui — design tokens (shadcn-compatible naming)
-   Override any token (e.g. --primary) in your own CSS; shadcn themes port 1:1.
+   sigproui — design tokens
+   Override any token (e.g. --primary) in your own CSS; themes port 1:1.
    ========================================================================== */
 
 :root {

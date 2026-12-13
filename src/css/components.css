@@ -1573,7 +1573,7 @@
   align-items: center;
   gap: 0.25rem;
   margin-top: 0.3rem;
-  /* shadcn: rounded-full bg-muted px-1.5 py-0.5 */
+  /* pill: fully rounded, muted background, compact padding */
   padding: 0.125rem 0.375rem;
   border-radius: 999px;
   background: var(--muted);

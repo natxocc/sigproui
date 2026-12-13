@@ -28,9 +28,9 @@ const codeBlock = (src: string): Element =>
 /* --------------------------------------------------------------- layout -- */
 
 const hero = section({ class: "hero" }, [
-  h1("shadcn components, native to SigPro"),
+  h1("UI components, native to SigPro"),
   p(
-    "Reactive, self-styled, and without Tailwind. Import the CSS once and use the components: the theme is controlled with shadcn-compatible variables (--primary, --radius…).",
+    "Reactive, self-styled, and without Tailwind. Import the CSS once and use the components: the theme is controlled with variables (--primary, --radius…).",
   ),
   codeBlock(`import "sigproui/theme.css";
 import "sigproui/components.css";
@@ -63,7 +63,7 @@ const app = (): Element => {
     header({ class: "docs-header flex items-center justify-between" }, [
       a({ class: "docs-title", href: "#" }, [
         h("strong", {}, "sigproui"),
-        span("· shadcn for SigPro"),
+        span("· UI for SigPro"),
       ]),
       Button(
         {

@@ -13,7 +13,7 @@ const items = [
   {
     value: "q2",
     title: "And sigproui?",
-    content: p("The shadcn component catalog built on its reactivity."),
+    content: p("The component catalog built on its reactivity."),
   },
   {
     value: "q3",

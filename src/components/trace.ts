@@ -199,7 +199,7 @@ export function TraceCollapsibleTrigger(
 
 export interface TraceCollapsibleContentProps extends TraceProps {
   /**
-   * Kept for shadcn parity. Trace keeps the detail mounted for the collapse
+   * Trace keeps the detail mounted for the collapse
    * animation and marks it inert while closed.
    */
   keepMounted?: boolean;

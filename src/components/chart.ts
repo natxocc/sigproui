@@ -17,7 +17,7 @@ export interface ChartProps {
 }
 
 /**
- * Chart — lightweight SVG bar/line chart using the shadcn `--chart-*` tokens.
+ * Chart — lightweight SVG bar/line chart using the `--chart-*` tokens.
  * No dependencies and fully theme-aware.
  */
 export function Chart(props: ChartProps): Element {

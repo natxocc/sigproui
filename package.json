@@ -1,7 +1,7 @@
 {
   "name": "sigproui",
   "version": "0.1.0",
-  "description": "shadcn-style UI component library for SigPro — self-styling reactive components, zero CSS frameworks.",
+  "description": "UI component library for SigPro — self-styling reactive components, zero CSS frameworks.",
   "type": "module",
   "license": "MIT",
   "author": {
