@@ -1456,7 +1456,7 @@
   color: var(--card-foreground);
 }
 .sp-alert-icon {
-  margin-top: 0.15rem;
+  margin-top: -0.03rem;
   flex-shrink: 0;
   color: var(--muted-foreground);
 }
