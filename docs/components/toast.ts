@@ -1,5 +1,6 @@
+import { signal } from "sigpro";
 import { Button, toast } from "../../src/index.ts";
-import type { ToastVariant } from "../../src/index.ts";
+import type { ToasterPosition, ToastVariant } from "../../src/index.ts";
 import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
@@ -22,7 +23,11 @@ const copy: Record<string, { title: string; description: string }> = {
   },
 };
 
+/** Shared with the app-root Toaster (docs/main.ts) so the playground can move it. */
+export const toastPosition = signal<ToasterPosition>("bottom-right");
+
 const showToast = (v: Record<string, string>): void => {
+  toastPosition(v.position as ToasterPosition);
   const c = copy[v.variant ?? "default"] ?? {
     title: "Link copied",
     description: "The link is on your clipboard.",
@@ -60,7 +65,10 @@ const toastSnippet = (v: Record<string, string>): string => {
       ? ['action: { label: "Undo", onClick: () => toast("Undone") }']
       : []),
   ];
-  return `toast({\n  ${lines.join(",\n  ")},\n})`;
+  const head = `Toaster({ position: ${JSON.stringify(
+    v.position ?? "bottom-right",
+  )} })\n\n`;
+  return `${head}toast({\n  ${lines.join(",\n  ")},\n})`;
 };
 
 const eventToast = (): number =>
@@ -111,6 +119,17 @@ export const toastPage: ComponentPage = {
         ],
         hint: "Adds an Undo button that runs and closes.",
       },
+      {
+        id: "position",
+        label: "Position",
+        values: [
+          { value: "bottom-right" },
+          { value: "bottom-left" },
+          { value: "top-right" },
+          { value: "top-left" },
+        ],
+        hint: "Corner of the stack, set once on Toaster().",
+      },
     ],
     render: (v) =>
       Button(
@@ -130,7 +149,10 @@ export const toastPage: ComponentPage = {
   examples: [
     {
       title: "Variants",
-      code: `toast("Link copied")
+      code: `// Mount once, at your app root:
+Toaster({ position: "bottom-right" })
+
+toast("Link copied")
 
 toast({
   title: "Event created",

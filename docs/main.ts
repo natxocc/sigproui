@@ -2,6 +2,7 @@ import { effect, exposeTags, h, mount, signal } from "sigpro";
 import { Button, Toaster } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
+import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
 
 exposeTags();
@@ -115,7 +116,7 @@ const app = (): Element => {
         ],
       ),
     ]),
-    Toaster(),
+    Toaster({ position: toastPosition }),
   ]);
 };
 

@@ -140,6 +140,7 @@ export { toast, dismissToast, Toaster } from "./components/toast.ts";
 export type {
   ToastOptions,
   ToastVariant,
+  ToasterPosition,
   ToasterProps,
 } from "./components/toast.ts";
 

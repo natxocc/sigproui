@@ -78,8 +78,14 @@ export function dismissToast(id: number): void {
   }, REMOVE_DELAY);
 }
 
+export type ToasterPosition =
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right";
+
 export interface ToasterProps {
-  position?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+  position?: PropValue<ToasterPosition>;
   class?: PropValue<string>;
 }
 
@@ -147,11 +153,18 @@ function toastNode(t: ToastRecord): HTMLElement {
  * restarts the animations of the others.
  */
 export function Toaster(props: ToasterProps = {}): Element {
-  const { position = "bottom-right", class: cls } = props;
+  const { position, class: cls } = props;
+  const resolved = (): ToasterPosition =>
+    typeof position === "function"
+      ? (position as () => ToasterPosition)()
+      : (position ?? "bottom-right");
   const nodes = new Map<number, HTMLElement>();
 
   const root = h("div", {
-    class: mergeClass(cn("sp-toaster", `sp-toaster--${position}`), cls),
+    class: mergeClass(
+      () => cn("sp-toaster", `sp-toaster--${resolved()}`),
+      cls,
+    ),
     "aria-live": "polite",
     "aria-atomic": "false",
   }) as HTMLElement;
