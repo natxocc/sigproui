@@ -168,21 +168,37 @@ Badge({ variant: "outline" }, "Outline")`,
 
 demos.push({
   id: "input",
-  title: "Input · Label · Textarea",
-  description: "Controles de formulario con foco y estado inválido.",
-  code: `div({ class: "demo-field" }, [
-  Label({ htmlFor: "email" }, "Email"),
-  Input({ id: "email", type: "email", placeholder: "tu@email.com" }),
-  Label({ htmlFor: "msg" }, "Mensaje"),
-  Textarea({ id: "msg", placeholder: "Escribe algo…" }),
-  Input({ invalid: true, placeholder: "Campo inválido" }),
-])`,
+  title: "Input",
+  description: "Campo de texto con foco, hover y estado inválido.",
+  code: `Input({ type: "email", placeholder: "tu@email.com" })
+Input({ invalid: true, placeholder: "Campo inválido" })`,
   example: div({ class: "demo-field" }, [
-    Label({ htmlFor: "demo-email" }, "Email"),
-    Input({ id: "demo-email", type: "email", placeholder: "tu@email.com" }),
-    Label({ htmlFor: "demo-msg" }, "Mensaje"),
-    Textarea({ id: "demo-msg", placeholder: "Escribe algo…" }),
+    Input({ type: "email", placeholder: "tu@email.com" }),
     Input({ invalid: true, placeholder: "Campo inválido" }),
+  ]),
+});
+
+demos.push({
+  id: "label",
+  title: "Label",
+  description: "Etiqueta asociada a un control mediante htmlFor.",
+  code: `Label({ htmlFor: "label-email" }, "Email")
+Input({ id: "label-email", type: "email", placeholder: "tu@email.com" })`,
+  example: div({ class: "demo-field" }, [
+    Label({ htmlFor: "label-email" }, "Email"),
+    Input({ id: "label-email", type: "email", placeholder: "tu@email.com" }),
+  ]),
+});
+
+demos.push({
+  id: "textarea",
+  title: "Textarea",
+  description: "Campo multilínea redimensionable.",
+  code: `Textarea({ placeholder: "Escribe algo…" })
+Textarea({ invalid: true, placeholder: "Texto inválido" })`,
+  example: div({ class: "demo-field" }, [
+    Textarea({ placeholder: "Escribe algo…" }),
+    Textarea({ invalid: true, placeholder: "Texto inválido" }),
   ]),
 });
 
@@ -211,17 +227,102 @@ demos.push({
 });
 
 {
-  const fullName = signal("Ada Lovelace");
+  const name = signal("Ada Lovelace");
   const email = signal("ada@math.dev");
   const department = signal<string | null>("engineering");
   const framework = signal<string | null>("sigpro");
   const bio = signal("");
 
+  const fieldDept = signal<string | null>("engineering");
+  const fieldFramework = signal<string | null>("sigpro");
+  const fieldBio = signal("");
+
   demos.push({
-    id: "form-field",
-    title: "Form · Field",
+    id: "field",
+    title: "Field",
     description:
-      "Field une label, control, descripción y error. Con float la etiqueta vive dentro del control y sube al enfocar o rellenar. Form agrupa campos y acciones.",
+      "Field une label + control, con descripción, error, required y float para inputs, selects, comboboxes y textareas.",
+    code: `Field({ label: "Email", description: "No compartimos tu email." },
+  Input({ type: "email", placeholder: "tu@email.com" }))
+
+Field({ label: "Usuario", error: "Ese nombre ya está en uso." },
+  Input({ value: "ada" }))
+
+Field({ label: "Departamento" },
+  Select({
+    value: department,
+    onValueChange: (v) => department(v),
+    items: [
+      { value: "engineering", label: "Ingeniería" },
+      { value: "design", label: "Diseño" },
+      { value: "product", label: "Producto" },
+    ],
+  }))
+
+Field({ label: "Framework", float: true },
+  Combobox({
+    value: framework,
+    onValueChange: (v) => framework(v),
+    creatable: true,
+    items: [
+      { value: "sigpro", label: "SigPro" },
+      { value: "react", label: "React" },
+      { value: "svelte", label: "Svelte" },
+    ],
+  }))`,
+    example: div(
+      { style: "display:flex;flex-direction:column;gap:1rem;max-width:26rem" },
+      [
+        Field(
+          { label: "Email", description: "No compartimos tu email." },
+          Input({ type: "email", placeholder: "tu@email.com" }),
+        ),
+        Field(
+          { label: "Usuario", error: "Ese nombre ya está en uso." },
+          Input({ value: "ada" }),
+        ),
+        Field(
+          { label: "Departamento" },
+          Select({
+            value: fieldDept,
+            onValueChange: (v) => fieldDept(v),
+            items: [
+              { value: "engineering", label: "Ingeniería" },
+              { value: "design", label: "Diseño" },
+              { value: "product", label: "Producto" },
+            ],
+          }),
+        ),
+        Field(
+          { label: "Framework", float: true },
+          Combobox({
+            value: fieldFramework,
+            onValueChange: (v) => fieldFramework(v),
+            creatable: true,
+            items: [
+              { value: "sigpro", label: "SigPro" },
+              { value: "react", label: "React" },
+              { value: "svelte", label: "Svelte" },
+            ],
+          }),
+        ),
+        Field(
+          { label: "Biografía", float: true },
+          Textarea({
+            value: fieldBio,
+            oninput: (e: Event) =>
+              fieldBio((e.target as HTMLTextAreaElement).value),
+          }),
+        ),
+      ],
+    ),
+  });
+
+  demos.push({
+    id: "form",
+    title: "Form",
+    description:
+      "Form agrupa campos y acciones. Combínalo con FieldGroup para columnas responsivas.",
     code: `const name = signal("Ada Lovelace");
 const email = signal("ada@math.dev");
 const department = signal("engineering");
@@ -287,9 +388,9 @@ Form({
         Field(
           { label: "Nombre", required: true },
           Input({
-            value: fullName,
+            value: name,
             oninput: (e: Event) =>
-              fullName((e.target as HTMLInputElement).value),
+              name((e.target as HTMLInputElement).value),
           }),
         ),
         Field(
@@ -553,20 +654,32 @@ Toggle({
 }
 
 {
-  const level = signal(35);
   demos.push({
     id: "progress",
-    title: "Progress + Slider",
-    description: "El slider escribe un signal que alimenta la barra: reactividad atómica en acción.",
+    title: "Progress",
+    description: "Barra de progreso determinada o indeterminada.",
+    code: `Progress({ value: 60 })
+Progress({ value: null })`,
+    example: [
+      Progress({ value: 60 }),
+      Progress({ value: null }),
+      p({ class: "demo-state" }, "60%"),
+    ],
+  });
+}
+
+{
+  const level = signal(35);
+  demos.push({
+    id: "slider",
+    title: "Slider",
+    description: "Control deslizante accesible con teclado y flechas.",
     code: `const level = signal(35);
 
-Slider({ value: level, onValueChange: (v) => level(v) })
-Progress({ value: level })`,
+Slider({ value: level, onValueChange: (v) => level(v) })`,
     example: [
       Slider({ value: level, onValueChange: (v) => level(v) }),
-      Progress({ value: level }),
       p({ class: "demo-state" }, () => `${level()}%`),
-      Progress({ value: null }),
     ],
   });
 }
@@ -682,28 +795,20 @@ Dialog({
 {
   const sheetOpen = signal(false);
   const drawerOpen = signal(false);
+
   demos.push({
     id: "sheet",
-    title: "Sheet · Drawer",
-    description: "Paneles laterales e inferiores con animación de entrada.",
+    title: "Sheet",
+    description: "Panel lateral con animación de entrada y cierre por fuera o Escape.",
     code: `Sheet({
-  open: sheetOpen,
-  onOpenChange: (v) => sheetOpen(v),
+  open: open,
+  onOpenChange: (v) => open(v),
   side: "right", // left | right | top | bottom
   title: "Ajustes",
   children: p("Contenido del panel."),
-})
-
-Drawer({
-  open: drawerOpen,
-  onOpenChange: (v) => drawerOpen(v),
-  title: "Compartir",
 })`,
     example: [
-      div({ class: "demo-row" }, [
-        Button({ variant: "outline", onclick: () => sheetOpen(true) }, "Abrir sheet"),
-        Button({ variant: "outline", onclick: () => drawerOpen(true) }, "Abrir drawer"),
-      ]),
+      Button({ variant: "outline", onclick: () => sheetOpen(true) }, "Abrir sheet"),
       Sheet({
         open: sheetOpen,
         onOpenChange: (v) => sheetOpen(v),
@@ -712,6 +817,21 @@ Drawer({
         description: "Panel lateral derecho.",
         children: p("Contenido del panel."),
       }),
+    ],
+  });
+
+  demos.push({
+    id: "drawer",
+    title: "Drawer",
+    description: "Panel inferior tipo bottom sheet, con drag handle.",
+    code: `Drawer({
+  open: open,
+  onOpenChange: (v) => open(v),
+  title: "Compartir",
+  children: p("Contenido del drawer."),
+})`,
+    example: [
+      Button({ variant: "outline", onclick: () => drawerOpen(true) }, "Abrir drawer"),
       Drawer({
         open: drawerOpen,
         onOpenChange: (v) => drawerOpen(v),
@@ -783,30 +903,35 @@ Alert({
 
   demos.push({
     id: "avatar",
-    title: "Avatar · AspectRatio",
-    description: "Imagen con fallback de iniciales y contenedor con ratio fijo.",
-    code: `Avatar({ alt: "Natxo CC", size: "lg" })
-Avatar({ src: "/me.jpg", alt: "Natxo CC" })
+    title: "Avatar",
+    description: "Imagen con fallback de iniciales.",
+    code: `Avatar({ alt: "Natxo CC", size: "sm" })
+Avatar({ alt: "Natxo CC" })
+Avatar({ alt: "Natxo CC", size: "lg" })
+Avatar({ src: "/no-existe.jpg", alt: "Fallback" })`,
+    example: div({ class: "demo-row" }, [
+      Avatar({ alt: "Natxo CC", size: "sm" }),
+      Avatar({ alt: "Natxo CC" }),
+      Avatar({ alt: "Natxo CC", size: "lg" }),
+      Avatar({ src: "/no-existe.jpg", alt: "Fallback" }),
+    ]),
+  });
 
-AspectRatio({ ratio: 4 / 3 },
+  demos.push({
+    id: "aspect-ratio",
+    title: "AspectRatio",
+    description: "Contenedor con una relación de aspecto fija.",
+    code: `AspectRatio({ ratio: 4 / 3 },
   div({ style: "width:100%;height:100%;background:var(--muted)" }))`,
-    example: [
-      div({ class: "demo-row" }, [
-        Avatar({ alt: "Natxo CC", size: "sm" }),
-        Avatar({ alt: "Natxo CC" }),
-        Avatar({ alt: "Natxo CC", size: "lg" }),
-        Avatar({ src: "/no-existe.jpg", alt: "Fallback" }),
-      ]),
-      div({ style: "max-width: 16rem" }, [
-        AspectRatio(
-          { ratio: 4 / 3 },
-          div({
-            style:
-              "display:grid;place-items:center;width:100%;height:100%;background:var(--muted);color:var(--muted-foreground);font-size:.8rem",
-          }, "4 / 3"),
-        ),
-      ]),
-    ],
+    example: div({ style: "max-width: 16rem" }, [
+      AspectRatio(
+        { ratio: 4 / 3 },
+        div({
+          style:
+            "display:grid;place-items:center;width:100%;height:100%;background:var(--muted);color:var(--muted-foreground);font-size:.8rem",
+        }, "4 / 3"),
+      ),
+    ]),
   });
 
   demos.push({
@@ -1066,25 +1191,32 @@ Collapsible({
 
   demos.push({
     id: "breadcrumb",
-    title: "Breadcrumb · Pagination",
-    description: "Ruta de navegación y paginación con ventana de páginas.",
+    title: "Breadcrumb",
+    description: "Ruta de navegación jerárquica.",
     code: `Breadcrumb({
   items: [
     { label: "Inicio", href: "/" },
     { label: "Componentes", href: "/componentes" },
     { label: "Breadcrumb" },
   ],
-})
+})`,
+    example: Breadcrumb({
+      items: [
+        { label: "Inicio", href: "#" },
+        { label: "Componentes", href: "#tabs" },
+        { label: "Breadcrumb" },
+      ],
+    }),
+  });
+
+  demos.push({
+    id: "pagination",
+    title: "Pagination",
+    description: "Paginación con ventana de páginas.",
+    code: `const page = signal(3);
 
 Pagination({ page, pageCount: 12, onPageChange: (p) => page(p) })`,
     example: [
-      Breadcrumb({
-        items: [
-          { label: "Inicio", href: "#" },
-          { label: "Componentes", href: "#tabs" },
-          { label: "Breadcrumb" },
-        ],
-      }),
       Pagination({
         page,
         pageCount: 12,
@@ -1381,12 +1513,32 @@ div({ class: "demo-row" }, [
   const date = signal<Date | null>(new Date());
   demos.push({
     id: "calendar",
-    title: "Calendar · DatePicker",
+    title: "Calendar",
     description:
-      "Calendar es la rejilla de días. DatePicker es el campo que muestra la fecha y abre esa rejilla en un popover. Las dobles flechas cambian de año.",
+      "Rejilla mensual de días con selección simple. Las dobles flechas cambian de año.",
     code: `const date = signal(new Date());
 
 Calendar({
+  value: date,
+  onValueChange: (d) => date(d),
+})`,
+    example: [
+      Calendar({ value: date, onValueChange: (d) => date(d) }),
+      p({ class: "demo-state" }, () =>
+        `value = ${date() ? (date() as Date).toDateString() : "null"}`,
+      ),
+    ],
+  });
+
+  const pickerDate = signal<Date | null>(null);
+  demos.push({
+    id: "date-picker",
+    title: "DatePicker",
+    description:
+      "Campo que muestra la fecha y abre el calendario. weekStartsOn elige el primer día de la semana (0 = domingo … 6 = sábado).",
+    code: `const date = signal<Date | null>(null);
+
+DatePicker({
   value: date,
   onValueChange: (d) => date(d),
 })
@@ -1394,16 +1546,24 @@ Calendar({
 DatePicker({
   value: date,
   onValueChange: (d) => date(d),
+  weekStartsOn: 1, // lunes
 })`,
     example: [
-      p({ class: "demo-label" }, "Calendar — rejilla de días"),
-      Calendar({ value: date, onValueChange: (d) => date(d) }),
-      p({ class: "demo-label" }, "DatePicker — campo + popover"),
       div({ class: "demo-row" }, [
-        DatePicker({ value: date, onValueChange: (d) => date(d) }),
+        DatePicker({
+          value: pickerDate,
+          onValueChange: (d) => pickerDate(d),
+          placeholder: "Domingo primero",
+        }),
+        DatePicker({
+          value: pickerDate,
+          onValueChange: (d) => pickerDate(d),
+          placeholder: "Lunes primero",
+          weekStartsOn: 1,
+        }),
       ]),
       p({ class: "demo-state" }, () =>
-        `value = ${date() ? (date() as Date).toDateString() : "null"}`,
+        `value = ${pickerDate() ? (pickerDate() as Date).toDateString() : "null"}`,
       ),
     ],
   });
@@ -1417,7 +1577,7 @@ DatePicker({
 
   demos.push({
     id: "date-picker-range",
-    title: "DatePicker · Rango",
+    title: "DatePickerRange",
     description:
       "Haz clic en la fecha inicial y luego en la final; al pasar el ratón se previsualiza el rango. En pantallas estrechas los presets pasan a una fila superior desplazable.",
     code: `const range = signal<DateRange | null>({
@@ -1460,44 +1620,6 @@ DatePickerRange({
         }
         return `range = ${r.from.toLocaleDateString()} → ${r.to.toLocaleDateString()}`;
       }),
-    ],
-  });
-
-  const weekDate = signal<Date | null>(null);
-  demos.push({
-    id: "date-picker-week-start",
-    title: "DatePicker · Inicio de semana",
-    description:
-      "weekStartsOn elige el primer día de la semana (0 = domingo … 6 = sábado). Acepta un número o una función para cambiarlo de forma reactiva.",
-    code: `const date = signal<Date | null>(null);
-
-DatePicker({
-  value: date,
-  onValueChange: (d) => date(d),
-})
-
-DatePicker({
-  value: date,
-  onValueChange: (d) => date(d),
-  weekStartsOn: 1, // lunes
-})`,
-    example: [
-      div({ class: "demo-row" }, [
-        DatePicker({
-          value: weekDate,
-          onValueChange: (d) => weekDate(d),
-          placeholder: "Domingo primero",
-        }),
-        DatePicker({
-          value: weekDate,
-          onValueChange: (d) => weekDate(d),
-          placeholder: "Lunes primero",
-          weekStartsOn: 1,
-        }),
-      ]),
-      p({ class: "demo-state" }, () =>
-        `value = ${weekDate() ? (weekDate() as Date).toDateString() : "null"}`,
-      ),
     ],
   });
 
@@ -1595,8 +1717,8 @@ InputOTP({
 
   demos.push({
     id: "menubar",
-    title: "Menubar · NavigationMenu",
-    description: "Barra de menús de aplicación y navegación con submenús.",
+    title: "Menubar",
+    description: "Barra de menús de aplicación con submenús y atajos.",
     code: `Menubar({
   menus: [
     { label: "Archivo", items: [
@@ -1609,9 +1731,43 @@ InputOTP({
       { label: "Rehacer", shortcut: "⇧⌘Z" },
     ]},
   ],
-})
+})`,
+    example: div({ class: "demo-row" }, [
+      Menubar({
+        menus: [
+          {
+            label: "Archivo",
+            items: [
+              { label: "Nuevo", shortcut: "⌘N", onSelect: () => toast("Nuevo") },
+              { label: "Abrir…", shortcut: "⌘O", onSelect: () => toast("Abrir") },
+              "-",
+              { label: "Salir", onSelect: () => toast("Salir") },
+            ],
+          },
+          {
+            label: "Editar",
+            items: [
+              { label: "Deshacer", shortcut: "⌘Z", onSelect: () => toast("Deshacer") },
+              { label: "Rehacer", shortcut: "⇧⌘Z", disabled: true },
+            ],
+          },
+          {
+            label: "Ver",
+            items: [
+              { label: "Barra lateral", checked: true },
+              { label: "Pantalla completa" },
+            ],
+          },
+        ],
+      }),
+    ]),
+  });
 
-NavigationMenu({
+  demos.push({
+    id: "navigation-menu",
+    title: "NavigationMenu",
+    description: "Navegación horizontal con enlaces y submenús.",
+    code: `NavigationMenu({
   items: [
     { label: "Inicio", href: "#", active: true },
     { label: "Productos", items: [
@@ -1621,35 +1777,6 @@ NavigationMenu({
   ],
 })`,
     example: [
-      div({ class: "demo-row" }, [
-        Menubar({
-          menus: [
-            {
-              label: "Archivo",
-              items: [
-                { label: "Nuevo", shortcut: "⌘N", onSelect: () => toast("Nuevo") },
-                { label: "Abrir…", shortcut: "⌘O", onSelect: () => toast("Abrir") },
-                "-",
-                { label: "Salir", onSelect: () => toast("Salir") },
-              ],
-            },
-            {
-              label: "Editar",
-              items: [
-                { label: "Deshacer", shortcut: "⌘Z", onSelect: () => toast("Deshacer") },
-                { label: "Rehacer", shortcut: "⇧⌘Z", disabled: true },
-              ],
-            },
-            {
-              label: "Ver",
-              items: [
-                { label: "Barra lateral", checked: true },
-                { label: "Pantalla completa" },
-              ],
-            },
-          ],
-        }),
-      ]),
       NavigationMenu({
         items: [
           { label: "Inicio", href: "#", active: true },
