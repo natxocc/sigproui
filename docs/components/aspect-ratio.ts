@@ -17,12 +17,12 @@ const ratioProps = (v: Record<string, string>): Record<string, unknown> => ({
 export const aspectRatioPage: ComponentPage = {
   id: "aspect-ratio",
   title: "AspectRatio",
-  description: "Contenedor con una relación de aspecto fija.",
+  description: "Container with a fixed aspect ratio.",
   playground: {
     options: [
       {
         id: "ratio",
-        label: "Proporción",
+        label: "Ratio",
         values: Object.keys(ratios).map((value) => ({ value })),
       },
     ],
@@ -44,12 +44,12 @@ export const aspectRatioPage: ComponentPage = {
       name: "ratio",
       type: "number",
       default: "16 / 9",
-      description: "Ancho dividido entre alto.",
+      description: "Width divided by height.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

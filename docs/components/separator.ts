@@ -11,51 +11,51 @@ const separatorProps = (v: Record<string, string>): Record<string, unknown> => (
 export const separatorPage: ComponentPage = {
   id: "separator",
   title: "Separator",
-  description: "Línea divisoria horizontal o vertical.",
+  description: "Horizontal or vertical dividing line.",
   playground: {
     options: [
       {
         id: "orientation",
-        label: "Orientación",
+        label: "Orientation",
         values: [{ value: "horizontal" }, { value: "vertical" }],
-        hint: "Vertical necesita un contenedor con altura.",
+        hint: "Vertical needs a container with height.",
       },
       {
         id: "decorative",
-        label: "Decorativo",
+        label: "Decorative",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
-        hint: "Oculta el separador a lectores de pantalla.",
+        hint: "Hides the separator from screen readers.",
       },
     ],
     render: (v) =>
       div({ class: "flex items-center gap-4 h-12" }, [
-        span("Uno"),
+        span("One"),
         Separator(separatorProps(v)),
-        span("Dos"),
+        span("Two"),
       ]),
     code: (v) => `Separator(${propsCode(separatorProps(v))})`,
   },
   examples: [
     {
-      title: "Horizontal y vertical",
+      title: "Horizontal and vertical",
       code: `Separator()
 
 div({ class: "flex items-center gap-4 h-12" }, [
-  span("Uno"),
+  span("One"),
   Separator({ orientation: "vertical" }),
-  span("Dos"),
+  span("Two"),
 ])`,
       element: [
         Separator(),
         div({ class: "flex items-center gap-4 h-12" }, [
-          span("Uno"),
+          span("One"),
           Separator({ orientation: "vertical" }),
-          span("Dos"),
+          span("Two"),
           Separator({ orientation: "vertical" }),
-          span("Tres"),
+          span("Three"),
         ]),
       ],
     },
@@ -65,13 +65,13 @@ div({ class: "flex items-center gap-4 h-12" }, [
       name: "orientation",
       type: '"horizontal" | "vertical"',
       default: '"horizontal"',
-      description: "Dirección de la línea.",
+      description: "Direction of the line.",
     },
     {
       name: "decorative",
       type: "boolean",
       default: "false",
-      description: "Si es decorativo se ignora por lectores de pantalla.",
+      description: "If decorative, it is ignored by screen readers.",
     },
   ],
 };

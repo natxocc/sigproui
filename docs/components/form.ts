@@ -21,46 +21,46 @@ export const formPage: ComponentPage = {
   id: "form",
   title: "Form",
   description:
-    "Form agrupa campos y acciones. Combínalo con FieldGroup para columnas responsivas.",
+    "Form groups fields and actions. Combine it with FieldGroup for responsive columns.",
   examples: [
     {
-      title: "Formulario de perfil",
+      title: "Profile form",
       code: `Form({
-  title: "Perfil",
-  description: "Estos datos aparecen en tu factura.",
+  title: "Profile",
+  description: "This information appears on your invoice.",
   actions: [
-    Button({ type: "reset", variant: "outline" }, "Cancelar"),
-    Button({ type: "submit" }, "Guardar"),
+    Button({ type: "reset", variant: "outline" }, "Cancel"),
+    Button({ type: "submit" }, "Save"),
   ],
   onsubmit: (e) => e.preventDefault(),
 },
   FieldGroup({ columns: 2 },
-    Field({ label: "Nombre", required: true }, Input({ value: name })),
+    Field({ label: "Name", required: true }, Input({ value: name })),
     Field({ label: "Email" }, Input({ type: "email", value: email })),
   ),
-  Field({ label: "Biografía", float: true }, Textarea({ value: bio })),
+  Field({ label: "Bio", float: true }, Textarea({ value: bio })),
 )`,
       element: Form(
         {
-          title: "Perfil",
-          description: "Estos datos aparecen en tu factura.",
+          title: "Profile",
+          description: "This information appears on your invoice.",
           actions: [
-            Button({ type: "reset", variant: "outline" }, "Cancelar"),
-            Button({ type: "submit" }, "Guardar"),
+            Button({ type: "reset", variant: "outline" }, "Cancel"),
+            Button({ type: "submit" }, "Save"),
           ],
           onsubmit: (e: Event) => e.preventDefault(),
         },
         FieldGroup(
           { columns: 2 },
           Field(
-            { label: "Nombre", required: true },
+            { label: "Name", required: true },
             Input({
               value: name,
               oninput: (e: Event) => name((e.target as HTMLInputElement).value),
             }),
           ),
           Field(
-            { label: "Email", description: "No compartimos tu email." },
+            { label: "Email", description: "We don't share your email." },
             Input({
               type: "email",
               value: email,
@@ -68,14 +68,14 @@ export const formPage: ComponentPage = {
             }),
           ),
           Field(
-            { label: "Departamento" },
+            { label: "Department" },
             Select({
               value: department,
               onValueChange: (v) => department(v),
               items: [
-                { value: "engineering", label: "Ingeniería" },
-                { value: "design", label: "Diseño" },
-                { value: "product", label: "Producto" },
+                { value: "engineering", label: "Engineering" },
+                { value: "design", label: "Design" },
+                { value: "product", label: "Product" },
               ],
             }),
           ),
@@ -94,7 +94,7 @@ export const formPage: ComponentPage = {
           ),
         ),
         Field(
-          { label: "Biografía", float: true },
+          { label: "Bio", float: true },
           Textarea({
             value: bio,
             oninput: (e: Event) => bio((e.target as HTMLTextAreaElement).value),
@@ -107,22 +107,22 @@ export const formPage: ComponentPage = {
     {
       name: "title / description",
       type: "Child",
-      description: "Cabecera del formulario.",
+      description: "Form header.",
     },
     {
       name: "actions",
       type: "Child | Child[]",
-      description: "Botones de acción al pie.",
+      description: "Action buttons at the bottom.",
     },
     {
       name: "onsubmit / onreset",
       type: "Event handlers",
-      description: "Listeners nativos del <form>.",
+      description: "Native <form> listeners.",
     },
     {
       name: "FieldGroup columns",
       type: "number",
-      description: "Columnas responsivas del grupo de campos.",
+      description: "Responsive columns for the field group.",
     },
   ],
 };

@@ -9,8 +9,8 @@ const hoverProps = (v: Record<string, string>): HoverCardProps =>
   ({
     content: [
       h("strong", {}, "Ada Lovelace"),
-      p({ class: "demo-state" }, "Matemática británica, primera programadora."),
-      Button({ size: "sm", variant: "outline" }, "Ver perfil"),
+      p({ class: "demo-state" }, "British mathematician, first programmer."),
+      Button({ size: "sm", variant: "outline" }, "View profile"),
     ],
     side: v.side,
     children: Avatar({ alt: "Ada Lovelace" }),
@@ -20,12 +20,12 @@ export const hoverCardPage: ComponentPage = {
   id: "hover-card",
   title: "HoverCard",
   description:
-    "Tarjeta enriquecida con contenido interactivo al pasar el ratón o enfocar.",
+    "Rich card with interactive content on hover or focus.",
   playground: {
     options: [
       {
         id: "side",
-        label: "Lado",
+        label: "Side",
         values: [{ value: "bottom" }, { value: "top" }, { value: "right" }],
       },
     ],
@@ -37,24 +37,24 @@ export const hoverCardPage: ComponentPage = {
     {
       name: "content",
       type: "Child | Child[]",
-      description: "Contenido enriquecido (puede ser interactivo).",
+      description: "Rich content (can be interactive).",
     },
     {
       name: "children",
       type: "Element",
-      description: "Elemento que dispara la tarjeta.",
+      description: "Element that triggers the card.",
     },
     {
       name: "side / align",
-      type: "posición",
+      type: "position",
       default: '"bottom"',
-      description: "Posición respecto al disparador.",
+      description: "Position relative to the trigger.",
     },
     {
       name: "delay",
       type: "number",
       default: "200",
-      description: "Retardo de apertura en ms.",
+      description: "Opening delay in ms.",
     },
   ],
 };

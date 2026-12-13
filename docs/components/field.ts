@@ -6,10 +6,10 @@ import type { ComponentPage } from "../page.ts";
 const fieldProps = (v: Record<string, string>): Record<string, unknown> => ({
   label: "Email",
   ...(v.description === "true"
-    ? { description: "No compartimos tu email." }
+    ? { description: "We don't share your email." }
     : {}),
   ...(v.required === "true" ? { required: true } : {}),
-  ...(v.error === "true" ? { error: "Ese nombre ya está en uso." } : {}),
+  ...(v.error === "true" ? { error: "That name is already in use." } : {}),
   ...(v.float === "true" ? { float: true } : {}),
 });
 
@@ -17,43 +17,43 @@ export const fieldPage: ComponentPage = {
   id: "field",
   title: "Field",
   description:
-    "Field une label + control, con descripción, error, required y float para inputs, selects, comboboxes y textareas.",
+    "Field combines label + control, with description, error, required and float for inputs, selects, comboboxes and textareas.",
   playground: {
     options: [
       {
         id: "description",
-        label: "Descripción",
+        label: "Description",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
       {
         id: "required",
-        label: "Requerido",
+        label: "Required",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
-        hint: "Añade * al label y el atributo required.",
+        hint: "Adds * to the label and the required attribute.",
       },
       {
         id: "error",
         label: "Error",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
-        hint: "Marca aria-invalid y muestra el mensaje.",
+        hint: "Sets aria-invalid and shows the message.",
       },
       {
         id: "float",
         label: "Float",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
-        hint: "Label dentro del control, sube al enfocar o rellenar.",
+        hint: "Label inside the control; moves up on focus or when filled.",
       },
     ],
     render: (v) =>
@@ -61,8 +61,8 @@ export const fieldPage: ComponentPage = {
         Field(
           fieldProps(v),
           v.float === "true"
-            ? Textarea({ placeholder: "Escribe algo…" })
-            : Input({ type: "email", placeholder: "tu@email.com" }),
+            ? Textarea({ placeholder: "Write something…" })
+            : Input({ type: "email", placeholder: "you@email.com" }),
         ),
       ]),
     code: (v) =>
@@ -72,33 +72,33 @@ export const fieldPage: ComponentPage = {
     {
       name: "label",
       type: "Child",
-      description: "Etiqueta asociada automáticamente al control.",
+      description: "Label automatically associated with the control.",
     },
     {
       name: "description",
       type: "Child",
-      description: "Texto de ayuda bajo el label (aria-describedby).",
+      description: "Helper text below the label (aria-describedby).",
     },
     {
       name: "error",
       type: "Child",
-      description: "Mensaje de error; marca el control como inválido.",
+      description: "Error message; marks the control as invalid.",
     },
     {
       name: "required",
       type: "boolean",
-      description: "Añade * al label y required al control.",
+      description: "Adds * to the label and required to the control.",
     },
     {
       name: "float",
       type: "boolean",
-      description: "Label flotante dentro del control.",
+      description: "Floating label inside the control.",
     },
     {
       name: "orientation",
       type: '"vertical" | "horizontal"',
       default: '"vertical"',
-      description: "Disposición de label y control.",
+      description: "Layout of label and control.",
     },
   ],
 };

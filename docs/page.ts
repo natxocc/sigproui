@@ -63,14 +63,14 @@ const exampleBlock = (example: ComponentExample): Element =>
 
 const optionsTable = (options: ComponentOption[]): Element =>
   div({ class: "demo-options" }, [
-    h3({ class: "demo-options-title" }, "Opciones"),
+    h3({ class: "demo-options-title" }, "Options"),
     table({ class: "options-table" }, [
       thead({}, [
         tr({}, [
           th({}, "Prop"),
-          th({}, "Tipo"),
+          th({}, "Type"),
           th({}, "Default"),
-          th({}, "Descripción"),
+          th({}, "Description"),
         ]),
       ]),
       tbody(

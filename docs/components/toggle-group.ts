@@ -3,9 +3,9 @@ import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const items = [
-  { value: "left", label: "Izquierda" },
-  { value: "center", label: "Centro" },
-  { value: "right", label: "Derecha" },
+  { value: "left", label: "Left" },
+  { value: "center", label: "Center" },
+  { value: "right", label: "Right" },
 ];
 
 const toggleGroupProps = (v: Record<string, string>) => ({
@@ -17,17 +17,17 @@ const toggleGroupProps = (v: Record<string, string>) => ({
 export const toggleGroupPage: ComponentPage = {
   id: "toggle-group",
   title: "ToggleGroup",
-  description: "Grupo de toggles con selección simple o múltiple.",
+  description: "Group of toggles with single or multiple selection.",
   playground: {
     options: [
       {
         id: "type",
-        label: "Selección",
+        label: "Selection",
         values: [{ value: "single" }, { value: "multiple" }],
       },
       {
         id: "variant",
-        label: "Variante",
+        label: "Variant",
         values: [{ value: "default" }, { value: "outline" }],
       },
     ],
@@ -39,28 +39,28 @@ export const toggleGroupPage: ComponentPage = {
     {
       name: "items",
       type: "ToggleGroupItem[]",
-      description: "Valores, etiquetas e iconos de cada toggle.",
+      description: "Values, labels and icons for each toggle.",
     },
     {
       name: "type",
       type: '"single" | "multiple"',
       default: '"single"',
-      description: "Permite uno o varios seleccionados.",
+      description: "Allows one or several selected.",
     },
     {
       name: "value",
       type: "string | string[] | (() => …)",
-      description: "Selección controlada o inicial.",
+      description: "Controlled or initial selection.",
     },
     {
       name: "onValueChange",
       type: "(value) => void",
-      description: "Se llama al cambiar la selección.",
+      description: "Called when the selection changes.",
     },
     {
       name: "variant / size",
       type: '"default" | "outline" / "sm" | "default" | "lg"',
-      description: "Estilo y tamaño compartidos por los toggles.",
+      description: "Style and size shared by the toggles.",
     },
   ],
 };

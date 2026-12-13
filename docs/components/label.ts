@@ -5,15 +5,15 @@ import type { ComponentPage } from "../page.ts";
 export const labelPage: ComponentPage = {
   id: "label",
   title: "Label",
-  description: "Etiqueta asociada a un control mediante htmlFor.",
+  description: "Label associated with a control via htmlFor.",
   examples: [
     {
-      title: "Asociada a un input",
+      title: "Associated with an input",
       code: `Label({ htmlFor: "label-email" }, "Email")
-Input({ id: "label-email", type: "email", placeholder: "tu@email.com" })`,
+Input({ id: "label-email", type: "email", placeholder: "you@email.com" })`,
       element: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
         Label({ htmlFor: "label-email" }, "Email"),
-        Input({ id: "label-email", type: "email", placeholder: "tu@email.com" }),
+        Input({ id: "label-email", type: "email", placeholder: "you@email.com" }),
       ]),
     },
   ],
@@ -21,12 +21,12 @@ Input({ id: "label-email", type: "email", placeholder: "tu@email.com" })`,
     {
       name: "htmlFor",
       type: "string",
-      description: "Id del control asociado.",
+      description: "Id of the associated control.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

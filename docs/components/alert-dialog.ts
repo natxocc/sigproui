@@ -8,38 +8,38 @@ export const alertDialogPage: ComponentPage = {
   id: "alert-dialog",
   title: "AlertDialog",
   description:
-    "Confirmación bloqueante: sin botón de cierre y con Escape deshabilitado.",
+    "Blocking confirmation: no close button and Escape disabled.",
   examples: [
     {
-      title: "Confirmar acción destructiva",
+      title: "Confirm destructive action",
       code: `const open = signal(false);
 
-Button({ variant: "destructive", onclick: () => open(true) }, "Eliminar proyecto")
+Button({ variant: "destructive", onclick: () => open(true) }, "Delete project")
 AlertDialog({
   open,
   onOpenChange: (v) => open(v),
-  title: "¿Eliminar proyecto?",
-  description: "Esta acción no se puede deshacer.",
+  title: "Delete project?",
+  description: "This action cannot be undone.",
   footer: [
-    Button({ variant: "outline", onclick: () => open(false) }, "Cancelar"),
-    Button({ variant: "destructive", onclick: () => open(false) }, "Eliminar"),
+    Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
+    Button({ variant: "destructive", onclick: () => open(false) }, "Delete"),
   ],
 })`,
       element: [
         Button(
           { variant: "destructive", onclick: () => open(true) },
-          "Eliminar proyecto",
+          "Delete project",
         ),
         AlertDialog({
           open,
           onOpenChange: (v) => open(v),
-          title: "¿Eliminar proyecto?",
-          description: "Esta acción no se puede deshacer.",
+          title: "Delete project?",
+          description: "This action cannot be undone.",
           footer: [
-            Button({ variant: "outline", onclick: () => open(false) }, "Cancelar"),
+            Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
             Button(
               { variant: "destructive", onclick: () => open(false) },
-              "Eliminar",
+              "Delete",
             ),
           ],
         }),
@@ -50,27 +50,27 @@ AlertDialog({
     {
       name: "open",
       type: "boolean | (() => boolean)",
-      description: "Estado de apertura, normalmente una señal.",
+      description: "Open state, usually a signal.",
     },
     {
       name: "onOpenChange",
       type: "(open: boolean) => void",
-      description: "Se llama al cerrar o abrir.",
+      description: "Called when closing or opening.",
     },
     {
       name: "title / description",
       type: "Child",
-      description: "Cabecera accesible del diálogo.",
+      description: "Accessible dialog header.",
     },
     {
       name: "footer",
       type: "Child",
-      description: "Acciones de confirmación.",
+      description: "Confirmation actions.",
     },
     {
       name: "children",
       type: "Child | Child[]",
-      description: "Contenido del cuerpo.",
+      description: "Body content.",
     },
   ],
 };

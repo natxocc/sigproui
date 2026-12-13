@@ -5,10 +5,10 @@ import type { ComponentPage } from "../page.ts";
 export const kbdPage: ComponentPage = {
   id: "kbd",
   title: "Kbd",
-  description: "Tecla o atajo de teclado.",
+  description: "Key or keyboard shortcut.",
   examples: [
     {
-      title: "Atajos",
+      title: "Shortcuts",
       code: `Kbd({}, "⌘")
 Kbd({}, "K")
 Kbd({}, "Ctrl + Shift + P")`,
@@ -23,12 +23,12 @@ Kbd({}, "Ctrl + Shift + P")`,
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
     {
       name: "children",
       type: "Child",
-      description: "Texto de la tecla o atajo.",
+      description: "Key or shortcut text.",
     },
   ],
 };

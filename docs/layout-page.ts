@@ -25,12 +25,12 @@ export const layoutPage: ComponentPage = {
   id: "layout",
   title: "Layout (CSS)",
   description:
-    'Utilidades de posicionamiento de sigproui (import "sigproui/layout.css"): flexbox, grid, espaciado y tamaños con clases compactas tipo gap-4 o max-w-104. La escala es --sp-spacing (0.25rem) multiplicada por el número.',
+    'sigproui positioning utilities (import "sigproui/layout.css"): flexbox, grid, spacing and sizes with compact classes like gap-4 or max-w-104. The scale is --sp-spacing (0.25rem) multiplied by the number.',
   playground: {
     options: [
       {
         id: "direction",
-        label: "Dirección",
+        label: "Direction",
         values: [{ value: "row" }, { value: "col" }],
       },
       {
@@ -42,7 +42,7 @@ export const layoutPage: ComponentPage = {
           { value: "end" },
           { value: "between" },
         ],
-        hint: "Reparte el eje principal: justify-content.",
+        hint: "Distributes along the main axis: justify-content.",
       },
       {
         id: "items",
@@ -53,7 +53,7 @@ export const layoutPage: ComponentPage = {
           { value: "end" },
           { value: "stretch" },
         ],
-        hint: "Alinea en el eje cruzado: align-items.",
+        hint: "Aligns on the cross axis: align-items.",
       },
       {
         id: "gap",
@@ -78,8 +78,8 @@ export const layoutPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Flexbox básico",
-      description: "Fila con wrap y columna con ancho máximo.",
+      title: "Basic flexbox",
+      description: "Row with wrapping and column with a maximum width.",
       code: `div({ class: "flex flex-wrap gap-2" }, [
   div({ class: "p-3 w-16" }, "A"),
   div({ class: "p-3 w-16" }, "B"),
@@ -87,8 +87,8 @@ export const layoutPage: ComponentPage = {
 ])
 
 div({ class: "flex flex-col gap-2 max-w-64" }, [
-  div({ class: "p-3" }, "Primero"),
-  div({ class: "p-3" }, "Segundo"),
+  div({ class: "p-3" }, "First"),
+  div({ class: "p-3" }, "Second"),
 ])`,
       element: div({ class: "flex flex-col gap-4" }, [
         div({ class: "flex flex-wrap gap-2" }, [
@@ -98,14 +98,14 @@ div({ class: "flex flex-col gap-2 max-w-64" }, [
           box("D", "w-16"),
         ]),
         div({ class: "flex flex-col gap-2 w-full max-w-64" }, [
-          box("Primero"),
-          box("Segundo"),
+          box("First"),
+          box("Second"),
         ]),
       ]),
     },
     {
-      title: "Alineación",
-      description: "justify-between reparte los extremos; items-center centra en vertical.",
+      title: "Alignment",
+      description: "justify-between distributes to the ends; items-center centers vertically.",
       code: `div({ class: "flex items-center justify-between h-24 p-2" }, [
   div({ class: "p-3" }, "A"),
   div({ class: "p-3 h-16" }, "B"),
@@ -118,7 +118,7 @@ div({ class: "flex flex-col gap-2 max-w-64" }, [
     },
     {
       title: "Grid",
-      description: "Tres columnas con gap; una celda ocupa dos.",
+      description: "Three columns with a gap; one cell spans two.",
       code: `div({ class: "grid grid-cols-3 gap-2" }, [
   div({ class: "p-3" }, "1"),
   div({ class: "p-3 col-span-2" }, "2 (span 2)"),
@@ -135,8 +135,8 @@ div({ class: "flex flex-col gap-2 max-w-64" }, [
       ]),
     },
     {
-      title: "Espaciado y tamaños",
-      description: "Padding con la escala y anchos fraccionados.",
+      title: "Spacing and sizes",
+      description: "Padding using the scale and fractional widths.",
       code: `div({ class: "flex items-center gap-2" }, [
   div({ class: "p-1" }, "p-1"),
   div({ class: "p-2" }, "p-2"),
@@ -164,8 +164,8 @@ div({ class: "flex flex-col gap-2" }, [
       ]),
     },
     {
-      title: "Posición",
-      description: "Un contenedor relative con hijos absolute en las esquinas.",
+      title: "Position",
+      description: "A relative container with absolute children in the corners.",
       code: `div({ class: "relative h-32" }, [
   div({ class: "absolute top-2 right-2 p-2" }, "top-right"),
   div({ class: "absolute bottom-2 left-2 p-2" }, "bottom-left"),
@@ -179,8 +179,8 @@ div({ class: "flex flex-col gap-2" }, [
       ),
     },
     {
-      title: "Orden y crecimiento",
-      description: "order reordena sin tocar el DOM; flex-1 ocupa el hueco.",
+      title: "Order and growth",
+      description: "order reorders without touching the DOM; flex-1 takes the remaining space.",
       code: `div({ class: "flex gap-2" }, [
   div({ class: "p-3 w-16 order-3" }, "A"),
   div({ class: "p-3 flex-1 order-1" }, "B (flex-1)"),
@@ -202,52 +202,52 @@ div({ class: "flex flex-col gap-2" }, [
     {
       name: "flex-row / flex-col / flex-wrap",
       type: "flex-direction / flex-wrap",
-      description: "Dirección y envoltura del contenedor flex.",
+      description: "Direction and wrapping of the flex container.",
     },
     {
       name: "gap-* · gap-x-* · gap-y-*",
       type: "0…32 (× --sp-spacing)",
-      description: "Separación entre hijos; gap-4 = 1rem.",
+      description: "Gap between children; gap-4 = 1rem.",
     },
     {
       name: "p-* / px-* / py-* / m-* …",
-      type: "0…32 y auto (margin)",
-      description: "Padding y margin en todos los ejes y lados.",
+      type: "0…32 and auto (margin)",
+      description: "Padding and margin on all axes and sides.",
     },
     {
       name: "w-* / h-*",
-      type: "numéricos, fracciones, full, screen, auto, fit",
+      type: "numeric, fractions, full, screen, auto, fit",
       description: "w-64 = 16rem; w-1/2 = 50%; w-full = 100%.",
     },
     {
       name: "max-w-* / min-w-* / max-h-* / min-h-*",
-      type: "numéricos, fracciones, full, prose, none",
-      description: "Límites de tamaño; max-w-104 = 26rem.",
+      type: "numeric, fractions, full, prose, none",
+      description: "Size limits; max-w-104 = 26rem.",
     },
     {
       name: "grid-cols-* / col-span-*",
       type: "1…12, none, subgrid, full",
-      description: "Columnas del grid y celdas que ocupan varias.",
+      description: "Grid columns and cells that span multiple.",
     },
     {
       name: "items-* / justify-* / place-*",
       type: "start, center, end, between, stretch…",
-      description: "Alineación en ambos ejes (flex y grid).",
+      description: "Alignment on both axes (flex and grid).",
     },
     {
       name: "order-* / flex-1 / grow / shrink",
       type: "0…12, first, last + flex",
-      description: "Orden visual y crecimiento de los hijos.",
+      description: "Visual order and growth of children.",
     },
     {
       name: "relative / absolute / inset-* / top-*…",
       type: "position + inset",
-      description: "Posicionamiento absoluto y relativo.",
+      description: "Absolute and relative positioning.",
     },
     {
       name: "--sp-spacing",
       type: "0.25rem (token)",
-      description: "Unidad base de toda la escala numérica; redifínela en tu CSS.",
+      description: "Base unit of the entire numeric scale; redefine it in your CSS.",
     },
   ],
 };

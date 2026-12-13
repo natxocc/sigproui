@@ -6,7 +6,7 @@ import { button, code, div, label, option, pre, select, span } from "./dom.ts";
 export interface PlaygroundOption {
   /** Key passed to the render/code callbacks. */
   id: string;
-  /** Visible label, e.g. "Variante". */
+  /** Visible label, e.g. "Variant". */
   label: string;
   /** Allowed values; `label` defaults to the value itself. */
   values: { value: string; label?: string }[];
@@ -109,7 +109,7 @@ export function Playground(spec: PlaygroundSpec): Element {
         () => spec.render(values()),
       ),
       div({ class: "playground-controls flex flex-col gap-4 p-4" }, [
-        span({ class: "playground-controls-title" }, "Opciones"),
+        span({ class: "playground-controls-title" }, "Options"),
         ...spec.options.map(control),
       ]),
     ]),

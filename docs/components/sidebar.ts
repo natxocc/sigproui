@@ -4,39 +4,39 @@ import { p } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
 const items = [
-  { label: "Inicio", icon: "🏠", active: true },
-  { label: "Proyectos", icon: "📁" },
-  { label: "Equipo", icon: "👥" },
-  { label: "Ajustes", icon: "⚙️" },
+  { label: "Home", icon: "🏠", active: true },
+  { label: "Projects", icon: "📁" },
+  { label: "Team", icon: "👥" },
+  { label: "Settings", icon: "⚙️" },
 ];
 
 export const sidebarPage: ComponentPage = {
   id: "sidebar",
   title: "Sidebar",
-  description: "Layout con barra lateral colapsable y contenido principal.",
+  description: "Layout with collapsible sidebar and main content.",
   examples: [
     {
-      title: "Navegación lateral",
+      title: "Sidebar navigation",
       code: `Sidebar({
   header: "Acme",
   items: [
-    { label: "Inicio", icon: "🏠", active: true },
-    { label: "Proyectos", icon: "📁" },
-    { label: "Equipo", icon: "👥" },
-    { label: "Ajustes", icon: "⚙️" },
+    { label: "Home", icon: "🏠", active: true },
+    { label: "Projects", icon: "📁" },
+    { label: "Team", icon: "👥" },
+    { label: "Settings", icon: "⚙️" },
   ],
-  footer: Button({ variant: "ghost", size: "sm" }, "Cerrar sesión"),
-  children: p("Contenido principal…"),
+  footer: Button({ variant: "ghost", size: "sm" }, "Log out"),
+  children: p("Main content…"),
 })`,
       element: Sidebar({
         header: "Acme",
         items,
-        footer: Button({ variant: "ghost", size: "sm" }, "Cerrar sesión"),
+        footer: Button({ variant: "ghost", size: "sm" }, "Log out"),
         children: [
-          h("h3", { class: "mb-2" }, "Contenido principal"),
+          h("h3", { class: "mb-2" }, "Main content"),
           p(
             { class: "m-0", style: "color:var(--muted-foreground)" },
-            "Colapsa la barra con ☰; los labels se ocultan y queda solo el icono.",
+            "Collapse the bar with ☰; labels are hidden and only the icon remains.",
           ),
         ],
       }),
@@ -46,22 +46,22 @@ export const sidebarPage: ComponentPage = {
     {
       name: "header",
       type: "Child",
-      description: "Marca o título superior.",
+      description: "Brand or top title.",
     },
     {
       name: "items",
       type: "SidebarItem[]",
-      description: "Enlaces con label, icono y active reactivo.",
+      description: "Links with label, icon, and reactive active.",
     },
     {
       name: "footer",
       type: "Child | Child[]",
-      description: "Acciones al pie de la barra.",
+      description: "Actions at the foot of the sidebar.",
     },
     {
       name: "children",
       type: "Child | Child[]",
-      description: "Contenido principal.",
+      description: "Main content.",
     },
   ],
 };

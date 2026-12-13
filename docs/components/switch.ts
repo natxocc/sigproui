@@ -11,36 +11,36 @@ const switchProps = (v: Record<string, string>): Record<string, unknown> => ({
 export const switchPage: ComponentPage = {
   id: "switch",
   title: "Switch",
-  description: "Interruptor de dos estados con role=\"switch\".",
+  description: "Two-state switch with role=\"switch\".",
   playground: {
     options: [
       {
         id: "checked",
-        label: "Marcado",
+        label: "Checked",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
       {
         id: "disabled",
-        label: "Deshabilitado",
+        label: "Disabled",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
     render: (v) =>
       div({ class: "inline-flex items-center gap-2 demo-inline" }, [
         Switch(switchProps(v)),
-        span("Notificaciones"),
+        span("Notifications"),
       ]),
     code: (v) => `Switch(${propsCode(switchProps(v))})`,
   },
   examples: [
     {
-      title: "Controlado con una señal",
+      title: "Controlled with a signal",
       code: `const enabled = signal(true)
 Switch({
   checked: enabled,
@@ -48,11 +48,11 @@ Switch({
 })`,
       element: div({ class: "inline-flex items-center gap-2 demo-inline" }, [
         Switch({ checked: true }),
-        span("Activo"),
+        span("Active"),
         Switch({ checked: false }),
-        span("Inactivo"),
+        span("Inactive"),
         Switch({ disabled: true }),
-        span("Deshabilitado"),
+        span("Disabled"),
       ]),
     },
   ],
@@ -60,22 +60,22 @@ Switch({
     {
       name: "checked",
       type: "boolean | (() => boolean)",
-      description: "Estado controlado (getter reactivo) o inicial.",
+      description: "Controlled state (reactive getter) or initial state.",
     },
     {
       name: "onCheckedChange",
       type: "(checked: boolean) => void",
-      description: "Se llama al cambiar el estado.",
+      description: "Called when the state changes.",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva la interacción.",
+      description: "Disables interaction.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

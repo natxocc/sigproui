@@ -6,29 +6,29 @@ import type { ComponentPage } from "../page.ts";
 const avatarProps = (v: Record<string, string>): Record<string, unknown> => ({
   alt: "Ada Lovelace",
   size: v.size,
-  ...(v.fallback === "true" ? { src: "/no-existe.jpg" } : {}),
+  ...(v.fallback === "true" ? { src: "/does-not-exist.jpg" } : {}),
 });
 
 export const avatarPage: ComponentPage = {
   id: "avatar",
   title: "Avatar",
-  description: "Imagen con fallback de iniciales y grupos solapados.",
+  description: "Image with initials fallback and overlapping groups.",
   playground: {
     options: [
       {
         id: "size",
-        label: "Tamaño",
+        label: "Size",
         values: [{ value: "sm" }, { value: "default" }, { value: "lg" }],
         default: "default",
       },
       {
         id: "fallback",
-        label: "Forzar fallback",
+        label: "Force fallback",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
-        hint: "Usa una imagen rota para mostrar las iniciales.",
+        hint: "Uses a broken image to show the initials.",
       },
     ],
     render: (v) => Avatar(avatarProps(v)),
@@ -36,14 +36,14 @@ export const avatarPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Grupo de avatares",
-      code: `AvatarGroup({ "aria-label": "Equipo" },
+      title: "Avatar group",
+      code: `AvatarGroup({ "aria-label": "Team" },
   Avatar({ alt: "Ada Lovelace", size: "sm" }),
   Avatar({ alt: "Alan Turing", size: "sm" }),
   Avatar({ alt: "Grace Hopper", size: "sm" }),
   AvatarGroupCount({ size: "sm" }, "+3"))`,
       element: AvatarGroup(
-        { "aria-label": "Equipo" },
+        { "aria-label": "Team" },
         Avatar({ alt: "Ada Lovelace", size: "sm" }),
         Avatar({ alt: "Alan Turing", size: "sm" }),
         Avatar({ alt: "Grace Hopper", size: "sm" }),
@@ -55,28 +55,28 @@ export const avatarPage: ComponentPage = {
     {
       name: "src",
       type: "string",
-      description: "URL de la imagen.",
+      description: "Image URL.",
     },
     {
       name: "alt",
       type: "string",
-      description: "Texto alternativo; sus iniciales son el fallback.",
+      description: "Alt text; its initials are the fallback.",
     },
     {
       name: "fallback",
       type: "string",
-      description: "Texto de fallback personalizado.",
+      description: "Custom fallback text.",
     },
     {
       name: "size",
       type: '"sm" | "default" | "lg"',
       default: '"default"',
-      description: "Tamaño del avatar.",
+      description: "Avatar size.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

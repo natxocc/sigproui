@@ -17,7 +17,7 @@ const value = signal<string | null>(null);
 const selectProps = (v: Record<string, string>): Record<string, unknown> => ({
   value,
   onValueChange: (next: string) => value(next),
-  placeholder: "Elige framework…",
+  placeholder: "Choose a framework…",
   items: frameworks,
   side: v.side,
   ...(v.disabled === "true" ? { disabled: true } : {}),
@@ -27,21 +27,21 @@ export const selectPage: ComponentPage = {
   id: "select",
   title: "Select",
   description:
-    "Listbox accesible: flechas, Home/End, Enter/Espacio y typeahead. Se cierra con Escape o click fuera.",
+    "Accessible listbox: arrows, Home/End, Enter/Space and typeahead. Closes with Escape or clicking outside.",
   playground: {
     options: [
       {
         id: "side",
-        label: "Apertura",
+        label: "Opening",
         values: [{ value: "bottom" }, { value: "top" }],
-        hint: "Lado donde se despliega el menú.",
+        hint: "Side where the menu opens.",
       },
       {
         id: "disabled",
-        label: "Deshabilitado",
+        label: "Disabled",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
@@ -52,13 +52,13 @@ export const selectPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Valor reactivo",
+      title: "Reactive value",
       code: `const framework = signal(null);
 
 Select({
   value: framework,
   onValueChange: (v) => framework(v),
-  placeholder: "Elige framework…",
+  placeholder: "Choose a framework…",
   items: [
     { value: "sigpro", label: "SigPro" },
     { value: "react", label: "React" },
@@ -70,7 +70,7 @@ Select({
           Select({
             value,
             onValueChange: (v) => value(v),
-            placeholder: "Elige framework…",
+            placeholder: "Choose a framework…",
             items: frameworks,
           }),
         ]),
@@ -82,33 +82,33 @@ Select({
     {
       name: "items",
       type: "SelectItem[]",
-      description: "Valores, etiquetas y estado deshabilitado de cada opción.",
+      description: "Values, labels, and disabled state for each option.",
     },
     {
       name: "value",
       type: "string | null | (() => …)",
-      description: "Selección controlada (getter reactivo) o inicial.",
+      description: "Controlled selection (reactive getter) or initial selection.",
     },
     {
       name: "onValueChange",
       type: "(value: string) => void",
-      description: "Se llama al elegir una opción.",
+      description: "Called when an option is chosen.",
     },
     {
       name: "placeholder",
       type: "string",
-      description: "Texto cuando no hay selección.",
+      description: "Text when there is no selection.",
     },
     {
       name: "side",
       type: '"top" | "bottom"',
       default: '"bottom"',
-      description: "Lado donde se despliega el menú.",
+      description: "Side where the menu opens.",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva el select.",
+      description: "Disables the select.",
     },
   ],
 };

@@ -5,10 +5,10 @@ import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const data = [
-  { label: "Ene", value: 32 },
+  { label: "Jan", value: 32 },
   { label: "Feb", value: 48 },
   { label: "Mar", value: 61 },
-  { label: "Abr", value: 55 },
+  { label: "Apr", value: 55 },
   { label: "May", value: 78 },
 ];
 
@@ -21,12 +21,12 @@ const chartProps = (v: Record<string, string>): ChartProps =>
 export const chartPage: ComponentPage = {
   id: "chart",
   title: "Chart",
-  description: "Gráficos SVG ligeros que usan los tokens --chart-*.",
+  description: "Lightweight SVG charts using the --chart-* tokens.",
   playground: {
     options: [
       {
         id: "type",
-        label: "Tipo",
+        label: "Type",
         values: [{ value: "bar" }, { value: "line" }],
       },
     ],
@@ -37,18 +37,18 @@ export const chartPage: ComponentPage = {
     {
       name: "data",
       type: "ChartDatum[]",
-      description: "Pares label/value.",
+      description: "label/value pairs.",
     },
     {
       name: "type",
       type: '"bar" | "line"',
       default: '"bar"',
-      description: "Tipo de gráfico.",
+      description: "Chart type.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

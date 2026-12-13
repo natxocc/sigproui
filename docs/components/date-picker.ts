@@ -9,7 +9,7 @@ const date = signal<Date | null>(null);
 const pickerProps = (v: Record<string, string>): Record<string, unknown> => ({
   value: date,
   onValueChange: (next: Date | null) => date(next),
-  placeholder: v.placeholder === "empty" ? "Elige una fecha…" : undefined,
+  placeholder: v.placeholder === "empty" ? "Choose a date…" : undefined,
   weekStartsOn: Number(v.weekStartsOn),
 });
 
@@ -17,24 +17,24 @@ export const datePickerPage: ComponentPage = {
   id: "date-picker",
   title: "DatePicker",
   description:
-    "Campo que muestra la fecha y abre el calendario. weekStartsOn elige el primer día de la semana (0 = domingo … 6 = sábado).",
+    "Field that shows the date and opens the calendar. weekStartsOn chooses the first day of the week (0 = Sunday … 6 = Saturday).",
   playground: {
     options: [
       {
         id: "weekStartsOn",
-        label: "Primer día",
+        label: "First day",
         values: [
-          { value: "1", label: "Lunes" },
-          { value: "0", label: "Domingo" },
-          { value: "6", label: "Sábado" },
+          { value: "1", label: "Monday" },
+          { value: "0", label: "Sunday" },
+          { value: "6", label: "Saturday" },
         ],
       },
       {
         id: "placeholder",
         label: "Placeholder",
         values: [
-          { value: "default", label: "Por defecto" },
-          { value: "empty", label: "Vacío" },
+          { value: "default", label: "Default" },
+          { value: "empty", label: "Empty" },
         ],
       },
     ],
@@ -44,19 +44,19 @@ export const datePickerPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Semana empezando en lunes",
+      title: "Week starting on Monday",
       code: `DatePicker({ value: date, onValueChange: (d) => date(d), weekStartsOn: 1 })`,
       element: [
         div({ class: "flex flex-wrap items-center gap-2" }, [
           DatePicker({
             value: date,
             onValueChange: (d) => date(d),
-            placeholder: "Domingo primero",
+            placeholder: "Sunday first",
           }),
           DatePicker({
             value: date,
             onValueChange: (d) => date(d),
-            placeholder: "Lunes primero",
+            placeholder: "Monday first",
             weekStartsOn: 1,
           }),
         ]),
@@ -72,28 +72,28 @@ export const datePickerPage: ComponentPage = {
     {
       name: "value",
       type: "Date | null | (() => …)",
-      description: "Fecha controlada (getter reactivo) o inicial.",
+      description: "Controlled date (reactive getter) or initial date.",
     },
     {
       name: "onValueChange",
       type: "(date: Date | null) => void",
-      description: "Se llama al elegir o limpiar la fecha.",
+      description: "Called when choosing or clearing the date.",
     },
     {
       name: "weekStartsOn",
       type: "0..6 | (() => …)",
       default: "1",
-      description: "Primer día de la semana; 0 = domingo.",
+      description: "First day of the week; 0 = Sunday.",
     },
     {
       name: "placeholder",
       type: "string",
-      description: "Texto cuando no hay fecha.",
+      description: "Text when there is no date.",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva el campo.",
+      description: "Disables the field.",
     },
   ],
 };

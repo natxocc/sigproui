@@ -11,20 +11,20 @@ const sliderProps = (v: Record<string, string>): Record<string, unknown> => ({
 export const sliderPage: ComponentPage = {
   id: "slider",
   title: "Slider",
-  description: "Range nativo estilizado, con valor controlado o inicial.",
+  description: "Styled native range, with controlled or initial value.",
   playground: {
     options: [
       {
         id: "value",
-        label: "Valor",
+        label: "Value",
         values: [{ value: "0" }, { value: "25" }, { value: "50" }, { value: "80" }],
       },
       {
         id: "disabled",
-        label: "Deshabilitado",
+        label: "Disabled",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
@@ -33,7 +33,7 @@ export const sliderPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Rango personalizado",
+      title: "Custom range",
       code: `Slider({ min: 0, max: 10, step: 1, value: 3 })`,
       element: div({ class: "w-64" }, [
         Slider({ min: 0, max: 10, step: 1, value: 3 }),
@@ -45,28 +45,28 @@ export const sliderPage: ComponentPage = {
       name: "value",
       type: "number | (() => number)",
       default: "min",
-      description: "Valor controlado (getter) o inicial.",
+      description: "Controlled value (getter) or initial value.",
     },
     {
       name: "onValueChange",
       type: "(value: number) => void",
-      description: "Se llama al mover el slider.",
+      description: "Called when the slider is moved.",
     },
     {
       name: "min / max / step",
       type: "number",
       default: "0 / 100 / 1",
-      description: "Rango y granularidad.",
+      description: "Range and granularity.",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva la interacción.",
+      description: "Disables interaction.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

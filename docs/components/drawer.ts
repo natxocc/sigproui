@@ -8,31 +8,31 @@ const open = signal(false);
 export const drawerPage: ComponentPage = {
   id: "drawer",
   title: "Drawer",
-  description: "Panel inferior tipo bottom sheet, con drag handle visual.",
+  description: "Bottom panel, like a bottom sheet, with a visual drag handle.",
   examples: [
     {
-      title: "Compartir",
+      title: "Share",
       code: `const open = signal(false);
 
-Button({ variant: "outline", onclick: () => open(true) }, "Abrir drawer")
+Button({ variant: "outline", onclick: () => open(true) }, "Open drawer")
 Drawer({
   open,
   onOpenChange: (v) => open(v),
-  title: "Compartir",
-  description: "Bottom sheet con drag handle.",
-  children: p("Contenido del drawer."),
+  title: "Share",
+  description: "Bottom sheet with a drag handle.",
+  children: p("Drawer content."),
 })`,
       element: [
         Button(
           { variant: "outline", onclick: () => open(true) },
-          "Abrir drawer",
+          "Open drawer",
         ),
         Drawer({
           open,
           onOpenChange: (v) => open(v),
-          title: "Compartir",
-          description: "Bottom sheet con drag handle.",
-          children: p("Contenido del drawer."),
+          title: "Share",
+          description: "Bottom sheet with a drag handle.",
+          children: p("Drawer content."),
         }),
       ],
     },
@@ -41,22 +41,22 @@ Drawer({
     {
       name: "open",
       type: "boolean | (() => boolean)",
-      description: "Estado de apertura, normalmente una señal.",
+      description: "Open state, usually a signal.",
     },
     {
       name: "onOpenChange",
       type: "(open: boolean) => void",
-      description: "Se llama al cerrar o abrir.",
+      description: "Called when closing or opening.",
     },
     {
       name: "title / description",
       type: "Child",
-      description: "Cabecera accesible del panel.",
+      description: "Accessible panel header.",
     },
     {
       name: "children",
       type: "Child | Child[]",
-      description: "Contenido del drawer.",
+      description: "Drawer content.",
     },
   ],
 };

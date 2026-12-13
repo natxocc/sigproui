@@ -18,17 +18,17 @@ export const radioGroupPage: ComponentPage = {
   id: "radio-group",
   title: "RadioGroup",
   description:
-    "Grupo de radios basado en inputs nativos: navegación por teclado gratis.",
+    "Radio group based on native inputs: keyboard navigation for free.",
   playground: {
     options: [
       {
         id: "value",
-        label: "Seleccionado",
+        label: "Selected",
         values: items.map((item) => ({ value: item.value })),
       },
       {
         id: "orientation",
-        label: "Orientación",
+        label: "Orientation",
         values: [{ value: "vertical" }, { value: "horizontal" }],
       },
     ],
@@ -40,33 +40,33 @@ export const radioGroupPage: ComponentPage = {
     {
       name: "items",
       type: "RadioItem[]",
-      description: "Valores, etiquetas y estado deshabilitado de cada opción.",
+      description: "Values, labels, and disabled state for each option.",
     },
     {
       name: "value",
       type: "string | null | (() => …)",
-      description: "Selección controlada o inicial.",
+      description: "Controlled or initial selection.",
     },
     {
       name: "onValueChange",
       type: "(value: string) => void",
-      description: "Se llama al cambiar la selección.",
+      description: "Called when the selection changes.",
     },
     {
       name: "orientation",
       type: '"vertical" | "horizontal"',
       default: '"vertical"',
-      description: "Disposición del grupo.",
+      description: "Layout of the group.",
     },
     {
       name: "name",
       type: "string",
-      description: "Atributo name compartido por los radios.",
+      description: "name attribute shared by the radios.",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva todas las opciones.",
+      description: "Disables all options.",
     },
   ],
 };

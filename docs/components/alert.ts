@@ -5,30 +5,30 @@ import type { ComponentPage } from "../page.ts";
 
 const alertProps = (v: Record<string, string>): Record<string, unknown> => ({
   variant: v.variant,
-  title: v.variant === "destructive" ? "Error de conexión" : "Nueva versión disponible",
+  title: v.variant === "destructive" ? "Connection error" : "New version available",
   description:
     v.variant === "destructive"
-      ? "No se pudo contactar con el servidor."
-      : "SigPro 2.2 incluye mejoras de rendimiento.",
+      ? "Could not contact the server."
+      : "SigPro 2.2 includes performance improvements.",
   ...(v.icon === "false" ? { icon: null } : {}),
 });
 
 export const alertPage: ComponentPage = {
   id: "alert",
   title: "Alert",
-  description: "Avisos en línea, con variante destructiva.",
+  description: "Inline notices, with a destructive variant.",
   playground: {
     options: [
       {
         id: "variant",
-        label: "Variante",
+        label: "Variant",
         values: [{ value: "default" }, { value: "destructive" }],
       },
       {
         id: "icon",
-        label: "Icono",
+        label: "Icon",
         values: [
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
           { value: "false", label: "No" },
         ],
       },
@@ -38,19 +38,19 @@ export const alertPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Ambas variantes",
-      code: `Alert({ title: "Nueva versión disponible", description: "…" })
-Alert({ variant: "destructive", title: "Error de conexión", description: "…" })`,
+      title: "Both variants",
+      code: `Alert({ title: "New version available", description: "…" })
+Alert({ variant: "destructive", title: "Connection error", description: "…" })`,
       element: [
         Alert({
-          title: "Nueva versión disponible",
-          description: "SigPro 2.2 incluye mejoras de rendimiento.",
+          title: "New version available",
+          description: "SigPro 2.2 includes performance improvements.",
         }),
         Alert({
           variant: "destructive",
-          title: "Error de conexión",
+          title: "Connection error",
           description:
-            "No se pudo contactar con el servidor. Reintenta en unos segundos.",
+            "Could not contact the server. Try again in a few seconds.",
         }),
       ],
     },
@@ -60,22 +60,22 @@ Alert({ variant: "destructive", title: "Error de conexión", description: "…" 
       name: "variant",
       type: '"default" | "destructive"',
       default: '"default"',
-      description: "Tono del aviso.",
+      description: "Notice tone.",
     },
     {
       name: "title / description",
       type: "Child",
-      description: "Contenido del aviso.",
+      description: "Notice content.",
     },
     {
       name: "icon",
       type: "Child | null",
-      description: "Sustituye el icono por defecto; null lo oculta.",
+      description: "Replaces the default icon; null hides it.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

@@ -13,17 +13,17 @@ export const tracePage: ComponentPage = {
   id: "trace",
   title: "Trace",
   description:
-    "Líneas de razonamiento y pasos de herramientas con icono, estado, descripción y detalle expandible.",
+    "Reasoning lines and tool steps with icon, status, description and expandable detail.",
   playground: {
     options: [
       {
         id: "status",
-        label: "Estado",
+        label: "Status",
         values: statuses.map((value) => ({
           value,
           label: value === "none" ? "Normal" : value,
         })),
-        hint: "running muestra shimmer; error pinta en rojo; pending atenúa.",
+        hint: "running shows shimmer; error renders in red; pending dims.",
       },
     ],
     render: (v) =>
@@ -33,38 +33,38 @@ export const tracePage: ComponentPage = {
           TraceLine(
             traceProps(v),
             TraceIcon({}, "▸"),
-            TraceTitle({}, "Ejecutando pnpm build"),
+            TraceTitle({}, "Running pnpm build"),
           ),
         ),
       ]),
     code: (v) =>
-      `Trace({},\n  TraceLine(${propsCode(traceProps(v))},\n    TraceIcon({}, "▸"),\n    TraceTitle({}, "Ejecutando pnpm build")))`,
+      `Trace({},\n  TraceLine(${propsCode(traceProps(v))},\n    TraceIcon({}, "▸"),\n    TraceTitle({}, "Running pnpm build")))`,
   },
   options: [
     {
       name: "TraceLine status",
       type: '"running" | "error" | "pending"',
-      description: "Estado del trabajo que reporta la línea.",
+      description: "Status of the work reported by the line.",
     },
     {
       name: "TraceIcon",
       type: "slot",
-      description: "Icono decorativo, oculto a lectores de pantalla.",
+      description: "Decorative icon, hidden from screen readers.",
     },
     {
       name: "TraceTitle",
       type: "slot",
-      description: "Nombre accesible; trunca y hace shimmer en running.",
+      description: "Accessible name; truncates and shimmers while running.",
     },
     {
       name: "TraceDescription",
       type: "slot",
-      description: "Texto secundario (duración, contadores…).",
+      description: "Secondary text (duration, counters…).",
     },
     {
       name: "TraceCollapsible",
       type: "{ open?, defaultOpen?, onOpenChange? }",
-      description: "Fila que expande detalle con TraceCollapsibleTrigger y Content.",
+      description: "Row that expands detail with TraceCollapsibleTrigger and Content.",
     },
   ],
 };

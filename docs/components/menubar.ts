@@ -5,26 +5,26 @@ import type { ComponentPage } from "../page.ts";
 
 const menus: MenubarMenu[] = [
   {
-    label: "Archivo",
+    label: "File",
     items: [
-      { label: "Nuevo", shortcut: "⌘N", onSelect: () => toast("Nuevo") },
-      { label: "Abrir…", shortcut: "⌘O", onSelect: () => toast("Abrir") },
+      { label: "New", shortcut: "⌘N", onSelect: () => toast("New") },
+      { label: "Open…", shortcut: "⌘O", onSelect: () => toast("Open") },
       "-",
-      { label: "Salir", onSelect: () => toast("Salir") },
+      { label: "Exit", onSelect: () => toast("Exit") },
     ],
   },
   {
-    label: "Editar",
+    label: "Edit",
     items: [
-      { label: "Deshacer", shortcut: "⌘Z", onSelect: () => toast("Deshacer") },
-      { label: "Rehacer", shortcut: "⇧⌘Z", disabled: true },
+      { label: "Undo", shortcut: "⌘Z", onSelect: () => toast("Undo") },
+      { label: "Redo", shortcut: "⇧⌘Z", disabled: true },
     ],
   },
   {
-    label: "Ver",
+    label: "View",
     items: [
-      { label: "Barra lateral", checked: true },
-      { label: "Pantalla completa" },
+      { label: "Sidebar", checked: true },
+      { label: "Full screen" },
     ],
   },
 ];
@@ -32,20 +32,20 @@ const menus: MenubarMenu[] = [
 export const menubarPage: ComponentPage = {
   id: "menubar",
   title: "Menubar",
-  description: "Barra de menús de aplicación con submenús y atajos.",
+  description: "Application menu bar with submenus and shortcuts.",
   examples: [
     {
-      title: "Menús de aplicación",
+      title: "Application menus",
       code: `Menubar({
   menus: [
-    { label: "Archivo", items: [
-      { label: "Nuevo", shortcut: "⌘N", onSelect: create },
+    { label: "File", items: [
+      { label: "New", shortcut: "⌘N", onSelect: create },
       "-",
-      { label: "Salir", onSelect: quit },
+      { label: "Exit", onSelect: quit },
     ]},
-    { label: "Editar", items: [
-      { label: "Deshacer", shortcut: "⌘Z" },
-      { label: "Rehacer", shortcut: "⇧⌘Z", disabled: true },
+    { label: "Edit", items: [
+      { label: "Undo", shortcut: "⌘Z" },
+      { label: "Redo", shortcut: "⇧⌘Z", disabled: true },
     ]},
   ],
 })`,
@@ -57,12 +57,12 @@ export const menubarPage: ComponentPage = {
       name: "menus",
       type: "MenubarMenu[]",
       description:
-        'Cada menú con label e items (label, shortcut, checked, disabled, onSelect); "-" separa.',
+        'Each menu with label and items (label, shortcut, checked, disabled, onSelect); "-" separates.',
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

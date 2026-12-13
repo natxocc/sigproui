@@ -12,14 +12,14 @@ const badgeProps = (v: Record<string, string>): Record<string, unknown> => ({
 export const badgePage: ComponentPage = {
   id: "badge",
   title: "Badge",
-  description: "Etiqueta pequeña para estados, contadores y categorías.",
+  description: "Small label for states, counts, and categories.",
   playground: {
     options: [
       {
         id: "variant",
-        label: "Variante",
+        label: "Variant",
         values: variants.map((value) => ({ value })),
-        hint: "Color y borde de la etiqueta.",
+        hint: "Label color and border.",
       },
     ],
     render: (v) => Badge(badgeProps(v), v.variant),
@@ -27,8 +27,8 @@ export const badgePage: ComponentPage = {
   },
   examples: [
     {
-      title: "Variantes",
-      code: `Badge({ variant: "default" }, "Nuevo")
+      title: "Variants",
+      code: `Badge({ variant: "default" }, "New")
 Badge({ variant: "secondary" }, "Beta")
 Badge({ variant: "destructive" }, "Error")
 Badge({ variant: "outline" }, "Outline")`,
@@ -43,12 +43,12 @@ Badge({ variant: "outline" }, "Outline")`,
       name: "variant",
       type: '"default" | "secondary" | "destructive" | "outline"',
       default: '"default"',
-      description: "Estilo visual de la etiqueta.",
+      description: "Visual style of the label.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

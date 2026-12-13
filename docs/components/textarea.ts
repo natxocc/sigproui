@@ -4,7 +4,7 @@ import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const textareaProps = (v: Record<string, string>): Record<string, unknown> => ({
-  placeholder: "Escribe tu biografía…",
+  placeholder: "Write your biography…",
   ...(v.invalid === "true" ? { invalid: true } : {}),
   ...(v.disabled === "true" ? { disabled: true } : {}),
 });
@@ -12,23 +12,23 @@ const textareaProps = (v: Record<string, string>): Record<string, unknown> => ({
 export const textareaPage: ComponentPage = {
   id: "textarea",
   title: "Textarea",
-  description: "Área de texto multilínea con los mismos estados que Input.",
+  description: "Multiline text area with the same states as Input.",
   playground: {
     options: [
       {
         id: "invalid",
-        label: "Inválido",
+        label: "Invalid",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
       {
         id: "disabled",
-        label: "Deshabilitado",
+        label: "Disabled",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
@@ -37,10 +37,10 @@ export const textareaPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Con valor",
-      code: `Textarea({ value: "Hola, soy Ada.", rows: 3 })`,
+      title: "With value",
+      code: `Textarea({ value: "Hello, I'm Ada.", rows: 3 })`,
       element: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
-        Textarea({ value: "Hola, soy Ada.", rows: 3 }),
+        Textarea({ value: "Hello, I'm Ada.", rows: 3 }),
       ]),
     },
   ],
@@ -48,22 +48,22 @@ export const textareaPage: ComponentPage = {
     {
       name: "invalid",
       type: "boolean | (() => boolean)",
-      description: "Marca el campo como inválido (estilo + aria-invalid).",
+      description: "Marks the field as invalid (style + aria-invalid).",
     },
     {
       name: "value",
       type: "string | (() => string)",
-      description: "Valor controlado o inicial.",
+      description: "Controlled or initial value.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; merged with the internal ones.",
     },
     {
       name: "rows, placeholder, disabled…",
-      type: "Atributos nativos",
-      description: "Cualquier atributo del <textarea> se reenvía.",
+      type: "Native attributes",
+      description: "Any <textarea> attribute is forwarded.",
     },
   ],
 };

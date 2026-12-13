@@ -3,28 +3,28 @@ import { Button, NavBar } from "../../src/index.ts";
 import { p } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
-const page = signal("inicio");
+const page = signal("home");
 
 const items = [
   {
-    label: "Inicio",
-    active: () => page() === "inicio",
-    onClick: () => page("inicio"),
+    label: "Home",
+    active: () => page() === "home",
+    onClick: () => page("home"),
   },
   {
-    label: "Componentes",
-    active: () => page() === "componentes",
-    onClick: () => page("componentes"),
+    label: "Components",
+    active: () => page() === "components",
+    onClick: () => page("components"),
   },
   {
-    label: "Documentación",
-    active: () => page() === "documentacion",
-    onClick: () => page("documentacion"),
+    label: "Documentation",
+    active: () => page() === "documentation",
+    onClick: () => page("documentation"),
   },
   {
-    label: "Precios",
-    active: () => page() === "precios",
-    onClick: () => page("precios"),
+    label: "Pricing",
+    active: () => page() === "pricing",
+    onClick: () => page("pricing"),
   },
 ];
 
@@ -32,23 +32,23 @@ export const navbarPage: ComponentPage = {
   id: "navbar",
   title: "NavBar",
   description:
-    "Barra superior con marca, enlaces y acciones. En móvil los enlaces se colapsan en un menú desplegable.",
+    "Top bar with brand, links, and actions. On mobile, links collapse into a dropdown menu.",
   examples: [
     {
-      title: "Navegación reactiva",
-      code: `const page = signal("inicio");
+      title: "Reactive navigation",
+      code: `const page = signal("home");
 
 NavBar({
   brand: "sigproui",
   items: [
-    { label: "Inicio", active: () => page() === "inicio",
-      onClick: () => page("inicio") },
-    { label: "Componentes", active: () => page() === "componentes",
-      onClick: () => page("componentes") },
+    { label: "Home", active: () => page() === "home",
+      onClick: () => page("home") },
+    { label: "Components", active: () => page() === "components",
+      onClick: () => page("components") },
   ],
   actions: [
-    Button({ variant: "ghost", size: "sm" }, "Entrar"),
-    Button({ size: "sm" }, "Empezar"),
+    Button({ variant: "ghost", size: "sm" }, "Sign in"),
+    Button({ size: "sm" }, "Get started"),
   ],
 })`,
       element: [
@@ -56,8 +56,8 @@ NavBar({
           brand: "sigproui",
           items,
           actions: [
-            Button({ variant: "ghost", size: "sm" }, "Entrar"),
-            Button({ size: "sm" }, "Empezar"),
+            Button({ variant: "ghost", size: "sm" }, "Sign in"),
+            Button({ size: "sm" }, "Get started"),
           ],
         }),
         p({ class: "demo-state" }, () => `page = ${page()}`),
@@ -68,22 +68,22 @@ NavBar({
     {
       name: "brand",
       type: "Child",
-      description: "Marca o logo a la izquierda.",
+      description: "Brand or logo on the left.",
     },
     {
       name: "items",
       type: "NavBarItem[]",
-      description: "Enlaces con label, active reactivo y onClick.",
+      description: "Links with label, reactive active, and onClick.",
     },
     {
       name: "actions",
       type: "Child | Child[]",
-      description: "Acciones a la derecha (botones, avatar…).",
+      description: "Actions on the right (buttons, avatar…).",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

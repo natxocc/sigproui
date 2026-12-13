@@ -19,22 +19,22 @@ export const inputOtpPage: ComponentPage = {
   id: "input-otp",
   title: "InputOTP",
   description:
-    "Código de un solo uso: auto-avance, Backspace y pegado completo.",
+    "One-time code: auto-advance, Backspace and full paste.",
   playground: {
     options: [
       {
         id: "length",
-        label: "Dígitos",
+        label: "Digits",
         values: [{ value: "4" }, { value: "6" }],
       },
       {
         id: "separator",
-        label: "Separador",
+        label: "Separator",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
-        hint: "Separa el código después del tercer dígito.",
+        hint: "Separates the code after the third digit.",
       },
     ],
     render: (v) => div({ class: "grid gap-3" }, [InputOTP(otpProps(v))]),
@@ -43,7 +43,7 @@ export const inputOtpPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Código de 6 dígitos",
+      title: "6-digit code",
       code: `InputOTP({ value: otp, onValueChange: (v) => otp(v), length: 6, separatorAfter: 3 })`,
       element: [
         InputOTP({
@@ -59,24 +59,24 @@ export const inputOtpPage: ComponentPage = {
   options: [
     {
       name: "value / onValueChange",
-      type: "string | (() => string) y callback",
-      description: "Código controlado (getter) o inicial.",
+      type: "string | (() => string) and callback",
+      description: "Controlled code (getter) or initial value.",
     },
     {
       name: "length",
       type: "number",
       default: "6",
-      description: "Número de casillas.",
+      description: "Number of boxes.",
     },
     {
       name: "separatorAfter",
       type: "number",
-      description: "Inserta un separador tras esa casilla.",
+      description: "Inserts a separator after that box.",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva la entrada.",
+      description: "Disables the input.",
     },
   ],
 };

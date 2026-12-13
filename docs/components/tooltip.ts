@@ -6,10 +6,10 @@ import type { ComponentPage } from "../page.ts";
 
 const tooltipProps = (v: Record<string, string>): TooltipProps =>
   ({
-    content: v.content === "long" ? "Eliminar definitivamente" : "Guardar cambios",
+    content: v.content === "long" ? "Delete permanently" : "Save changes",
     side: v.side,
     children: Button(
-      { size: "icon", "aria-label": "Acción" },
+      { size: "icon", "aria-label": "Action" },
       v.content === "long" ? "🗑" : "💾",
     ),
   }) as TooltipProps;
@@ -17,20 +17,20 @@ const tooltipProps = (v: Record<string, string>): TooltipProps =>
 export const tooltipPage: ComponentPage = {
   id: "tooltip",
   title: "Tooltip",
-  description: "Texto breve al pasar el ratón o enfocar, conectado con aria-describedby.",
+  description: "Short text on hover or focus, connected with aria-describedby.",
   playground: {
     options: [
       {
         id: "content",
-        label: "Texto",
+        label: "Text",
         values: [
-          { value: "short", label: "Corto" },
-          { value: "long", label: "Largo" },
+          { value: "short", label: "Short" },
+          { value: "long", label: "Long" },
         ],
       },
       {
         id: "side",
-        label: "Lado",
+        label: "Side",
         values: [
           { value: "top" },
           { value: "bottom" },
@@ -47,24 +47,24 @@ export const tooltipPage: ComponentPage = {
     {
       name: "content",
       type: "Child",
-      description: "Texto que muestra el tooltip.",
+      description: "Text shown by the tooltip.",
     },
     {
       name: "children",
       type: "Element",
-      description: "Elemento que dispara el tooltip en hover/focus.",
+      description: "Element that triggers the tooltip on hover/focus.",
     },
     {
       name: "side",
       type: '"top" | "bottom" | "left" | "right"',
       default: '"top"',
-      description: "Posición respecto al disparador.",
+      description: "Position relative to the trigger.",
     },
     {
       name: "delay",
       type: "number",
       default: "120",
-      description: "Retardo de apertura en ms.",
+      description: "Opening delay in ms.",
     },
   ],
 };

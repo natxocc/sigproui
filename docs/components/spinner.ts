@@ -11,12 +11,12 @@ export const spinnerPage: ComponentPage = {
   id: "spinner",
   title: "Spinner",
   description:
-    "Indicador de carga con tres tamaños, útil dentro de botones o badges.",
+    "Loading indicator with three sizes, useful inside buttons or badges.",
   playground: {
     options: [
       {
         id: "size",
-        label: "Tamaño",
+        label: "Size",
         values: [{ value: "sm" }, { value: "default" }, { value: "lg" }],
         default: "default",
       },
@@ -26,15 +26,15 @@ export const spinnerPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Dentro de otros componentes",
-      code: `Button({ disabled: true }, Spinner({ size: "sm" }), "Procesando…")
-Badge({ variant: "secondary" }, Spinner({ size: "sm" }), "Sincronizando")`,
+      title: "Inside other components",
+      code: `Button({ disabled: true }, Spinner({ size: "sm" }), "Processing…")
+Badge({ variant: "secondary" }, Spinner({ size: "sm" }), "Syncing")`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
-        Button({ disabled: true }, Spinner({ size: "sm" }), "Procesando…"),
+        Button({ disabled: true }, Spinner({ size: "sm" }), "Processing…"),
         Badge(
           { variant: "secondary" },
           Spinner({ size: "sm" }),
-          "Sincronizando",
+          "Syncing",
         ),
       ]),
     },
@@ -44,18 +44,18 @@ Badge({ variant: "secondary" }, Spinner({ size: "sm" }), "Sincronizando")`,
       name: "size",
       type: '"sm" | "default" | "lg"',
       default: '"default"',
-      description: "Tamaño del indicador.",
+      description: "Size of the indicator.",
     },
     {
       name: "label",
       type: "string",
-      default: '"Cargando"',
-      description: "Nombre accesible anunciado a lectores de pantalla.",
+      default: '"Loading"',
+      description: "Accessible name announced to screen readers.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

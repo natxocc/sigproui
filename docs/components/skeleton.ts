@@ -5,10 +5,10 @@ import type { ComponentPage } from "../page.ts";
 export const skeletonPage: ComponentPage = {
   id: "skeleton",
   title: "Skeleton",
-  description: "Placeholder de carga con animación pulse.",
+  description: "Loading placeholder with pulse animation.",
   examples: [
     {
-      title: "Bloques",
+      title: "Blocks",
       code: `Skeleton({ style: { width: "12rem", height: "1rem" } })
 Skeleton({ style: { width: "18rem", height: "1rem" } })
 Skeleton({ style: { width: "100%", height: "4rem" } })`,
@@ -23,12 +23,12 @@ Skeleton({ style: { width: "100%", height: "4rem" } })`,
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
     {
       name: "style",
       type: "object | (() => object)",
-      description: "Dimensiones y forma del placeholder.",
+      description: "Dimensions and shape of the placeholder.",
     },
   ],
 };

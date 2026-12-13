@@ -6,13 +6,13 @@ import type { ComponentPage } from "../page.ts";
 
 const popoverProps = (v: Record<string, string>): PopoverProps =>
   ({
-    trigger: Button({ variant: "outline" }, "Abrir popover"),
+    trigger: Button({ variant: "outline" }, "Open popover"),
     autoFocus: v.autoFocus === "true",
     side: v.side,
     content: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
-      Label({ htmlFor: "pop-name" }, "Nombre"),
+      Label({ htmlFor: "pop-name" }, "Name"),
       Input({ id: "pop-name", placeholder: "Ada Lovelace" }),
-      p({ class: "demo-state" }, "El contenido puede ser interactivo."),
+      p({ class: "demo-state" }, "Content can be interactive."),
     ]),
   }) as PopoverProps;
 
@@ -20,21 +20,21 @@ export const popoverPage: ComponentPage = {
   id: "popover",
   title: "Popover",
   description:
-    "Panel flotante anclado al trigger, con cierre por click fuera o Escape.",
+    "Floating panel anchored to the trigger, with close on outside click or Escape.",
   playground: {
     options: [
       {
         id: "autoFocus",
         label: "Auto focus",
         values: [
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
           { value: "false", label: "No" },
         ],
-        hint: "Enfoca el primer campo al abrir.",
+        hint: "Focuses the first field when opened.",
       },
       {
         id: "side",
-        label: "Lado",
+        label: "Side",
         values: [{ value: "bottom" }, { value: "top" }],
       },
     ],
@@ -46,28 +46,28 @@ export const popoverPage: ComponentPage = {
     {
       name: "trigger",
       type: "Element",
-      description: "Elemento ancla (normalmente un Button).",
+      description: "Anchor element (usually a Button).",
     },
     {
       name: "content / children",
       type: "Child | Child[]",
-      description: "Contenido del panel.",
+      description: "Panel content.",
     },
     {
       name: "open / onOpenChange",
-      type: "boolean | (() => boolean) y callback",
-      description: "Estado controlado opcional.",
+      type: "boolean | (() => boolean) and callback",
+      description: "Optional controlled state.",
     },
     {
       name: "autoFocus",
       type: "boolean",
       default: "false",
-      description: "Enfoca el primer elemento interactivo al abrir.",
+      description: "Focuses the first interactive element when opened.",
     },
     {
       name: "side / align",
-      type: '"top" | "bottom" | "left" | "right" y alineación',
-      description: "Posición respecto al trigger.",
+      type: '"top" | "bottom" | "left" | "right" and alignment',
+      description: "Position relative to the trigger.",
     },
   ],
 };

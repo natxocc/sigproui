@@ -28,22 +28,22 @@ const codeBlock = (src: string): Element =>
 /* --------------------------------------------------------------- layout -- */
 
 const hero = section({ class: "hero" }, [
-  h1("Componentes shadcn, nativos para SigPro"),
+  h1("shadcn components, native to SigPro"),
   p(
-    "Reactivos, auto-estilizados y sin Tailwind. Importa los CSS una vez y usa los componentes: el tema se controla con variables (--primary, --radius…) compatibles con shadcn.",
+    "Reactive, self-styled, and without Tailwind. Import the CSS once and use the components: the theme is controlled with shadcn-compatible variables (--primary, --radius…).",
   ),
   codeBlock(`import "sigproui/theme.css";
 import "sigproui/components.css";
 import "sigproui/layout.css";
 import { Button } from "sigproui";
 
-Button({ variant: "default", onclick: () => toast("¡Hola!") }, "Click me")`),
+Button({ variant: "default", onclick: () => toast("Hello!") }, "Click me")`),
 ]);
 
 const app = (): Element => {
   const componentEntries = [...pages]
     .sort((a, b) =>
-      a.title.localeCompare(b.title, "es", { sensitivity: "base" }),
+      a.title.localeCompare(b.title, "en", { sensitivity: "base" }),
     )
     .map((page) => ({
       id: page.id,
@@ -63,7 +63,7 @@ const app = (): Element => {
     header({ class: "docs-header flex items-center justify-between" }, [
       a({ class: "docs-title", href: "#" }, [
         h("strong", {}, "sigproui"),
-        span("· shadcn para SigPro"),
+        span("· shadcn for SigPro"),
       ]),
       Button(
         {
@@ -71,14 +71,14 @@ const app = (): Element => {
           size: "sm",
           onclick: () => theme(theme() === "dark" ? "light" : "dark"),
         },
-        () => (theme() === "dark" ? "☀ Tema claro" : "☾ Tema oscuro"),
+        () => (theme() === "dark" ? "☀ Light theme" : "☾ Dark theme"),
       ),
     ]),
     div({ class: "docs-body grid gap-8" }, [
       aside({ class: "docs-nav" }, [
         p({ class: "docs-nav-title" }, "CSS"),
         navList(cssEntries),
-        p({ class: "docs-nav-title" }, "Componentes"),
+        p({ class: "docs-nav-title" }, "Components"),
         navList(componentEntries),
       ]),
       main(

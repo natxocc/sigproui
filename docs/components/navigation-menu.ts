@@ -3,15 +3,15 @@ import type { NavigationItem } from "../../src/index.ts";
 import type { ComponentPage } from "../page.ts";
 
 const items: NavigationItem[] = [
-  { label: "Inicio", href: "#", active: true },
-  { label: "Documentación", href: "#command" },
+  { label: "Home", href: "#", active: true },
+  { label: "Documentation", href: "#command" },
   {
-    label: "Productos",
+    label: "Products",
     items: [
-      { label: "Componentes", onSelect: () => toast("Componentes") },
-      { label: "Plantillas", onSelect: () => toast("Plantillas") },
+      { label: "Components", onSelect: () => toast("Components") },
+      { label: "Templates", onSelect: () => toast("Templates") },
       "-",
-      { label: "Precios", onSelect: () => toast("Precios") },
+      { label: "Pricing", onSelect: () => toast("Pricing") },
     ],
   },
   { label: "Blog", href: "#toast" },
@@ -20,17 +20,17 @@ const items: NavigationItem[] = [
 export const navigationMenuPage: ComponentPage = {
   id: "navigation-menu",
   title: "NavigationMenu",
-  description: "Navegación horizontal con enlaces y submenús.",
+  description: "Horizontal navigation with links and submenus.",
   examples: [
     {
-      title: "Con submenú",
+      title: "With submenu",
       code: `NavigationMenu({
   items: [
-    { label: "Inicio", href: "#", active: true },
-    { label: "Documentación", href: "#command" },
-    { label: "Productos", items: [
-      { label: "Componentes", onSelect: open },
-      { label: "Plantillas", onSelect: open },
+    { label: "Home", href: "#", active: true },
+    { label: "Documentation", href: "#command" },
+    { label: "Products", items: [
+      { label: "Components", onSelect: open },
+      { label: "Templates", onSelect: open },
     ]},
   ],
 })`,
@@ -42,12 +42,12 @@ export const navigationMenuPage: ComponentPage = {
       name: "items",
       type: "NavigationItem[]",
       description:
-        'Enlaces (href, active) o menús desplegables (items) con "-" como separador.',
+        'Links (href, active) or dropdown menus (items) with "-" as a separator.',
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

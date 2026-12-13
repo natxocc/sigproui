@@ -4,11 +4,11 @@ import type { ComponentPage } from "../page.ts";
 
 const eventToast = (): number =>
   toast({
-    title: "Evento creado",
-    description: "domingo, 3 de diciembre a las 9:00",
+    title: "Event created",
+    description: "Sunday, December 3 at 9:00",
     action: {
-      label: "Deshacer",
-      onClick: () => toast("Evento deshecho"),
+      label: "Undo",
+      onClick: () => toast("Event undone"),
     },
   });
 
@@ -16,30 +16,30 @@ export const toastPage: ComponentPage = {
   id: "toast",
   title: "Toast",
   description:
-    "Se apilan verticalmente en la esquina. Con duración muestran una barra de progreso; persistent los deja fijos hasta cerrarlos.",
+    "Stacked vertically in the corner. With a duration they show a progress bar; persistent keeps them pinned until closed.",
   examples: [
     {
-      title: "Variantes",
-      code: `toast("Enlace copiado")
+      title: "Variants",
+      code: `toast("Link copied")
 
 toast({
-  title: "Evento creado",
-  description: "domingo, 3 de diciembre a las 9:00",
-  action: { label: "Deshacer", onClick: () => toast("Evento deshecho") },
+  title: "Event created",
+  description: "Sunday, December 3 at 9:00",
+  action: { label: "Undo", onClick: () => toast("Event undone") },
 })
 
-toast({ title: "Fijo", description: "Hasta que lo cierres.", persistent: true })
-toast({ title: "8 segundos", duration: 8000 })
-toast({ title: "Cambios guardados", variant: "success" })
-toast({ title: "Error al guardar", variant: "destructive" })`,
+toast({ title: "Pinned", description: "Until you close it.", persistent: true })
+toast({ title: "8 seconds", duration: 8000 })
+toast({ title: "Changes saved", variant: "success" })
+toast({ title: "Error saving", variant: "destructive" })`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Button(
-          { variant: "outline", onclick: () => toast("Enlace copiado") },
-          "Toast simple",
+          { variant: "outline", onclick: () => toast("Link copied") },
+          "Simple toast",
         ),
         Button(
           { variant: "outline", onclick: eventToast },
-          "Con acción",
+          "With action",
         ),
         Button(
           {
@@ -50,39 +50,39 @@ toast({ title: "Error al guardar", variant: "destructive" })`,
               eventToast();
             },
           },
-          "3 seguidas",
+          "3 in a row",
         ),
         Button(
           {
             variant: "outline",
             onclick: () =>
               toast({
-                title: "Se cierra en 8s",
-                description: "Tiempo de lectura ampliado.",
+                title: "Closes in 8s",
+                description: "Extended reading time.",
                 duration: 8000,
               }),
           },
-          "8 segundos",
+          "8 seconds",
         ),
         Button(
           {
             variant: "outline",
             onclick: () =>
               toast({
-                title: "Fijo",
-                description: "Hasta que lo cierres manualmente.",
+                title: "Pinned",
+                description: "Until you close it manually.",
                 persistent: true,
               }),
           },
-          "Fijo",
+          "Pinned",
         ),
         Button(
           {
             variant: "outline",
             onclick: () =>
               toast({
-                title: "Cambios guardados",
-                description: "Tu perfil se actualizó correctamente.",
+                title: "Changes saved",
+                description: "Your profile was updated successfully.",
                 variant: "success",
               }),
           },
@@ -93,12 +93,12 @@ toast({ title: "Error al guardar", variant: "destructive" })`,
             variant: "destructive",
             onclick: () =>
               toast({
-                title: "Error al guardar",
-                description: "Revisa tu conexión e inténtalo de nuevo.",
+                title: "Error saving",
+                description: "Check your connection and try again.",
                 variant: "destructive",
               }),
           },
-          "Destructivo",
+          "Destructive",
         ),
       ]),
     },
@@ -107,35 +107,35 @@ toast({ title: "Error al guardar", variant: "destructive" })`,
     {
       name: "title / description",
       type: "string | Child",
-      description: "Contenido principal y secundario del toast.",
+      description: "Main and secondary content of the toast.",
     },
     {
       name: "variant",
       type: '"default" | "success" | "destructive"',
       default: '"default"',
-      description: "Tono visual.",
+      description: "Visual tone.",
     },
     {
       name: "duration",
       type: "number",
       default: "4000",
-      description: "Ms antes de cerrarse; 0 lo mantiene fijo.",
+      description: "Ms before closing; 0 keeps it pinned.",
     },
     {
       name: "persistent",
       type: "boolean",
       default: "false",
-      description: "No se cierra solo.",
+      description: "Does not close automatically.",
     },
     {
       name: "action",
       type: "{ label: string; onClick: () => void }",
-      description: "Botón extra (p. ej. Deshacer); ejecuta y cierra.",
+      description: "Extra button (e.g. Undo); runs and closes.",
     },
     {
       name: "Toaster()",
       type: "Element",
-      description: "Monta la pila de toasts una vez, en la raíz de la app.",
+      description: "Mounts the toast stack once, at the app root.",
     },
   ],
 };

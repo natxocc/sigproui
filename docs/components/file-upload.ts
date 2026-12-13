@@ -7,39 +7,39 @@ const uploadProps = (v: Record<string, string>): Record<string, unknown> => ({
   accept: v.accept === "images" ? "image/*" : undefined,
   multiple: v.multiple === "true",
   ...(v.disabled === "true" ? { disabled: true } : {}),
-  label: "Sube tus archivos",
-  hint: v.accept === "images" ? "PNG, JPG o WebP" : "Cualquier tipo de archivo",
+  label: "Upload your files",
+  hint: v.accept === "images" ? "PNG, JPG or WebP" : "Any file type",
 });
 
 export const fileUploadPage: ComponentPage = {
   id: "file-upload",
   title: "FileUpload",
   description:
-    "Zona de arrastre con previsualización de imágenes, lista de archivos y subida opcional vía db().",
+    "Drag-and-drop zone with image preview, file list and optional upload via db().",
   playground: {
     options: [
       {
         id: "accept",
-        label: "Acepta",
+        label: "Accepts",
         values: [
-          { value: "images", label: "Solo imágenes" },
-          { value: "any", label: "Cualquiera" },
+          { value: "images", label: "Images only" },
+          { value: "any", label: "Any" },
         ],
       },
       {
         id: "multiple",
-        label: "Múltiple",
+        label: "Multiple",
         values: [
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
           { value: "false", label: "No" },
         ],
       },
       {
         id: "disabled",
-        label: "Deshabilitado",
+        label: "Disabled",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
@@ -49,9 +49,9 @@ export const fileUploadPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Subida con db()",
+      title: "Upload with db()",
       description:
-        "Con url, cada archivo se envía como FormData usando el helper db de sigpro.",
+        "With url, each file is sent as FormData using the db helper from sigpro.",
       code: `FileUpload({
   url: "/api/upload",
   name: "file",
@@ -63,8 +63,8 @@ export const fileUploadPage: ComponentPage = {
         FileUpload({
           accept: "image/*",
           maxSize: 5 * 1024 * 1024,
-          label: "Sube tus imágenes",
-          hint: "PNG, JPG o WebP · máx. 5 MB",
+          label: "Upload your images",
+          hint: "PNG, JPG or WebP · max. 5 MB",
         }),
       ]),
     },
@@ -73,39 +73,39 @@ export const fileUploadPage: ComponentPage = {
     {
       name: "url",
       type: "string",
-      description: "Endpoint de subida; sin él solo se previsualiza la lista.",
+      description: "Upload endpoint; without it only the list is previewed.",
     },
     {
       name: "name",
       type: "string",
       default: '"file"',
-      description: "Campo del FormData con cada archivo.",
+      description: "FormData field for each file.",
     },
     {
       name: "accept",
       type: "string",
-      description: "Tipos permitidos (MIME, image/* o extensiones).",
+      description: "Allowed types (MIME, image/* or extensions).",
     },
     {
       name: "multiple",
       type: "boolean",
       default: "true",
-      description: "Permite varios archivos.",
+      description: "Allows multiple files.",
     },
     {
       name: "maxSize",
       type: "number",
-      description: "Tamaño máximo por archivo en bytes.",
+      description: "Maximum size per file in bytes.",
     },
     {
       name: "files",
       type: "File[]",
-      description: "Archivos iniciales.",
+      description: "Initial files.",
     },
     {
       name: "onFilesChange / onUpload / onError",
       type: "callbacks",
-      description: "Notifican cambios, subidas correctas y errores.",
+      description: "Notify changes, successful uploads and errors.",
     },
   ],
 };

@@ -10,44 +10,44 @@ const open = signal(false);
 const dialogProps = (v: Record<string, string>): Record<string, unknown> => ({
   open,
   onOpenChange: (next: boolean) => open(next),
-  title: "¿Guardar cambios?",
-  description: "Esta acción actualizará tu perfil.",
+  title: "Save changes?",
+  description: "This action will update your profile.",
   ...(v.dismissible === "false" ? { dismissible: false } : {}),
   ...(v.showClose === "false" ? { showClose: false } : {}),
   footer: [
-    Button({ variant: "outline", onclick: () => open(false) }, "Cancelar"),
-    Button({ onclick: () => open(false) }, "Guardar"),
+    Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
+    Button({ onclick: () => open(false) }, "Save"),
   ],
-  children: p("Contenido del diálogo…"),
+  children: p("Dialog content…"),
 });
 
 export const dialogPage: ComponentPage = {
   id: "dialog",
   title: "Dialog",
   description:
-    "Modal centrado: focus trap, scroll lock, Escape y click fuera para cerrar.",
+    "Centered modal: focus trap, scroll lock, Escape and clicking outside to close.",
   playground: {
     options: [
       {
         id: "dismissible",
-        label: "Descartable",
+        label: "Dismissible",
         values: [
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
           { value: "false", label: "No" },
         ],
-        hint: "Cerrar con Escape o click en el fondo.",
+        hint: "Close with Escape or clicking the backdrop.",
       },
       {
         id: "showClose",
-        label: "Botón de cierre",
+        label: "Close button",
         values: [
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
           { value: "false", label: "No" },
         ],
       },
     ],
     render: (v) => [
-      Button({ onclick: () => open(true) }, "Abrir dialog"),
+      Button({ onclick: () => open(true) }, "Open dialog"),
       Dialog(dialogProps(v) as unknown as DialogProps),
     ],
     code: (v) => {
@@ -60,46 +60,46 @@ export const dialogPage: ComponentPage = {
         dismissible: props.dismissible,
         showClose: props.showClose,
         footer: "[Button(…), Button(…)]",
-      })}, p("Contenido del diálogo…"))`;
+      })}, p("Dialog content…"))`;
     },
   },
   options: [
     {
       name: "open",
       type: "boolean | (() => boolean)",
-      description: "Estado de apertura, normalmente una señal.",
+      description: "Open state, usually a signal.",
     },
     {
       name: "onOpenChange",
       type: "(open: boolean) => void",
-      description: "Se llama al cerrar o abrir.",
+      description: "Called when closing or opening.",
     },
     {
       name: "title / description",
       type: "Child",
-      description: "Cabecera accesible del diálogo (aria-labelledby/describedby).",
+      description: "Accessible dialog header (aria-labelledby/describedby).",
     },
     {
       name: "footer",
       type: "Child",
-      description: "Acciones del diálogo.",
+      description: "Dialog actions.",
     },
     {
       name: "dismissible",
       type: "boolean",
       default: "true",
-      description: "Cerrar con Escape o click en el fondo.",
+      description: "Close with Escape or clicking the backdrop.",
     },
     {
       name: "showClose",
       type: "boolean",
       default: "true",
-      description: "Muestra la X de la esquina.",
+      description: "Shows the X in the corner.",
     },
     {
       name: "children",
       type: "Child | Child[]",
-      description: "Contenido del cuerpo.",
+      description: "Body content.",
     },
   ],
 };

@@ -18,14 +18,14 @@ const paginationProps = (v: Record<string, string>): PaginationProps =>
 export const paginationPage: ComponentPage = {
   id: "pagination",
   title: "Pagination",
-  description: "Paginación con ventana de páginas.",
+  description: "Pagination with a window of pages.",
   playground: {
     options: [
       {
         id: "siblings",
-        label: "Páginas vecinas",
+        label: "Sibling pages",
         values: [{ value: "0" }, { value: "1" }, { value: "2" }],
-        hint: "Cuántos números mostrar alrededor de la página activa.",
+        hint: "How many numbers to show around the active page.",
       },
     ],
     render: (v) => Pagination(paginationProps(v)),
@@ -34,7 +34,7 @@ export const paginationPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Página reactiva",
+      title: "Reactive page",
       code: `const page = signal(3);
 
 Pagination({ page, pageCount: 12, onPageChange: (p) => page(p) })`,
@@ -48,23 +48,23 @@ Pagination({ page, pageCount: 12, onPageChange: (p) => page(p) })`,
     {
       name: "page",
       type: "number | (() => number)",
-      description: "Página actual (getter reactivo o valor).",
+      description: "Current page (reactive getter or value).",
     },
     {
       name: "pageCount",
       type: "number",
-      description: "Total de páginas (>= 1).",
+      description: "Total number of pages (>= 1).",
     },
     {
       name: "onPageChange",
       type: "(page: number) => void",
-      description: "Se llama al navegar.",
+      description: "Called when navigating.",
     },
     {
       name: "siblings",
       type: "number",
       default: "1",
-      description: "Números visibles junto a la página activa.",
+      description: "Numbers visible next to the active page.",
     },
   ],
 };

@@ -15,19 +15,19 @@ export const datePickerRangePage: ComponentPage = {
   id: "date-picker-range",
   title: "DatePickerRange",
   description:
-    "Haz clic en la fecha inicial y luego en la final; al pasar el ratón se previsualiza el rango. En pantallas estrechas los presets pasan a una fila superior desplazable.",
+    "Click the start date and then the end date; hovering previews the range. On narrow screens the presets move to a scrollable top row.",
   examples: [
     {
-      title: "Con presets",
+      title: "With presets",
       code: `const range = signal({ from: daysAgo(3), to: today });
 
 DatePickerRange({
   value: range,
   onValueChange: (r) => range(r),
   presets: [
-    { label: "Hoy", range: () => ({ from: today, to: today }) },
-    { label: "Últimos 7 días", range: () => ({ from: daysAgo(6), to: today }) },
-    { label: "Este mes", range: () => ({ from: monthStart, to: today }) },
+    { label: "Today", range: () => ({ from: today, to: today }) },
+    { label: "Last 7 days", range: () => ({ from: daysAgo(6), to: today }) },
+    { label: "This month", range: () => ({ from: monthStart, to: today }) },
   ],
 })`,
       element: [
@@ -36,13 +36,13 @@ DatePickerRange({
             value: range,
             onValueChange: (r) => range(r),
             presets: [
-              { label: "Hoy", range: () => ({ from: today, to: today }) },
+              { label: "Today", range: () => ({ from: today, to: today }) },
               {
-                label: "Últimos 7 días",
+                label: "Last 7 days",
                 range: () => ({ from: daysAgo(6), to: today }),
               },
               {
-                label: "Este mes",
+                label: "This month",
                 range: () => ({ from: monthStart, to: today }),
               },
             ],
@@ -52,7 +52,7 @@ DatePickerRange({
           const r = range();
           if (!r?.from && !r?.to) return "range = null";
           if (!r?.from || !r?.to) {
-            return `range = ${(r.from ?? r.to)!.toLocaleDateString()} → … (elige la fecha final)`;
+            return `range = ${(r.from ?? r.to)!.toLocaleDateString()} → … (choose the end date)`;
           }
           return `range = ${r.from.toLocaleDateString()} → ${r.to.toLocaleDateString()}`;
         }),
@@ -63,28 +63,28 @@ DatePickerRange({
     {
       name: "value",
       type: "DateRange | null | (() => …)",
-      description: "Rango controlado (getter reactivo) o inicial.",
+      description: "Controlled range (reactive getter) or initial value.",
     },
     {
       name: "onValueChange",
       type: "(range: DateRange | null) => void",
-      description: "Se llama al completar o limpiar el rango.",
+      description: "Called when the range is completed or cleared.",
     },
     {
       name: "presets",
       type: "{ label: string; range: () => DateRange }[]",
-      description: "Accesos rápidos junto al calendario.",
+      description: "Quick links next to the calendar.",
     },
     {
       name: "weekStartsOn",
       type: "0..6 | (() => …)",
       default: "1",
-      description: "Primer día de la semana.",
+      description: "First day of the week.",
     },
     {
       name: "placeholder",
       type: "string",
-      description: "Texto cuando no hay rango.",
+      description: "Text when there is no range.",
     },
   ],
 };

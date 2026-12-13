@@ -5,16 +5,16 @@ import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const menuItems: MenuEntry[] = [
-  { label: "Editar", shortcut: "⌘E", onSelect: () => toast("Editar") },
-  { label: "Duplicar", shortcut: "⌘D", onSelect: () => toast("Duplicar") },
+  { label: "Edit", shortcut: "⌘E", onSelect: () => toast("Edit") },
+  { label: "Duplicate", shortcut: "⌘D", onSelect: () => toast("Duplicate") },
   "-",
-  { label: "Mostrar barra lateral", checked: true },
-  { label: "Archivar", disabled: true },
+  { label: "Show sidebar", checked: true },
+  { label: "Archive", disabled: true },
 ];
 
 const dropdownProps = (v: Record<string, string>): DropdownMenuProps =>
   ({
-    trigger: Button({ variant: "outline" }, "Acciones"),
+    trigger: Button({ variant: "outline" }, "Actions"),
     items: menuItems,
     side: v.side,
     align: v.align,
@@ -24,17 +24,17 @@ export const dropdownMenuPage: ComponentPage = {
   id: "dropdown-menu",
   title: "DropdownMenu",
   description:
-    "Menú con separadores, atajos, items marcables y navegación por teclado.",
+    "Menu with separators, shortcuts, checkable items and keyboard navigation.",
   playground: {
     options: [
       {
         id: "side",
-        label: "Lado",
+        label: "Side",
         values: [{ value: "bottom" }, { value: "top" }],
       },
       {
         id: "align",
-        label: "Alineación",
+        label: "Alignment",
         values: [{ value: "start" }, { value: "center" }, { value: "end" }],
       },
     ],
@@ -46,23 +46,23 @@ export const dropdownMenuPage: ComponentPage = {
     {
       name: "trigger",
       type: "Element",
-      description: "Elemento que abre el menú.",
+      description: "Element that opens the menu.",
     },
     {
       name: "items",
       type: "MenuEntry[]",
       description:
-        'Items con label, shortcut, checked, disabled y onSelect; "-" inserta un separador.',
+        'Items with label, shortcut, checked, disabled and onSelect; "-" inserts a separator.',
     },
     {
       name: "side / align / sideOffset",
-      type: "posición",
-      description: "Lugar donde aparece el menú respecto al trigger.",
+      type: "position",
+      description: "Where the menu appears relative to the trigger.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra del panel.",
+      description: "Extra panel classes.",
     },
   ],
 };

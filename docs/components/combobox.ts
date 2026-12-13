@@ -11,14 +11,14 @@ const items = [
   { value: "sigpro", label: "SigPro" },
   { value: "react", label: "React" },
   { value: "svelte", label: "Svelte" },
-  { value: "vue", label: "Vue (deshabilitado)", disabled: true },
+  { value: "vue", label: "Vue (disabled)", disabled: true },
 ];
 
 const comboProps = (v: Record<string, string>): ComboboxProps =>
   ({
     value: framework,
     onValueChange: (next: string) => framework(next),
-    placeholder: "Elige framework…",
+    placeholder: "Choose a framework…",
     items,
     ...(v.creatable === "true" ? { creatable: true } : {}),
   }) as ComboboxProps;
@@ -27,7 +27,7 @@ export const comboboxPage: ComponentPage = {
   id: "combobox",
   title: "Combobox",
   description:
-    "Select con búsqueda: escribe para filtrar y Enter para elegir. Con creatable puedes añadir un valor que no esté en la lista.",
+    "Select with search: type to filter and press Enter to choose. With creatable you can add a value that is not in the list.",
   playground: {
     options: [
       {
@@ -35,9 +35,9 @@ export const comboboxPage: ComponentPage = {
         label: "Creatable",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
-        hint: "Muestra Crear «X» cuando lo escrito no existe.",
+        hint: "Shows Create 'X' when what you typed does not exist.",
       },
     ],
     render: (v) => div({ class: "flex flex-col gap-2 w-full max-w-88" }, [Combobox(comboProps(v))]),
@@ -46,7 +46,7 @@ export const comboboxPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Valor seleccionado",
+      title: "Selected value",
       code: `Combobox({ value: framework, onValueChange: (v) => framework(v), items })`,
       element: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
         Combobox({
@@ -62,27 +62,27 @@ export const comboboxPage: ComponentPage = {
     {
       name: "items",
       type: "ComboboxItem[]",
-      description: "Valores, etiquetas y estado deshabilitado.",
+      description: "Values, labels, and disabled state.",
     },
     {
       name: "value / onValueChange",
-      type: "string | null | (() => …) y callback",
-      description: "Selección controlada (getter) o inicial.",
+      type: "string | null | (() => …) and callback",
+      description: "Controlled selection (getter) or initial selection.",
     },
     {
       name: "creatable",
       type: "boolean",
-      description: "Permite crear el valor escrito.",
+      description: "Allows creating the typed value.",
     },
     {
       name: "placeholder",
       type: "string",
-      description: "Texto cuando no hay selección.",
+      description: "Text when there is no selection.",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva el campo.",
+      description: "Disables the field.",
     },
   ],
 };

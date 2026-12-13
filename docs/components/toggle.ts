@@ -13,72 +13,72 @@ const toggleProps = (v: Record<string, string>): Record<string, unknown> => ({
 export const togglePage: ComponentPage = {
   id: "toggle",
   title: "Toggle",
-  description: "Botón de dos estados (aria-pressed).",
+  description: "Two-state button (aria-pressed).",
   playground: {
     options: [
       {
         id: "variant",
-        label: "Variante",
+        label: "Variant",
         values: [{ value: "default" }, { value: "outline" }],
       },
       {
         id: "size",
-        label: "Tamaño",
+        label: "Size",
         values: [{ value: "sm" }, { value: "default" }, { value: "lg" }],
         default: "default",
       },
       {
         id: "pressed",
-        label: "Pulsado",
+        label: "Pressed",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
       {
         id: "disabled",
-        label: "Deshabilitado",
+        label: "Disabled",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
-    render: (v) => Toggle(toggleProps(v), "★ Favorito"),
-    code: (v) => `Toggle(${propsCode(toggleProps(v))}, "★ Favorito")`,
+    render: (v) => Toggle(toggleProps(v), "★ Favorite"),
+    code: (v) => `Toggle(${propsCode(toggleProps(v))}, "★ Favorite")`,
   },
   options: [
     {
       name: "pressed",
       type: "boolean | (() => boolean)",
-      description: "Estado controlado (getter reactivo) o inicial.",
+      description: "Controlled (reactive getter) or initial state.",
     },
     {
       name: "onPressedChange",
       type: "(pressed: boolean) => void",
-      description: "Se llama al cambiar el estado.",
+      description: "Called when the state changes.",
     },
     {
       name: "variant",
       type: '"default" | "outline"',
       default: '"default"',
-      description: "Estilo visual.",
+      description: "Visual style.",
     },
     {
       name: "size",
       type: '"sm" | "default" | "lg"',
       default: '"default"',
-      description: "Tamaño del botón.",
+      description: "Button size.",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva la interacción.",
+      description: "Disables interaction.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; merged with the internal ones.",
     },
   ],
 };

@@ -2,29 +2,29 @@ import { Breadcrumb } from "../../src/index.ts";
 import type { ComponentPage } from "../page.ts";
 
 const items = [
-  { label: "Inicio", href: "#" },
-  { label: "Componentes", href: "#" },
+  { label: "Home", href: "#" },
+  { label: "Components", href: "#" },
   { label: "Breadcrumb" },
 ];
 
 export const breadcrumbPage: ComponentPage = {
   id: "breadcrumb",
   title: "Breadcrumb",
-  description: "Ruta de navegación jerárquica.",
+  description: "Hierarchical navigation path.",
   examples: [
     {
-      title: "Ruta con enlaces",
+      title: "Path with links",
       code: `Breadcrumb({
   items: [
-    { label: "Inicio", href: "/" },
-    { label: "Componentes", href: "/componentes" },
+    { label: "Home", href: "/" },
+    { label: "Components", href: "/components" },
     { label: "Breadcrumb" },
   ],
 })`,
       element: Breadcrumb({ items }),
     },
     {
-      title: "Separador personalizado",
+      title: "Custom separator",
       code: `Breadcrumb({ items, separator: "›" })`,
       element: Breadcrumb({ items, separator: "›" }),
     },
@@ -33,18 +33,18 @@ export const breadcrumbPage: ComponentPage = {
     {
       name: "items",
       type: "BreadcrumbItem[]",
-      description: "Etiqueta y href (el último se marca como página actual).",
+      description: "Label and href (the last one is marked as the current page).",
     },
     {
       name: "separator",
       type: "Child",
       default: "chevron",
-      description: "Separador entre elementos.",
+      description: "Separator between items.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

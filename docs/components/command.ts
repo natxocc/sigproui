@@ -6,11 +6,11 @@ import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const items = [
-  { value: "inicio", label: "Ir a inicio", group: "Navegación", shortcut: "G H" },
-  { value: "docs", label: "Abrir documentación", group: "Navegación", shortcut: "G D" },
-  { value: "perfil", label: "Editar perfil", group: "Cuenta" },
-  { value: "tema", label: "Cambiar tema", group: "Cuenta", shortcut: "⌘T" },
-  { value: "salir", label: "Cerrar sesión", group: "Cuenta", disabled: true },
+  { value: "home", label: "Go to home", group: "Navigation", shortcut: "G H" },
+  { value: "docs", label: "Open documentation", group: "Navigation", shortcut: "G D" },
+  { value: "profile", label: "Edit profile", group: "Account" },
+  { value: "theme", label: "Change theme", group: "Account", shortcut: "⌘T" },
+  { value: "logout", label: "Log out", group: "Account", disabled: true },
 ];
 
 const commandOpen = signal(false);
@@ -18,28 +18,28 @@ const commandOpen = signal(false);
 const commandProps = (v: Record<string, string>): CommandProps =>
   ({
     items,
-    placeholder: "Escribe un comando…",
+    placeholder: "Type a command…",
     ...(v.creatable === "true"
-      ? { onCreate: (value: string) => toast(`Crear: ${value}`) }
+      ? { onCreate: (value: string) => toast(`Create: ${value}`) }
       : {}),
-    onSelect: (value: string) => toast(`Comando: ${value}`),
+    onSelect: (value: string) => toast(`Command: ${value}`),
   }) as CommandProps;
 
 export const commandPage: ComponentPage = {
   id: "command",
   title: "Command",
   description:
-    "Paleta de comandos con búsqueda, grupos, atajos y navegación con teclado.",
+    "Command palette with search, groups, shortcuts, and keyboard navigation.",
   playground: {
     options: [
       {
         id: "creatable",
-        label: "Crear si no existe",
+        label: "Create if it does not exist",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
-        hint: "Muestra una fila Crear «X» con lo escrito.",
+        hint: "Shows a Create 'X' row with what you typed.",
       },
     ],
     render: (v) => Command(commandProps(v)),
@@ -58,14 +58,14 @@ export const commandPage: ComponentPage = {
       element: [
         Button(
           { variant: "outline", onclick: () => commandOpen(true) },
-          "Abrir CommandDialog",
+          "Open CommandDialog",
         ),
         CommandDialog({
           open: commandOpen,
           onOpenChange: (v) => commandOpen(v),
           items,
-          placeholder: "Escribe un comando…",
-          onSelect: (v) => toast(`Ejecutado: ${v}`),
+          placeholder: "Type a command…",
+          onSelect: (v) => toast(`Executed: ${v}`),
         }),
       ],
     },
@@ -74,27 +74,27 @@ export const commandPage: ComponentPage = {
     {
       name: "items",
       type: "CommandItem[]",
-      description: "Valor, etiqueta, grupo, atajo, icono y estado deshabilitado.",
+      description: "Value, label, group, shortcut, icon, and disabled state.",
     },
     {
       name: "placeholder",
       type: "string",
-      description: "Texto del buscador.",
+      description: "Search input text.",
     },
     {
       name: "empty",
       type: "string",
-      description: "Mensaje cuando no hay resultados.",
+      description: "Message when there are no results.",
     },
     {
       name: "onSelect",
       type: "(value: string) => void",
-      description: "Se llama al elegir un item con Enter o click.",
+      description: "Called when an item is chosen with Enter or click.",
     },
     {
       name: "onCreate / createLabel",
-      type: "(value: string) => void y (value) => string",
-      description: "Fila Crear «X» cuando lo escrito no coincide con ningún item.",
+      type: "(value: string) => void and (value) => string",
+      description: "Create 'X' row when what you typed does not match any item.",
     },
   ],
 };

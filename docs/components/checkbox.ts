@@ -13,41 +13,41 @@ export const checkboxPage: ComponentPage = {
   id: "checkbox",
   title: "Checkbox",
   description:
-    "Checkbox nativo con visual propio; soporta controlado, no controlado e indeterminado.",
+    "Native checkbox with its own styling; supports controlled, uncontrolled, and indeterminate.",
   playground: {
     options: [
       {
         id: "checked",
-        label: "Marcado",
+        label: "Checked",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
       {
         id: "indeterminate",
-        label: "Indeterminado",
+        label: "Indeterminate",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
       {
         id: "disabled",
-        label: "Deshabilitado",
+        label: "Disabled",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
     render: (v) =>
-      div({ class: "inline-flex items-center gap-2 demo-inline" }, [Checkbox(checkboxProps(v)), "Acepto los términos"]),
+      div({ class: "inline-flex items-center gap-2 demo-inline" }, [Checkbox(checkboxProps(v)), "I accept the terms"]),
     code: (v) => `Checkbox(${propsCode(checkboxProps(v))})`,
   },
   examples: [
     {
-      title: "Estados",
+      title: "States",
       code: `Checkbox({ checked: true })
 Checkbox({ indeterminate: true })
 Checkbox({ disabled: true })
@@ -64,27 +64,27 @@ Checkbox({ checked: true, disabled: true })`,
     {
       name: "checked",
       type: "boolean | (() => boolean)",
-      description: "Estado controlado (getter reactivo) o inicial.",
+      description: "Controlled state (reactive getter) or initial state.",
     },
     {
       name: "onCheckedChange",
       type: "(checked: boolean) => void",
-      description: "Se llama al cambiar el estado.",
+      description: "Called when the state changes.",
     },
     {
       name: "indeterminate",
       type: "boolean | (() => boolean)",
-      description: "Estado mixto (guion en vez de check).",
+      description: "Mixed state (dash instead of a check).",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva la interacción.",
+      description: "Disables interaction.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

@@ -9,19 +9,19 @@ const progressProps = (v: Record<string, string>): Record<string, unknown> =>
 export const progressPage: ComponentPage = {
   id: "progress",
   title: "Progress",
-  description: "Barra de progreso determinada o indeterminada.",
+  description: "Determinate or indeterminate progress bar.",
   playground: {
     options: [
       {
         id: "value",
-        label: "Valor",
+        label: "Value",
         values: [
           { value: "25" },
           { value: "50" },
           { value: "75" },
-          { value: "indeterminate", label: "Indeterminada" },
+          { value: "indeterminate", label: "Indeterminate" },
         ],
-        hint: "Sin valor la barra queda indeterminada.",
+        hint: "Without a value, the bar is indeterminate.",
       },
     ],
     render: (v) =>
@@ -30,7 +30,7 @@ export const progressPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Rango completo",
+      title: "Full range",
       code: `Progress({ value: 0 })
 Progress({ value: 40 })
 Progress({ value: 100 })
@@ -47,18 +47,18 @@ Progress()`,
     {
       name: "value",
       type: "number | null | undefined | (() => …)",
-      description: "Progreso entre 0 y max. Sin valor es indeterminada.",
+      description: "Progress between 0 and max. Without a value, it is indeterminate.",
     },
     {
       name: "max",
       type: "number",
       default: "100",
-      description: "Valor máximo.",
+      description: "Maximum value.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

@@ -11,42 +11,42 @@ export const markerPage: ComponentPage = {
   id: "marker",
   title: "Marker",
   description:
-    "Notas inline, filas con borde y separadores etiquetados para conversaciones.",
+    "Inline notes, bordered rows, and labeled separators for conversations.",
   playground: {
     options: [
       {
         id: "variant",
-        label: "Variante",
+        label: "Variant",
         values: [
           { value: "default" },
           { value: "border" },
           { value: "separator" },
         ],
-        hint: "border añade línea inferior; separator centra con líneas a los lados.",
+        hint: "border adds a bottom line; separator centers with lines on both sides.",
       },
     ],
     render: (v) =>
       div({ class: "w-full max-w-104" }, [
-        Marker(markerProps(v), MarkerContent({}, "Hoy")),
+        Marker(markerProps(v), MarkerContent({}, "Today")),
       ]),
-    code: (v) => `Marker(${propsCode(markerProps(v))}, MarkerContent({}, "Hoy"))`,
+    code: (v) => `Marker(${propsCode(markerProps(v))}, MarkerContent({}, "Today"))`,
   },
   examples: [
     {
-      title: "Con icono y estado",
-      code: `Marker({}, MarkerIcon({}, "✓"), MarkerContent({}, "Exploró 4 archivos"))
+      title: "With icon and status",
+      code: `Marker({}, MarkerIcon({}, "✓"), MarkerContent({}, "Explored 4 files"))
 
 Marker({ role: "status" },
   MarkerIcon({}, Spinner({ size: "sm" })),
-  MarkerContent({}, "Compactando conversación"))`,
+  MarkerContent({}, "Compacting conversation"))`,
       element: div(
         { class: "flex flex-col gap-4 w-full max-w-120" },
         [
-          Marker({}, MarkerIcon({}, "✓"), MarkerContent({}, "Exploró 4 archivos")),
+          Marker({}, MarkerIcon({}, "✓"), MarkerContent({}, "Explored 4 files")),
           Marker(
             { role: "status" },
             MarkerIcon({}, Spinner({ size: "sm" })),
-            MarkerContent({}, "Compactando conversación"),
+            MarkerContent({}, "Compacting conversation"),
           ),
         ],
       ),
@@ -57,17 +57,17 @@ Marker({ role: "status" },
       name: "variant",
       type: '"default" | "border" | "separator"',
       default: '"default"',
-      description: "Estilo de la fila.",
+      description: "Style of the row.",
     },
     {
       name: "MarkerIcon",
       type: "slot",
-      description: "Icono decorativo a la izquierda.",
+      description: "Decorative icon on the left.",
     },
     {
       name: "MarkerContent",
       type: "slot",
-      description: "Texto de la nota.",
+      description: "Note text.",
     },
   ],
 };

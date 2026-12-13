@@ -13,21 +13,21 @@ const team = [
 export const dataTablePage: ComponentPage = {
   id: "data-table",
   title: "DataTable",
-  description: "Tabla con filtro, ordenación por columna y paginación.",
+  description: "Table with filtering, column sorting, and pagination.",
   examples: [
     {
-      title: "Equipo",
+      title: "Team",
       code: `DataTable({
   columns: [
-    { key: "name", header: "Nombre", sortable: true },
+    { key: "name", header: "Name", sortable: true },
     { key: "email", header: "Email", sortable: true },
-    { key: "role", header: "Rol" },
+    { key: "role", header: "Role" },
     {
       key: "active",
-      header: "Estado",
+      header: "Status",
       cell: (row) => Badge(
         { variant: row.active ? "default" : "secondary" },
-        row.active ? "Activo" : "Inactivo",
+        row.active ? "Active" : "Inactive",
       ),
     },
   ],
@@ -37,16 +37,16 @@ export const dataTablePage: ComponentPage = {
 })`,
       element: DataTable({
         columns: [
-          { key: "name", header: "Nombre", sortable: true },
+          { key: "name", header: "Name", sortable: true },
           { key: "email", header: "Email", sortable: true },
-          { key: "role", header: "Rol" },
+          { key: "role", header: "Role" },
           {
             key: "active",
-            header: "Estado",
+            header: "Status",
             cell: (row: Record<string, unknown>) =>
               Badge(
                 { variant: row.active ? "default" : "secondary" },
-                row.active ? "Activo" : "Inactivo",
+                row.active ? "Active" : "Inactive",
               ),
           },
         ],
@@ -60,27 +60,27 @@ export const dataTablePage: ComponentPage = {
     {
       name: "columns",
       type: "DataTableColumn[]",
-      description: "Clave, cabecera, sortable y celda personalizada.",
+      description: "Key, header, sortable, and custom cell.",
     },
     {
       name: "rows",
       type: "Row[]",
-      description: "Datos de la tabla.",
+      description: "Table data.",
     },
     {
       name: "filterKey",
       type: "string",
-      description: "Columna sobre la que busca el filtro de texto.",
+      description: "Column the text filter searches in.",
     },
     {
       name: "pageSize",
       type: "number",
-      description: "Filas por página.",
+      description: "Rows per page.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

@@ -18,9 +18,9 @@ const bubbleProps = (v: Record<string, string>): Record<string, unknown> => ({
   ...(v.reactions === "true"
     ? {
         children: [
-          BubbleContent({}, "¿Has revisado el registro?"),
+          BubbleContent({}, "Have you reviewed the log?"),
           BubbleReactions(
-            { "aria-label": "Reacciones: me gusta" },
+            { "aria-label": "Reactions: like" },
             span({}, "👍"),
           ),
         ],
@@ -32,20 +32,20 @@ export const bubblePage: ComponentPage = {
   id: "bubble",
   title: "Bubble",
   description:
-    "Superficie de un mensaje con siete variantes de énfasis y reacciones ancladas al borde.",
+    "Message surface with seven emphasis variants and reactions anchored to the border.",
   playground: {
     options: [
       {
         id: "variant",
-        label: "Variante",
+        label: "Variant",
         values: variants.map((value) => ({ value })),
       },
       {
         id: "reactions",
-        label: "Reacciones",
+        label: "Reactions",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
@@ -60,7 +60,7 @@ export const bubblePage: ComponentPage = {
   },
   examples: [
     {
-      title: "Todas las variantes",
+      title: "All variants",
       code: `Bubble({}, BubbleContent({}, "default"))
 Bubble({ variant: "secondary" }, BubbleContent({}, "secondary"))
 Bubble({ variant: "muted" }, BubbleContent({}, "muted"))
@@ -81,23 +81,23 @@ Bubble({ variant: "destructive" }, BubbleContent({}, "destructive"))`,
       name: "variant",
       type: '"default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "destructive"',
       default: '"default"',
-      description: "Énfasis visual del bubble.",
+      description: "Visual emphasis of the bubble.",
     },
     {
       name: "align",
       type: '"start" | "end" | (() => …)',
       default: '"start"',
-      description: "Alineación respecto a la conversación.",
+      description: "Alignment relative to the conversation.",
     },
     {
       name: "BubbleContent",
       type: "BubbleSlotProps",
-      description: "Superficie interna con el texto o contenido.",
+      description: "Internal surface with the text or content.",
     },
     {
       name: "BubbleReactions",
       type: "{ side?: \"top\" | \"bottom\"; align?: \"start\" | \"end\" }",
-      description: "Píldora de reacciones que solapa el borde del bubble.",
+      description: "Reactions pill that overlaps the bubble border.",
     },
   ],
 };

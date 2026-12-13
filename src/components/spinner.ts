@@ -6,7 +6,7 @@ export type SpinnerSize = "sm" | "default" | "lg";
 
 export interface SpinnerProps {
   size?: PropValue<SpinnerSize>;
-  /** Accessible name announced to assistive tech. Default "Cargando". */
+  /** Accessible name announced to assistive tech. Default "Loading". */
   label?: string;
   class?: PropValue<string>;
   [key: string]: unknown;
@@ -17,7 +17,7 @@ export interface SpinnerProps {
  * spinner is the only feedback on screen.
  */
 export function Spinner(props: SpinnerProps = {}): Element {
-  const { size = "default", label = "Cargando", class: cls, ...rest } = props;
+  const { size = "default", label = "Loading", class: cls, ...rest } = props;
 
   const internal = (): string => {
     const value = typeof size === "function" ? size() : size;

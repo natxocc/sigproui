@@ -27,17 +27,17 @@ export const resizablePage: ComponentPage = {
   id: "resizable",
   title: "Resizable",
   description:
-    "Dos paneles redimensionables con ratón o flechas (Shift = pasos grandes).",
+    "Two resizable panels with mouse or arrow keys (Shift = large steps).",
   playground: {
     options: [
       {
         id: "direction",
-        label: "Dirección",
+        label: "Direction",
         values: [{ value: "horizontal" }, { value: "vertical" }],
       },
       {
         id: "defaultSize",
-        label: "Tamaño inicial",
+        label: "Initial size",
         values: [{ value: "30" }, { value: "40" }, { value: "60" }],
       },
     ],
@@ -49,25 +49,25 @@ export const resizablePage: ComponentPage = {
     {
       name: "first / second",
       type: "Child",
-      description: "Contenido de cada panel.",
+      description: "Content of each panel.",
     },
     {
       name: "direction",
       type: '"horizontal" | "vertical"',
       default: '"horizontal"',
-      description: "Eje del separador.",
+      description: "Axis of the separator.",
     },
     {
       name: "defaultSize",
       type: "number",
       default: "50",
-      description: "Porcentaje inicial del primer panel.",
+      description: "Initial percentage of the first panel.",
     },
     {
       name: "min / max",
       type: "number",
       default: "15 / 85",
-      description: "Límites del primer panel.",
+      description: "Limits for the first panel.",
     },
   ],
 };

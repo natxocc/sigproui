@@ -4,16 +4,16 @@ import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const cardProps = (v: Record<string, string>): Record<string, unknown> => ({
-  title: "Plan Pro",
+  title: "Pro plan",
   ...(v.description === "true"
-    ? { description: "Acceso completo a todas las funciones." }
+    ? { description: "Full access to all features." }
     : {}),
-  content: p("Facturación mensual, cancela cuando quieras."),
+  content: p("Monthly billing, cancel anytime."),
   ...(v.footer === "true"
     ? {
         footer: [
-          Button({ variant: "outline", size: "sm" }, "Cambiar plan"),
-          Button({ size: "sm" }, "Suscribirme"),
+          Button({ variant: "outline", size: "sm" }, "Change plan"),
+          Button({ size: "sm" }, "Subscribe"),
         ],
       }
     : {}),
@@ -22,14 +22,14 @@ const cardProps = (v: Record<string, string>): Record<string, unknown> => ({
 export const cardPage: ComponentPage = {
   id: "card",
   title: "Card",
-  description: "Contenedor con cabecera, cuerpo y footer opcionales.",
+  description: "Container with optional header, body, and footer.",
   playground: {
     options: [
       {
         id: "description",
-        label: "Descripción",
+        label: "Description",
         values: [
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
           { value: "false", label: "No" },
         ],
       },
@@ -37,7 +37,7 @@ export const cardPage: ComponentPage = {
         id: "footer",
         label: "Footer",
         values: [
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
           { value: "false", label: "No" },
         ],
       },
@@ -48,25 +48,25 @@ export const cardPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Comparativa de planes",
+      title: "Plan comparison",
       code: `Card({
-  title: "Plan Free",
-  description: "Para probar SigPro.",
-  content: p("1 proyecto · comunidad"),
-  footer: Button({ variant: "outline", size: "sm" }, "Elegir Free"),
+  title: "Free plan",
+  description: "To try SigPro.",
+  content: p("1 project · community"),
+  footer: Button({ variant: "outline", size: "sm" }, "Choose Free"),
 })`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Card({
-          title: "Plan Free",
-          description: "Para probar SigPro.",
-          content: p("1 proyecto · comunidad"),
-          footer: Button({ variant: "outline", size: "sm" }, "Elegir Free"),
+          title: "Free plan",
+          description: "To try SigPro.",
+          content: p("1 project · community"),
+          footer: Button({ variant: "outline", size: "sm" }, "Choose Free"),
         }),
         Card({
-          title: "Plan Pro",
-          description: "Acceso completo.",
-          content: p("Proyectos ilimitados · soporte"),
-          footer: Button({ size: "sm" }, "Elegir Pro"),
+          title: "Pro plan",
+          description: "Full access.",
+          content: p("Unlimited projects · support"),
+          footer: Button({ size: "sm" }, "Choose Pro"),
         }),
       ]),
     },
@@ -75,22 +75,22 @@ export const cardPage: ComponentPage = {
     {
       name: "title / description",
       type: "Child",
-      description: "Cabecera de la tarjeta.",
+      description: "Card header.",
     },
     {
       name: "content",
       type: "Child | Child[]",
-      description: "Cuerpo; se ignora si pasas hijos posicionales.",
+      description: "Body; ignored if you pass positional children.",
     },
     {
       name: "footer",
       type: "Child | Child[]",
-      description: "Pie con acciones.",
+      description: "Footer with actions.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

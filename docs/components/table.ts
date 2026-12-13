@@ -8,16 +8,16 @@ const people = [
 ];
 
 const columns = [
-  { key: "name", header: "Nombre" },
+  { key: "name", header: "Name" },
   { key: "email", header: "Email" },
-  { key: "role", header: "Rol" },
+  { key: "role", header: "Role" },
   {
     key: "active",
-    header: "Estado",
+    header: "Status",
     cell: (row: Record<string, unknown>) =>
       Badge(
         { variant: row.active ? "default" : "secondary" },
-        row.active ? "Activo" : "Inactivo",
+        row.active ? "Active" : "Inactive",
       ),
   },
 ];
@@ -25,21 +25,21 @@ const columns = [
 export const tablePage: ComponentPage = {
   id: "table",
   title: "Table",
-  description: "Tabla data-driven con columnas tipadas y celdas personalizadas.",
+  description: "Data-driven table with typed columns and custom cells.",
   examples: [
     {
-      title: "Con celdas personalizadas",
+      title: "With custom cells",
       code: `Table({
   columns: [
-    { key: "name", header: "Nombre" },
+    { key: "name", header: "Name" },
     { key: "email", header: "Email" },
-    { key: "role", header: "Rol" },
+    { key: "role", header: "Role" },
     {
       key: "active",
-      header: "Estado",
+      header: "Status",
       cell: (row) => Badge(
         { variant: row.active ? "default" : "secondary" },
-        row.active ? "Activo" : "Inactivo",
+        row.active ? "Active" : "Inactive",
       ),
     },
   ],
@@ -48,16 +48,16 @@ export const tablePage: ComponentPage = {
       element: Table({ columns, rows: people }),
     },
     {
-      title: "Vacía",
+      title: "Empty",
       code: `Table({
-  columns: [{ key: "name", header: "Nombre" }],
+  columns: [{ key: "name", header: "Name" }],
   rows: [],
-  empty: "No hay resultados.",
+  empty: "No results.",
 })`,
       element: Table({
-        columns: [{ key: "name", header: "Nombre" }],
+        columns: [{ key: "name", header: "Name" }],
         rows: [],
-        empty: "No hay resultados.",
+        empty: "No results.",
       }),
     },
   ],
@@ -65,27 +65,27 @@ export const tablePage: ComponentPage = {
     {
       name: "columns",
       type: "TableColumn<Row>[]",
-      description: "Clave, cabecera, alineación y celda personalizada.",
+      description: "Key, header, alignment and custom cell.",
     },
     {
       name: "rows",
       type: "Row[]",
-      description: "Datos de cada fila.",
+      description: "Data for each row.",
     },
     {
       name: "caption",
       type: "Child",
-      description: "Título accesible de la tabla.",
+      description: "Accessible title of the table.",
     },
     {
       name: "empty",
       type: "Child",
-      description: "Contenido cuando no hay filas.",
+      description: "Content when there are no rows.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; merged with the internal ones.",
     },
   ],
 };

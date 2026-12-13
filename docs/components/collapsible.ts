@@ -8,24 +8,24 @@ const open = signal(false);
 export const collapsiblePage: ComponentPage = {
   id: "collapsible",
   title: "Collapsible",
-  description: "Región desplegable controlada por signal.",
+  description: "Collapsible region controlled by a signal.",
   examples: [
     {
-      title: "Detalles técnicos",
+      title: "Technical details",
       code: `const open = signal(false);
 
 Collapsible({
   open,
   onOpenChange: (v) => open(v),
-  trigger: "Detalles técnicos",
-  children: p("Contenido oculto…"),
+  trigger: "Technical details",
+  children: p("Hidden content…"),
 })`,
       element: [
         Collapsible({
           open,
           onOpenChange: (v) => open(v),
-          trigger: "Detalles técnicos",
-          children: p("El contenido se anima y queda inert mientras está cerrado."),
+          trigger: "Technical details",
+          children: p("The content is animated and becomes inert while closed."),
         }),
         p({ class: "demo-state" }, () => `open = ${open()}`),
       ],
@@ -35,27 +35,27 @@ Collapsible({
     {
       name: "open",
       type: "boolean | (() => boolean)",
-      description: "Estado controlado (getter reactivo) o inicial.",
+      description: "Controlled state (reactive getter) or initial state.",
     },
     {
       name: "onOpenChange",
       type: "(open: boolean) => void",
-      description: "Se llama al abrir o cerrar.",
+      description: "Called when opening or closing.",
     },
     {
       name: "trigger",
       type: "Child",
-      description: "Contenido del botón que abre la región.",
+      description: "Content of the button that opens the region.",
     },
     {
       name: "children",
       type: "Child | Child[]",
-      description: "Contenido desplegable.",
+      description: "Collapsible content.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

@@ -16,18 +16,18 @@ export const calendarPage: ComponentPage = {
   id: "calendar",
   title: "Calendar",
   description:
-    "Rejilla mensual de días con selección simple. Las dobles flechas cambian de año.",
+    "Monthly grid of days with single selection. Double arrows change the year.",
   playground: {
     options: [
       {
         id: "weekStartsOn",
-        label: "Primer día",
+        label: "First day",
         values: [
-          { value: "1", label: "Lunes" },
-          { value: "0", label: "Domingo" },
-          { value: "6", label: "Sábado" },
+          { value: "1", label: "Monday" },
+          { value: "0", label: "Sunday" },
+          { value: "6", label: "Saturday" },
         ],
-        hint: "0 = domingo … 6 = sábado.",
+        hint: "0 = Sunday … 6 = Saturday.",
       },
     ],
     render: (v) => Calendar(calendarProps(v)),
@@ -36,7 +36,7 @@ export const calendarPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Fecha seleccionada",
+      title: "Selected date",
       code: `const date = signal(new Date());
 
 Calendar({ value: date, onValueChange: (d) => date(d) })`,
@@ -51,23 +51,23 @@ Calendar({ value: date, onValueChange: (d) => date(d) })`,
     {
       name: "value",
       type: "Date | DateRange | null | (() => …)",
-      description: "Fecha (o rango en CalendarRange) controlada o inicial.",
+      description: "Controlled or initial date (or range in CalendarRange).",
     },
     {
       name: "onValueChange",
       type: "(date) => void",
-      description: "Se llama al elegir un día.",
+      description: "Called when a day is chosen.",
     },
     {
       name: "weekStartsOn",
       type: "0..6 | (() => …)",
       default: "1",
-      description: "Primer día de la semana; 0 = domingo.",
+      description: "First day of the week; 0 = Sunday.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

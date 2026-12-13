@@ -7,18 +7,18 @@ import type { ComponentPage } from "../page.ts";
 const items = [
   {
     value: "q1",
-    title: "¿Qué es SigPro?",
-    content: p("Un framework reactivo en vanilla JS, sin build obligatorio."),
+    title: "What is SigPro?",
+    content: p("A reactive framework in vanilla JS, with no mandatory build."),
   },
   {
     value: "q2",
-    title: "¿Y sigproui?",
-    content: p("El catálogo de componentes shadcn sobre su reactividad."),
+    title: "And sigproui?",
+    content: p("The shadcn component catalog built on its reactivity."),
   },
   {
     value: "q3",
-    title: "Sección deshabilitada",
-    content: p("No deberías poder abrirme."),
+    title: "Disabled section",
+    content: p("You shouldn't be able to open me."),
     disabled: true,
   },
 ];
@@ -33,23 +33,23 @@ const accordionProps = (v: Record<string, string>): AccordionProps =>
 export const accordionPage: ComponentPage = {
   id: "accordion",
   title: "Accordion",
-  description: "Secciones expandibles, simples o múltiples.",
+  description: "Expandable sections, single or multiple.",
   playground: {
     options: [
       {
         id: "type",
-        label: "Tipo",
+        label: "Type",
         values: [{ value: "single" }, { value: "multiple" }],
-        hint: "single abre una sección; multiple permite varias.",
+        hint: "single opens one section; multiple allows several.",
       },
       {
         id: "collapsible",
-        label: "Colapsable",
+        label: "Collapsible",
         values: [
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
           { value: "false", label: "No" },
         ],
-        hint: "En single, permite cerrar la sección abierta.",
+        hint: "In single mode, allows closing the open section.",
       },
     ],
     render: (v) => Accordion(accordionProps(v)),
@@ -59,29 +59,29 @@ export const accordionPage: ComponentPage = {
     {
       name: "items",
       type: "AccordionItem[]",
-      description: "Valor, título, contenido y estado deshabilitado.",
+      description: "Value, title, content, and disabled state.",
     },
     {
       name: "type",
       type: '"single" | "multiple"',
       default: '"single"',
-      description: "Una o varias secciones abiertas a la vez.",
+      description: "One or several sections open at a time.",
     },
     {
       name: "collapsible",
       type: "boolean",
       default: "true",
-      description: "En single, permite cerrar la sección abierta.",
+      description: "In single mode, allows closing the open section.",
     },
     {
       name: "value / onValueChange",
-      type: "string | string[] | null y callback",
-      description: "Estado controlado (getter reactivo) o inicial.",
+      type: "string | string[] | null and callback",
+      description: "Controlled state (reactive getter) or initial value.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };

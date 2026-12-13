@@ -5,7 +5,7 @@ import type { ComponentPage } from "../page.ts";
 
 const inputProps = (v: Record<string, string>): Record<string, unknown> => ({
   type: v.type,
-  placeholder: "tu@email.com",
+  placeholder: "you@email.com",
   ...(v.invalid === "true" ? { invalid: true } : {}),
   ...(v.disabled === "true" ? { disabled: true } : {}),
 });
@@ -14,35 +14,35 @@ export const inputPage: ComponentPage = {
   id: "input",
   title: "Input",
   description:
-    "Campo de texto auto-estilizado con foco, hover y estado inválido.",
+    "Self-styled text field with focus, hover and invalid state.",
   playground: {
     options: [
       {
         id: "type",
-        label: "Tipo",
+        label: "Type",
         values: [
           { value: "text" },
           { value: "email" },
           { value: "password" },
           { value: "search" },
         ],
-        hint: "Tipo nativo del input.",
+        hint: "Native input type.",
       },
       {
         id: "invalid",
-        label: "Inválido",
+        label: "Invalid",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
-        hint: "Marca aria-invalid y pinta el borde en rojo.",
+        hint: "Sets aria-invalid and turns the border red.",
       },
       {
         id: "disabled",
-        label: "Deshabilitado",
+        label: "Disabled",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
@@ -51,17 +51,17 @@ export const inputPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Estados",
-      code: `Input({ type: "email", placeholder: "tu@email.com" })
-Input({ invalid: true, placeholder: "Campo inválido" })
-Input({ disabled: true, placeholder: "Deshabilitado", value: "No editable" })`,
+      title: "States",
+      code: `Input({ type: "email", placeholder: "you@email.com" })
+Input({ invalid: true, placeholder: "Invalid field" })
+Input({ disabled: true, placeholder: "Disabled", value: "Not editable" })`,
       element: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
-        Input({ type: "email", placeholder: "tu@email.com" }),
-        Input({ invalid: true, placeholder: "Campo inválido" }),
+        Input({ type: "email", placeholder: "you@email.com" }),
+        Input({ invalid: true, placeholder: "Invalid field" }),
         Input({
           disabled: true,
-          placeholder: "Deshabilitado",
-          value: "No editable",
+          placeholder: "Disabled",
+          value: "Not editable",
         }),
       ]),
     },
@@ -71,27 +71,27 @@ Input({ disabled: true, placeholder: "Deshabilitado", value: "No editable" })`,
       name: "type",
       type: "string",
       default: '"text"',
-      description: "Tipo nativo del input (text, email, password…).",
+      description: "Native input type (text, email, password…).",
     },
     {
       name: "invalid",
       type: "boolean | (() => boolean)",
-      description: "Marca el campo como inválido (estilo + aria-invalid).",
+      description: "Marks the field as invalid (style + aria-invalid).",
     },
     {
       name: "value",
       type: "string | (() => string)",
-      description: "Valor controlado o inicial.",
+      description: "Controlled or initial value.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
     {
       name: "placeholder, disabled, id…",
-      type: "Atributos nativos",
-      description: "Cualquier atributo del <input> se reenvía.",
+      type: "Native attributes",
+      description: "Any <input> attribute is forwarded.",
     },
   ],
 };

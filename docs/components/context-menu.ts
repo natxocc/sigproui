@@ -4,12 +4,12 @@ import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
 const items: MenuEntry[] = [
-  { label: "Copiar", shortcut: "⌘C", onSelect: () => toast("Copiado") },
-  { label: "Cortar", shortcut: "⌘X", onSelect: () => toast("Cortado") },
+  { label: "Copy", shortcut: "⌘C", onSelect: () => toast("Copied") },
+  { label: "Cut", shortcut: "⌘X", onSelect: () => toast("Cut") },
   "-",
   {
-    label: "Eliminar",
-    onSelect: () => toast({ title: "Eliminado", variant: "destructive" }),
+    label: "Delete",
+    onSelect: () => toast({ title: "Deleted", variant: "destructive" }),
   },
 ];
 
@@ -17,22 +17,22 @@ export const contextMenuPage: ComponentPage = {
   id: "context-menu",
   title: "ContextMenu",
   description:
-    "Click derecho (o tecla ContextMenu / Shift+F10) en la zona de prueba.",
+    "Right-click (or ContextMenu key / Shift+F10) on the test area.",
   examples: [
     {
-      title: "Menú contextual",
+      title: "Context menu",
       code: `ContextMenu({
-  target: div({ class: "drop-zone", tabindex: "0" }, "Click derecho aquí"),
+  target: div({ class: "drop-zone", tabindex: "0" }, "Right-click here"),
   items: [
-    { label: "Copiar", shortcut: "⌘C", onSelect: copy },
+    { label: "Copy", shortcut: "⌘C", onSelect: copy },
     "-",
-    { label: "Eliminar", onSelect: remove },
+    { label: "Delete", onSelect: remove },
   ],
 })`,
       element: ContextMenu({
         target: div(
           { class: "demo-context", tabindex: "0" },
-          "Haz click derecho aquí",
+          "Right-click here",
         ),
         items,
       }),
@@ -42,18 +42,18 @@ export const contextMenuPage: ComponentPage = {
     {
       name: "target",
       type: "Element",
-      description: "Elemento que abre el menú con click derecho.",
+      description: "Element that opens the menu on right-click.",
     },
     {
       name: "items",
       type: "MenuEntry[]",
       description:
-        'Items con label, shortcut, checked, disabled y onSelect; "-" inserta un separador.',
+        'Items with label, shortcut, checked, disabled, and onSelect; "-" inserts a separator.',
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra del panel.",
+      description: "Extra classes for the panel.",
     },
   ],
 };

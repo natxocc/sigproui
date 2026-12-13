@@ -16,7 +16,7 @@ const sizes = ["xs", "sm", "default", "lg", "icon"] as const;
 const buttonProps = (v: Record<string, string>): Record<string, unknown> => ({
   variant: v.variant,
   size: v.size,
-  ...(v.size === "icon" ? { "aria-label": "Favorito" } : {}),
+  ...(v.size === "icon" ? { "aria-label": "Favorite" } : {}),
   ...(v.disabled === "true" ? { disabled: true } : {}),
 });
 
@@ -27,28 +27,28 @@ export const buttonPage: ComponentPage = {
   id: "button",
   title: "Button",
   description:
-    "Botón auto-estilizado con seis variantes y cinco tamaños. El consumidor no escribe clases.",
+    "Self-styled button with six variants and five sizes. Consumers don't write classes.",
   playground: {
     options: [
       {
         id: "variant",
-        label: "Variante",
+        label: "Variant",
         values: variants.map((value) => ({ value })),
-        hint: "Estilo visual: color de fondo, borde y texto.",
+        hint: "Visual style: background color, border, and text.",
       },
       {
         id: "size",
-        label: "Tamaño",
+        label: "Size",
         values: sizes.map((value) => ({ value })),
         default: "default",
-        hint: "Altura, padding y tipografía del botón.",
+        hint: "Button height, padding, and typography.",
       },
       {
         id: "disabled",
-        label: "Deshabilitado",
+        label: "Disabled",
         values: [
           { value: "false", label: "No" },
-          { value: "true", label: "Sí" },
+          { value: "true", label: "Yes" },
         ],
       },
     ],
@@ -58,7 +58,7 @@ export const buttonPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Todas las variantes",
+      title: "All variants",
       code: `Button({ variant: "default" }, "Default")
 Button({ variant: "secondary" }, "Secondary")
 Button({ variant: "destructive" }, "Destructive")
@@ -71,19 +71,19 @@ Button({ variant: "link" }, "Link")`,
       ),
     },
     {
-      title: "Tamaños",
+      title: "Sizes",
       code: `Button({ size: "xs" }, "Extra small")
 Button({ size: "sm" }, "Small")
 Button({}, "Default")
 Button({ size: "lg" }, "Large")
-Button({ size: "icon", "aria-label": "Favorito" }, "★")
+Button({ size: "icon", "aria-label": "Favorite" }, "★")
 Button({ disabled: true }, "Disabled")`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Button({ size: "xs" }, "Extra small"),
         Button({ size: "sm" }, "Small"),
         Button({}, "Default"),
         Button({ size: "lg" }, "Large"),
-        Button({ size: "icon", "aria-label": "Favorito" }, "★"),
+        Button({ size: "icon", "aria-label": "Favorite" }, "★"),
         Button({ disabled: true }, "Disabled"),
       ]),
     },
@@ -93,28 +93,28 @@ Button({ disabled: true }, "Disabled")`,
       name: "variant",
       type: '"default" | "secondary" | "destructive" | "outline" | "ghost" | "link"',
       default: '"default"',
-      description: "Estilo visual del botón.",
+      description: "Visual style of the button.",
     },
     {
       name: "size",
       type: '"xs" | "sm" | "default" | "lg" | "icon"',
       default: '"default"',
-      description: "Altura, padding y tipografía.",
+      description: "Height, padding, and typography.",
     },
     {
       name: "disabled",
       type: "boolean | (() => boolean)",
-      description: "Desactiva la interacción y reduce la opacidad.",
+      description: "Disables interaction and reduces opacity.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
     {
       name: "onclick, onpointerdown…",
       type: "Event handlers",
-      description: "Cualquier listener DOM se reenvía al botón.",
+      description: "Any DOM listener is forwarded to the button.",
     },
   ],
 };

@@ -12,24 +12,24 @@ const slide = (title: string, text: string): Element =>
 export const carouselPage: ComponentPage = {
   id: "carousel",
   title: "Carousel",
-  description: "Slider con flechas, puntos y navegación por teclado.",
+  description: "Slider with arrows, dots, and keyboard navigation.",
   examples: [
     {
-      title: "Novedades",
+      title: "What's new",
       code: `Carousel({
-  label: "Novedades",
+  label: "What's new",
   slides: [
-    p("Diapositiva 1"),
-    p("Diapositiva 2"),
-    p("Diapositiva 3"),
+    p("Slide 1"),
+    p("Slide 2"),
+    p("Slide 3"),
   ],
 })`,
       element: Carousel({
-        label: "Novedades",
+        label: "What's new",
         slides: [
-          slide("Diapositiva 1", "Reactividad fina, sin Virtual DOM."),
-          slide("Diapositiva 2", "Componentes auto-estilizados con tokens shadcn."),
-          slide("Diapositiva 3", "Cero dependencias en runtime."),
+          slide("Slide 1", "Fine-grained reactivity, no Virtual DOM."),
+          slide("Slide 2", "Self-styled components with shadcn tokens."),
+          slide("Slide 3", "Zero runtime dependencies."),
         ],
       }),
     },
@@ -38,17 +38,17 @@ export const carouselPage: ComponentPage = {
     {
       name: "slides",
       type: "Child[]",
-      description: "Contenido de cada diapositiva.",
+      description: "Content of each slide.",
     },
     {
       name: "label",
       type: "string",
-      description: "Nombre accesible del carrusel.",
+      description: "Accessible name of the carousel.",
     },
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Clases extra; se combinan con las internas.",
+      description: "Extra classes; combined with the internal ones.",
     },
   ],
 };
