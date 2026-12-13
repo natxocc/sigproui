@@ -26,14 +26,17 @@ const INFO_SVG = (): Element =>
       viewBox: "0 0 24 24",
       width: "20",
       height: "20",
-      fill: "currentColor",
-      "fill-rule": "evenodd",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
       "aria-hidden": "true",
     },
     [
-      h("path", {
-        d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 9h2v5h-2Zm0-4h2v2h-2Z",
-      }),
+      h("circle", { cx: "12", cy: "12", r: "9" }),
+      h("path", { d: "M12 11v5" }),
+      h("path", { d: "M12 7.5h.01", "stroke-width": "2.6" }),
     ],
   );
 
@@ -45,14 +48,17 @@ const WARNING_SVG = (): Element =>
       viewBox: "0 0 24 24",
       width: "20",
       height: "20",
-      fill: "currentColor",
-      "fill-rule": "evenodd",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
       "aria-hidden": "true",
     },
     [
-      h("path", {
-        d: "M12 3.5 21.5 20h-19Zm-1 6.5h2v5h-2Zm0 6h2v2h-2Z",
-      }),
+      h("path", { d: "M12 4.5 20.5 19h-17Z" }),
+      h("path", { d: "M12 10v4" }),
+      h("path", { d: "M12 16.8h.01", "stroke-width": "2.6" }),
     ],
   );
 
@@ -64,14 +70,16 @@ const CHECK_SVG = (): Element =>
       viewBox: "0 0 24 24",
       width: "20",
       height: "20",
-      fill: "currentColor",
-      "fill-rule": "evenodd",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
       "aria-hidden": "true",
     },
     [
-      h("path", {
-        d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-3.8 10.2 2.4 2.4 6.2-6.2-1.4-1.4-4.8 4.8-1-1Z",
-      }),
+      h("circle", { cx: "12", cy: "12", r: "9" }),
+      h("path", { d: "m8.5 12.3 2.3 2.3 4.7-5.1" }),
     ],
   );
 
@@ -83,14 +91,17 @@ const ERROR_SVG = (): Element =>
       viewBox: "0 0 24 24",
       width: "20",
       height: "20",
-      fill: "currentColor",
-      "fill-rule": "evenodd",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
       "aria-hidden": "true",
     },
     [
-      h("path", {
-        d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-3.2 5.5L12 10.7l3.2-3.2 1.3 1.3L13.3 12l3.2 3.2-1.3 1.3L12 13.3l-3.2 3.2-1.3-1.3L10.7 12 7.5 8.8Z",
-      }),
+      h("circle", { cx: "12", cy: "12", r: "9" }),
+      h("path", { d: "m9.2 9.2 5.6 5.6" }),
+      h("path", { d: "m14.8 9.2-5.6 5.6" }),
     ],
   );
 
