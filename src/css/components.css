@@ -269,7 +269,9 @@
   color: var(--foreground);
   font-size: var(--sp-control-font);
   line-height: 1.25;
-  transition: border-color 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .sp-input {
   height: var(--sp-control-height);
@@ -290,8 +292,14 @@
 }
 .sp-input:focus-visible,
 .sp-textarea:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+.sp-input[aria-invalid="true"]:focus-visible,
+.sp-textarea[aria-invalid="true"]:focus-visible {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 25%, transparent);
 }
 .sp-input:disabled,
 .sp-textarea:disabled {
@@ -877,12 +885,19 @@
   color: var(--foreground);
   font-size: var(--sp-control-font);
   cursor: pointer;
-  transition: border-color 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
   text-align: left;
 }
 .sp-select-trigger:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+.sp-select-trigger[aria-invalid="true"]:focus-visible {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 25%, transparent);
 }
 @media (hover: hover) {
   .sp-select-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
@@ -2248,11 +2263,18 @@
   color: var(--foreground);
   font-size: var(--sp-control-font);
   cursor: pointer;
-  transition: border-color 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .sp-datepicker-trigger:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+.sp-datepicker-trigger[aria-invalid="true"]:focus-visible {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 25%, transparent);
 }
 @media (hover: hover) {
   .sp-datepicker-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
@@ -2355,11 +2377,18 @@
   font-size: var(--sp-control-font);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .sp-combobox-trigger:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+.sp-combobox-trigger[aria-invalid="true"]:focus-visible {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 25%, transparent);
 }
 @media (hover: hover) {
   .sp-combobox-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
