@@ -83,12 +83,13 @@ export type {
   MessageSlotProps,
   MessageAlign,
 } from "./components/message.ts";
-export { Bubble, BubbleContent, BubbleGroup } from "./components/bubble.ts";
+export { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "./components/bubble.ts";
 export type {
   BubbleProps,
   BubbleSlotProps,
   BubbleAlign,
   BubbleVariant,
+  BubbleReactionsProps,
 } from "./components/bubble.ts";
 export { Avatar } from "./components/avatar.ts";
 export type { AvatarProps } from "./components/avatar.ts";

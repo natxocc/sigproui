@@ -75,3 +75,31 @@ export function BubbleGroup(
     children,
   );
 }
+
+export interface BubbleReactionsProps extends BubbleSlotProps {
+  side?: PropValue<"top" | "bottom">;
+  align?: PropValue<"start" | "end">;
+}
+
+/** BubbleReactions — reaction chips shown under a bubble. */
+export function BubbleReactions(
+  props: BubbleReactionsProps = {},
+  ...children: Child[]
+): Element {
+  const { side = "bottom", align = "end", class: cls, ...rest } = props;
+  const sideValue = (): string =>
+    typeof side === "function" ? side() : side;
+  const alignValue = (): string =>
+    typeof align === "function" ? align() : align;
+
+  return h(
+    "div",
+    {
+      ...rest,
+      class: mergeClass("sp-bubble-reactions", cls),
+      "data-side": sideValue,
+      "data-align": alignValue,
+    },
+    children,
+  );
+}
