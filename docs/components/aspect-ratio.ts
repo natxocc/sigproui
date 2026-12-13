@@ -27,11 +27,11 @@ export const aspectRatioPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ class: "sp-w-56" }, [
+      div({ class: "w-56" }, [
         AspectRatio(
           ratioProps(v),
           div({
-            class: "sp-w-full sp-h-full sp-grid sp-place-items-center",
+            class: "w-full h-full grid place-items-center",
             style:
               "background:var(--muted);color:var(--muted-foreground);font-size:.8rem",
           }, v.ratio),

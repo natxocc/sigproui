@@ -42,7 +42,7 @@ export const checkboxPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ class: "sp-inline-flex sp-items-center sp-gap-2 demo-inline" }, [Checkbox(checkboxProps(v)), "Acepto los términos"]),
+      div({ class: "inline-flex items-center gap-2 demo-inline" }, [Checkbox(checkboxProps(v)), "Acepto los términos"]),
     code: (v) => `Checkbox(${propsCode(checkboxProps(v))})`,
   },
   examples: [
@@ -52,7 +52,7 @@ export const checkboxPage: ComponentPage = {
 Checkbox({ indeterminate: true })
 Checkbox({ disabled: true })
 Checkbox({ checked: true, disabled: true })`,
-      element: div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [
+      element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Checkbox({ checked: true }),
         Checkbox({ indeterminate: true }),
         Checkbox({ disabled: true }),

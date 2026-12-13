@@ -38,7 +38,7 @@ export const datePickerPage: ComponentPage = {
         ],
       },
     ],
-    render: (v) => div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [DatePicker(pickerProps(v))]),
+    render: (v) => div({ class: "flex flex-wrap items-center gap-2" }, [DatePicker(pickerProps(v))]),
     code: (v) =>
       `DatePicker(${propsCode({ ...pickerProps(v), value: "date", onValueChange: "(d) => date(d)" })})`,
   },
@@ -47,7 +47,7 @@ export const datePickerPage: ComponentPage = {
       title: "Semana empezando en lunes",
       code: `DatePicker({ value: date, onValueChange: (d) => date(d), weekStartsOn: 1 })`,
       element: [
-        div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [
+        div({ class: "flex flex-wrap items-center gap-2" }, [
           DatePicker({
             value: date,
             onValueChange: (d) => date(d),

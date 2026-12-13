@@ -60,7 +60,7 @@ const app = (): Element => {
   const navList = (list: typeof componentEntries): Element =>
     ul({}, list.map((entry) => li({}, a({ href: `#${entry.id}` }, entry.title))));
   return div({ class: "docs" }, [
-    header({ class: "docs-header sp-flex sp-items-center sp-justify-between" }, [
+    header({ class: "docs-header flex items-center justify-between" }, [
       a({ class: "docs-title", href: "#" }, [
         h("strong", {}, "sigproui"),
         span("· shadcn para SigPro"),
@@ -74,7 +74,7 @@ const app = (): Element => {
         () => (theme() === "dark" ? "☀ Tema claro" : "☾ Tema oscuro"),
       ),
     ]),
-    div({ class: "docs-body sp-grid sp-gap-8" }, [
+    div({ class: "docs-body grid gap-8" }, [
       aside({ class: "docs-nav" }, [
         p({ class: "docs-nav-title" }, "CSS"),
         navList(cssEntries),

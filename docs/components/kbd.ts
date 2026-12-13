@@ -12,7 +12,7 @@ export const kbdPage: ComponentPage = {
       code: `Kbd({}, "⌘")
 Kbd({}, "K")
 Kbd({}, "Ctrl + Shift + P")`,
-      element: div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [
+      element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Kbd({}, "⌘"),
         Kbd({}, "K"),
         Kbd({}, "Ctrl + Shift + P"),

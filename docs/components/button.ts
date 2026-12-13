@@ -66,7 +66,7 @@ Button({ variant: "outline" }, "Outline")
 Button({ variant: "ghost" }, "Ghost")
 Button({ variant: "link" }, "Link")`,
       element: div(
-        { class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" },
+        { class: "flex flex-wrap items-center gap-2" },
         variants.map((variant) => Button({ variant }, variant)),
       ),
     },
@@ -78,7 +78,7 @@ Button({}, "Default")
 Button({ size: "lg" }, "Large")
 Button({ size: "icon", "aria-label": "Favorito" }, "★")
 Button({ disabled: true }, "Disabled")`,
-      element: div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [
+      element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Button({ size: "xs" }, "Extra small"),
         Button({ size: "sm" }, "Small"),
         Button({}, "Default"),

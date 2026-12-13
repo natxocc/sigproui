@@ -37,7 +37,7 @@ export const inputOtpPage: ComponentPage = {
         hint: "Separa el código después del tercer dígito.",
       },
     ],
-    render: (v) => div({ class: "sp-grid sp-gap-3" }, [InputOTP(otpProps(v))]),
+    render: (v) => div({ class: "grid gap-3" }, [InputOTP(otpProps(v))]),
     code: (v) =>
       `InputOTP(${propsCode({ ...otpProps(v), value: "otp", onValueChange: "(v) => otp(v)" })})`,
   },

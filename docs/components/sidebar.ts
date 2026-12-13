@@ -33,9 +33,9 @@ export const sidebarPage: ComponentPage = {
         items,
         footer: Button({ variant: "ghost", size: "sm" }, "Cerrar sesión"),
         children: [
-          h("h3", { class: "sp-mb-2" }, "Contenido principal"),
+          h("h3", { class: "mb-2" }, "Contenido principal"),
           p(
-            { class: "sp-m-0", style: "color:var(--muted-foreground)" },
+            { class: "m-0", style: "color:var(--muted-foreground)" },
             "Colapsa la barra con ☰; los labels se ocultan y queda solo el icono.",
           ),
         ],

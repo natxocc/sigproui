@@ -33,7 +33,7 @@ Badge({ variant: "secondary" }, "Beta")
 Badge({ variant: "destructive" }, "Error")
 Badge({ variant: "outline" }, "Outline")`,
       element: div(
-        { class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" },
+        { class: "flex flex-wrap items-center gap-2" },
         variants.map((variant) => Badge({ variant }, variant)),
       ),
     },

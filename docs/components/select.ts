@@ -46,7 +46,7 @@ export const selectPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ class: "sp-flex sp-flex-col sp-gap-2 sp-w-full sp-max-w-88" }, [Select(selectProps(v) as SelectProps)]),
+      div({ class: "flex flex-col gap-2 w-full max-w-88" }, [Select(selectProps(v) as SelectProps)]),
     code: (v) =>
       `Select(${propsCode({ ...selectProps(v), value: "framework", items: "[…]", onValueChange: "() => …" })})`,
   },
@@ -66,7 +66,7 @@ Select({
   ],
 })`,
       element: [
-        div({ class: "sp-flex sp-flex-col sp-gap-2 sp-w-full sp-max-w-88" }, [
+        div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
           Select({
             value,
             onValueChange: (v) => value(v),

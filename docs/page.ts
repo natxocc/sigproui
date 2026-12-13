@@ -57,7 +57,7 @@ const exampleBlock = (example: ComponentExample): Element =>
     example.description
       ? p({ class: "demo-example-desc" }, example.description)
       : null,
-    div({ class: "demo-preview sp-flex sp-flex-col sp-gap-4 sp-p-6" }, example.element),
+    div({ class: "demo-preview flex flex-col gap-4 p-6" }, example.element),
     codeBlock(example.code),
   ]);
 

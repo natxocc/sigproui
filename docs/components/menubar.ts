@@ -49,7 +49,7 @@ export const menubarPage: ComponentPage = {
     ]},
   ],
 })`,
-      element: div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [Menubar({ menus })]),
+      element: div({ class: "flex flex-wrap items-center gap-2" }, [Menubar({ menus })]),
     },
   ],
   options: [

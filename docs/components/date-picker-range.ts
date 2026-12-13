@@ -31,7 +31,7 @@ DatePickerRange({
   ],
 })`,
       element: [
-        div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [
+        div({ class: "flex flex-wrap items-center gap-2" }, [
           DatePickerRange({
             value: range,
             onValueChange: (r) => range(r),

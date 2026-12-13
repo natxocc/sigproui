@@ -57,7 +57,7 @@ export const fieldPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ class: "sp-w-full sp-max-w-80" }, [
+      div({ class: "w-full max-w-80" }, [
         Field(
           fieldProps(v),
           v.float === "true"

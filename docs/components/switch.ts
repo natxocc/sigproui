@@ -32,7 +32,7 @@ export const switchPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ class: "sp-inline-flex sp-items-center sp-gap-2 demo-inline" }, [
+      div({ class: "inline-flex items-center gap-2 demo-inline" }, [
         Switch(switchProps(v)),
         span("Notificaciones"),
       ]),
@@ -46,7 +46,7 @@ Switch({
   checked: enabled,
   onCheckedChange: (v) => enabled(v),
 })`,
-      element: div({ class: "sp-inline-flex sp-items-center sp-gap-2 demo-inline" }, [
+      element: div({ class: "inline-flex items-center gap-2 demo-inline" }, [
         Switch({ checked: true }),
         span("Activo"),
         Switch({ checked: false }),

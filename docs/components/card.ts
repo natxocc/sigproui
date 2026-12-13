@@ -42,7 +42,7 @@ export const cardPage: ComponentPage = {
         ],
       },
     ],
-    render: (v) => div({ class: "sp-max-w-80" }, [Card(cardProps(v))]),
+    render: (v) => div({ class: "max-w-80" }, [Card(cardProps(v))]),
     code: (v) =>
       `Card(${propsCode({ ...cardProps(v), content: 'p("…")', footer: v.footer === "true" ? "[Button(…), Button(…)]" : undefined })})`,
   },
@@ -55,7 +55,7 @@ export const cardPage: ComponentPage = {
   content: p("1 proyecto · comunidad"),
   footer: Button({ variant: "outline", size: "sm" }, "Elegir Free"),
 })`,
-      element: div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [
+      element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Card({
           title: "Plan Free",
           description: "Para probar SigPro.",

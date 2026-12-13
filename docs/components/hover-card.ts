@@ -29,7 +29,7 @@ export const hoverCardPage: ComponentPage = {
         values: [{ value: "bottom" }, { value: "top" }, { value: "right" }],
       },
     ],
-    render: (v) => div({ class: "sp-flex sp-flex-wrap sp-items-center sp-gap-2" }, [HoverCard(hoverProps(v))]),
+    render: (v) => div({ class: "flex flex-wrap items-center gap-2" }, [HoverCard(hoverProps(v))]),
     code: (v) =>
       `HoverCard(${propsCode({ ...hoverProps(v), content: "[…]", children: "Avatar(…)" })})`,
   },
