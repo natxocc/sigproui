@@ -2813,23 +2813,6 @@
 .sp-toast--error .sp-toast-description {
   color: color-mix(in srgb, var(--error) 85%, var(--foreground));
 }
-/* Soft style (like Alert): stronger tinted background, no border. */
-.sp-toast--soft {
-  border-color: transparent;
-  background: var(--muted);
-}
-.sp-toast--soft.sp-toast--info {
-  background: color-mix(in srgb, var(--info) 14%, var(--popover));
-}
-.sp-toast--soft.sp-toast--success {
-  background: color-mix(in srgb, var(--success) 12%, var(--popover));
-}
-.sp-toast--soft.sp-toast--warning {
-  background: color-mix(in srgb, var(--warning) 16%, var(--popover));
-}
-.sp-toast--soft.sp-toast--error {
-  background: color-mix(in srgb, var(--error) 12%, var(--popover));
-}
 /* Outline style: popover background (toasts float over any content, so a
    transparent background like Alert's would lose contrast) with a
    full-color border. */

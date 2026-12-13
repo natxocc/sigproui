@@ -119,12 +119,8 @@ export const toastPage: ComponentPage = {
       {
         id: "style",
         label: "Style",
-        values: [
-          { value: "default" },
-          { value: "soft" },
-          { value: "outline" },
-        ],
-        hint: "Same background treatments as Alert: soft tints the background, outline strengthens the border.",
+        values: [{ value: "default" }, { value: "outline" }],
+        hint: "Default paints the Alert-like tinted background; outline keeps the popover background with a full-color border.",
       },
       {
         id: "duration",
@@ -353,9 +349,9 @@ Button({
       ]),
     },
     {
-      title: "Alert-like backgrounds",
+      title: "Outline backgrounds",
       description:
-        "The style prop paints the background like Alert: soft tints it, outline keeps the popover background with a full-color border. A Toaster({ style }) sets the default for every toast.",
+        "Without style, colored variants already paint the light Alert-like tinted background (see Variants). With style: \"outline\" they keep the popover background and a full-color border; Toaster({ style }) sets it for every toast.",
       code: `Button({
   variant: "success",
   onclick: () =>
@@ -363,10 +359,10 @@ Button({
       title: "Changes saved",
       description: "Your profile was updated successfully.",
       variant: "success",
-      style: "soft",
+      style: "outline",
       persistent: true,
     }),
-}, "Soft success")
+}, "Outline success")
 
 Button({
   variant: "error",
@@ -375,10 +371,10 @@ Button({
       title: "Error saving",
       description: "Check your connection and try again.",
       variant: "error",
-      style: "soft",
+      style: "outline",
       persistent: true,
     }),
-}, "Soft error")
+}, "Outline error")
 
 Button({
   variant: "info",
@@ -405,7 +401,7 @@ Button({
 }, "Outline warning")
 
 // Or set it once for the whole stack:
-Toaster({ position: "bottom-right", style: "soft" })`,
+Toaster({ position: "bottom-right", style: "outline" })`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Button(
           {
@@ -415,11 +411,11 @@ Toaster({ position: "bottom-right", style: "soft" })`,
                 title: "Changes saved",
                 description: "Your profile was updated successfully.",
                 variant: "success",
-                style: "soft",
+                style: "outline",
                 persistent: true,
               }),
           },
-          "Soft success",
+          "Outline success",
         ),
         Button(
           {
@@ -429,11 +425,11 @@ Toaster({ position: "bottom-right", style: "soft" })`,
                 title: "Error saving",
                 description: "Check your connection and try again.",
                 variant: "error",
-                style: "soft",
+                style: "outline",
                 persistent: true,
               }),
           },
-          "Soft error",
+          "Outline error",
         ),
         Button(
           {
@@ -480,10 +476,10 @@ Toaster({ position: "bottom-right", style: "soft" })`,
     },
     {
       name: "style",
-      type: '"soft" | "outline"',
+      type: '"outline"',
       default: '"default" (omitted)',
       description:
-        "Background treatment like Alert: soft tints the background, outline keeps the popover background with a full-color border. Toaster({ style }) sets the default.",
+        "Outline keeps the popover background with a full-color border. Toaster({ style }) sets the default. (No \"soft\": it looked almost identical to the default tinted background.)",
     },
     {
       name: "duration",

@@ -2,16 +2,15 @@ import { effect, h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { prefersReducedMotion } from "../primitives/animation.ts";
-import type { AlertStyle } from "./alert.ts";
 
 export type ToastVariant = "default" | "info" | "success" | "warning" | "error";
 
 /**
- * Visual treatment of the colored variants — same vocabulary as Alert:
- * "soft" tints the background, "outline" strengthens the colored border.
- * Omitted = the default style (a light tinted background, like Alert).
+ * Visual treatment of the colored variants. Only "outline" is offered: a
+ * "soft" tint would look almost identical to the default Alert-like tinted
+ * background, so it was dropped in favour of the default. Omitted = default.
  */
-export type ToastStyle = AlertStyle;
+export type ToastStyle = "outline";
 
 export interface ToastAction {
   label: Child;
@@ -24,9 +23,9 @@ export interface ToastOptions {
   description?: Child;
   variant?: ToastVariant;
   /**
-   * Background treatment like Alert: "soft" tints the background with the
-   * variant color, "outline" keeps the popover background and a full-color
-   * border. Colored variants already get Alert's light tint by default.
+   * Background treatment: "outline" keeps the popover background and paints
+   * a full-color border. Colored variants already get Alert's light tinted
+   * background by default, so there is no "soft" variant.
    */
   style?: ToastStyle;
   /** Optional action button, e.g. Undo. */
@@ -211,7 +210,6 @@ export function Toaster(props: ToasterProps = {}): Element {
         root.appendChild(node);
       }
       // A toast's own style wins; otherwise follow the Toaster default.
-      node.classList.toggle("sp-toast--soft", effectiveStyle === "soft");
       node.classList.toggle("sp-toast--outline", effectiveStyle === "outline");
       node.classList.toggle("sp-anim", !!t.leaving);
       node.classList.toggle("sp-anim-out", !!t.leaving);
