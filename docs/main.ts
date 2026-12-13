@@ -1425,7 +1425,7 @@ CommandDialog({
     id: "toast",
     title: "Toast",
     description:
-      "Se apilan verticalmente en la esquina. Cada toast puede tener su propia duración o quedarse fijo hasta cerrarlo.",
+      "Se apilan verticalmente en la esquina. Con duración muestran una mini barra de progreso; persistent los deja fijos hasta cerrarlos.",
     code: `const eventToast = () => toast({
   title: "Evento creado",
   description: "domingo, 3 de diciembre a las 9:00",

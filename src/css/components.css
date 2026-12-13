@@ -2001,6 +2001,7 @@
   align-items: flex-start;
 }
 .sp-toast {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
@@ -2012,8 +2013,42 @@
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+  overflow: hidden;
   pointer-events: auto;
   animation: sp-toast-in 0.2s ease-out;
+}
+.sp-toast-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: color-mix(in oklch, var(--primary) 10%, transparent);
+  pointer-events: none;
+}
+.sp-toast-progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: color-mix(in oklch, var(--primary) 55%, transparent);
+  transform-origin: left center;
+  animation: sp-toast-countdown var(--sp-toast-duration, 4s) linear forwards;
+  animation-delay: var(--sp-toast-delay, 0ms);
+  will-change: transform;
+}
+.sp-toast--success .sp-toast-progress-bar {
+  background: color-mix(in oklch, oklch(0.62 0.16 145) 70%, transparent);
+}
+.sp-toast--destructive .sp-toast-progress-bar {
+  background: color-mix(in oklch, var(--destructive) 70%, transparent);
+}
+@keyframes sp-toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 @keyframes sp-toast-in {
   from {

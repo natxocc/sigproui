@@ -25,6 +25,10 @@ export interface ToastOptions {
 
 interface ToastRecord extends ToastOptions {
   id: number;
+  /** Timestamp so the progress bar keeps its position across re-renders. */
+  createdAt: number;
+  /** Resolved auto-dismiss delay; 0 means persistent. */
+  timeout: number;
   /** Playing the exit animation; removed from the list after a short delay. */
   leaving?: boolean;
 }
@@ -40,11 +44,16 @@ let nextId = 0;
  */
 export function toast(options: ToastOptions | string): number {
   const opts = typeof options === "string" ? { title: options } : options;
+  const duration = opts.persistent ? 0 : (opts.duration ?? 4000);
   const id = ++nextId;
-  const record: ToastRecord = { id, ...opts };
+  const record: ToastRecord = {
+    ...opts,
+    id,
+    createdAt: Date.now(),
+    timeout: duration,
+  };
   toasts([...toasts(), record]);
 
-  const duration = opts.persistent ? 0 : (opts.duration ?? 4000);
   if (duration > 0) setTimeout(() => dismissToast(id), duration);
   return id;
 }
@@ -138,6 +147,16 @@ export function Toaster(props: ToasterProps = {}): Element {
               },
               "×",
             ),
+            t.timeout > 0
+              ? h(
+                  "div",
+                  { class: "sp-toast-progress", "aria-hidden": "true" },
+                  h("span", {
+                    class: "sp-toast-progress-bar",
+                    style: `--sp-toast-duration:${t.timeout}ms;--sp-toast-delay:${-Math.max(0, Date.now() - t.createdAt)}ms`,
+                  }),
+                )
+              : null,
           ],
         ),
       ),
