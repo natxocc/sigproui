@@ -1,41 +1,121 @@
 import type { ComponentPage } from "../page.ts";
+import { accordionPage } from "./accordion.ts";
+import { alertPage } from "./alert.ts";
+import { alertDialogPage } from "./alert-dialog.ts";
 import { aspectRatioPage } from "./aspect-ratio.ts";
 import { avatarPage } from "./avatar.ts";
 import { badgePage } from "./badge.ts";
+import { breadcrumbPage } from "./breadcrumb.ts";
+import { bubblePage } from "./bubble.ts";
 import { buttonPage } from "./button.ts";
+import { calendarPage } from "./calendar.ts";
+import { cardPage } from "./card.ts";
+import { carouselPage } from "./carousel.ts";
+import { chartPage } from "./chart.ts";
 import { checkboxPage } from "./checkbox.ts";
+import { collapsiblePage } from "./collapsible.ts";
+import { comboboxPage } from "./combobox.ts";
+import { commandPage } from "./command.ts";
+import { contextMenuPage } from "./context-menu.ts";
+import { dataTablePage } from "./data-table.ts";
+import { datePickerPage } from "./date-picker.ts";
+import { datePickerRangePage } from "./date-picker-range.ts";
+import { dialogPage } from "./dialog.ts";
+import { drawerPage } from "./drawer.ts";
+import { dropdownMenuPage } from "./dropdown-menu.ts";
+import { fieldPage } from "./field.ts";
+import { fileUploadPage } from "./file-upload.ts";
+import { formPage } from "./form.ts";
+import { hoverCardPage } from "./hover-card.ts";
 import { inputPage } from "./input.ts";
+import { inputOtpPage } from "./input-otp.ts";
 import { kbdPage } from "./kbd.ts";
 import { labelPage } from "./label.ts";
+import { markerPage } from "./marker.ts";
+import { menubarPage } from "./menubar.ts";
+import { messagePage } from "./message.ts";
+import { navbarPage } from "./navbar.ts";
+import { navigationMenuPage } from "./navigation-menu.ts";
+import { paginationPage } from "./pagination.ts";
+import { popoverPage } from "./popover.ts";
 import { progressPage } from "./progress.ts";
 import { radioGroupPage } from "./radio-group.ts";
+import { resizablePage } from "./resizable.ts";
+import { selectPage } from "./select.ts";
 import { separatorPage } from "./separator.ts";
+import { sheetPage } from "./sheet.ts";
+import { sidebarPage } from "./sidebar.ts";
 import { skeletonPage } from "./skeleton.ts";
 import { sliderPage } from "./slider.ts";
 import { spinnerPage } from "./spinner.ts";
 import { switchPage } from "./switch.ts";
+import { tablePage } from "./table.ts";
+import { tabsPage } from "./tabs.ts";
 import { textareaPage } from "./textarea.ts";
+import { toastPage } from "./toast.ts";
 import { togglePage } from "./toggle.ts";
 import { toggleGroupPage } from "./toggle-group.ts";
+import { tooltipPage } from "./tooltip.ts";
+import { tracePage } from "./trace.ts";
 
 /** All documented component pages, rendered alphabetically by title. */
 export const pages: ComponentPage[] = [
+  accordionPage,
+  alertPage,
+  alertDialogPage,
   aspectRatioPage,
   avatarPage,
   badgePage,
+  breadcrumbPage,
+  bubblePage,
   buttonPage,
+  calendarPage,
+  cardPage,
+  carouselPage,
+  chartPage,
   checkboxPage,
+  collapsiblePage,
+  comboboxPage,
+  commandPage,
+  contextMenuPage,
+  dataTablePage,
+  datePickerPage,
+  datePickerRangePage,
+  dialogPage,
+  drawerPage,
+  dropdownMenuPage,
+  fieldPage,
+  fileUploadPage,
+  formPage,
+  hoverCardPage,
+  inputOtpPage,
   inputPage,
   kbdPage,
+  markerPage,
+  menubarPage,
+  messagePage,
+  navbarPage,
+  navigationMenuPage,
   labelPage,
+  paginationPage,
+  popoverPage,
   progressPage,
   radioGroupPage,
+  resizablePage,
+  selectPage,
   separatorPage,
+  sheetPage,
+  sidebarPage,
   skeletonPage,
   sliderPage,
   spinnerPage,
   switchPage,
+  tablePage,
+  tabsPage,
   textareaPage,
+  toastPage,
   togglePage,
   toggleGroupPage,
+  tooltipPage,
+  tracePage,
 ];
