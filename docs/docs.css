@@ -190,6 +190,168 @@ body {
   font-size: 0.8rem;
   line-height: 1.6;
 }
+
+/* ---- Playground --------------------------------------------------------- */
+.playground {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--card);
+}
+.playground-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+}
+@media (max-width: 760px) {
+  .playground-main {
+    grid-template-columns: 1fr;
+  }
+  .playground-controls {
+    border-left: none !important;
+    border-top: 1px solid var(--border);
+  }
+}
+.playground-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 9rem;
+  padding: 2rem 1.5rem;
+}
+.playground-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem;
+  border-left: 1px solid var(--border);
+  background: color-mix(in oklch, var(--muted) 40%, var(--card));
+}
+.playground-controls-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.playground-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.playground-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.playground-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.playground-chip {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.playground-chip:hover {
+  border-color: var(--ring);
+}
+.playground-chip.is-active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.playground-select {
+  height: 1.9rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8rem;
+}
+.playground-select:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+.playground-hint {
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+.playground-code {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: oklch(0.18 0 0);
+  color: oklch(0.92 0 0);
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.playground-code code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+
+/* ---- Examples & options table ------------------------------------------ */
+.demo-example {
+  margin-top: 1.5rem;
+}
+.demo-example-title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+.demo-example-desc {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+.demo-options {
+  margin-top: 1.75rem;
+}
+.demo-options-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.options-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.options-table th,
+.options-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.options-table th {
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.options-table code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+}
+.options-type,
+.options-default {
+  color: var(--muted-foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+}
 .demo-code code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre;

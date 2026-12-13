@@ -1,5 +1,7 @@
 import { effect, exposeTags, h, mount, signal } from "sigpro";
 import type { Child } from "sigpro";
+import { pages } from "./components/index.ts";
+import { renderComponentPage } from "./page.ts";
 import type { DateRange } from "../src/index.ts";
 import type { MenuEntry } from "../src/index.ts";
 import {
@@ -2403,7 +2405,16 @@ const demoSection = (d: Demo): Element =>
   ]);
 
 const app = (): Element => {
-  const sorted = [...demos].sort((a, b) =>
+  const migrated = new Set(pages.map((page) => page.id));
+  const legacy = demos
+    .filter((d) => !migrated.has(d.id))
+    .map((d) => ({ id: d.id, title: d.title, element: demoSection(d) }));
+  const documented = pages.map((page) => ({
+    id: page.id,
+    title: page.title,
+    element: renderComponentPage(page),
+  }));
+  const entries = [...legacy, ...documented].sort((a, b) =>
     a.title.localeCompare(b.title, "es", { sensitivity: "base" }),
   );
   return div({ class: "docs" }, [
@@ -2424,9 +2435,9 @@ const app = (): Element => {
     div({ class: "docs-body" }, [
       aside({ class: "docs-nav" }, [
         p({ class: "docs-nav-title" }, "Componentes"),
-        ul({}, sorted.map((d) => li({}, a({ href: `#${d.id}` }, d.title)))),
+        ul({}, entries.map((entry) => li({}, a({ href: `#${entry.id}` }, entry.title)))),
       ]),
-      main({ class: "docs-main" }, [hero, ...sorted.map(demoSection)]),
+      main({ class: "docs-main" }, [hero, ...entries.map((entry) => entry.element)]),
     ]),
     Toaster(),
   ]);
