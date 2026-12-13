@@ -80,7 +80,7 @@ toast({ title: "Error saving", variant: "error" })`,
         ),
         Button(
           {
-            variant: "outline",
+            variant: "success",
             onclick: () =>
               toast({
                 title: "Changes saved",
@@ -92,7 +92,7 @@ toast({ title: "Error saving", variant: "error" })`,
         ),
         Button(
           {
-            variant: "outline",
+            variant: "info",
             onclick: () =>
               toast({
                 title: "Scheduled maintenance",
@@ -104,7 +104,7 @@ toast({ title: "Error saving", variant: "error" })`,
         ),
         Button(
           {
-            variant: "outline",
+            variant: "warning",
             onclick: () =>
               toast({
                 title: "Storage almost full",
