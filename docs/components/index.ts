@@ -3,6 +3,7 @@ import { accordionPage } from "./accordion.ts";
 import { alertPage } from "./alert.ts";
 import { alertDialogPage } from "./alert-dialog.ts";
 import { aspectRatioPage } from "./aspect-ratio.ts";
+import { auraPage } from "./aura.ts";
 import { avatarPage } from "./avatar.ts";
 import { badgePage } from "./badge.ts";
 import { breadcrumbPage } from "./breadcrumb.ts";
@@ -63,6 +64,7 @@ export const pages: ComponentPage[] = [
   alertPage,
   alertDialogPage,
   aspectRatioPage,
+  auraPage,
   avatarPage,
   badgePage,
   breadcrumbPage,

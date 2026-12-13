@@ -1405,6 +1405,138 @@
   background: var(--border);
 }
 
+/* ---- Aura ---------------------------------------------------------------- */
+/* A beam of light around any wrapped element: a conic gradient frame whose
+   angle rotates, plus two blurred copies of the same gradient behind it.
+   The light color is currentColor; retint via `color` on the Aura. */
+@property --sp-aura-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.sp-aura {
+  --sp-aura-padding: 0.125rem;
+  --sp-aura-radius: var(--radius);
+  --sp-aura-duration: 6s;
+  position: relative;
+  display: inline-block;
+  padding: var(--sp-aura-padding);
+  border-radius: calc(var(--sp-aura-padding) + var(--sp-aura-radius));
+  background-image: conic-gradient(
+    from var(--sp-aura-angle),
+    transparent 225deg,
+    currentColor
+  );
+  animation: sp-aura-spin var(--sp-aura-duration) linear infinite;
+}
+/* Match the wrapped child's own radius (like DaisyUI's :has() rules). */
+.sp-aura:has(> .sp-card, > .sp-alert, > .sp-popover) {
+  --sp-aura-radius: var(--radius);
+}
+.sp-aura:has(> .sp-btn, > .sp-input, > .sp-textarea, > .sp-select-trigger) {
+  --sp-aura-radius: var(--sp-control-radius);
+}
+.sp-aura:has(> .sp-badge) {
+  --sp-aura-radius: calc(var(--radius) * 0.5);
+}
+.sp-aura::before,
+.sp-aura::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-color: inherit;
+  background-image: inherit;
+  opacity: 0.7;
+  filter: blur(0.25rem);
+  animation: inherit;
+}
+.sp-aura::after {
+  opacity: 0.3;
+  filter: blur(1rem);
+}
+.sp-aura > * {
+  position: relative;
+  z-index: 1;
+}
+/* Dual: two beams opposite each other. */
+.sp-aura--dual {
+  background-image: repeating-conic-gradient(
+    from var(--sp-aura-angle),
+    transparent 0%,
+    transparent 40%,
+    currentColor 50%
+  );
+}
+/* Glow: no rotating border, just a pulsing radial light behind the child. */
+.sp-aura--glow {
+  animation: none;
+  background-image: radial-gradient(
+    closest-corner at center,
+    currentColor 0%,
+    transparent 90%
+  );
+}
+.sp-aura--glow::before {
+  animation: sp-aura-glow var(--sp-aura-duration) ease-out infinite;
+}
+.sp-aura--glow::after {
+  animation: sp-aura-glow-after var(--sp-aura-duration) ease-out infinite;
+}
+/* Sizes only change the frame thickness (the padding around the child). */
+.sp-aura--xs {
+  --sp-aura-padding: 0rem;
+}
+.sp-aura--sm {
+  --sp-aura-padding: 0.0625rem;
+}
+.sp-aura--md {
+  --sp-aura-padding: 0.125rem;
+}
+.sp-aura--lg {
+  --sp-aura-padding: 0.15625rem;
+}
+.sp-aura--xl {
+  --sp-aura-padding: 0.25rem;
+}
+@keyframes sp-aura-spin {
+  to {
+    --sp-aura-angle: 360deg;
+    /* Force GPU acceleration; fixes Safari lag while rotating. */
+    transform: translateZ(1px);
+  }
+}
+@keyframes sp-aura-glow {
+  20%,
+  80% {
+    opacity: 0.7;
+    filter: blur(0.25rem);
+  }
+  50% {
+    opacity: 1;
+    filter: blur(0.75rem);
+  }
+}
+@keyframes sp-aura-glow-after {
+  20%,
+  80% {
+    opacity: 0.3;
+    filter: blur(1rem);
+  }
+  50% {
+    opacity: 0.6;
+    filter: blur(1.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-aura,
+  .sp-aura::before,
+  .sp-aura::after {
+    animation: none !important;
+  }
+}
+
 /* ---- Card ---------------------------------------------------------------- */
 .sp-card {
   border: 1px solid var(--border);
