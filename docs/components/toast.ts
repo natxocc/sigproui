@@ -1,6 +1,67 @@
 import { Button, toast } from "../../src/index.ts";
+import type { ToastVariant } from "../../src/index.ts";
 import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
+
+const copy: Record<string, { title: string; description: string }> = {
+  info: {
+    title: "Scheduled maintenance",
+    description: "The service will restart tonight at 22:00.",
+  },
+  success: {
+    title: "Changes saved",
+    description: "Your profile was updated successfully.",
+  },
+  warning: {
+    title: "Storage almost full",
+    description: "You have used 90% of your space.",
+  },
+  error: {
+    title: "Error saving",
+    description: "Check your connection and try again.",
+  },
+};
+
+const showToast = (v: Record<string, string>): void => {
+  const c = copy[v.variant ?? "default"] ?? {
+    title: "Link copied",
+    description: "The link is on your clipboard.",
+  };
+  toast({
+    title: c.title,
+    description: c.description,
+    ...(v.variant !== "default"
+      ? { variant: v.variant as ToastVariant }
+      : {}),
+    ...(v.duration === "pinned"
+      ? { persistent: true }
+      : { duration: Number(v.duration) * 1000 }),
+    ...(v.action === "true"
+      ? { action: { label: "Undo", onClick: () => toast("Undone") } }
+      : {}),
+  });
+};
+
+const toastSnippet = (v: Record<string, string>): string => {
+  const c = copy[v.variant ?? "default"] ?? {
+    title: "Link copied",
+    description: "The link is on your clipboard.",
+  };
+  const lines = [
+    `title: ${JSON.stringify(c.title)}`,
+    `description: ${JSON.stringify(c.description)}`,
+    ...(v.variant !== "default" ? [`variant: ${JSON.stringify(v.variant)}`] : []),
+    ...(v.duration === "pinned"
+      ? ["persistent: true"]
+      : v.duration !== "4"
+        ? [`duration: ${Number(v.duration) * 1000}`]
+        : []),
+    ...(v.action === "true"
+      ? ['action: { label: "Undo", onClick: () => toast("Undone") }']
+      : []),
+  ];
+  return `toast({\n  ${lines.join(",\n  ")},\n})`;
+};
 
 const eventToast = (): number =>
   toast({
@@ -17,6 +78,55 @@ export const toastPage: ComponentPage = {
   title: "Toast",
   description:
     "Stacked vertically in the corner. With a duration they show a progress bar; persistent keeps them pinned until closed.",
+  playground: {
+    options: [
+      {
+        id: "variant",
+        label: "Variant",
+        values: [
+          { value: "default" },
+          { value: "info" },
+          { value: "success" },
+          { value: "warning" },
+          { value: "error" },
+        ],
+        hint: "Visual tone of the toast.",
+      },
+      {
+        id: "duration",
+        label: "Duration",
+        values: [
+          { value: "4", label: "4s" },
+          { value: "8", label: "8s" },
+          { value: "pinned", label: "Pinned" },
+        ],
+        hint: "Auto-dismiss delay, or persistent until closed.",
+      },
+      {
+        id: "action",
+        label: "Action",
+        values: [
+          { value: "false", label: "No" },
+          { value: "true", label: "Yes" },
+        ],
+        hint: "Adds an Undo button that runs and closes.",
+      },
+    ],
+    render: (v) =>
+      Button(
+        {
+          variant: (v.variant === "default" ? "outline" : v.variant) as
+            | "outline"
+            | "info"
+            | "success"
+            | "warning"
+            | "error",
+          onclick: () => showToast(v),
+        },
+        "Show toast",
+      ),
+    code: (v) => toastSnippet(v),
+  },
   examples: [
     {
       title: "Variants",
