@@ -269,7 +269,7 @@
   color: var(--foreground);
   font-size: var(--sp-control-font);
   line-height: 1.25;
-  transition: border-color 0.15s;
+  transition: border-color 0.18s ease;
 }
 .sp-input {
   height: var(--sp-control-height);
@@ -277,6 +277,12 @@
 .sp-textarea {
   min-height: 4rem;
   resize: vertical;
+}
+@media (hover: hover) {
+  .sp-input:hover:not(:disabled):not([aria-invalid="true"]),
+  .sp-textarea:hover:not(:disabled):not([aria-invalid="true"]) {
+    border-color: color-mix(in oklch, var(--ring) 65%, var(--border));
+  }
 }
 .sp-input::placeholder,
 .sp-textarea::placeholder {
@@ -871,12 +877,17 @@
   color: var(--foreground);
   font-size: var(--sp-control-font);
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition: border-color 0.18s ease;
   text-align: left;
 }
 .sp-select-trigger:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+@media (hover: hover) {
+  .sp-select-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
+    border-color: color-mix(in oklch, var(--ring) 65%, var(--border));
+  }
 }
 .sp-select-trigger:disabled {
   opacity: 0.5;
@@ -2237,10 +2248,16 @@
   color: var(--foreground);
   font-size: var(--sp-control-font);
   cursor: pointer;
+  transition: border-color 0.18s ease;
 }
 .sp-datepicker-trigger:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+@media (hover: hover) {
+  .sp-datepicker-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
+    border-color: color-mix(in oklch, var(--ring) 65%, var(--border));
+  }
 }
 .sp-datepicker-placeholder {
   color: var(--muted-foreground);
@@ -2338,10 +2355,16 @@
   font-size: var(--sp-control-font);
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.18s ease;
 }
 .sp-combobox-trigger:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+@media (hover: hover) {
+  .sp-combobox-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
+    border-color: color-mix(in oklch, var(--ring) 65%, var(--border));
+  }
 }
 .sp-combobox-placeholder {
   color: var(--muted-foreground);
