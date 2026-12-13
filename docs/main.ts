@@ -1,6 +1,7 @@
 import { effect, exposeTags, h, mount, signal } from "sigpro";
 import { Button, Toaster } from "../src/index.ts";
 import { pages } from "./components/index.ts";
+import { layoutPage } from "./layout-page.ts";
 import { renderComponentPage } from "./page.ts";
 
 exposeTags();
@@ -40,7 +41,7 @@ Button({ variant: "default", onclick: () => toast("¡Hola!") }, "Click me")`),
 ]);
 
 const app = (): Element => {
-  const entries = [...pages]
+  const entries = [...pages, layoutPage]
     .sort((a, b) =>
       a.title.localeCompare(b.title, "es", { sensitivity: "base" }),
     )
@@ -66,7 +67,7 @@ const app = (): Element => {
     ]),
     div({ class: "docs-body sp-grid sp-gap-8" }, [
       aside({ class: "docs-nav" }, [
-        p({ class: "docs-nav-title" }, "Componentes"),
+        p({ class: "docs-nav-title" }, "Componentes y CSS"),
         ul({}, entries.map((entry) => li({}, a({ href: `#${entry.id}` }, entry.title)))),
       ]),
       main(
