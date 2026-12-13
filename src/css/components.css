@@ -2188,6 +2188,22 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.sp-tabs-close {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.sp-tabs-close:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
 .sp-tabs-panel {
   outline: none;
   font-size: 0.9rem;

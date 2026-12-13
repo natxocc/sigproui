@@ -1,5 +1,6 @@
-import { Tabs } from "../../src/index.ts";
-import type { TabsProps } from "../../src/index.ts";
+import { signal } from "sigpro";
+import { Button, Tabs } from "../../src/index.ts";
+import type { TabItem, TabsProps } from "../../src/index.ts";
 import { div, p } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
@@ -15,6 +16,14 @@ const tabsProps = (v: Record<string, string>): TabsProps =>
     variant: v.variant,
     items,
   }) as TabsProps;
+
+const makeClosableItems = (): TabItem[] => [
+  { value: "inbox", label: "Inbox", content: p("3 unread messages.") },
+  { value: "docs", label: "Documents", content: p("Drafts and shared files.") },
+  { value: "settings", label: "Settings", content: p("Workspace preferences.") },
+];
+
+const closableItems = signal<TabItem[]>(makeClosableItems());
 
 export const tabsPage: ComponentPage = {
   id: "tabs",
@@ -33,11 +42,48 @@ export const tabsPage: ComponentPage = {
     render: (v) => Tabs(tabsProps(v)),
     code: (v) => `Tabs(${propsCode({ variant: v.variant, items: "[…]" })})`,
   },
+  examples: [
+    {
+      title: "Closable tabs",
+      description:
+        "The list lives in a signal; closing a tab removes its item and unmounts it cleanly.",
+      code: `const tabs = signal<TabItem[]>([
+  { value: "inbox", label: "Inbox", content: p("3 unread messages.") },
+  { value: "docs", label: "Documents", content: p("Drafts and shared files.") },
+])
+
+Tabs({
+  items: tabs,
+  closable: true,
+  onClose: (v) => tabs(tabs().filter((t) => t.value !== v)),
+})`,
+      element: div({ class: "flex flex-col gap-3" }, [
+        Tabs({
+          items: closableItems,
+          closable: true,
+          onClose: (v) =>
+            closableItems(
+              closableItems().filter((t) => t.value !== v),
+            ),
+        }),
+        Button(
+          {
+            variant: "outline",
+            size: "sm",
+            class: "self-start",
+            onclick: () => closableItems(makeClosableItems()),
+          },
+          "Reset tabs",
+        ),
+      ]),
+    },
+  ],
   options: [
     {
       name: "items",
-      type: "TabItem[]",
-      description: "Value, label, content and disabled state.",
+      type: "TabItem[] | (() => TabItem[])",
+      description:
+        "Static or reactive list; removed items unmount their trigger and panel.",
     },
     {
       name: "variant",
@@ -54,6 +100,17 @@ export const tabsPage: ComponentPage = {
       name: "onValueChange",
       type: "(value: string) => void",
       description: "Called when the tab changes.",
+    },
+    {
+      name: "closable",
+      type: "boolean | (() => boolean)",
+      default: "false",
+      description: "Show a close button on every tab (per-item override available).",
+    },
+    {
+      name: "onClose",
+      type: "(value: string) => void",
+      description: "Called when a tab is closed; remove the item from your list.",
     },
     {
       name: "class",
