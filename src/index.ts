@@ -194,8 +194,6 @@ export type {
 } from "./components/navigation-menu.ts";
 export { Carousel } from "./components/carousel.ts";
 export type { CarouselProps } from "./components/carousel.ts";
-export { Chart } from "./components/chart.ts";
-export type { ChartProps, ChartDatum } from "./components/chart.ts";
 export { DataTable } from "./components/data-table.ts";
 export type {
   DataTableProps,

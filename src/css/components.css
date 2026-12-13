@@ -3433,33 +3433,6 @@
   background: var(--primary);
 }
 
-/* ---- Chart --------------------------------------------------------------- */
-.sp-chart {
-  width: 100%;
-}
-.sp-chart-grid {
-  stroke: var(--border);
-  stroke-dasharray: 3 4;
-}
-.sp-chart-bar {
-  fill: var(--chart-1);
-}
-.sp-chart-line {
-  stroke: var(--chart-1);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.sp-chart-dot {
-  fill: var(--background);
-  stroke: var(--chart-1);
-  stroke-width: 2;
-}
-.sp-chart-label {
-  fill: var(--muted-foreground);
-  font-size: 11px;
-}
-
 /* ---- DataTable ----------------------------------------------------------- */
 .sp-data-table {
   display: flex;
