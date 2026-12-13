@@ -41,7 +41,7 @@ Button({ variant: "default", onclick: () => toast("¡Hola!") }, "Click me")`),
 ]);
 
 const app = (): Element => {
-  const entries = [...pages, layoutPage]
+  const componentEntries = [...pages]
     .sort((a, b) =>
       a.title.localeCompare(b.title, "es", { sensitivity: "base" }),
     )
@@ -50,6 +50,15 @@ const app = (): Element => {
       title: page.title,
       element: renderComponentPage(page),
     }));
+  const cssEntries = [
+    {
+      id: layoutPage.id,
+      title: layoutPage.title,
+      element: renderComponentPage(layoutPage),
+    },
+  ];
+  const navList = (list: typeof componentEntries): Element =>
+    ul({}, list.map((entry) => li({}, a({ href: `#${entry.id}` }, entry.title))));
   return div({ class: "docs" }, [
     header({ class: "docs-header sp-flex sp-items-center sp-justify-between" }, [
       a({ class: "docs-title", href: "#" }, [
@@ -67,12 +76,18 @@ const app = (): Element => {
     ]),
     div({ class: "docs-body sp-grid sp-gap-8" }, [
       aside({ class: "docs-nav" }, [
-        p({ class: "docs-nav-title" }, "Componentes y CSS"),
-        ul({}, entries.map((entry) => li({}, a({ href: `#${entry.id}` }, entry.title)))),
+        p({ class: "docs-nav-title" }, "CSS"),
+        navList(cssEntries),
+        p({ class: "docs-nav-title sp-mt-5" }, "Componentes"),
+        navList(componentEntries),
       ]),
       main(
         { class: "docs-main" },
-        [hero, ...entries.map((entry) => entry.element)],
+        [
+          hero,
+          ...cssEntries.map((entry) => entry.element),
+          ...componentEntries.map((entry) => entry.element),
+        ],
       ),
     ]),
     Toaster(),
