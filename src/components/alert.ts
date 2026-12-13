@@ -24,8 +24,8 @@ const INFO_SVG = (): Element =>
     {
       class: "sp-alert-icon",
       viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
+      width: "20",
+      height: "20",
       fill: "currentColor",
       "fill-rule": "evenodd",
       "aria-hidden": "true",
@@ -43,8 +43,8 @@ const WARNING_SVG = (): Element =>
     {
       class: "sp-alert-icon",
       viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
+      width: "20",
+      height: "20",
       fill: "currentColor",
       "fill-rule": "evenodd",
       "aria-hidden": "true",
@@ -62,8 +62,8 @@ const CHECK_SVG = (): Element =>
     {
       class: "sp-alert-icon",
       viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
+      width: "20",
+      height: "20",
       fill: "currentColor",
       "fill-rule": "evenodd",
       "aria-hidden": "true",
@@ -81,8 +81,8 @@ const ERROR_SVG = (): Element =>
     {
       class: "sp-alert-icon",
       viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
+      width: "20",
+      height: "20",
       fill: "currentColor",
       "fill-rule": "evenodd",
       "aria-hidden": "true",
