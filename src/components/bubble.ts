@@ -18,11 +18,13 @@ export type BubbleVariant =
 export interface BubbleProps {
   variant?: PropValue<BubbleVariant>;
   align?: PropValue<BubbleAlign>;
+  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
 export interface BubbleSlotProps {
+  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -30,12 +32,25 @@ export interface BubbleSlotProps {
 const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
   () => (typeof value === "function" ? (value as () => T)() : (value ?? fallback));
 
+/** Positional children win; `children` passed via props is the fallback. */
+const contentOf = (
+  positional: Child[],
+  fromProps: Child | Child[] | undefined,
+): Child | Child[] | undefined =>
+  positional.length > 0 ? positional : fromProps;
+
 /** Bubble — the visible surface of a chat message. */
 export function Bubble(
   props: BubbleProps = {},
   ...children: Child[]
 ): Element {
-  const { variant = "default", align, class: cls, ...rest } = props;
+  const {
+    variant = "default",
+    align,
+    children: propChildren,
+    class: cls,
+    ...rest
+  } = props;
   const kind = asValue(variant, "default");
   const side = align === undefined ? undefined : asValue(align, "start");
   const internal = (): string =>
@@ -49,7 +64,7 @@ export function Bubble(
       "data-variant": kind,
       "data-align": side,
     },
-    children,
+    contentOf(children, propChildren),
   );
 }
 
@@ -58,11 +73,11 @@ export function BubbleContent(
   props: BubbleSlotProps = {},
   ...children: Child[]
 ): Element {
-  const { class: cls, ...rest } = props;
+  const { children: propChildren, class: cls, ...rest } = props;
   return h(
     "div",
     { ...rest, class: mergeClass("sp-bubble-content", cls) },
-    children,
+    contentOf(children, propChildren),
   );
 }
 
@@ -71,11 +86,11 @@ export function BubbleGroup(
   props: BubbleSlotProps = {},
   ...children: Child[]
 ): Element {
-  const { class: cls, ...rest } = props;
+  const { children: propChildren, class: cls, ...rest } = props;
   return h(
     "div",
     { ...rest, class: mergeClass("sp-bubble-group", cls) },
-    children,
+    contentOf(children, propChildren),
   );
 }
 
@@ -89,7 +104,13 @@ export function BubbleReactions(
   props: BubbleReactionsProps = {},
   ...children: Child[]
 ): Element {
-  const { side = "bottom", align = "end", class: cls, ...rest } = props;
+  const {
+    side = "bottom",
+    align = "end",
+    children: propChildren,
+    class: cls,
+    ...rest
+  } = props;
   const sideValue = (): string =>
     typeof side === "function" ? side() : side;
   const alignValue = (): string =>
@@ -103,6 +124,6 @@ export function BubbleReactions(
       "data-side": sideValue,
       "data-align": alignValue,
     },
-    children,
+    contentOf(children, propChildren),
   );
 }
