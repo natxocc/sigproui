@@ -4,8 +4,12 @@ import { cn, mergeClass } from "../core/cn.ts";
 
 export type AlertVariant = "default" | "info" | "success" | "warning" | "error";
 
+/** Visual treatment of the colored variants. Omitted = the default style. */
+export type AlertStyle = "soft" | "outline";
+
 export interface AlertProps {
   variant?: PropValue<AlertVariant>;
+  style?: PropValue<AlertStyle>;
   title?: Child;
   description?: Child;
   /** Replaces the default icon. Pass `null` to hide it. */
@@ -77,8 +81,15 @@ const CHECK_SVG = (): Element =>
 
 /** Alert — inline callout for statuses and notices. */
 export function Alert(props: AlertProps = {}, ...children: Child[]): Element {
-  const { variant = "default", title, description, icon, class: cls, ...rest } =
-    props;
+  const {
+    variant = "default",
+    style,
+    title,
+    description,
+    icon,
+    class: cls,
+    ...rest
+  } = props;
 
   const iconNode =
     icon === null
@@ -103,6 +114,7 @@ export function Alert(props: AlertProps = {}, ...children: Child[]): Element {
             variant === "warning" ||
             variant === "error") &&
             `sp-alert--${variant}`,
+          (style === "soft" || style === "outline") && `sp-alert--${style}`,
         ),
         cls,
       ),

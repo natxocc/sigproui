@@ -227,28 +227,28 @@
   color: var(--error-foreground);
 }
 .sp-btn--error:hover {
-  background: color-mix(in oklch, var(--error) 88%, transparent);
+  background: color-mix(in srgb, var(--error) 88%, transparent);
 }
 .sp-btn--info {
   background: var(--info);
   color: var(--info-foreground);
 }
 .sp-btn--info:hover {
-  background: color-mix(in oklch, var(--info) 88%, transparent);
+  background: color-mix(in srgb, var(--info) 88%, transparent);
 }
 .sp-btn--success {
   background: var(--success);
   color: var(--success-foreground);
 }
 .sp-btn--success:hover {
-  background: color-mix(in oklch, var(--success) 88%, transparent);
+  background: color-mix(in srgb, var(--success) 88%, transparent);
 }
 .sp-btn--warning {
   background: var(--warning);
   color: var(--warning-foreground);
 }
 .sp-btn--warning:hover {
-  background: color-mix(in oklch, var(--warning) 88%, transparent);
+  background: color-mix(in srgb, var(--warning) 88%, transparent);
 }
 .sp-btn--outline {
   border-color: var(--border);
@@ -338,7 +338,7 @@
 .sp-input[aria-invalid="true"]:focus-visible,
 .sp-textarea[aria-invalid="true"]:focus-visible {
   border-color: var(--error);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--error) 25%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 25%, transparent);
 }
 .sp-input:disabled,
 .sp-textarea:disabled {
@@ -1152,7 +1152,7 @@
 }
 .sp-select-trigger[aria-invalid="true"]:focus-visible {
   border-color: var(--error);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--error) 25%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 25%, transparent);
 }
 @media (hover: hover) {
   .sp-select-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
@@ -1477,40 +1477,81 @@
   color: var(--muted-foreground);
 }
 .sp-alert--error {
-  border-color: color-mix(in oklch, var(--error) 40%, transparent);
-  background: color-mix(in oklch, var(--error) 6%, var(--card));
+  border-color: color-mix(in srgb, var(--error) 40%, transparent);
+  background: color-mix(in srgb, var(--error) 6%, var(--card));
   color: var(--error);
 }
 .sp-alert--error .sp-alert-icon,
 .sp-alert--error .sp-alert-description {
-  color: color-mix(in oklch, var(--error) 85%, var(--foreground));
+  color: color-mix(in srgb, var(--error) 85%, var(--foreground));
 }
 .sp-alert--info {
-  border-color: color-mix(in oklch, var(--info) 40%, transparent);
-  background: color-mix(in oklch, var(--info) 6%, var(--card));
-  color: color-mix(in oklch, var(--info) 80%, var(--foreground));
+  border-color: color-mix(in srgb, var(--info) 40%, transparent);
+  background: color-mix(in srgb, var(--info) 6%, var(--card));
+  color: color-mix(in srgb, var(--info) 80%, var(--foreground));
 }
 .sp-alert--info .sp-alert-icon,
 .sp-alert--info .sp-alert-description {
-  color: color-mix(in oklch, var(--info) 85%, var(--foreground));
+  color: color-mix(in srgb, var(--info) 85%, var(--foreground));
 }
 .sp-alert--success {
-  border-color: color-mix(in oklch, var(--success) 40%, transparent);
-  background: color-mix(in oklch, var(--success) 6%, var(--card));
-  color: color-mix(in oklch, var(--success) 80%, var(--foreground));
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 6%, var(--card));
+  color: color-mix(in srgb, var(--success) 80%, var(--foreground));
 }
 .sp-alert--success .sp-alert-icon,
 .sp-alert--success .sp-alert-description {
-  color: color-mix(in oklch, var(--success) 85%, var(--foreground));
+  color: color-mix(in srgb, var(--success) 85%, var(--foreground));
 }
 .sp-alert--warning {
-  border-color: color-mix(in oklch, var(--warning) 45%, transparent);
-  background: color-mix(in oklch, var(--warning) 8%, var(--card));
-  color: color-mix(in oklch, var(--warning) 65%, var(--foreground));
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+  background: color-mix(in srgb, var(--warning) 8%, var(--card));
+  color: color-mix(in srgb, var(--warning) 65%, var(--foreground));
 }
 .sp-alert--warning .sp-alert-icon,
 .sp-alert--warning .sp-alert-description {
-  color: color-mix(in oklch, var(--warning) 70%, var(--foreground));
+  color: color-mix(in srgb, var(--warning) 70%, var(--foreground));
+}
+/* Soft style: light tinted background, dark text/border of the same color. */
+.sp-alert--soft {
+  border-color: transparent;
+  background: var(--muted);
+}
+.sp-alert--soft.sp-alert--info {
+  background: color-mix(in srgb, var(--info) 14%, var(--card));
+  color: color-mix(in srgb, var(--info) 80%, var(--foreground));
+}
+.sp-alert--soft.sp-alert--success {
+  background: color-mix(in srgb, var(--success) 12%, var(--card));
+  color: color-mix(in srgb, var(--success) 80%, var(--foreground));
+}
+.sp-alert--soft.sp-alert--warning {
+  background: color-mix(in srgb, var(--warning) 16%, var(--card));
+  color: color-mix(in srgb, var(--warning) 65%, var(--foreground));
+}
+.sp-alert--soft.sp-alert--error {
+  background: color-mix(in srgb, var(--error) 12%, var(--card));
+  color: color-mix(in srgb, var(--error) 85%, var(--foreground));
+}
+/* Outline style: transparent background, colored border and text. */
+.sp-alert--outline {
+  background: transparent;
+}
+.sp-alert--outline.sp-alert--info {
+  border-color: var(--info);
+  color: color-mix(in srgb, var(--info) 80%, var(--foreground));
+}
+.sp-alert--outline.sp-alert--success {
+  border-color: var(--success);
+  color: color-mix(in srgb, var(--success) 80%, var(--foreground));
+}
+.sp-alert--outline.sp-alert--warning {
+  border-color: var(--warning);
+  color: color-mix(in srgb, var(--warning) 65%, var(--foreground));
+}
+.sp-alert--outline.sp-alert--error {
+  border-color: var(--error);
+  color: var(--error);
 }
 
 /* ---- Message / Bubble ---------------------------------------------------- */
@@ -2654,16 +2695,16 @@
   will-change: transform;
 }
 .sp-toast--info .sp-toast-progress-bar {
-  background: color-mix(in oklch, var(--info) 70%, transparent);
+  background: color-mix(in srgb, var(--info) 70%, transparent);
 }
 .sp-toast--success .sp-toast-progress-bar {
-  background: color-mix(in oklch, var(--success) 70%, transparent);
+  background: color-mix(in srgb, var(--success) 70%, transparent);
 }
 .sp-toast--warning .sp-toast-progress-bar {
-  background: color-mix(in oklch, var(--warning) 80%, transparent);
+  background: color-mix(in srgb, var(--warning) 80%, transparent);
 }
 .sp-toast--error .sp-toast-progress-bar {
-  background: color-mix(in oklch, var(--error) 70%, transparent);
+  background: color-mix(in srgb, var(--error) 70%, transparent);
 }
 @keyframes sp-toast-countdown {
   from {
@@ -2694,25 +2735,25 @@
   line-height: 1.45;
 }
 .sp-toast--info {
-  border-color: color-mix(in oklch, var(--info) 45%, var(--border));
+  border-color: color-mix(in srgb, var(--info) 45%, var(--border));
 }
 .sp-toast--info .sp-toast-title {
-  color: color-mix(in oklch, var(--info) 80%, var(--foreground));
+  color: color-mix(in srgb, var(--info) 80%, var(--foreground));
 }
 .sp-toast--success {
-  border-color: color-mix(in oklch, var(--success) 45%, var(--border));
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
 }
 .sp-toast--success .sp-toast-title {
-  color: color-mix(in oklch, var(--success) 80%, var(--foreground));
+  color: color-mix(in srgb, var(--success) 80%, var(--foreground));
 }
 .sp-toast--warning {
-  border-color: color-mix(in oklch, var(--warning) 50%, var(--border));
+  border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
 }
 .sp-toast--warning .sp-toast-title {
-  color: color-mix(in oklch, var(--warning) 65%, var(--foreground));
+  color: color-mix(in srgb, var(--warning) 65%, var(--foreground));
 }
 .sp-toast--error {
-  border-color: color-mix(in oklch, var(--error) 45%, var(--border));
+  border-color: color-mix(in srgb, var(--error) 45%, var(--border));
 }
 .sp-toast--error .sp-toast-title {
   color: var(--error);
@@ -2914,7 +2955,7 @@
 }
 .sp-datepicker-trigger[aria-invalid="true"]:focus-visible {
   border-color: var(--error);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--error) 25%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 25%, transparent);
 }
 @media (hover: hover) {
   .sp-datepicker-trigger:hover:not(:disabled):not([aria-invalid="true"]) {
@@ -3028,7 +3069,7 @@
 }
 .sp-combobox-trigger[aria-invalid="true"]:focus-visible {
   border-color: var(--error);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--error) 25%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 25%, transparent);
 }
 @media (hover: hover) {
   .sp-combobox-trigger:hover:not(:disabled):not([aria-invalid="true"]) {

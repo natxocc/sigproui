@@ -20,6 +20,7 @@ const copy: Record<string, { title: string; description: string }> = {
 
 const alertProps = (v: Record<string, string>): Record<string, unknown> => ({
   variant: v.variant,
+  ...(v.style && v.style !== "default" ? { style: v.style } : {}),
   title: copy[v.variant ?? "default"]?.title ?? "New version available",
   description:
     copy[v.variant ?? "default"]?.description ??
@@ -44,6 +45,16 @@ export const alertPage: ComponentPage = {
           { value: "warning" },
           { value: "error" },
         ],
+      },
+      {
+        id: "style",
+        label: "Style",
+        values: [
+          { value: "default" },
+          { value: "soft" },
+          { value: "outline" },
+        ],
+        hint: "Soft tints the background; outline only borders.",
       },
       {
         id: "icon",
@@ -93,6 +104,34 @@ Alert({ variant: "error", title: "Connection error", description: "…" })`,
         }),
       ],
     },
+    {
+      title: "Soft style",
+      description: "Light tinted background with dark text of the same color.",
+      code: `Alert({ variant: "info", style: "soft", title: "12 unread messages. Tap to see." })
+Alert({ variant: "success", style: "soft", title: "Your purchase has been confirmed!" })
+Alert({ variant: "warning", style: "soft", title: "Warning: Invalid email address!" })
+Alert({ variant: "error", style: "soft", title: "Error! Task failed." })`,
+      element: [
+        Alert({ variant: "info", style: "soft", title: "12 unread messages. Tap to see." }),
+        Alert({ variant: "success", style: "soft", title: "Your purchase has been confirmed!" }),
+        Alert({ variant: "warning", style: "soft", title: "Warning: Invalid email address!" }),
+        Alert({ variant: "error", style: "soft", title: "Error! Task failed." }),
+      ],
+    },
+    {
+      title: "Outline style",
+      description: "Transparent background with a colored border and text.",
+      code: `Alert({ variant: "info", style: "outline", title: "12 unread messages. Tap to see." })
+Alert({ variant: "success", style: "outline", title: "Your purchase has been confirmed!" })
+Alert({ variant: "warning", style: "outline", title: "Warning: Invalid email address!" })
+Alert({ variant: "error", style: "outline", title: "Error! Task failed." })`,
+      element: [
+        Alert({ variant: "info", style: "outline", title: "12 unread messages. Tap to see." }),
+        Alert({ variant: "success", style: "outline", title: "Your purchase has been confirmed!" }),
+        Alert({ variant: "warning", style: "outline", title: "Warning: Invalid email address!" }),
+        Alert({ variant: "error", style: "outline", title: "Error! Task failed." }),
+      ],
+    },
   ],
   options: [
     {
@@ -100,6 +139,13 @@ Alert({ variant: "error", title: "Connection error", description: "…" })`,
       type: '"default" | "info" | "success" | "warning" | "error"',
       default: '"default"',
       description: "Notice tone.",
+    },
+    {
+      name: "style",
+      type: '"soft" | "outline"',
+      default: '"default" (omitted)',
+      description:
+        "Soft tints the background; outline keeps it transparent with a colored border.",
     },
     {
       name: "title / description",

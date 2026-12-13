@@ -75,7 +75,7 @@ export type { SheetProps, SheetSide } from "./components/sheet.ts";
 export { Card } from "./components/card.ts";
 export type { CardProps } from "./components/card.ts";
 export { Alert } from "./components/alert.ts";
-export type { AlertProps, AlertVariant } from "./components/alert.ts";
+export type { AlertProps, AlertStyle, AlertVariant } from "./components/alert.ts";
 export {
   Message,
   MessageGroup,
