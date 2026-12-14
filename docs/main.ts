@@ -4,6 +4,7 @@ import { Button, CommandDialog, Toaster } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
 import { langPage } from "./lang-page.ts";
+import { helpersPage } from "./helpers-page.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
 
@@ -79,6 +80,13 @@ const app = (): Element => {
       element: renderComponentPage(langPage),
     },
   ];
+  const helperEntries = [
+    {
+      id: helpersPage.id,
+      title: helpersPage.title,
+      element: renderComponentPage(helpersPage),
+    },
+  ];
   const navList = (list: typeof componentEntries): Element =>
     ul(
       {},
@@ -99,6 +107,8 @@ const app = (): Element => {
     div({ class: () => (route() === entry.id ? "" : "hidden") }, entry.element);
   const searchItems = [
     ...cssEntries,
+    ...langEntries,
+    ...helperEntries,
     ...componentEntries,
   ].map((entry) => ({
     value: `#${entry.id}`,
@@ -133,6 +143,8 @@ const app = (): Element => {
         navList(cssEntries),
         p({ class: "docs-nav-title" }, "Language"),
         navList(langEntries),
+        p({ class: "docs-nav-title" }, "Helpers"),
+        navList(helperEntries),
         p({ class: "docs-nav-title" }, "Components"),
         navList(componentEntries),
       ]),
@@ -142,6 +154,7 @@ const app = (): Element => {
           div({ class: () => (route() ? "hidden" : "") }, hero),
           ...cssEntries.map(view),
           ...langEntries.map(view),
+          ...helperEntries.map(view),
           ...componentEntries.map(view),
         ],
       ),
