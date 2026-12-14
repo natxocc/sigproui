@@ -8,7 +8,7 @@ export type { ClassValue, ReactiveClass } from "./core/cn.ts";
 export { cva } from "./core/variants.ts";
 export type { VariantMap, VariantOptions } from "./core/variants.ts";
 export { toISO } from "./core/dates.ts";
-export { db } from "sigpro";
+export { db } from "sigpro/db";
 
 // Components — forms & basics
 export { Button } from "./components/button.ts";

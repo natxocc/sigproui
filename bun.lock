@@ -6,7 +6,7 @@
       "name": "sigproui",
       "devDependencies": {
         "@types/bun": "latest",
-        "sigpro": "^2.1.11",
+        "sigpro": "^2.1.15",
         "typescript": "^5.9.3",
       },
       "peerDependencies": {
@@ -21,7 +21,7 @@
 
     "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
-    "sigpro": ["sigpro@2.1.11", "", {}, "sha512-nXmLK6KteczZ/1Gl/+0HQKLZhJzK9iD+qBfxeieMUZ3EFrU2l4eRTjoUo5POYkyIkxp0ez3BRX6cJrDTjMjv2w=="],
+    "sigpro": ["sigpro@2.1.15", "", {}, "sha512-ctOsmmycu9S7PEIWODeDVHxrHr7piSo4K6jLwVR7qYuM8Qh/xL/2m4gpsoCDA5Cx8X5K2yTpQ2TXyF34+b+55g=="],
 
     "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
 

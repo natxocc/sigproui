@@ -1,4 +1,4 @@
-import { exposeTags } from "sigpro";
+import { exposeTags } from "sigpro/tags";
 import type { Child } from "sigpro";
 
 // Page modules build their examples at import time, so tags must exist first.

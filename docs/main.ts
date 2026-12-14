@@ -1,4 +1,5 @@
-import { effect, exposeTags, h, mount, signal } from "sigpro";
+import { effect, h, mount, signal } from "sigpro";
+import { exposeTags } from "sigpro/tags";
 import { Button, CommandDialog, Toaster } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
