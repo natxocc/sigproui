@@ -56,7 +56,6 @@ import { textareaPage } from "./textarea.ts";
 import { toastPage } from "./toast.ts";
 import { togglePage } from "./toggle.ts";
 import { toggleGroupPage } from "./toggle-group.ts";
-import { buttonGroupPage } from "./button-group.ts";
 import { tooltipPage } from "./tooltip.ts";
 import { tracePage } from "./trace.ts";
 import { winboxPage } from "./winbox.ts";
@@ -120,7 +119,6 @@ export const pages: ComponentPage[] = [
   toastPage,
   togglePage,
   toggleGroupPage,
-  buttonGroupPage,
   tooltipPage,
   tracePage,
   winboxPage,

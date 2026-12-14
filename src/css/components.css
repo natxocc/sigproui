@@ -1047,10 +1047,6 @@
   display: inline-flex;
   gap: 0.25rem;
 }
-.sp-button-group {
-  display: inline-flex;
-  gap: 0.25rem;
-}
 
 /* ---- Progress ------------------------------------------------------------ */
 .sp-progress {

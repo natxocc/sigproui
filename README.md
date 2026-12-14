@@ -46,7 +46,7 @@ Components are just functions: `Button({ variant: "outline" }, "Cancel")` return
 
 56 modules exporting 60+ components, grouped by purpose:
 
-- **Forms & basics** — Button, Input, Textarea, FileUpload, Label, Field / FieldGroup / FieldSet / FieldLegend, Form, Checkbox, Switch, RadioGroup, Toggle, ToggleGroup, ButtonGroup, Slider, Select, Combobox, InputOTP, Progress, Spinner, Kbd, Badge, Marker, Separator, Skeleton
+- **Forms & basics** — Button, Input, Textarea, FileUpload, Label, Field / FieldGroup / FieldSet / FieldLegend, Form, Checkbox, Switch, RadioGroup, Toggle, ToggleGroup, Slider, Select, Combobox, InputOTP, Progress, Spinner, Kbd, Badge, Marker, Separator, Skeleton
 - **Feedback & overlays** — Dialog / AlertDialog, Sheet / Drawer, Winbox (non-blocking floating window), Popover, DropdownMenu, ContextMenu, Menu, Menubar, Tooltip, HoverCard, Command / CommandDialog, toast / Toaster
 - **Layout & data** — Card, Alert, Aura, Message*, Bubble*, Avatar*, AspectRatio, Table, DataTable, Tabs, Accordion, Collapsible, Breadcrumb, Pagination, Resizable, Sidebar, NavBar, NavigationMenu, Carousel
 - **Dates** — Calendar / CalendarRange, DatePicker / DatePickerRange
