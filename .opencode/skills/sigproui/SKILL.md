@@ -62,6 +62,7 @@ Component(props?, ...children) → Element
   `RadioGroup({items: [{value, label}], value, onValueChange})`.
 - `Toggle({pressed, onPressedChange, variant, size}, child)`,
   `ToggleGroup({items, type: "single"|"multiple", value, onValueChange})`.
+- `ButtonGroup({items, type: "single"|"multiple", value, onValueChange})`.
 - `Select({items: [{value, label}], value, onValueChange, placeholder})` — a
   custom listbox, not a native `<select>`.
 - `Combobox({items, value, onValueChange, creatable, onCreate})`.

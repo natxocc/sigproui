@@ -61,6 +61,11 @@ export type {
   ToggleGroupProps,
   ToggleGroupItem,
 } from "./components/toggle-group.ts";
+export { ButtonGroup } from "./components/button-group.ts";
+export type {
+  ButtonGroupProps,
+  ButtonGroupItem,
+} from "./components/button-group.ts";
 export { Progress } from "./components/progress.ts";
 export type { ProgressProps } from "./components/progress.ts";
 export { Slider } from "./components/slider.ts";
