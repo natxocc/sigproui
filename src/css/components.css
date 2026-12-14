@@ -3384,7 +3384,7 @@
 }
 .sp-resizable--vertical {
   flex-direction: column;
-  height: 18rem;
+  height: 20rem;
 }
 .sp-resizable-panel {
   flex: 1 1 0;
@@ -3444,6 +3444,25 @@
   gap: 1rem;
   min-height: 3.5rem;
   padding: 0 1rem;
+}
+.sp-navbar-start,
+.sp-navbar-center,
+.sp-navbar-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.sp-navbar-center {
+  flex: 1 1 0;
+  justify-content: center;
+}
+.sp-navbar-end {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+.sp-navbar-center + .sp-navbar-end {
+  margin-left: 0;
 }
 .sp-navbar-brand {
   display: inline-flex;

@@ -7,7 +7,7 @@ import type { ComponentPage } from "../page.ts";
 const pane = (text: string, background: string): Element =>
   div(
     {
-      class: "grid place-items-center h-full min-h-36",
+      class: "grid place-items-center h-full min-h-0",
       style: `background:${background};color:var(--muted-foreground);font-size:.8rem`,
     },
     text,
