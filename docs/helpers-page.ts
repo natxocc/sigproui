@@ -1,11 +1,72 @@
-import { div, p, span } from "./dom.ts";
+import { signal } from "sigpro";
+import { Button, request } from "../src/index.ts";
+import { div, p, pre, span } from "./dom.ts";
 import type { ComponentPage } from "./page.ts";
+
+type Todo = { id: number; title: string; completed: boolean; userId: number };
 
 export const helpersPage: ComponentPage = {
   id: "helpers",
   title: "Helpers",
   description:
     "Small utilities exported by sigproui. request() is a fetch helper for common GET/POST JSON requests.",
+  playground: {
+    options: [
+      {
+        id: "id",
+        label: "Todo id",
+        values: [
+          { value: "1", label: "1" },
+          { value: "2", label: "2" },
+          { value: "3", label: "3" },
+        ],
+        default: "1",
+      },
+    ],
+    render: (v) => {
+      const data = signal<Todo | null>(null);
+      const loading = signal(false);
+      const error = signal("");
+      const load = async () => {
+        error("");
+        try {
+          const res = await request<Todo>(
+            `https://jsonplaceholder.typicode.com/todos/${v.id ?? "1"}`,
+            null,
+            (s) => loading(s),
+          );
+          data(res);
+        } catch (e) {
+          error(e instanceof Error ? e.message : String(e));
+        }
+      };
+      return div({ class: "flex flex-col gap-3 w-full" }, [
+        div({ class: "flex items-center gap-2" }, [
+          Button({ size: "sm", onclick: load, disabled: () => loading() }, () =>
+            loading() ? "Loading..." : "Fetch",
+          ),
+          span({ class: "text-sm text-muted-foreground" }, () =>
+            error() ? `Error: ${error()}` : "",
+          ),
+        ]),
+        pre(
+          {
+            class: "demo-code",
+            style: "margin:0; max-height:180px; overflow:auto;",
+          },
+          () => (data() ? JSON.stringify(data(), null, 2) : "Click Fetch to load data."),
+        ),
+      ]);
+    },
+    code: (v) =>
+      `import { request } from "sigproui";
+
+const data = await request(
+  "https://jsonplaceholder.typicode.com/todos/${v.id ?? "1"}"
+);
+
+console.log(data);`,
+  },
   examples: [
     {
       title: "request()",
@@ -26,12 +87,10 @@ const data = await request("/api/data", null, (loading) => {
 const ctrl = new AbortController();
 const res = await request("/api/data", null, null, ctrl.signal);`,
       element: div({ class: "flex flex-col gap-3" }, [
-        p({ class: "text-sm text-muted-foreground" },
+        p(
+          { class: "text-sm text-muted-foreground" },
           "request(url, data?, loading?, abortSignal?) — GET when data is null, POST otherwise. Sends JSON, includes credentials, returns parsed JSON (or null on 204/205).",
         ),
-        div({ class: "demo-code" }, [
-          span({}, "Signature: request<T>(url, data?, loading?, abortSignal?) => Promise<T | null>"),
-        ]),
       ]),
     },
   ],
