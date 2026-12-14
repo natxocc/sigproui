@@ -95,9 +95,7 @@ Component(props?, ...children) → Element
 - `Resizable({first, second, direction, defaultSize, min, max})`,
   `Carousel({slides, label, showControls, showDots})`.
 - `Sidebar({items, header, footer, collapsed, onCollapsedChange}, main)`,
-  `NavBar({sticky}, ...children)` — flexible wrapper; compose with
-  `NavBarBrand({href})`, `NavBarMenu({})`, `NavBarActions({})`,
-  `NavBarLink({href, active})` or any component (NavigationMenu, Button, Avatar).
+  `NavBar({start, center, end, sticky})` — put any components in each slot.
   `NavigationMenu({items})`, `Menubar({menus})`.
 - `Message({align}, MessageAvatar(…), MessageContent(…))`,
   `Bubble({variant, align}, BubbleContent(…))`, plus `MessageGroup`,
