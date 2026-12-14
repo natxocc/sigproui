@@ -69,8 +69,8 @@ export { Select } from "./components/select.ts";
 export type { SelectProps, SelectItem } from "./components/select.ts";
 export { Dialog, AlertDialog } from "./components/dialog.ts";
 export type { DialogProps } from "./components/dialog.ts";
-export { Sheet, Drawer } from "./components/sheet.ts";
-export type { SheetProps, SheetSide } from "./components/sheet.ts";
+export { Drawer, Sheet } from "./components/sheet.ts";
+export type { DrawerProps, DrawerSide, SheetProps, SheetSide } from "./components/sheet.ts";
 export { Winbox } from "./components/winbox.ts";
 export type {
   WinboxProps,

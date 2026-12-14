@@ -41,7 +41,7 @@ Component(props?, ...children) → Element
 - `class` merges with the internal classes (string or getter).
 - Mount once and let getters update: `mount(() => App(), "#app")`. Do not
   rebuild the tree on every change.
-- Overlays (`Dialog`, `Sheet`, `Popover`, menus, `Tooltip`, toasts) portal to
+- Overlays (`Dialog`, `Drawer`, `Popover`, menus, `Tooltip`, toasts) portal to
   `<body>`; create them anywhere.
 - No icon set: use inline `h("svg", …)`, text glyphs, or built-in Alert icons.
 
@@ -111,7 +111,7 @@ Component(props?, ...children) → Element
   resizable, minimizable, maximizable, closable}, content)` — non-blocking
   floating window (no backdrop, focus trap or scroll lock), portaled to
   `<body>` and clamped so its title bar never leaves the viewport.
-- `Sheet({side: "left"|"right"|"top"|"bottom", ...DialogProps})`, `Drawer`.
+- `Drawer({side: "left"|"right"|"top"|"bottom", ...DialogProps})` (also exported as `Sheet`, defaulting to right).
 - `Popover({trigger, content, open, onOpenChange, side, align})`,
   `Tooltip({content, side, delay}, element)`,
   `HoverCard({content, delay}, element)`.

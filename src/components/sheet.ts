@@ -1,12 +1,17 @@
 import type { PropValue } from "sigpro";
 import { createOverlay } from "./overlay.ts";
 import type { DialogProps } from "./dialog.ts";
+import type { OverlayVariant } from "./overlay.ts";
 
-export type SheetSide = "left" | "right" | "top" | "bottom";
+export type DrawerSide = "left" | "right" | "top" | "bottom";
+/** @deprecated Use DrawerSide. */
+export type SheetSide = DrawerSide;
 
-export interface SheetProps extends DialogProps {
-  side?: SheetSide;
+export interface DrawerProps extends DialogProps {
+  side?: DrawerSide;
 }
+/** @deprecated Use DrawerProps. */
+export type SheetProps = DrawerProps;
 
 const toGetter = (v: PropValue<boolean>): (() => boolean) =>
   typeof v === "function" ? v : () => v;
@@ -15,14 +20,16 @@ const toClassString = (v: PropValue<string> | undefined): string | undefined =>
   typeof v === "function" ? v() : v;
 
 /**
- * Sheet — panel that slides in from an edge (left/right/top/bottom).
+ * Drawer — panel that slides in from an edge. Bottom side shows a drag handle.
  */
-export function Sheet(props: SheetProps): Element {
-  const side = props.side ?? "right";
+export function Drawer(props: DrawerProps): Element {
+  const side = props.side ?? "bottom";
+  const variant: OverlayVariant =
+    side === "bottom" ? "drawer" : (`sheet-${side}` as OverlayVariant);
   return createOverlay({
     open: toGetter(props.open),
     onOpenChange: props.onOpenChange,
-    variant: `sheet-${side}`,
+    variant,
     role: "dialog",
     dismissible: props.dismissible !== false,
     showClose: props.showClose !== false,
@@ -35,22 +42,7 @@ export function Sheet(props: SheetProps): Element {
   });
 }
 
-/**
- * Drawer — bottom sheet with a drag handle (visual affordance).
- */
-export function Drawer(props: DialogProps): Element {
-  return createOverlay({
-    open: toGetter(props.open),
-    onOpenChange: props.onOpenChange,
-    variant: "drawer",
-    role: "dialog",
-    dismissible: props.dismissible !== false,
-    showClose: props.showClose !== false,
-    closeLabel: props.closeLabel,
-    title: props.title,
-    description: props.description,
-    footer: props.footer,
-    content: props.children,
-    panelClass: toClassString(props.class),
-  });
+/** Sheet — alias of Drawer (defaults to right side). */
+export function Sheet(props: DrawerProps): Element {
+  return Drawer({ side: "right", ...props });
 }
