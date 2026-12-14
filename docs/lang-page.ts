@@ -22,7 +22,7 @@ export const langPage: ComponentPage = {
   id: "lang",
   title: "Language (i18n)",
   description:
-    'Reactive i18n built into sigproui (import from "sigproui/lang" or "sigproui"). Register dictionaries with addLang, read/change locale with locale, and translate with t().',
+    'Reactive i18n built into sigproui. Register dictionaries with addLang, read/change locale with locale, and translate with t().',
   playground: {
     options: [
       {
