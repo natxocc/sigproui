@@ -45,6 +45,40 @@ export const resizablePage: ComponentPage = {
     code: (v) =>
       `Resizable(${propsCode({ first: "div(…)", second: "div(…)", direction: v.direction, defaultSize: Number(v.defaultSize), min: 20, max: 80 })})`,
   },
+  examples: [
+    {
+      title: "Mixed horizontal + vertical",
+      description:
+        "Nest a vertical Resizable inside a horizontal one to build layouts.",
+      code: `Resizable({
+  direction: "horizontal",
+  first: pane("Sidebar", "var(--muted)"),
+  second: Resizable({
+    direction: "vertical",
+    defaultSize: 40,
+    first: pane("Top", "var(--accent)"),
+    second: pane("Bottom", "var(--card)"),
+  }),
+})`,
+      element: div({ class: "w-full max-w-136" }, [
+        Resizable({
+          direction: "horizontal",
+          defaultSize: 35,
+          min: 20,
+          max: 80,
+          first: pane("Sidebar", "var(--muted)"),
+          second: Resizable({
+            direction: "vertical",
+            defaultSize: 40,
+            min: 20,
+            max: 80,
+            first: pane("Top", "var(--accent)"),
+            second: pane("Bottom", "var(--card)"),
+          }),
+        }),
+      ]),
+    },
+  ],
   options: [
     {
       name: "first / second",

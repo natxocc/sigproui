@@ -3384,6 +3384,7 @@
 }
 .sp-resizable--vertical {
   flex-direction: column;
+  height: 18rem;
 }
 .sp-resizable-panel {
   flex: 1 1 0;
