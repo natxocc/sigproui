@@ -1,5 +1,5 @@
 import { signal } from "sigpro";
-import { Button, request } from "../src/index.ts";
+import { Button, Spinner, request } from "../src/index.ts";
 import { div, p, pre, span } from "./dom.ts";
 import type { ComponentPage } from "./page.ts";
 
@@ -43,7 +43,9 @@ export const helpersPage: ComponentPage = {
       return div({ class: "flex flex-col gap-3 w-full" }, [
         div({ class: "flex items-center gap-2" }, [
           Button({ size: "sm", onclick: load, disabled: () => loading() }, () =>
-            loading() ? "Loading..." : "Fetch",
+            loading()
+              ? [Spinner({ size: "sm" }), " Loading..."]
+              : "Fetch",
           ),
           span({ class: "text-sm text-muted-foreground" }, () =>
             error() ? `Error: ${error()}` : "",
@@ -59,13 +61,23 @@ export const helpersPage: ComponentPage = {
       ]);
     },
     code: (v) =>
-      `import { request } from "sigproui";
+      `import { signal } from "sigpro";
+import { Button, Spinner, request } from "sigproui";
 
-const data = await request(
-  "https://jsonplaceholder.typicode.com/todos/${v.id ?? "1"}"
-);
+const data = signal(null);
+const loading = signal(false);
 
-console.log(data);`,
+const load = async () => {
+  data(await request(
+    "https://jsonplaceholder.typicode.com/todos/${v.id ?? "1"}",
+    null,
+    (s) => loading(s),
+  ));
+};
+
+Button({ onclick: load, disabled: () => loading() }, () =>
+  loading() ? [Spinner({ size: "sm" }), " Loading..."] : "Fetch",
+);`,
   },
   examples: [
     {
