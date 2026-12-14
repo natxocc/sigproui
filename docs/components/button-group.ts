@@ -10,7 +10,6 @@ const items = [
 
 const buttonGroupProps = (v: Record<string, string>) => ({
   items,
-  type: v.type as "single" | "multiple",
   variant: v.variant as "default" | "outline",
 });
 
@@ -18,14 +17,9 @@ export const buttonGroupPage: ComponentPage = {
   id: "button-group",
   title: "ButtonGroup",
   description:
-    "Group of buttons with single or multiple selection; the selected item is announced with aria-pressed.",
+    "Group of buttons rendered together.",
   playground: {
     options: [
-      {
-        id: "type",
-        label: "Selection",
-        values: [{ value: "single" }, { value: "multiple" }],
-      },
       {
         id: "variant",
         label: "Variant",
@@ -34,7 +28,7 @@ export const buttonGroupPage: ComponentPage = {
     ],
     render: (v) => ButtonGroup(buttonGroupProps(v)),
     code: (v) =>
-      `ButtonGroup(${propsCode({ type: v.type, variant: v.variant, items: "[…]" })})`,
+      `ButtonGroup(${propsCode({ variant: v.variant, items: "[…]" })})`,
   },
   options: [
     {
@@ -43,25 +37,10 @@ export const buttonGroupPage: ComponentPage = {
       description: "Values and labels for each button.",
     },
     {
-      name: "type",
-      type: '"single" | "multiple"',
-      default: '"single"',
-      description: "Allows one or several selected.",
-    },
-    {
-      name: "value",
-      type: "string | string[] | (() => …)",
-      description: "Controlled or initial selection.",
-    },
-    {
-      name: "onValueChange",
-      type: "(value) => void",
-      description: "Called when the selection changes.",
-    },
-    {
-      name: "variant / size",
-      type: '"default" | "outline" / "sm" | "default" | "lg"',
-      description: "Style and size shared by the buttons.",
+      name: "variant",
+      type: '"default" | "outline"',
+      default: '"default"',
+      description: "Shared style for all buttons.",
     },
   ],
 };
