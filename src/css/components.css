@@ -3631,7 +3631,9 @@
 .sp-carousel-slide {
   flex: 0 0 100%;
   min-width: 0;
-  padding: 1.5rem;
+  /* Horizontal padding accommodates the 2rem arrows (0.5rem + 2rem = 2.5rem)
+     so they never overlap the slide content. */
+  padding: 1.5rem 2.5rem;
 }
 .sp-carousel-arrow {
   position: absolute;
