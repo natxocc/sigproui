@@ -14,7 +14,7 @@ const variants = [
   "ghost",
   "link",
 ] as const;
-const sizes = ["xs", "sm", "default", "lg", "icon"] as const;
+const sizes = ["sm", "default", "lg", "icon"] as const;
 
 const buttonProps = (v: Record<string, string>): Record<string, unknown> => ({
   variant: v.variant,
@@ -78,14 +78,12 @@ Button({ variant: "link" }, "Link")`,
     },
     {
       title: "Sizes",
-      code: `Button({ size: "xs" }, "Extra small")
-Button({ size: "sm" }, "Small")
+      code: `Button({ size: "sm" }, "Small")
 Button({}, "Default")
 Button({ size: "lg" }, "Large")
 Button({ size: "icon", "aria-label": "Favorite" }, "★")
 Button({ disabled: true }, "Disabled")`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
-        Button({ size: "xs" }, "Extra small"),
         Button({ size: "sm" }, "Small"),
         Button({}, "Default"),
         Button({ size: "lg" }, "Large"),
@@ -103,7 +101,7 @@ Button({ disabled: true }, "Disabled")`,
     },
     {
       name: "size",
-      type: '"xs" | "sm" | "default" | "lg" | "icon"',
+      type: '"sm" | "default" | "lg" | "icon"',
       default: '"default"',
       description: "Height, padding, and typography.",
     },

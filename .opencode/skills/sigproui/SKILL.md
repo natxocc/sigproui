@@ -50,7 +50,7 @@ Component(props?, ...children) → Element
 ### Forms & basics
 
 - `Button({variant, size, type, disabled}, label)` — variant: `default
-  secondary info success warning error outline ghost link`; size: `xs sm
+  secondary info success warning error outline ghost link`; size: `sm
   default lg icon`.
 - `Input({type, value, invalid, ...attrs})`, `Textarea({rows, value, invalid})`,
   `Label({htmlFor})`.

@@ -17,7 +17,6 @@ const buttonStyles = cva("sp-btn", {
       link: "sp-btn--link",
     },
     size: {
-      xs: "sp-btn--xs",
       sm: "sp-btn--sm",
       default: "sp-btn--md",
       lg: "sp-btn--lg",
@@ -37,7 +36,7 @@ export type ButtonVariant =
   | "outline"
   | "ghost"
   | "link";
-export type ButtonSize = "xs" | "sm" | "default" | "lg" | "icon";
+export type ButtonSize = "sm" | "default" | "lg" | "icon";
 
 export interface ButtonProps {
   variant?: PropValue<ButtonVariant>;

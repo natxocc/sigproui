@@ -280,13 +280,6 @@
   font-size: 0.75rem;
   border-radius: var(--sp-control-radius);
 }
-.sp-btn--xs {
-  height: 1.5rem;
-  gap: 0.25rem;
-  padding: 0 0.5rem;
-  font-size: 0.6875rem;
-  border-radius: var(--sp-control-radius);
-}
 .sp-btn--lg {
   height: var(--sp-control-height-lg);
   padding: 0 1rem;
@@ -1490,9 +1483,6 @@
   animation: sp-aura-glow-after var(--sp-aura-duration) ease-out infinite;
 }
 /* Sizes only change the frame thickness (the padding around the child). */
-.sp-aura--xs {
-  --sp-aura-padding: 0rem;
-}
 .sp-aura--sm {
   --sp-aura-padding: 0.0625rem;
 }
@@ -1501,9 +1491,6 @@
 }
 .sp-aura--lg {
   --sp-aura-padding: 0.15625rem;
-}
-.sp-aura--xl {
-  --sp-aura-padding: 0.25rem;
 }
 @keyframes sp-aura-spin {
   to {

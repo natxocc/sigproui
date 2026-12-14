@@ -11,11 +11,9 @@ const auraStyles = cva("sp-aura", {
       dual: "sp-aura--dual",
     },
     size: {
-      xs: "sp-aura--xs",
       sm: "sp-aura--sm",
       md: "sp-aura--md",
       lg: "sp-aura--lg",
-      xl: "sp-aura--xl",
     },
   },
   defaultVariants: { variant: "default", size: "md" },
@@ -24,7 +22,7 @@ const auraStyles = cva("sp-aura", {
 /** Border-light treatment: rotating beam, pulsing glow, or double beam. */
 export type AuraVariant = "default" | "glow" | "dual";
 /** Thickness of the light frame around the wrapped element. */
-export type AuraSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type AuraSize = "sm" | "md" | "lg";
 
 export interface AuraProps {
   variant?: PropValue<AuraVariant>;
