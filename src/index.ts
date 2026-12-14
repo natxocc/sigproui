@@ -68,7 +68,7 @@ export { Slider } from "./components/slider.ts";
 export type { SliderProps } from "./components/slider.ts";
 export { Select } from "./components/select.ts";
 export type { SelectProps, SelectItem } from "./components/select.ts";
-export { Dialog, AlertDialog } from "./components/dialog.ts";
+export { Dialog, Modal } from "./components/dialog.ts";
 export type { DialogProps } from "./components/dialog.ts";
 export { Drawer, Sheet } from "./components/sheet.ts";
 export type { DrawerProps, DrawerSide, SheetProps, SheetSide } from "./components/sheet.ts";

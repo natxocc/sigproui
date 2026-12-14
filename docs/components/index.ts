@@ -1,7 +1,7 @@
 import type { ComponentPage } from "../page.ts";
 import { accordionPage } from "./accordion.ts";
 import { alertPage } from "./alert.ts";
-import { alertDialogPage } from "./alert-dialog.ts";
+import { modalPage } from "./modal.ts";
 import { aspectRatioPage } from "./aspect-ratio.ts";
 import { auraPage } from "./aura.ts";
 import { avatarPage } from "./avatar.ts";
@@ -63,7 +63,7 @@ import { winboxPage } from "./winbox.ts";
 export const pages: ComponentPage[] = [
   accordionPage,
   alertPage,
-  alertDialogPage,
+  modalPage,
   aspectRatioPage,
   auraPage,
   avatarPage,

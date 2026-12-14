@@ -106,7 +106,7 @@ Component(props?, ...children) → Element
 ### Overlays & feedback
 
 - `Dialog({open, onOpenChange, title, description, footer, dismissible,
-  showClose}, children)` — `AlertDialog` is the non-dismissible variant.
+  showClose}, children)` — `Modal` is the non-dismissible variant.
 - `Winbox({open, title, footer, defaultPosition, defaultSize, draggable,
   resizable, minimizable, maximizable, closable}, content)` — non-blocking
   floating window (no backdrop, focus trap or scroll lock), portaled to

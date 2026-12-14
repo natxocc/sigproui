@@ -47,10 +47,10 @@ export function Dialog(props: DialogProps): Element {
 }
 
 /**
- * AlertDialog — like Dialog but non-dismissible (no close button, no Escape /
+ * Modal — like Dialog but non-dismissible (no close button, no Escape /
  * outside click). Requires explicit actions in `footer`.
  */
-export function AlertDialog(props: DialogProps): Element {
+export function Modal(props: DialogProps): Element {
   return createOverlay({
     open: toGetter(props.open),
     onOpenChange: props.onOpenChange,

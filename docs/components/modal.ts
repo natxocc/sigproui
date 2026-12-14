@@ -1,21 +1,21 @@
 import { signal } from "sigpro";
-import { AlertDialog, Button } from "../../src/index.ts";
+import { Button, Modal } from "../../src/index.ts";
 import type { ComponentPage } from "../page.ts";
 
 const open = signal(false);
 
-export const alertDialogPage: ComponentPage = {
-  id: "alert-dialog",
-  title: "AlertDialog",
+export const modalPage: ComponentPage = {
+  id: "modal",
+  title: "Modal",
   description:
-    "Blocking confirmation: no close button and Escape disabled.",
+    "Blocking confirmation modal: no close button and Escape/backdrop dismiss disabled.",
   examples: [
     {
       title: "Confirm deletion",
       code: `const open = signal(false);
 
 Button({ variant: "error", onclick: () => open(true) }, "Delete project")
-AlertDialog({
+Modal({
   open,
   onOpenChange: (v) => open(v),
   title: "Delete project?",
@@ -30,7 +30,7 @@ AlertDialog({
           { variant: "error", onclick: () => open(true) },
           "Delete project",
         ),
-        AlertDialog({
+        Modal({
           open,
           onOpenChange: (v) => open(v),
           title: "Delete project?",
@@ -55,7 +55,7 @@ AlertDialog({
     {
       name: "onOpenChange",
       type: "(open: boolean) => void",
-      description: "Called when closing or opening.",
+      description: "Called when opening or closing.",
     },
     {
       name: "title / description",
@@ -65,7 +65,7 @@ AlertDialog({
     {
       name: "footer",
       type: "Child",
-      description: "Confirmation actions.",
+      description: "Action buttons.",
     },
     {
       name: "children",

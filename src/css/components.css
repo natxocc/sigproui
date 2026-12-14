@@ -1217,7 +1217,7 @@
   margin-left: auto;
 }
 
-/* ---- Overlay (Dialog / AlertDialog / Sheet / Drawer) -------------------- */
+/* ---- Overlay (Dialog / Modal / Sheet / Drawer) ------------------------- */
 .sp-overlay-root {
   display: contents;
 }
