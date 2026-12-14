@@ -124,9 +124,10 @@ export function Field(props: FieldProps = {}, ...children: Child[]): Element {
     if (
       float &&
       (control instanceof HTMLInputElement ||
-        control instanceof HTMLTextAreaElement) &&
-      !control.placeholder
+        control instanceof HTMLTextAreaElement)
     ) {
+      // The floating label occupies the control's top edge, so the input
+      // must not show a placeholder (the label would overlap it).
       control.placeholder = " ";
     }
   }
