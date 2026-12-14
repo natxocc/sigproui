@@ -58,6 +58,7 @@ import { togglePage } from "./toggle.ts";
 import { toggleGroupPage } from "./toggle-group.ts";
 import { tooltipPage } from "./tooltip.ts";
 import { tracePage } from "./trace.ts";
+import { winboxPage } from "./winbox.ts";
 
 /** All documented component pages, rendered alphabetically by title. */
 export const pages: ComponentPage[] = [
@@ -120,4 +121,5 @@ export const pages: ComponentPage[] = [
   toggleGroupPage,
   tooltipPage,
   tracePage,
+  winboxPage,
 ];

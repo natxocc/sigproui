@@ -70,6 +70,12 @@ export { Dialog, AlertDialog } from "./components/dialog.ts";
 export type { DialogProps } from "./components/dialog.ts";
 export { Sheet, Drawer } from "./components/sheet.ts";
 export type { SheetProps, SheetSide } from "./components/sheet.ts";
+export { Winbox } from "./components/winbox.ts";
+export type {
+  WinboxProps,
+  WinboxPosition,
+  WinboxSize,
+} from "./components/winbox.ts";
 
 // Components — layout & data
 export { Card } from "./components/card.ts";
