@@ -14,11 +14,11 @@ const variants = [
   "ghost",
   "link",
 ] as const;
-const sizes = ["sm", "default", "lg", "icon"] as const;
+const sizes = ["sm", "lg", "icon"] as const;
 
 const buttonProps = (v: Record<string, string>): Record<string, unknown> => ({
   variant: v.variant,
-  size: v.size,
+  ...(v.size ? { size: v.size } : {}),
   ...(v.size === "icon" ? { "aria-label": "Favorite" } : {}),
   ...(v.disabled === "true" ? { disabled: true } : {}),
 });
@@ -42,8 +42,11 @@ export const buttonPage: ComponentPage = {
       {
         id: "size",
         label: "Size",
-        values: sizes.map((value) => ({ value })),
-        default: "default",
+        values: [
+          { value: "", label: "standard" },
+          ...sizes.map((value) => ({ value })),
+        ],
+        default: "",
         hint: "Button height, padding, and typography.",
       },
       {
@@ -101,9 +104,8 @@ Button({ disabled: true }, "Disabled")`,
     },
     {
       name: "size",
-      type: '"sm" | "default" | "lg" | "icon"',
-      default: '"default"',
-      description: "Height, padding, and typography.",
+      type: '"sm" | "lg" | "icon"',
+      description: "Height, padding, and typography. Omit for the standard size.",
     },
     {
       name: "disabled",
