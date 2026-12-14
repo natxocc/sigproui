@@ -7,7 +7,7 @@ export interface AvatarProps {
   alt?: string;
   /** Custom fallback text; defaults to the alt initials. */
   fallback?: string;
-  size?: PropValue<"sm" | "default" | "lg">;
+  size?: PropValue<"sm" | "lg">;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -22,7 +22,7 @@ const initialsOf = (text: string): string =>
 
 /** Avatar — image with automatic initials fallback. */
 export function Avatar(props: AvatarProps = {}): Element {
-  const { src, alt = "", fallback, size = "default", class: cls, ...rest } =
+  const { src, alt = "", fallback, size, class: cls, ...rest } =
     props;
 
   const root = h(
@@ -30,7 +30,7 @@ export function Avatar(props: AvatarProps = {}): Element {
     {
       ...rest,
       class: mergeClass(
-        cn("sp-avatar", size !== "default" && `sp-avatar--${size}`),
+        cn("sp-avatar", size && `sp-avatar--${size}`),
         cls,
       ),
     },
@@ -76,7 +76,7 @@ export function AvatarGroup(
 }
 
 export interface AvatarGroupCountProps {
-  size?: PropValue<"sm" | "default" | "lg">;
+  size?: PropValue<"sm" | "lg">;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -86,12 +86,12 @@ export function AvatarGroupCount(
   props: AvatarGroupCountProps = {},
   ...children: Child[]
 ): Element {
-  const { size = "default", class: cls, ...rest } = props;
+  const { size, class: cls, ...rest } = props;
   const internal = (): string => {
     const value = typeof size === "function" ? size() : size;
     return cn(
       "sp-avatar-group-count",
-      value !== "default" && `sp-avatar-group-count--${value}`,
+      value && `sp-avatar-group-count--${value}`,
     );
   };
 

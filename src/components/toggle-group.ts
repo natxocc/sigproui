@@ -29,7 +29,7 @@ export function ToggleGroup(props: ToggleGroupProps): Element {
     value,
     onValueChange,
     variant = "default",
-    size = "default",
+    size,
     class: cls,
     ...rest
   } = props;
@@ -64,8 +64,10 @@ export function ToggleGroup(props: ToggleGroupProps): Element {
   const itemClass = [
     "sp-toggle",
     v === "outline" ? "sp-toggle--outline" : "sp-toggle--default",
-    s === "sm" ? "sp-toggle--sm" : s === "lg" ? "sp-toggle--lg" : "sp-toggle--md",
-  ].join(" ");
+    s === "sm" ? "sp-toggle--sm" : s === "lg" ? "sp-toggle--lg" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return h(
     "div",

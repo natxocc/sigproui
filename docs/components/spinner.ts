@@ -17,8 +17,7 @@ export const spinnerPage: ComponentPage = {
       {
         id: "size",
         label: "Size",
-        values: [{ value: "sm" }, { value: "default" }, { value: "lg" }],
-        default: "default",
+        values: [{ value: "sm" }, { value: "lg" }],
       },
     ],
     render: (v) => Spinner(spinnerProps(v)),
@@ -42,8 +41,7 @@ Badge({ variant: "secondary" }, Spinner({ size: "sm" }), "Syncing")`,
   options: [
     {
       name: "size",
-      type: '"sm" | "default" | "lg"',
-      default: '"default"',
+      type: '"sm" | "lg"',
       description: "Size of the indicator.",
     },
     {

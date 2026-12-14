@@ -18,12 +18,11 @@ const buttonStyles = cva("sp-btn", {
     },
     size: {
       sm: "sp-btn--sm",
-      default: "sp-btn--md",
       lg: "sp-btn--lg",
       icon: "sp-btn--icon",
     },
   },
-  defaultVariants: { variant: "default", size: "default" },
+  defaultVariants: { variant: "default" },
 });
 
 export type ButtonVariant =
@@ -36,7 +35,7 @@ export type ButtonVariant =
   | "outline"
   | "ghost"
   | "link";
-export type ButtonSize = "sm" | "default" | "lg" | "icon";
+export type ButtonSize = "sm" | "lg" | "icon";
 
 export interface ButtonProps {
   variant?: PropValue<ButtonVariant>;
@@ -53,7 +52,7 @@ export interface ButtonProps {
  *   Button({ variant: "error", onclick: save }, "Delete")
  */
 export function Button(props: ButtonProps = {}, ...children: Child[]): Element {
-  const { variant = "default", size = "default", class: cls, ...rest } = props;
+  const { variant = "default", size, class: cls, ...rest } = props;
   return h(
     "button",
     {

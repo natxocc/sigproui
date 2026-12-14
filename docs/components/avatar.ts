@@ -18,8 +18,7 @@ export const avatarPage: ComponentPage = {
       {
         id: "size",
         label: "Size",
-        values: [{ value: "sm" }, { value: "default" }, { value: "lg" }],
-        default: "default",
+        values: [{ value: "sm" }, { value: "lg" }],
       },
       {
         id: "fallback",
@@ -69,8 +68,7 @@ export const avatarPage: ComponentPage = {
     },
     {
       name: "size",
-      type: '"sm" | "default" | "lg"',
-      default: '"default"',
+      type: '"sm" | "lg"',
       description: "Avatar size.",
     },
     {

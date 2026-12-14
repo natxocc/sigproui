@@ -12,15 +12,14 @@ const toggleStyles = cva("sp-toggle", {
     },
     size: {
       sm: "sp-toggle--sm",
-      default: "sp-toggle--md",
       lg: "sp-toggle--lg",
     },
   },
-  defaultVariants: { variant: "default", size: "default" },
+  defaultVariants: { variant: "default" },
 });
 
 export type ToggleVariant = "default" | "outline";
-export type ToggleSize = "sm" | "default" | "lg";
+export type ToggleSize = "sm" | "lg";
 
 export interface ToggleProps {
   pressed?: PropValue<boolean>;
@@ -39,7 +38,7 @@ export function Toggle(props: ToggleProps = {}, ...children: Child[]): Element {
     pressed,
     onPressedChange,
     variant = "default",
-    size = "default",
+    size,
     class: cls,
     disabled,
     onclick: userClick,
