@@ -44,7 +44,6 @@ import { radioGroupPage } from "./radio-group.ts";
 import { resizablePage } from "./resizable.ts";
 import { selectPage } from "./select.ts";
 import { separatorPage } from "./separator.ts";
-import { sheetPage } from "./sheet.ts";
 import { sidebarPage } from "./sidebar.ts";
 import { skeletonPage } from "./skeleton.ts";
 import { sliderPage } from "./slider.ts";
@@ -107,7 +106,6 @@ export const pages: ComponentPage[] = [
   resizablePage,
   selectPage,
   separatorPage,
-  sheetPage,
   sidebarPage,
   skeletonPage,
   sliderPage,
