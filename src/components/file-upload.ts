@@ -1,5 +1,5 @@
 import { h, onMount, signal } from "sigpro";
-import { request as db } from "../helpers/request.ts";
+import { request } from "../helpers/request.ts";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 
@@ -107,7 +107,7 @@ const X_ICON = (): Element =>
 
 /**
  * FileUpload — dropzone with local preview and file list. Pass `url` to upload
- * each file as FormData through SigPro's `db()` helper.
+ * each file as FormData through `request()`.
  */
 export function FileUpload(props: FileUploadProps = {}): Element {
   const {
@@ -154,7 +154,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     try {
       const form = new FormData();
       form.append(name, entry.file, entry.file.name);
-      const response = await db<unknown>(url, form);
+      const response = await request<unknown>(url, form);
       patch(entry.id, { status: "done" });
       onUpload?.(entry.file, response);
     } catch (cause) {

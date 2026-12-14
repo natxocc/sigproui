@@ -1,6 +1,6 @@
 import { signal } from "sigpro";
 import { InputOTP } from "../../src/index.ts";
-import type { InputOTPProps } from "../../src/index.ts";
+import type { InputOTPMode, InputOTPProps } from "../../src/index.ts";
 import { div, p } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
@@ -12,6 +12,7 @@ const otpProps = (v: Record<string, string>): InputOTPProps =>
     value: otp,
     onValueChange: (next: string) => otp(next),
     length: Number(v.length),
+    mode: (v.mode as InputOTPMode) ?? "numeric",
     ...(v.separator === "true" ? { separatorAfter: 3 } : {}),
   }) as InputOTPProps;
 
@@ -19,13 +20,24 @@ export const inputOtpPage: ComponentPage = {
   id: "input-otp",
   title: "InputOTP",
   description:
-    "One-time code: auto-advance, Backspace and full paste.",
+    "One-time code input: auto-advance, Backspace and full paste. Supports numeric, alpha, or alphanumeric characters.",
   playground: {
     options: [
       {
         id: "length",
-        label: "Digits",
+        label: "Length",
         values: [{ value: "4" }, { value: "6" }],
+        default: "6",
+      },
+      {
+        id: "mode",
+        label: "Mode",
+        values: [
+          { value: "numeric" },
+          { value: "alpha" },
+          { value: "alphanumeric" },
+        ],
+        default: "numeric",
       },
       {
         id: "separator",
@@ -34,7 +46,7 @@ export const inputOtpPage: ComponentPage = {
           { value: "false", label: "No" },
           { value: "true", label: "Yes" },
         ],
-        hint: "Separates the code after the third digit.",
+        hint: "Separates the code after the third character.",
       },
     ],
     render: (v) => div({ class: "grid gap-3" }, [InputOTP(otpProps(v))]),
@@ -66,12 +78,18 @@ export const inputOtpPage: ComponentPage = {
       name: "length",
       type: "number",
       default: "6",
-      description: "Number of boxes.",
+      description: "Number of slots.",
+    },
+    {
+      name: "mode",
+      type: '"numeric" | "alpha" | "alphanumeric"',
+      default: '"numeric"',
+      description: "Allowed characters.",
     },
     {
       name: "separatorAfter",
       type: "number",
-      description: "Inserts a separator after that box.",
+      description: "Inserts a separator after that slot.",
     },
     {
       name: "disabled",

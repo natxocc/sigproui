@@ -193,7 +193,7 @@ export type {
 export { Combobox } from "./components/combobox.ts";
 export type { ComboboxProps, ComboboxItem } from "./components/combobox.ts";
 export { InputOTP } from "./components/input-otp.ts";
-export type { InputOTPProps } from "./components/input-otp.ts";
+export type { InputOTPProps, InputOTPMode } from "./components/input-otp.ts";
 export { Resizable } from "./components/resizable.ts";
 export type { ResizableProps } from "./components/resizable.ts";
 export { Menubar } from "./components/menubar.ts";

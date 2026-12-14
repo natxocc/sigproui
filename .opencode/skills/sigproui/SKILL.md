@@ -68,7 +68,7 @@ Component(props?, ...children) → Element
 - `Slider({value, onValueChange, min, max, step})`,
   `Progress({value: number|null, max})`.
 - `FileUpload({url?, accept, multiple, maxSize, onFilesChange, onUpload})`.
-- `InputOTP({length=6, value, onValueChange, separatorAfter})`.
+- `InputOTP({length=6, value, onValueChange, mode: "numeric"|"alpha"|"alphanumeric", separatorAfter})`.
 - `Badge({variant}, label)` — same variants as Button plus `outline`.
 - `Kbd`, `Spinner({size, label})` (size: `sm lg`), `Separator({orientation})`, `Skeleton`,
   `Marker({variant: "default"|"border"|"separator"}, MarkerIcon(…),

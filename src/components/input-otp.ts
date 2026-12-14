@@ -3,12 +3,16 @@ import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 
+export type InputOTPMode = "numeric" | "alpha" | "alphanumeric";
+
 export interface InputOTPProps {
   /** Number of slots (default 6). */
   length?: number;
   value?: PropValue<string>;
   onValueChange?: (value: string) => void;
   disabled?: PropValue<boolean>;
+  /** Allowed characters: numeric (default), alpha, or alphanumeric. */
+  mode?: InputOTPMode;
   /** Render a dash after this slot index (1-based). */
   separatorAfter?: number;
   class?: PropValue<string>;
@@ -25,10 +29,22 @@ export function InputOTP(props: InputOTPProps = {}): Element {
     value,
     onValueChange,
     disabled,
+    mode = "numeric",
     separatorAfter,
     class: cls,
     ...rest
   } = props;
+
+  const clean = (text: string): string => {
+    const pattern =
+      mode === "alpha"
+        ? /[^a-zA-Z]/g
+        : mode === "alphanumeric"
+          ? /[^a-zA-Z0-9]/g
+          : /\D/g;
+    return text.replace(pattern, "");
+  };
+  const inputMode = mode === "numeric" ? "numeric" : "text";
 
   const state = useStateValue<string>(value, "", onValueChange);
   const inputs: HTMLInputElement[] = [];
@@ -45,15 +61,15 @@ export function InputOTP(props: InputOTPProps = {}): Element {
     const input = h("input", {
       class: "sp-otp-slot",
       type: "text",
-      inputmode: "numeric",
+      inputmode: inputMode,
       autocomplete: "one-time-code",
       maxlength: "1",
-      "aria-label": `Dígito ${i + 1} de ${length}`,
+      "aria-label": `Character ${i + 1} of ${length}`,
       disabled,
       value: () => state.read()[i] ?? "",
       oninput: (e: Event) => {
         const el = e.target as HTMLInputElement;
-        el.value = el.value.replace(/\D/g, "").slice(0, 1);
+        el.value = clean(el.value).slice(0, 1);
         commit();
         if (el.value) focusAt(i + 1);
       },
@@ -76,9 +92,10 @@ export function InputOTP(props: InputOTPProps = {}): Element {
       },
       onpaste: (e: ClipboardEvent) => {
         e.preventDefault();
-        const text = (e.clipboardData?.getData("text") ?? "")
-          .replace(/\D/g, "")
-          .slice(0, length - i);
+        const text = clean(e.clipboardData?.getData("text") ?? "").slice(
+          0,
+          length - i,
+        );
         [...text].forEach((ch, k) => {
           const target = inputs[i + k];
           if (target) target.value = ch;
