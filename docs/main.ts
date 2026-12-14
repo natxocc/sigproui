@@ -1,5 +1,5 @@
 import { effect, exposeTags, h, mount, signal } from "sigpro";
-import { Button, Toaster } from "../src/index.ts";
+import { Button, CommandDialog, Toaster } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
 import { toastPosition } from "./components/toast.ts";
@@ -29,6 +29,9 @@ window.addEventListener("hashchange", () => {
   route(window.location.hash.slice(1));
   requestAnimationFrame(() => window.scrollTo(0, 0));
 });
+
+/** Controls the command palette (search the nav entries). */
+const searchOpen = signal(false);
 
 /* -------------------------------------------------------------- helpers -- */
 
@@ -85,12 +88,27 @@ const app = (): Element => {
     );
   const view = (entry: (typeof componentEntries)[number]): Element =>
     div({ class: () => (route() === entry.id ? "" : "hidden") }, entry.element);
+  const searchItems = [
+    ...cssEntries,
+    ...componentEntries,
+  ].map((entry) => ({
+    value: `#${entry.id}`,
+    label: entry.title,
+  }));
   return div({ class: "docs" }, [
     header({ class: "docs-header flex items-center justify-between" }, [
       a({ class: "docs-title", href: "#" }, [
         h("strong", {}, "sigproui"),
         span("· UI for SigPro"),
       ]),
+      Button(
+        {
+          variant: "outline",
+          size: "sm",
+          onclick: () => searchOpen(true),
+        },
+        "Search…",
+      ),
       Button(
         {
           variant: "outline",
@@ -116,6 +134,14 @@ const app = (): Element => {
         ],
       ),
     ]),
+    CommandDialog({
+      open: searchOpen,
+      onOpenChange: (v) => searchOpen(v),
+      items: searchItems,
+      onSelect: (v) => {
+        window.location.hash = v;
+      },
+    }),
     Toaster({ position: toastPosition }),
   ]);
 };
