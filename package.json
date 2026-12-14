@@ -24,10 +24,20 @@
     },
     "./theme.css": "./src/css/theme.css",
     "./components.css": "./src/css/components.css",
-    "./layout.css": "./src/css/layout.css"
+    "./layout.css": "./src/css/layout.css",
+    "./lang": {
+      "types": "./src/lang/index.ts",
+      "import": "./src/lang/index.ts",
+      "default": "./src/lang/index.ts"
+    }
   },
-  "sideEffects": ["**/*.css"],
-  "files": ["src/", "README.md"],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "src/",
+    "README.md"
+  ],
   "scripts": {
     "typecheck": "tsc --noEmit",
     "playground": "bun run scripts/serve-playground.ts"

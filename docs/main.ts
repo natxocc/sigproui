@@ -3,6 +3,7 @@ import { exposeTags } from "sigpro/tags";
 import { Button, CommandDialog, Toaster } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
+import { langPage } from "./lang-page.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
 
@@ -71,6 +72,13 @@ const app = (): Element => {
       element: renderComponentPage(layoutPage),
     },
   ];
+  const langEntries = [
+    {
+      id: langPage.id,
+      title: langPage.title,
+      element: renderComponentPage(langPage),
+    },
+  ];
   const navList = (list: typeof componentEntries): Element =>
     ul(
       {},
@@ -123,6 +131,8 @@ const app = (): Element => {
       aside({ class: "docs-nav" }, [
         p({ class: "docs-nav-title" }, "CSS"),
         navList(cssEntries),
+        p({ class: "docs-nav-title" }, "Language"),
+        navList(langEntries),
         p({ class: "docs-nav-title" }, "Components"),
         navList(componentEntries),
       ]),
@@ -131,6 +141,7 @@ const app = (): Element => {
         [
           div({ class: () => (route() ? "hidden" : "") }, hero),
           ...cssEntries.map(view),
+          ...langEntries.map(view),
           ...componentEntries.map(view),
         ],
       ),
