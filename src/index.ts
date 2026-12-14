@@ -9,7 +9,7 @@ export { cva } from "./core/variants.ts";
 export type { VariantMap, VariantOptions } from "./core/variants.ts";
 export { toISO } from "./core/dates.ts";
 export { locale, addLang, t } from "./lang/index.ts";
-export { db } from "sigpro/db";
+export { request, db } from "./helpers/request.ts";
 
 // Components — forms & basics
 export { Button } from "./components/button.ts";

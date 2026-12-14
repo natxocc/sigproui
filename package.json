@@ -29,6 +29,11 @@
       "types": "./src/lang/index.ts",
       "import": "./src/lang/index.ts",
       "default": "./src/lang/index.ts"
+    },
+    "./request": {
+      "types": "./src/helpers/request.ts",
+      "import": "./src/helpers/request.ts",
+      "default": "./src/helpers/request.ts"
     }
   },
   "sideEffects": [

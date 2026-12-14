@@ -1,5 +1,5 @@
 import { h, onMount, signal } from "sigpro";
-import { db } from "sigpro/db";
+import { request as db } from "../helpers/request.ts";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 
