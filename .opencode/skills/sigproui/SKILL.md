@@ -50,8 +50,8 @@ Component(props?, ...children) → Element
 ### Forms & basics
 
 - `Button({variant, size, type, disabled}, label)` — variant: `default
-  secondary info success warning error outline ghost link`; size: `sm
-  default lg icon`.
+  secondary info success warning error outline ghost link`; size: `sm lg icon`
+  (omit for standard).
 - `Input({type, value, invalid, ...attrs})`, `Textarea({rows, value, invalid})`,
   `Label({htmlFor})`.
 - `Field({label, description, error, required, float, orientation}, control)` +
@@ -61,7 +61,7 @@ Component(props?, ...children) → Element
   `Switch({checked, onCheckedChange})`,
   `RadioGroup({items: [{value, label}], value, onValueChange})`.
 - `Toggle({pressed, onPressedChange, variant, size}, child)`,
-  `ToggleGroup({items, type: "single"|"multiple", value, onValueChange})`.
+  `ToggleGroup({items, type: "single"|"multiple", value, onValueChange})` — size: `sm lg` (omit for standard).
 - `Select({items: [{value, label}], value, onValueChange, placeholder})` — a
   custom listbox, not a native `<select>`.
 - `Combobox({items, value, onValueChange, creatable, onCreate})`.
@@ -70,7 +70,7 @@ Component(props?, ...children) → Element
 - `FileUpload({url?, accept, multiple, maxSize, onFilesChange, onUpload})`.
 - `InputOTP({length=6, value, onValueChange, separatorAfter})`.
 - `Badge({variant}, label)` — same variants as Button plus `outline`.
-- `Kbd`, `Spinner({size, label})`, `Separator({orientation})`, `Skeleton`,
+- `Kbd`, `Spinner({size, label})` (size: `sm lg`), `Separator({orientation})`, `Skeleton`,
   `Marker({variant: "default"|"border"|"separator"}, MarkerIcon(…),
   MarkerContent(…))`.
 
@@ -78,9 +78,9 @@ Component(props?, ...children) → Element
 
 - `Card({title, description, footer}, body…)` (body also via `content`).
 - `Alert({variant, style: "soft"|"outline", title, description, icon})`.
-- `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper.
+- `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper (size: `sm md lg`).
 - `Avatar({src, alt, fallback, size})`, `AvatarGroup(…)`,
-  `AvatarGroupCount({size}, "+3")`.
+  `AvatarGroupCount({size}, "+3")` — size: `sm lg`.
 - `AspectRatio({ratio=16/9}, child)`.
 - `Table({columns: [{key, header, cell?, align}], rows, caption, empty})`.
 - `DataTable({columns, rows, filterKey="name", filterPlaceholder, pageSize})` —
@@ -125,6 +125,29 @@ Component(props?, ...children) → Element
   "bottom-right"})` once.
 - `Calendar({value, onValueChange, min, max, weekStartsOn, locale})`,
   `CalendarRange`, `DatePicker`, `DatePickerRange({presets})`.
+
+## Helpers & i18n
+
+- `request(url, data?, loading?, abortSignal?)` — fetch helper. GET when `data`
+  is null/undefined, POST otherwise. JSON body by default; supports
+  `FormData`/`Blob`/`URLSearchParams`. `loading(true/false)` callback around the
+  request. Returns parsed JSON (`null` on 204/205). Alias: `db`.
+- `toISO(date)` — formats a `Date` as `YYYY-MM-DD` (local time).
+- `locale()` / `locale("es")` — active locale signal (read/write).
+- `addLang({ en: { key: "Value" }, es: { key: "Valor" } })` — register/merge
+  dictionaries.
+- `t("key")` — returns a reactive getter `() => string` (fallback: key). Use as
+  `p({}, t("greeting"))`.
+
+```ts
+import { request, locale, addLang, t } from "sigproui";
+
+addLang({ en: { hello: "Hello" }, es: { hello: "Hola" } });
+locale("es");
+p({}, t("hello")); // reactive
+
+const data = await request("/api/items", null, (s) => loading(s));
+```
 
 ## Recipes
 
