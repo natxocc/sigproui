@@ -5,7 +5,7 @@ import { mergeClass } from "../core/cn.ts";
 export interface PaginationProps {
   page: PropValue<number>;
   /** Total number of pages (>= 1). */
-  pageCount: number;
+  pageCount: number | (() => number);
   onPageChange?: (page: number) => void;
   /** How many numbered buttons to show around the current page. */
   siblings?: number;
@@ -47,11 +47,13 @@ export function Pagination(props: PaginationProps): Element {
     class: cls,
     ...rest
   } = props;
+  const count = (): number =>
+    Math.max(1, typeof pageCount === "function" ? pageCount() : pageCount);
   const read = (): number =>
-    Math.min(Math.max(typeof page === "function" ? page() : page, 1), Math.max(pageCount, 1));
+    Math.min(Math.max(typeof page === "function" ? page() : page, 1), count());
 
   const go = (p: number): void => {
-    const next = Math.min(Math.max(p, 1), Math.max(pageCount, 1));
+    const next = Math.min(Math.max(p, 1), count());
     if (next !== read()) onPageChange?.(next);
   };
 
@@ -76,7 +78,7 @@ export function Pagination(props: PaginationProps): Element {
           "‹",
         ),
       ]),
-      ...pageRange(read(), Math.max(pageCount, 1), siblings).map((p) =>
+      () => pageRange(read(), count(), siblings).map((p) =>
         p === ELLIPSIS
           ? h(
               "li",
@@ -103,7 +105,7 @@ export function Pagination(props: PaginationProps): Element {
             type: "button",
             class: "sp-pagination-btn",
             "aria-label": "Página siguiente",
-            disabled: () => read() >= pageCount,
+            disabled: () => read() >= count(),
             onclick: () => go(read() + 1),
           },
           "›",

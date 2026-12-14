@@ -207,10 +207,14 @@ export type {
 } from "./components/navigation-menu.ts";
 export { Carousel } from "./components/carousel.ts";
 export type { CarouselProps } from "./components/carousel.ts";
-export { DataTable } from "./components/data-table.ts";
+export { DataTable, DataGrid } from "./components/data-table.ts";
 export type {
   DataTableProps,
   DataTableColumn,
+  DataTableSort,
+  DataTableFilter,
+  DataTableMode,
+  DataTableSize,
 } from "./components/data-table.ts";
 export { Sidebar } from "./components/sidebar.ts";
 export type { SidebarProps, SidebarItem } from "./components/sidebar.ts";

@@ -3690,38 +3690,216 @@
   background: var(--primary);
 }
 
-/* ---- DataTable ----------------------------------------------------------- */
+/* ---- DataTable / DataGrid ----------------------------------------------- */
 .sp-data-table {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
   width: 100%;
+  min-width: 0;
 }
-.sp-data-table-toolbar {
-  max-width: 20rem;
-}
-.sp-data-table-sort {
-  display: inline-flex;
+.sp-dt-toolbar {
+  display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.sp-dt-toolbar-left,
+.sp-dt-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.sp-dt-global-filter {
+  width: 16rem;
+  max-width: 100%;
+}
+.sp-dt-count {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.sp-dt-shell {
+  position: relative;
+  min-width: 0;
+}
+.sp-dt-body {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  min-width: 0;
+  position: relative;
+}
+.sp-dt-body:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+}
+.sp-dt-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+.sp-dt--sm .sp-dt-th,
+.sp-dt--sm .sp-dt-td { padding: 0.35rem 0.5rem; font-size: 0.8125rem; }
+.sp-dt--lg .sp-dt-th,
+.sp-dt--lg .sp-dt-td { padding: 0.75rem 0.875rem; }
+.sp-dt-th {
+  position: relative;
+  text-align: left;
+  font-weight: 600;
+  color: var(--foreground);
+  background: var(--muted);
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  white-space: nowrap;
+  user-select: none;
+  vertical-align: middle;
+}
+.sp-dt-th.is-sorted { color: var(--foreground); background: color-mix(in oklab, var(--muted) 80%, var(--primary) 8%); }
+.sp-dt-th-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.sp-dt-th-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sp-data-table-arrow {
   color: var(--muted-foreground);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  flex: 0 0 auto;
 }
-.sp-data-table-arrow.is-active {
-  color: var(--foreground);
+.sp-data-table-arrow.is-active { color: var(--primary); }
+.sp-dt-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
 }
-.sp-data-table-footer {
+.sp-dt-resize:hover,
+.sp-dt-resize:active { background: color-mix(in oklab, var(--primary) 35%, transparent); }
+.sp-dt-filter-row .sp-dt-filter-cell {
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  vertical-align: middle;
+}
+.sp-dt-filter-input {
+  width: 100%;
+  min-width: 0;
+  height: 1.9rem;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.78rem;
+}
+.sp-dt-filter-range { display: flex; gap: 0.25rem; }
+.sp-dt-filter-range .sp-dt-filter-input { width: 50%; }
+.sp-dt-filter-select { background: var(--background); }
+
+.sp-dt-td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--card);
+  max-width: 0;
+}
+.sp-dt-row:hover .sp-dt-td { background: color-mix(in oklab, var(--muted) 55%, var(--card)); }
+.sp-dt-row.is-selected .sp-dt-td { background: color-mix(in oklab, var(--primary) 10%, var(--card)); }
+.sp-dt-row.is-focused .sp-dt-td { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ring) 25%, transparent); }
+.sp-dt-td.is-cell-selected {
+  background: color-mix(in oklab, var(--primary) 14%, var(--card)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent);
+}
+.sp-dt-td.is-focused-cell {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  z-index: 2;
+}
+.sp-dt-td.is-editing { padding: 0.15rem; overflow: visible; }
+.sp-dt-editor {
+  width: 100%;
+  min-width: 0;
+  height: 1.9rem;
+  padding: 0.2rem 0.4rem;
+  font-size: inherit;
+}
+.sp-dt-pinned { background: var(--card); }
+.sp-dt-th.sp-dt-pinned { background: var(--muted); z-index: 4; }
+.sp-dt-td.sp-dt-pinned { z-index: 1; }
+.sp-dt-group-row { cursor: pointer; }
+.sp-dt-group-row:hover .sp-dt-group-cell { background: color-mix(in oklab, var(--muted) 70%, var(--card)); }
+.sp-dt-group-cell {
+  padding: 0.45rem 0.75rem;
+  font-weight: 600;
+  background: color-mix(in oklab, var(--muted) 50%, var(--card));
+  border-bottom: 1px solid var(--border);
+}
+.sp-dt-caret { display: inline-block; width: 1rem; color: var(--muted-foreground); }
+.sp-dt-group-count { margin-left: 0.35rem; color: var(--muted-foreground); font-weight: 400; }
+.sp-dt-empty { padding: 1.25rem !important; text-align: center; color: var(--muted-foreground); }
+
+.sp-dt-footer {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-height: 1.75rem;
+}
+.sp-dt-footer-left {
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+.sp-dt-footer-right { display: flex; align-items: center; gap: 0.5rem; }
+
+/* Column menu */
+.sp-dt-colmenu { position: relative; }
+.sp-dt-colmenu-panel {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  min-width: 180px;
+  max-height: 280px;
+  overflow: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.sp-dt-colmenu-panel[data-open] { display: block; }
+.sp-dt-colmenu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.35rem;
+  font-size: 0.82rem;
+  border-radius: calc(var(--radius) - 4px);
+  cursor: pointer;
+}
+.sp-dt-colmenu-item:hover { background: var(--accent); }
+.sp-dt-colmenu-actions {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: space-between;
+  padding-top: 0.35rem;
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--border);
 }
 
 /* ---- Sidebar ------------------------------------------------------------- */

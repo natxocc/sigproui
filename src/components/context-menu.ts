@@ -6,7 +6,7 @@ import { Menu, type MenuEntry } from "./menu.ts";
 export interface ContextMenuProps {
   /** Element that opens the menu on right click. */
   target: Element;
-  items: MenuEntry[];
+  items: PropValue<MenuEntry[]>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
