@@ -22,7 +22,7 @@ export const langPage: ComponentPage = {
   id: "lang",
   title: "Language (i18n)",
   description:
-    'Reactive i18n built into sigproui. Register dictionaries with addLang, read/change locale with locale, and translate with t().',
+    "Reactive i18n built into sigproui. Register dictionaries with addLang, read/change locale with locale, and translate with t().",
   playground: {
     options: [
       {
@@ -37,7 +37,6 @@ export const langPage: ComponentPage = {
     render: (v) => {
       locale(v.locale ?? "en");
       return div({ class: "flex flex-col gap-3" }, [
-        span({ class: "text-sm text-muted-foreground" }, () => `locale = ${locale()}`),
         p({ class: "text-lg font-medium" }, t("greeting")),
         div({}, [Button({ size: "sm" }, t("save"))]),
       ]);
@@ -53,11 +52,8 @@ addLang({
 
 locale(${JSON.stringify(v.locale ?? "en")});
 
-div({ class: "flex flex-col gap-3" }, [
-  span({}, () => \`locale = \${locale()}\`),
-  p({}, t("greeting")),
-  Button({ size: "sm" }, t("save")),
-]);`,
+p({}, t("greeting"));
+Button({ size: "sm" }, t("save"));`,
   },
   examples: [
     {
