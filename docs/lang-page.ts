@@ -23,6 +23,36 @@ export const langPage: ComponentPage = {
   title: "Language (i18n)",
   description:
     'Reactive i18n built into sigproui (import from "sigproui/lang" or "sigproui"). Register dictionaries with addLang, read/change locale with locale, and translate with t().',
+  playground: {
+    options: [
+      {
+        id: "locale",
+        label: "Locale",
+        values: [
+          { value: "en", label: "en" },
+          { value: "es", label: "es" },
+        ],
+      },
+    ],
+    render: (v) => {
+      locale(v.locale ?? "en");
+      return div({ class: "flex flex-col gap-3" }, [
+        span({ class: "text-sm text-muted-foreground" }, () => `locale = ${locale()}`),
+        p({ class: "text-lg font-medium" }, t("greeting")),
+        div({}, [Button({ size: "sm" }, t("save"))]),
+      ]);
+    },
+    code: (v) =>
+      `addLang({
+  en: { greeting: "Hello", save: "Save" },
+  es: { greeting: "Hola",  save: "Guardar" },
+});
+
+locale(${JSON.stringify(v.locale)});
+
+p({}, t("greeting"));
+Button({ size: "sm" }, t("save"));`,
+  },
   examples: [
     {
       title: "Basic usage",
