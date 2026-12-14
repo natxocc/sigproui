@@ -15,7 +15,7 @@ export const fileUploadPage: ComponentPage = {
   id: "file-upload",
   title: "FileUpload",
   description:
-    "Drag-and-drop zone with image preview, file list and optional upload via db().",
+    "Drag-and-drop zone with image preview, file list and optional upload via request().",
   playground: {
     options: [
       {
@@ -49,9 +49,9 @@ export const fileUploadPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Upload with db()",
+      title: "Upload with request()",
       description:
-        "With url, each file is sent as FormData using the db helper from sigpro.",
+        "With url, each file is sent as FormData using request().",
       code: `FileUpload({
   url: "/api/upload",
   name: "file",
