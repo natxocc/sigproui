@@ -43,15 +43,21 @@ export const langPage: ComponentPage = {
       ]);
     },
     code: (v) =>
-      `addLang({
+      `import { addLang, locale, t } from "sigproui";
+import { Button } from "sigproui";
+
+addLang({
   en: { greeting: "Hello", save: "Save" },
   es: { greeting: "Hola",  save: "Guardar" },
 });
 
-locale(${JSON.stringify(v.locale)});
+locale(${JSON.stringify(v.locale ?? "en")});
 
-p({}, t("greeting"));
-Button({ size: "sm" }, t("save"));`,
+div({ class: "flex flex-col gap-3" }, [
+  span({}, () => \`locale = \${locale()}\`),
+  p({}, t("greeting")),
+  Button({ size: "sm" }, t("save")),
+]);`,
   },
   examples: [
     {
