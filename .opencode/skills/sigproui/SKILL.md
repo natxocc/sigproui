@@ -1,0 +1,180 @@
+---
+name: sigproui
+description: Build UI with sigproui, a self-styling SigPro component library. Use when writing code with sigproui components, theming tokens, or the docs gallery.
+---
+
+# sigproui
+
+Self-styling components for SigPro. No Tailwind, no CSS-in-JS: semantic
+`sp-*` classes hide behind plain functions that return DOM nodes.
+
+Read when a prop is not listed here: `src/index.ts` (exports),
+`src/components/<name>.ts` (full props), `docs/components/<name>.ts` (live
+usage).
+
+## Import
+
+```ts
+import "sigproui/theme.css";      // tokens (:root + .dark)
+import "sigproui/components.css"; // component styles
+import "sigproui/layout.css";     // optional Tailwind-like utilities
+import { Button, Dialog, toast, Toaster } from "sigproui";
+```
+
+In this repo: `import { ... } from "../src/index.ts"` (see `docs/main.ts`).
+Peer dependency: `sigpro`.
+
+## Mental model
+
+```ts
+Component(props?, ...children) → Element
+```
+
+- Children: strings, Elements, arrays, `null`, nested arrays.
+- Reactive props: pass the signal/getter, not its value: `value: name`,
+  `disabled: () => busy()`. `value: name()` freezes the value.
+- Controlled state: getter + callback (`value`/`onValueChange`,
+  `checked`/`onCheckedChange`, `open`/`onOpenChange`). A plain value is an
+  uncontrolled seed (internal state).
+- DOM events/attrs pass through: `onclick`, `oninput`, `type`, `id`, `style`,
+  `"aria-label"`.
+- `class` merges with the internal classes (string or getter).
+- Mount once and let getters update: `mount(() => App(), "#app")`. Do not
+  rebuild the tree on every change.
+- Overlays (`Dialog`, `Sheet`, `Popover`, menus, `Tooltip`, toasts) portal to
+  `<body>`; create them anywhere.
+- No icon set: use inline `h("svg", …)`, text glyphs, or built-in Alert icons.
+
+## Components
+
+### Forms & basics
+
+- `Button({variant, size, type, disabled}, label)` — variant: `default
+  secondary info success warning error outline ghost link`; size: `xs sm
+  default lg icon`.
+- `Input({type, value, invalid, ...attrs})`, `Textarea({rows, value, invalid})`,
+  `Label({htmlFor})`.
+- `Field({label, description, error, required, float, orientation}, control)` +
+  `FieldGroup({columns: 1|2|3}, …)`, `FieldSet`, `FieldLegend`.
+- `Form({title, description, actions, onsubmit}, fields…)`.
+- `Checkbox({checked, onCheckedChange, indeterminate, disabled})`,
+  `Switch({checked, onCheckedChange})`,
+  `RadioGroup({items: [{value, label}], value, onValueChange})`.
+- `Toggle({pressed, onPressedChange, variant, size}, child)`,
+  `ToggleGroup({items, type: "single"|"multiple", value, onValueChange})`.
+- `Select({items: [{value, label}], value, onValueChange, placeholder})` — a
+  custom listbox, not a native `<select>`.
+- `Combobox({items, value, onValueChange, creatable, onCreate})`.
+- `Slider({value, onValueChange, min, max, step})`,
+  `Progress({value: number|null, max})`.
+- `FileUpload({url?, accept, multiple, maxSize, onFilesChange, onUpload})`.
+- `InputOTP({length=6, value, onValueChange, separatorAfter})`.
+- `Badge({variant}, label)` — same variants as Button plus `outline`.
+- `Kbd`, `Spinner({size, label})`, `Separator({orientation})`, `Skeleton`,
+  `Marker({variant: "default"|"border"|"separator"}, MarkerIcon(…),
+  MarkerContent(…))`.
+
+### Layout & data
+
+- `Card({title, description, footer}, body…)` (body also via `content`).
+- `Alert({variant, style: "soft"|"outline", title, description, icon})`.
+- `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper.
+- `Avatar({src, alt, fallback, size})`, `AvatarGroup(…)`,
+  `AvatarGroupCount({size}, "+3")`.
+- `AspectRatio({ratio=16/9}, child)`.
+- `Table({columns: [{key, header, cell?, align}], rows, caption, empty})`.
+- `DataTable({columns, rows, filterKey="name", filterPlaceholder, pageSize})` —
+  columns also take `sortable`, `sortValue`.
+- `Tabs({items: [{value, label, content, disabled?, closable?}], variant:
+  "default"|"line"|"boxed", value, onValueChange, closable, onClose})`.
+- `Accordion({items: [{value, title, content}], type: "single"|"multiple",
+  collapsible, value, onValueChange})`.
+- `Collapsible({open, onOpenChange, trigger}, content)`.
+- `Breadcrumb({items: [{label, href}], separator})`,
+  `Pagination({page, pageCount, onPageChange, siblings})`.
+- `Resizable({first, second, direction, defaultSize, min, max})`,
+  `Carousel({slides, label, showControls, showDots})`.
+- `Sidebar({items, header, footer, collapsed, onCollapsedChange}, main)`,
+  `NavBar({brand, brandHref, items, actions, sticky})`,
+  `NavigationMenu({items})`, `Menubar({menus})`.
+- `Message({align}, MessageAvatar(…), MessageContent(…))`,
+  `Bubble({variant, align}, BubbleContent(…))`, plus `MessageGroup`,
+  `BubbleGroup`, `BubbleReactions`.
+- `Trace`, `TraceLine({status: "running"|"error"|"pending"})`, `TraceIcon`,
+  `TraceTitle`, `TraceDescription`, `TraceCollapsible*` — agent/console logs.
+
+### Overlays & feedback
+
+- `Dialog({open, onOpenChange, title, description, footer, dismissible,
+  showClose}, children)` — `AlertDialog` is the non-dismissible variant.
+- `Winbox({open, title, footer, defaultPosition, defaultSize, draggable,
+  resizable, minimizable, maximizable, closable}, content)` — non-blocking
+  floating window (no backdrop, focus trap or scroll lock), portaled to
+  `<body>` and clamped so its title bar never leaves the viewport.
+- `Sheet({side: "left"|"right"|"top"|"bottom", ...DialogProps})`, `Drawer`.
+- `Popover({trigger, content, open, onOpenChange, side, align})`,
+  `Tooltip({content, side, delay}, element)`,
+  `HoverCard({content, delay}, element)`.
+- `DropdownMenu({trigger, items, side, align})`,
+  `ContextMenu({target, items})`, `Menu({items, framed})` — `MenuEntry`:
+  `{label, onSelect, shortcut, disabled, checked, separator, children}`.
+- `Command({items, placeholder, onSelect, onCreate})` (⌘K palette),
+  `CommandDialog({open, onOpenChange, ...})`.
+- `toast({title, description, variant, style: "outline", action, duration,
+  persistent}) → id`, `dismissToast(id)`; mount `Toaster({position:
+  "bottom-right"})` once.
+- `Calendar({value, onValueChange, min, max, weekStartsOn, locale})`,
+  `CalendarRange`, `DatePicker`, `DatePickerRange({presets})`.
+
+## Recipes
+
+```ts
+// Form
+const name = signal("");
+Form(
+  { title: "Profile", actions: Button({ type: "submit" }, "Save"),
+    onsubmit: (e: Event) => e.preventDefault() },
+  Field({ label: "Name" },
+    Input({ value: name, oninput: (e: Event) =>
+      name((e.target as HTMLInputElement).value) })),
+);
+
+// Dialog (controlled)
+const open = signal(false);
+Button({ onclick: () => open(true) }, "Open");
+Dialog({
+  open, onOpenChange: (v) => open(v),
+  title: "Delete project?",
+  footer: [
+    Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
+    Button({ variant: "error", onclick: () => {
+      open(false); toast({ title: "Deleted", variant: "success" });
+    } }, "Delete"),
+  ],
+}, "This cannot be undone.");
+
+// DataTable
+DataTable({
+  columns: [{ key: "name", header: "Name", sortable: true },
+            { key: "role", header: "Role" }],
+  rows, pageSize: 10,
+});
+```
+
+## Theme
+
+- Tokens live in `:root` and `.dark`; toggle dark mode with
+  `document.documentElement.classList.toggle("dark", on)`.
+- Override in app CSS: `--background --foreground --card --popover --primary
+  --primary-foreground --secondary --muted --accent --info --success --warning
+  --error` (each with `-foreground`), `--border --input --ring --radius
+  --sp-spacing`.
+- Prefer tokens over patching `components.css`; use `class` only for local
+  tweaks. `layout.css` provides `flex`, `grid`, `gap-*`, `p-*`, `w-*`, etc.
+
+## Docs gallery (this repo)
+
+A page is a `ComponentPage` in `docs/components/<id>.ts`
+(`{id, title, description, playground?, examples?, options?}`), registered in
+`docs/components/index.ts`. Build/serve with
+`bun run scripts/serve-docs.ts` → http://localhost:4173 (rebuilds on save).
