@@ -52,7 +52,7 @@ Components are just functions: `Button({ variant: "outline" }, "Cancel")` return
 - **Dates** — Calendar / CalendarRange, DatePicker / DatePickerRange
 - **Trace** — Trace and its parts (icon, line, title, description, collapsible)
 
-Core utilities are exported too (`cn`, `mergeClass`, `cva`) for building your own components with the same conventions.
+Core utilities are exported too (`cn`, `mergeClass`, `cva`, `toISO`) for building your own components with the same conventions. `toISO(date)` serializes a `Date` to a `YYYY-MM-DD` string in the local timezone (unlike `Date#toISOString()`, which is UTC and may shift the day).
 
 ## Theming
 
