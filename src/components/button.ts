@@ -3,7 +3,7 @@ import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 
-const buttonStyles = cva("sp-btn", {
+export const buttonStyles = cva("sp-btn", {
   variants: {
     variant: {
       default: "sp-btn--default",

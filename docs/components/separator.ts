@@ -5,6 +5,7 @@ import type { ComponentPage } from "../page.ts";
 
 const separatorProps = (v: Record<string, string>): Record<string, unknown> => ({
   orientation: v.orientation,
+  ...(v.label ? { label: v.label } : {}),
   ...(v.decorative === "true" ? { decorative: true } : {}),
 });
 
@@ -21,6 +22,15 @@ export const separatorPage: ComponentPage = {
         hint: "Vertical needs a container with height.",
       },
       {
+        id: "label",
+        label: "Label",
+        values: [
+          { value: "", label: "none" },
+          { value: "OR", label: "OR" },
+          { value: "More", label: "More" },
+        ],
+      },
+      {
         id: "decorative",
         label: "Decorative",
         values: [
@@ -31,14 +41,25 @@ export const separatorPage: ComponentPage = {
       },
     ],
     render: (v) =>
-      div({ class: "flex items-center gap-4 h-12" }, [
-        span("One"),
-        Separator(separatorProps(v)),
-        span("Two"),
-      ]),
+      v.orientation === "vertical"
+        ? div({ class: "flex items-center gap-4 h-12" }, [
+            span("One"),
+            Separator(separatorProps(v)),
+            span("Two"),
+          ])
+        : div({ class: "flex flex-col gap-3 w-full max-w-64" }, [
+            span("Above"),
+            Separator(separatorProps(v)),
+            span("Below"),
+          ]),
     code: (v) => `Separator(${propsCode(separatorProps(v))})`,
   },
   examples: [
+    {
+      title: "With label",
+      code: `Separator({ label: "OR" })`,
+      element: Separator({ label: "OR" }),
+    },
     {
       title: "Horizontal and vertical",
       code: `Separator()
@@ -72,6 +93,11 @@ div({ class: "flex items-center gap-4 h-12" }, [
       type: "boolean",
       default: "false",
       description: "If decorative, it is ignored by screen readers.",
+    },
+    {
+      name: "label",
+      type: "Child",
+      description: "Centered text/label on the separator line.",
     },
   ],
 };

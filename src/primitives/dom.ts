@@ -1,19 +1,8 @@
-import { unmount } from "sigpro";
-
 let counter = 0;
 
 /** Unique id generator for aria wiring (`aria-controls`, `aria-labelledby`...). */
 export function uid(prefix = "sp"): string {
   return `${prefix}-${++counter}`;
-}
-
-/**
- * Moves `node` to `parent` (default `document.body`). Returns a disposer that
- * removes and cleans up the subtree (scopes, listeners) via SigPro's unmount.
- */
-export function portal(node: Node, parent: HTMLElement = document.body): () => void {
-  parent.appendChild(node);
-  return () => unmount(node);
 }
 
 const FOCUSABLE_SELECTOR =

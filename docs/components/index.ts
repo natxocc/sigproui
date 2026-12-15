@@ -30,6 +30,7 @@ import { hoverCardPage } from "./hover-card.ts";
 import { inputPage } from "./input.ts";
 import { inputOtpPage } from "./input-otp.ts";
 import { kbdPage } from "./kbd.ts";
+import { knobPage } from "./knob.ts";
 import { labelPage } from "./label.ts";
 import { markerPage } from "./marker.ts";
 import { menubarPage } from "./menubar.ts";
@@ -41,16 +42,22 @@ import { paginationPage } from "./pagination.ts";
 import { popoverPage } from "./popover.ts";
 import { progressPage } from "./progress.ts";
 import { radioGroupPage } from "./radio-group.ts";
+import { ratingPage } from "./rating.ts";
 import { resizablePage } from "./resizable.ts";
+import { colorPickerPage } from "./color-picker.ts";
 import { selectPage } from "./select.ts";
 import { separatorPage } from "./separator.ts";
 import { sidebarPage } from "./sidebar.ts";
 import { skeletonPage } from "./skeleton.ts";
 import { sliderPage } from "./slider.ts";
+import { speedDialPage } from "./speed-dial.ts";
+import { stepperPage } from "./stepper.ts";
+import { splitButtonPage } from "./split-button.ts";
 import { spinnerPage } from "./spinner.ts";
 import { switchPage } from "./switch.ts";
 import { tablePage } from "./table.ts";
 import { tabsPage } from "./tabs.ts";
+import { tagPage } from "./tag.ts";
 import { textareaPage } from "./textarea.ts";
 import { toastPage } from "./toast.ts";
 import { togglePage } from "./toggle.ts";
@@ -76,6 +83,7 @@ export const pages: ComponentPage[] = [
   carouselPage,
   checkboxPage,
   collapsiblePage,
+  colorPickerPage,
   comboboxPage,
   commandPage,
   contextMenuPage,
@@ -92,6 +100,7 @@ export const pages: ComponentPage[] = [
   inputOtpPage,
   inputPage,
   kbdPage,
+  knobPage,
   markerPage,
   menubarPage,
   menuPage,
@@ -103,15 +112,20 @@ export const pages: ComponentPage[] = [
   popoverPage,
   progressPage,
   radioGroupPage,
+  ratingPage,
   resizablePage,
   selectPage,
   separatorPage,
   sidebarPage,
   skeletonPage,
   sliderPage,
+  speedDialPage,
+  splitButtonPage,
+  stepperPage,
   spinnerPage,
   switchPage,
   tablePage,
+  tagPage,
   tabsPage,
   textareaPage,
   toastPage,

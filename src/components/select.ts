@@ -1,6 +1,7 @@
-import { effect, h, signal, unmount } from "sigpro";
+import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
 import { createPopper } from "../primitives/popper.ts";
@@ -8,7 +9,9 @@ import {
   createDismissGuard,
   createDismissLayer,
 } from "../primitives/dismissable.ts";
-import { animateIn, animateOut, type AnimationHandle } from "../primitives/animation.ts";
+import { createPortal } from "../primitives/portal.ts";
+
+export type SelectSize = "sm" | "default" | "lg";
 
 export interface SelectItem {
   value: string;
@@ -19,10 +22,13 @@ export interface SelectItem {
 
 export interface SelectProps {
   items: SelectItem[];
-  value?: PropValue<string | null>;
-  onValueChange?: (value: string) => void;
+  value?: PropValue<string | string[] | null>;
+  onValueChange?(value: string | string[]): void;
+  /** Allow selecting multiple values. */
+  multiple?: boolean;
   placeholder?: string;
   disabled?: PropValue<boolean>;
+  size?: PropValue<SelectSize>;
   class?: PropValue<string>;
   side?: "top" | "bottom";
   [key: string]: unknown;
@@ -64,6 +70,15 @@ const CHEVRON_SVG = (): Element =>
     h("path", { d: "m6 9 6 6 6-6" }),
   );
 
+const selectStyles = cva("sp-select-root", {
+  variants: {
+    size: {
+      sm: "sp-select--sm",
+      lg: "sp-select--lg",
+    },
+  },
+});
+
 /**
  * Select — accessible listbox popup with keyboard navigation (arrows,
  * Home/End, Enter/Space, typeahead). Positions itself with the popper
@@ -74,17 +89,24 @@ export function Select(props: SelectProps): Element {
     items,
     value,
     onValueChange,
+    multiple = false,
     placeholder = "Seleccionar…",
     disabled,
+    size,
     class: cls,
     side = "bottom",
     ...rest
   } = props;
 
-  const state = useStateValue<string | null>(
-    value,
-    null,
-    onValueChange ? (v) => v != null && onValueChange(v) : undefined,
+  const state = useStateValue<string | string[] | null>(
+    value as any,
+    multiple ? [] : null,
+    onValueChange
+      ? (v) => {
+          if (multiple) onValueChange(Array.isArray(v) ? v : v == null ? [] : [String(v)]);
+          else if (v != null && !Array.isArray(v)) onValueChange(v);
+        }
+      : undefined,
   );
   const open = signal(false);
   const guard = createDismissGuard();
@@ -94,8 +116,24 @@ export function Select(props: SelectProps): Element {
   const isDisabled = (): boolean =>
     disabled === true || (typeof disabled === "function" && disabled());
 
-  const label = (): string =>
-    items.find((i) => i.value === state.read())?.label ?? placeholder;
+  const currentArray = (): string[] => {
+    const v = state.read();
+    if (Array.isArray(v)) return v;
+    return v == null ? [] : [v];
+  };
+  const isSelected = (val: string): boolean =>
+    multiple ? currentArray().includes(val) : state.read() === val;
+  const hasValue = (): boolean => (multiple ? currentArray().length > 0 : state.read() != null);
+
+  const label = (): string => {
+    if (multiple) {
+      const vals = currentArray();
+      if (!vals.length) return placeholder;
+      const labels = vals.map((v) => items.find((i) => i.value === v)?.label ?? v);
+      return labels.join(", ");
+    }
+    return items.find((i) => i.value === state.read())?.label ?? placeholder;
+  };
 
   const trigger = h(
     "button",
@@ -121,14 +159,14 @@ export function Select(props: SelectProps): Element {
     [
       h("span", {
         class: () =>
-          state.read() == null ? "sp-select-value sp-select-placeholder" : "sp-select-value",
-        "data-state": () => (state.read() == null ? "placeholder" : "value"),
+          !hasValue() ? "sp-select-value sp-select-placeholder" : "sp-select-value",
+        "data-state": () => (!hasValue() ? "placeholder" : "value"),
       }, label),
       CHEVRON_SVG(),
     ],
   ) as HTMLButtonElement;
 
-  const root = h("div", { class: mergeClass("sp-select-root", cls) }, trigger) as Element;
+  const root = h("div", { class: mergeClass(selectStyles({ size }), cls) }, trigger) as Element;
 
   const visibleOptions = (menu: HTMLElement): HTMLElement[] =>
     Array.from(menu.querySelectorAll<HTMLElement>(".sp-select-option")).filter(
@@ -145,47 +183,56 @@ export function Select(props: SelectProps): Element {
     el?.focus();
   };
 
-  let exiting: { menu: HTMLElement; handle: AnimationHandle } | null = null;
-  let disposed = false;
+  const menuSizeClass = (): string => {
+    const s = typeof size === "function" ? (size as () => unknown)() : size;
+    return s === "sm" ? "sp-select-menu--sm" : s === "lg" ? "sp-select-menu--lg" : "";
+  };
 
-  const stop = effect(() => {
-    if (!open()) return;
-
-    if (exiting) {
-      exiting.handle.cancel();
-      exiting.menu.remove();
-      exiting = null;
-    }
-
-    const menu = h(
-      "ul",
-      { class: "sp-select-menu", role: "listbox", id: menuId, tabindex: "-1" },
-      items.map((item) =>
-        h(
-          "li",
-          {
-            role: "option",
-            class: "sp-select-option",
-            "aria-selected": state.read() === item.value ? "true" : "false",
-            "data-value": item.value,
-            "data-disabled": item.disabled ? "" : undefined,
-            tabindex: "-1",
-            onclick: () => {
-              if (item.disabled) return;
+  const menu = h(
+    "ul",
+    {
+      class: cn("sp-select-menu", menuSizeClass()),
+      role: "listbox",
+      id: menuId,
+      tabindex: "-1",
+      "aria-multiselectable": multiple ? "true" : undefined,
+    },
+    items.map((item) =>
+      h(
+        "li",
+        {
+          role: "option",
+          class: "sp-select-option",
+          "aria-selected": () => (isSelected(item.value) ? "true" : "false"),
+          "data-value": item.value,
+          "data-disabled": item.disabled ? "" : undefined,
+          tabindex: "-1",
+          onclick: (e: MouseEvent) => {
+            e.stopPropagation();
+            if (item.disabled) return;
+            if (multiple) {
+              const cur = currentArray();
+              const next = cur.includes(item.value)
+                ? cur.filter((v) => v !== item.value)
+                : [...cur, item.value];
+              state.write(next);
+            } else {
               state.write(item.value);
               restoreFocus = true;
               open(false);
-            },
+            }
           },
-          [
-            h("span", { class: "sp-select-option-label" }, item.label),
-            state.read() === item.value ? CHECK_SVG() : null,
-          ],
-        ),
+        },
+        [
+          h("span", { class: "sp-select-option-label" }, item.label),
+          CHECK_SVG(),
+        ],
       ),
-    ) as HTMLElement;
+    ),
+  ) as HTMLElement;
 
-    document.body.appendChild(menu);
+  /** Per-open wiring: positioning, dismissal and keyboard navigation. */
+  const wireMenu = (menu: HTMLElement): (() => void) => {
     const disposePopper = createPopper(trigger, menu, {
       side: side === "top" ? "top" : "bottom",
       sideOffset: 4,
@@ -204,7 +251,8 @@ export function Select(props: SelectProps): Element {
     });
 
     // Initial focus: selected option, else first enabled.
-    const selectedAt = items.findIndex((i) => i.value === state.read());
+    const selectedValues = currentArray();
+    const selectedAt = items.findIndex((i) => selectedValues.includes(i.value));
     let initial = 0;
     if (selectedAt >= 0) {
       const enabledBefore = items
@@ -264,34 +312,26 @@ export function Select(props: SelectProps): Element {
     };
 
     menu.addEventListener("keydown", onKeyDown);
-    animateIn(menu, "popup");
 
     return () => {
       menu.removeEventListener("keydown", onKeyDown);
       clearTimeout(bufferTimer);
       dismiss();
       disposePopper();
-      if (disposed) {
-        unmount(menu);
-        return;
-      }
-      const handle = animateOut(menu, () => unmount(menu), "popup");
-      exiting = { menu, handle };
       if (restoreFocus) {
         restoreFocus = false;
         trigger.focus();
       }
     };
+  };
+
+  const disposePortal = createPortal({
+    open,
+    content: menu,
+    onOpen: wireMenu,
   });
 
-  const cln = ((root as unknown as { _cln?: (() => void)[] })._cln ??= []);
-  cln.push(() => {
-    disposed = true;
-    exiting?.handle.cancel();
-    exiting?.menu.remove();
-    exiting = null;
-    stop();
-  });
+  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(disposePortal);
 
   return root;
 }

@@ -1,6 +1,6 @@
 import { signal } from "sigpro";
 import {
-  Badge,
+  Tag,
   Button,
   DataTable,
   Winbox,
@@ -48,14 +48,11 @@ const rows: Person[] = Array.from({ length: 200 }, (_, i) => {
 });
 
 const statusBadge = (s: Person["status"]) =>
-  Badge({ variant: s === "active" ? "default" : s === "pending" ? "secondary" : "outline" }, s);
+  Tag({ variant: s === "active" ? "default" : s === "pending" ? "secondary" : "outline" }, s);
 
 const editOpen = signal(false);
 const editing = signal<Person | null>(null);
 const selectionJson = signal("Drag across cells (or use the checkboxes) to see the selection data.");
-
-const sum = (list: Person[], key: "salary" | "age") =>
-  list.reduce((total, row) => total + row[key], 0);
 
 const columns: DataTableColumn<Person>[] = [
   { key: "id", header: "ID", width: 64, sortable: true, filter: "number" },
@@ -82,7 +79,6 @@ const columns: DataTableColumn<Person>[] = [
     sortable: true,
     align: "right",
     filter: "number",
-    footer: (list) => (list.length ? `avg ${Math.round(sum(list, "age") / list.length)}` : ""),
   },
   {
     key: "salary",
@@ -92,7 +88,6 @@ const columns: DataTableColumn<Person>[] = [
     align: "right",
     filter: "number",
     cell: (r) => "$" + r.salary.toLocaleString(),
-    footer: (list) => "$" + sum(list, "salary").toLocaleString(),
   },
   {
     key: "status",
@@ -150,7 +145,7 @@ export const dataTablePage: ComponentPage = {
   id: "data-table",
   title: "DataTable",
   description:
-    "Virtualized data grid: Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with sigproui controls, configurable pinned columns, autofit, multilevel grouping tree, fixed header and footer, keyboard navigation and CSV export.",
+    "Virtualized data grid: Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with sigproui controls, configurable pinned columns, autofit, multilevel grouping tree, fixed header, keyboard navigation and CSV export.",
   examples: [
     {
       title: "Row sizes",
@@ -170,7 +165,7 @@ export const dataTablePage: ComponentPage = {
     {
       title: "Virtual mode, grouping, pinned columns and checkbox selection",
       description:
-        "Cell range selection is always available (drag to select a rectangle). `select: \"multiple\"` adds the checkbox column; `pin` keeps the name column visible while scrolling horizontally. The footer shows per-column aggregates.",
+        "Cell range selection is always available (drag to select a rectangle). `select: \"multiple\"` adds the checkbox column; `pin` keeps the name column visible while scrolling horizontally. The status bar shows range stats (Min/Max/Avg/Sum/Count) for numeric selections.",
       code: `DataTable({
   columns,
   rows,
@@ -181,8 +176,12 @@ export const dataTablePage: ComponentPage = {
   pin: ["name"],
   select: "multiple",
   groupBy: ["team", "role"],
-  onSelectionChange: (s) => show(s),
-  onRowAction: (row) => openEdit(row),
+  onSelectionChange: (selection) => {
+    console.log(selection.rows, selection.range);
+  },
+  onRowAction: (row) => {
+    console.log("row action", row);
+  },
 })`,
       element: div({ class: "grid gap-3" }, [
         DataTable<Person>({
@@ -200,10 +199,15 @@ export const dataTablePage: ComponentPage = {
               JSON.stringify(
                 {
                   rowIndexes: s.rowIndexes,
+                  rows: s.rows,
                   columns: s.columns,
                   range: s.range,
                   count: s.count,
-                  cells: s.cells.slice(0, 8).map((c) => ({ key: c.key, value: c.value })),
+                  cells: s.cells.map((c) => ({
+                    rowIndex: c.rowIndex,
+                    key: c.key,
+                    value: c.value,
+                  })),
                 },
                 null,
                 2,
@@ -216,7 +220,14 @@ export const dataTablePage: ComponentPage = {
           },
         }),
         editWindow,
-        pre({ class: "demo-json" }, () => selectionJson()),
+        pre(
+          {
+            class: "demo-json",
+            style:
+              "max-height:220px;overflow:auto;margin:0;padding:0.75rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--muted);font-size:12px;line-height:1.45;",
+          },
+          () => selectionJson(),
+        ),
       ]),
     },
     {
@@ -228,6 +239,7 @@ export const dataTablePage: ComponentPage = {
   rows: rows.slice(0, 60),
   mode: "pagination",
   pageSize: 8,
+  height: 390,
   select: "single",
   pin: ["name"],
   autofit: false,
@@ -238,6 +250,7 @@ export const dataTablePage: ComponentPage = {
         rowKey: (r) => r.id,
         mode: "pagination",
         pageSize: 8,
+        height: 390,
         select: "single",
         pin: ["name"],
         autofit: false,
@@ -245,10 +258,10 @@ export const dataTablePage: ComponentPage = {
     },
   ],
   options: [
-    { name: "rows / columns", type: "Row[] / DataTableColumn<Row>[]", description: "Data and column definitions (cell, footer, align, width, minWidth, sortable, sortValue, filter, pinned, visible)." },
+    { name: "rows / columns", type: "Row[] / DataTableColumn<Row>[]", description: "Data and column definitions (cell, align, width, minWidth, sortable, sortValue, filter, pinned, visible)." },
     { name: "mode", type: '"virtual" | "pagination"', default: '"virtual"', description: "Virtual scroll or paginated leaf rows." },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Fixed row height (32 / 40 / 48px)." },
-    { name: "height", type: "number | string", default: "420", description: "Viewport height (virtual mode)." },
+    { name: "height", type: "number | string", default: "420 (virtual)", description: "Viewport height. Applies to virtual mode by default; set it in pagination mode to keep a stable height." },
     { name: "pageSize", type: "number", default: "20", description: "Leaf rows per page (pagination mode)." },
     { name: "pin", type: "string[]", description: 'Column keys pinned to the left, e.g. pin: ["name"]. Pinned headers stay visible while scrolling in both directions.' },
     { name: "autofit", type: "boolean", default: "true", description: "Scale columns to fill the available width." },

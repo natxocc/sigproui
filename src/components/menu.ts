@@ -23,6 +23,8 @@ export interface MenuItem {
 /** `"-"` is shorthand for a separator entry. */
 export type MenuEntry = MenuItem | "-";
 
+export type MenuSize = "sm" | "default" | "lg";
+
 export interface MenuProps {
   items: PropValue<MenuEntry[]>;
   /** Called after a leaf item's own onSelect. Headers never trigger it. */
@@ -32,6 +34,7 @@ export interface MenuProps {
    * `false`: Menu is headless, usable inside a drawer/panel.
    */
   framed?: PropValue<boolean>;
+  size?: PropValue<MenuSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }

@@ -5,7 +5,7 @@ import type { ComponentPage } from "../page.ts";
 
 const avatarProps = (v: Record<string, string>): Record<string, unknown> => ({
   alt: "Ada Lovelace",
-  size: v.size,
+  ...(v.size !== "default" ? { size: v.size } : {}),
   ...(v.fallback === "true" ? { src: "/does-not-exist.jpg" } : {}),
 });
 
@@ -18,7 +18,7 @@ export const avatarPage: ComponentPage = {
       {
         id: "size",
         label: "Size",
-        values: [{ value: "sm" }, { value: "lg" }],
+        values: [{ value: "default" }, { value: "sm" }, { value: "lg" }],
       },
       {
         id: "fallback",

@@ -117,6 +117,8 @@ export function createPopper(
   window.visualViewport?.addEventListener("resize", schedule);
   window.visualViewport?.addEventListener("scroll", schedule);
   update();
+  requestAnimationFrame(update);
+  setTimeout(update, 60);
 
   return () => {
     cancelAnimationFrame(raf);

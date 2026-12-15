@@ -19,7 +19,7 @@ export type {
   ButtonSize,
 } from "./components/button.ts";
 export { Input, Textarea } from "./components/input.ts";
-export type { InputProps, TextareaProps } from "./components/input.ts";
+export type { InputProps, InputSize, TextareaProps } from "./components/input.ts";
 export { FileUpload } from "./components/file-upload.ts";
 export type {
   FileUploadProps,
@@ -44,7 +44,9 @@ export type {
   MarkerVariant,
 } from "./components/marker.ts";
 export { Badge } from "./components/badge.ts";
-export type { BadgeProps, BadgeVariant } from "./components/badge.ts";
+export type { BadgeProps, BadgeVariant, BadgePosition } from "./components/badge.ts";
+export { Tag } from "./components/tag.ts";
+export type { TagProps, TagVariant } from "./components/tag.ts";
 export { Separator, Skeleton } from "./components/misc.ts";
 export type { SeparatorProps, SkeletonProps } from "./components/misc.ts";
 export { Checkbox } from "./components/checkbox.ts";
@@ -67,7 +69,7 @@ export type { ProgressProps } from "./components/progress.ts";
 export { Slider } from "./components/slider.ts";
 export type { SliderProps } from "./components/slider.ts";
 export { Select } from "./components/select.ts";
-export type { SelectProps, SelectItem } from "./components/select.ts";
+export type { SelectProps, SelectItem, SelectSize } from "./components/select.ts";
 export { Dialog, Modal } from "./components/dialog.ts";
 export type { DialogProps } from "./components/dialog.ts";
 export { Drawer, Sheet } from "./components/sheet.ts";
@@ -126,7 +128,7 @@ export type { CollapsibleProps } from "./components/collapsible.ts";
 export { Breadcrumb } from "./components/breadcrumb.ts";
 export type { BreadcrumbProps, BreadcrumbItem } from "./components/breadcrumb.ts";
 export { Pagination } from "./components/pagination.ts";
-export type { PaginationProps } from "./components/pagination.ts";
+export type { PaginationProps, PaginationSize } from "./components/pagination.ts";
 
 // Components — overlays
 export { Popover } from "./components/popover.ts";
@@ -136,7 +138,7 @@ export type { DropdownMenuProps } from "./components/dropdown-menu.ts";
 export { ContextMenu } from "./components/context-menu.ts";
 export type { ContextMenuProps } from "./components/context-menu.ts";
 export { Menu } from "./components/menu.ts";
-export type { MenuEntry, MenuItem, MenuProps } from "./components/menu.ts";
+export type { MenuEntry, MenuItem, MenuProps, MenuSize } from "./components/menu.ts";
 export { Tooltip } from "./components/tooltip.ts";
 export type { TooltipProps } from "./components/tooltip.ts";
 export { HoverCard } from "./components/hover-card.ts";
@@ -188,10 +190,11 @@ export { DatePicker, DatePickerRange } from "./components/date-picker.ts";
 export type {
   DatePickerProps,
   DatePickerRangeProps,
+  DatePickerSize,
   DateRangePreset,
 } from "./components/date-picker.ts";
 export { Combobox } from "./components/combobox.ts";
-export type { ComboboxProps, ComboboxItem } from "./components/combobox.ts";
+export type { ComboboxProps, ComboboxItem, ComboboxSize } from "./components/combobox.ts";
 export { InputOTP } from "./components/input-otp.ts";
 export type { InputOTPProps, InputOTPMode } from "./components/input-otp.ts";
 export { Resizable } from "./components/resizable.ts";
@@ -225,3 +228,24 @@ export type {
 } from "./components/data-table.ts";
 export { Sidebar } from "./components/sidebar.ts";
 export type { SidebarProps, SidebarItem } from "./components/sidebar.ts";
+
+export { ColorPicker } from "./components/color-picker.ts";
+export type { ColorPickerProps } from "./components/color-picker.ts";
+
+export { Color } from "./components/color.ts";
+export type { ColorProps } from "./components/color.ts";
+
+export { SpeedDial } from "./components/speed-dial.ts";
+export type { SpeedDialProps, SpeedDialAction } from "./components/speed-dial.ts";
+
+export { Knob } from "./components/knob.ts";
+export type { KnobProps } from "./components/knob.ts";
+
+export { Rating } from "./components/rating.ts";
+export type { RatingProps } from "./components/rating.ts";
+
+export { Stepper } from "./components/stepper.ts";
+export type { StepperProps, StepperStep } from "./components/stepper.ts";
+
+export { SplitButton } from "./components/split-button.ts";
+export type { SplitButtonProps } from "./components/split-button.ts";

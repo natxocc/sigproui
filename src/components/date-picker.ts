@@ -1,6 +1,7 @@
 import { effect, h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
@@ -31,12 +32,24 @@ const CALENDAR_SVG = (): Element =>
 const formatDate = (d: Date, locale?: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(d);
 
+export type DatePickerSize = "sm" | "default" | "lg";
+
+const datePickerStyles = cva("sp-datepicker-trigger", {
+  variants: {
+    size: {
+      sm: "sp-datepicker--sm",
+      lg: "sp-datepicker--lg",
+    },
+  },
+});
+
 interface PickerShellOptions {
   class?: PropValue<string>;
   /** Props forwarded to the trigger button. */
   rest: Record<string, unknown>;
   /** Extra trigger modifier, e.g. the range variant. */
   triggerClass?: string;
+  size?: PropValue<DatePickerSize>;
   /** True while the picker holds no value, so the muted style applies. */
   isPlaceholder: () => boolean;
   /** Text shown inside the trigger. */
@@ -51,7 +64,7 @@ interface PickerShellOptions {
  * value type and in the panel they render, so their behaviour stays in sync.
  */
 function pickerShell(options: PickerShellOptions): Element {
-  const { class: cls, rest, triggerClass, isPlaceholder, label, panel } = options;
+  const { class: cls, rest, triggerClass, size, isPlaceholder, label, panel } = options;
   const open = signal(false);
   const guard = createDismissGuard();
   const close = (): void => open(false);
@@ -62,7 +75,7 @@ function pickerShell(options: PickerShellOptions): Element {
     "button",
     {
       type: "button",
-      class: mergeClass(cn("sp-datepicker-trigger", triggerClass), cls),
+      class: mergeClass(datePickerStyles({ size }), mergeClass(triggerClass ?? "", cls)),
       "aria-haspopup": "dialog",
       "aria-expanded": () => (open() ? "true" : "false"),
       onclick: () => {
@@ -117,6 +130,7 @@ export interface DatePickerProps {
   locale?: string;
   /** First day of the week (0 = Sunday … 6 = Saturday). Default 0. */
   weekStartsOn?: WeekStart | (() => WeekStart);
+  size?: PropValue<DatePickerSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -129,6 +143,7 @@ export function DatePicker(props: DatePickerProps = {}): Element {
     placeholder = "Elegir fecha",
     locale,
     weekStartsOn,
+    size,
     class: cls,
     ...rest
   } = props;
@@ -142,6 +157,7 @@ export function DatePicker(props: DatePickerProps = {}): Element {
   return pickerShell({
     class: cls,
     rest,
+    size,
     isPlaceholder: () => state.read() === null,
     label: () =>
       state.read() ? formatDate(state.read() as Date, locale) : placeholder,
@@ -177,6 +193,7 @@ export interface DatePickerRangeProps {
   weekStartsOn?: WeekStart | (() => WeekStart);
   /** Quick range choices rendered beside the calendar. */
   presets?: DateRangePreset[];
+  size?: PropValue<DatePickerSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -201,6 +218,7 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
     locale,
     weekStartsOn,
     presets,
+    size,
     class: cls,
     ...rest
   } = props;

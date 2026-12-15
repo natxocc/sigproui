@@ -1,10 +1,13 @@
 import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { Command, type CommandItem } from "./command.ts";
+
+export type ComboboxSize = "sm" | "default" | "lg";
 
 export interface ComboboxItem {
   value: string;
@@ -25,9 +28,19 @@ export interface ComboboxProps {
   placeholder?: string;
   searchPlaceholder?: string;
   empty?: string;
+  size?: PropValue<ComboboxSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
+
+const comboboxStyles = cva("sp-combobox-trigger", {
+  variants: {
+    size: {
+      sm: "sp-combobox--sm",
+      lg: "sp-combobox--lg",
+    },
+  },
+});
 
 const CHEVRON = (): Element =>
   h(
@@ -58,6 +71,7 @@ export function Combobox(props: ComboboxProps): Element {
     placeholder = "Seleccionar…",
     searchPlaceholder = "Buscar…",
     empty = "Sin resultados.",
+    size,
     class: cls,
     ...rest
   } = props;
@@ -114,7 +128,7 @@ export function Combobox(props: ComboboxProps): Element {
     {
       type: "button",
       ...rest,
-      class: mergeClass("sp-combobox-trigger", cls),
+      class: mergeClass(comboboxStyles({ size }), cls),
       role: "combobox",
       "aria-haspopup": "listbox",
       "aria-expanded": () => (open() ? "true" : "false"),

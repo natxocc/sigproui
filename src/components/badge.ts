@@ -1,44 +1,56 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
-import { cva } from "../core/variants.ts";
+import { cn, mergeClass } from "../core/cn.ts";
 
-const badgeStyles = cva("sp-badge", {
-  variants: {
-    variant: {
-      default: "sp-badge--default",
-      secondary: "sp-badge--secondary",
-      info: "sp-badge--info",
-      success: "sp-badge--success",
-      warning: "sp-badge--warning",
-      error: "sp-badge--error",
-      outline: "sp-badge--outline",
-    },
-  },
-  defaultVariants: { variant: "default" },
-});
-
-export type BadgeVariant =
-  | "default"
-  | "secondary"
-  | "info"
-  | "success"
-  | "warning"
-  | "error"
-  | "outline";
+export type BadgeVariant = "default" | "secondary" | "info" | "success" | "warning" | "error";
+export type BadgePosition = "top-right" | "top-left" | "bottom-right" | "bottom-left";
 
 export interface BadgeProps {
+  content?: PropValue<Child>;
+  dot?: boolean;
+  max?: number;
+  showZero?: boolean;
   variant?: PropValue<BadgeVariant>;
+  position?: BadgePosition;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
-/** Badge — small status label. */
-export function Badge(props: BadgeProps = {}, ...children: Child[]): Element {
-  const { variant = "default", class: cls, ...rest } = props;
-  return h(
-    "span",
-    { ...rest, class: mergeClass(badgeStyles({ variant }), cls) },
-    children,
-  );
+/** Badge — indicator attached to another element (count/dot). */
+export function Badge(props: BadgeProps = {}, child?: Child): Element {
+  const {
+    content,
+    dot = false,
+    max = 99,
+    showZero = false,
+    variant = "error",
+    position = "top-right",
+    class: cls,
+    ...rest
+  } = props;
+
+  const text = () => {
+    if (dot) return "";
+    const v = typeof content === "function" ? (content as () => Child)() : content;
+    if (v == null || v === false) return "";
+    if (typeof v === "number") {
+      if (v === 0 && !showZero) return "";
+      return v > max ? `${max}+` : String(v);
+    }
+    return String(v);
+  };
+
+  const visible = () => dot || text() !== "";
+
+  return h("span", { ...rest, class: mergeClass("sp-badge-wrap", cls) }, [
+    child ?? null,
+    () => visible()
+      ? h("span", {
+          class: () => {
+            const v = typeof variant === "function" ? (variant as () => string)() : variant;
+            return cn("sp-badge", `sp-badge--${v}`, `sp-badge--${position}`, dot && "sp-badge--dot");
+          },
+        }, dot ? null : text())
+      : null,
+  ]);
 }

@@ -45,7 +45,7 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "playground": "bun run scripts/serve-playground.ts"
+    "docs": "bun run scripts/serve-docs.ts"
   },
   "peerDependencies": {
     "sigpro": "^2.0.0"

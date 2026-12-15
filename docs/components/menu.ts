@@ -76,6 +76,16 @@ export const menuPage: ComponentPage = {
             { label: "pnpm", onSelect: () => toast("pnpm") },
           ],
         },
+        { label: "Configuration", onSelect: () => toast("Configuration") },
+      ],
+    },
+    {
+      label: "Reference",
+      defaultExpanded: true,
+      children: [
+        { label: "Components", onSelect: () => toast("Components") },
+        "-",
+        { label: "Theming", onSelect: () => toast("Theming") },
       ],
     },
     { label: "Settings", shortcut: "⌘,", onSelect: () => toast("Settings") },

@@ -1,6 +1,6 @@
 interface Layer {
   el: HTMLElement;
-  onOutside?: () => void;
+  onOutside?: (e?: PointerEvent) => void;
   onEscape?: () => void;
   escape: boolean;
 }
@@ -17,7 +17,7 @@ function onPointerDown(e: PointerEvent) {
   if (!layer) return;
   const target = e.target;
   if (target instanceof Node && layer.el.contains(target)) return;
-  layer.onOutside?.();
+  layer.onOutside?.(e);
 }
 
 function onKeyDown(e: KeyboardEvent) {
@@ -45,7 +45,7 @@ function unbind() {
 export interface DismissLayerOptions {
   /** Element considered "inside" the layer (clicks on it don't dismiss). */
   el: HTMLElement;
-  onOutside?: () => void;
+  onOutside?: (e?: PointerEvent) => void;
   onEscape?: () => void;
   /** Close on Escape (default true). */
   escape?: boolean;

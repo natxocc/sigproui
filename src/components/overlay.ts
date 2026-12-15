@@ -1,10 +1,10 @@
-import { effect, h, unmount } from "sigpro";
+import { h } from "sigpro";
 import type { Child } from "sigpro";
 import { cn } from "../core/cn.ts";
-import { animateOut, type AnimationHandle } from "../primitives/animation.ts";
 import { createDismissLayer } from "../primitives/dismissable.ts";
 import { createFocusTrap } from "../primitives/focus-trap.ts";
 import { uid } from "../primitives/dom.ts";
+import { createPortal } from "../primitives/portal.ts";
 
 export type OverlayVariant =
   | "dialog"
@@ -58,20 +58,10 @@ export function createOverlay(options: OverlayOptions): Element {
   const close = () => options.onOpenChange?.(false);
 
   const root = h("div", { class: "sp-overlay-root" }) as Element;
-  let currentWrap: HTMLElement | null = null;
-  let exiting: { wrap: HTMLElement; handle: AnimationHandle } | null = null;
-  let disposed = false;
+  let activePanel: HTMLElement | null = null;
 
-  const stop = effect(() => {
-    if (!options.open()) return;
-
-    // A previous close animation may still be in the DOM; drop it immediately.
-    if (exiting) {
-      exiting.handle.cancel();
-      exiting.wrap.remove();
-      exiting = null;
-    }
-
+  /** Builds the backdrop + panel tree; called by the portal on every open. */
+  const buildContent = (): HTMLElement => {
     const handle =
       options.variant === "drawer"
         ? h("div", { class: "sp-drawer-handle", "aria-hidden": "true" })
@@ -128,61 +118,43 @@ export function createOverlay(options: OverlayOptions): Element {
       { class: "sp-overlay", "data-variant": options.variant },
       [h("div", { class: "sp-overlay-backdrop" }), panel],
     ) as HTMLElement;
-    currentWrap = wrap;
+    activePanel = panel;
+    return wrap;
+  };
 
-    document.body.appendChild(wrap);
+  const disposePortal = createPortal({
+    open: options.open,
+    exit: "overlay",
+    content: buildContent,
+    onOpen: () => {
+      const panel = activePanel!;
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+      const trap = createFocusTrap(panel, {
+        initialFocus: () =>
+          panel.querySelector<HTMLElement>("[data-autofocus]") ?? null,
+      });
+      trap.activate();
 
-    const trap = createFocusTrap(panel, {
-      initialFocus: () =>
-        panel.querySelector<HTMLElement>("[data-autofocus]") ?? null,
-    });
-    trap.activate();
+      const dismiss = options.dismissible
+        ? createDismissLayer({
+            el: panel,
+            onOutside: () => {
+              if (options.dismissible) close();
+            },
+            onEscape: close,
+          })
+        : undefined;
 
-    const dismiss = options.dismissible
-      ? createDismissLayer({
-          el: panel,
-          onOutside: () => {
-            if (options.dismissible) close();
-          },
-          onEscape: close,
-        })
-      : undefined;
-
-    return () => {
-      dismiss?.();
-      trap.deactivate();
-      document.body.style.overflow = previousOverflow;
-      // Detach without unmounting: the content nodes (footer actions, form
-      // fields…) are reused on reopen and must keep their listeners. They are
-      // released once in the component cleanup below.
-      if (disposed) {
-        wrap.remove();
-        return;
-      }
-      const handle = animateOut(
-        wrap,
-        () => {
-          exiting = null;
-          wrap.remove();
-        },
-        "overlay",
-      );
-      exiting = { wrap, handle };
-    };
+      return () => {
+        dismiss?.();
+        trap.deactivate();
+        document.body.style.overflow = previousOverflow;
+      };
+    },
   });
 
-  const cleanup = (): void => {
-    disposed = true;
-    const wrap = currentWrap;
-    exiting?.handle.cancel();
-    exiting?.wrap.remove();
-    exiting = null;
-    stop();
-    if (wrap) unmount(wrap);
-  };
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(cleanup);
+  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(disposePortal);
   return root;
 }

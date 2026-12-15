@@ -20,6 +20,7 @@ const comboProps = (v: Record<string, string>): ComboboxProps =>
     onValueChange: (next: string) => framework(next),
     placeholder: "Choose a framework…",
     items,
+    size: v.size === "sm" ? "sm" : v.size === "lg" ? "lg" : undefined,
     ...(v.creatable === "true" ? { creatable: true } : {}),
   }) as ComboboxProps;
 
@@ -30,6 +31,15 @@ export const comboboxPage: ComponentPage = {
     "Select with search: type to filter and press Enter to choose. With creatable you can add a value that is not in the list.",
   playground: {
     options: [
+      {
+        id: "size",
+        label: "Size",
+        values: [
+          { value: "default", label: "default" },
+          { value: "sm", label: "sm" },
+          { value: "lg", label: "lg" },
+        ],
+      },
       {
         id: "creatable",
         label: "Creatable",
@@ -45,6 +55,18 @@ export const comboboxPage: ComponentPage = {
       `Combobox(${propsCode({ ...comboProps(v), value: "framework", items: "[…]", onValueChange: "(v) => framework(v)" })})`,
   },
   examples: [
+    {
+      title: "Sizes",
+      description: "Same three control sizes as Input/Select.",
+      code: `Combobox({ size: "sm", items, placeholder: "Small" })
+Combobox({ items, placeholder: "Default" })
+Combobox({ size: "lg", items, placeholder: "Large" })`,
+      element: div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
+        Combobox({ size: "sm", items, placeholder: "Small" }),
+        Combobox({ items, placeholder: "Default" }),
+        Combobox({ size: "lg", items, placeholder: "Large" }),
+      ]),
+    },
     {
       title: "Selected value",
       code: `Combobox({ value: framework, onValueChange: (v) => framework(v), items })`,
@@ -73,6 +95,12 @@ export const comboboxPage: ComponentPage = {
       name: "creatable",
       type: "boolean",
       description: "Allows creating the typed value.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Control size.",
     },
     {
       name: "placeholder",

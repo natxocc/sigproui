@@ -6,6 +6,7 @@ import type { ComponentPage } from "../page.ts";
 const inputProps = (v: Record<string, string>): Record<string, unknown> => ({
   type: v.type,
   placeholder: "you@email.com",
+  ...(v.size ? { size: v.size } : {}),
   ...(v.invalid === "true" ? { invalid: true } : {}),
   ...(v.disabled === "true" ? { disabled: true } : {}),
 });
@@ -27,6 +28,17 @@ export const inputPage: ComponentPage = {
           { value: "search" },
         ],
         hint: "Native input type.",
+      },
+      {
+        id: "size",
+        label: "Size",
+        values: [
+          { value: "", label: "standard" },
+          { value: "sm" },
+          { value: "lg" },
+        ],
+        default: "",
+        hint: "Field height and typography.",
       },
       {
         id: "invalid",
@@ -51,6 +63,17 @@ export const inputPage: ComponentPage = {
   },
   examples: [
     {
+      title: "Sizes",
+      code: `Input({ size: "sm", placeholder: "Small" })
+Input({ placeholder: "Default" })
+Input({ size: "lg", placeholder: "Large" })`,
+      element: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
+        Input({ size: "sm", placeholder: "Small" }),
+        Input({ placeholder: "Default" }),
+        Input({ size: "lg", placeholder: "Large" }),
+      ]),
+    },
+    {
       title: "States",
       code: `Input({ type: "email", placeholder: "you@email.com" })
 Input({ invalid: true, placeholder: "Invalid field" })
@@ -72,6 +95,11 @@ Input({ disabled: true, placeholder: "Disabled", value: "Not editable" })`,
       type: "string",
       default: '"text"',
       description: "Native input type (text, email, password…).",
+    },
+    {
+      name: "size",
+      type: '"sm" | "lg"',
+      description: "Height and typography. Omit for the standard size.",
     },
     {
       name: "invalid",

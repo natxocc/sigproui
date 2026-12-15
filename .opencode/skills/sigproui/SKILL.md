@@ -52,7 +52,7 @@ Component(props?, ...children) → Element
 - `Button({variant, size, type, disabled}, label)` — variant: `default
   secondary info success warning error outline ghost link`; size: `sm lg icon`
   (omit for standard).
-- `Input({type, value, invalid, ...attrs})`, `Textarea({rows, value, invalid})`,
+- `Input({type, value, invalid, size: "sm"|"lg", ...attrs})`, `Textarea({rows, value, invalid})`,
   `Label({htmlFor})`.
 - `Field({label, description, error, required, float, orientation}, control)` +
   `FieldGroup({columns: 1|2|3}, …)`, `FieldSet`, `FieldLegend`.
@@ -87,11 +87,13 @@ Component(props?, ...children) → Element
   height=420, pageSize=20, pin: ["name"], autofit=true,
   select: "single"|"multiple", cellSelection=true, groupBy, rowKey,
   onSelectionChange, onRowAction})` — virtual scroll (default) or paginated
-  leaf rows, fixed row heights, sticky header and footer, Excel-like cell
-  range selection (drag, arrows + Shift, Ctrl/Cmd+C, Ctrl/Cmd+A), optional
+  leaf rows, fixed row heights, sticky header, Excel-like cell range
+  selection (drag, arrows + Shift, Ctrl/Cmd+C, Ctrl/Cmd+A), optional
   checkbox column, multilevel grouping, header filter popovers, column
-  context menu (sort, pin, autosize, hide, move) and CSV export.
-  `columns` take `header, cell, footer, align, width, minWidth, sortable,
+  context menu (sort, pin, autosize, hide, move) and CSV export. Status bar
+  shows rows/range and numeric stats (Min/Max/Avg/Sum/Count) for selected
+  ranges. Toolbar/filter/pagination controls follow table `size`.
+  `columns` take `header, cell, align, width, minWidth, sortable,
   sortValue, filter: "text"|"number"|"date"|"select", filterOptions,
   pinned: "left"|"right", visible`. Every pinned/header cell sticks on both
   axes, so pinned columns stay visible while scrolling horizontally.
@@ -101,7 +103,7 @@ Component(props?, ...children) → Element
   collapsible, value, onValueChange})`.
 - `Collapsible({open, onOpenChange, trigger}, content)`.
 - `Breadcrumb({items: [{label, href}], separator})`,
-  `Pagination({page, pageCount, onPageChange, siblings})`.
+  `Pagination({page, pageCount, onPageChange, siblings, size: "sm"|"lg"})`.
 - `Resizable({first, second, direction, defaultSize, min, max})`,
   `Carousel({slides, label, showControls, showDots})`.
 - `Sidebar({items, header, footer, collapsed, onCollapsedChange}, main)`,
