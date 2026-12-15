@@ -18,7 +18,7 @@ jobs:
         --add-host git.natxocc.com:host-gateway
         --add-host gitea:host-gateway
       volumes:
-        - /volume1/docker/nginx/data/sigpro/ui:/volume1/docker/nginx/data/sigpro/ui
+        - /volume1/docker/nginx/data/sigproui:/volume1/docker/nginx/data/sigproui
 
     steps:
       - name: Clonar repositorio desde Gitea
@@ -42,7 +42,7 @@ jobs:
 
       - name: Copiar web generada a Nginx
         run: |
-          mkdir -p /volume1/docker/nginx/data/sigpro/ui
-          rm -rf /volume1/docker/nginx/data/sigpro/ui/*
-          cp -r source/docs/. /volume1/docker/nginx/data/sigpro/ui/
-          chmod -R a+rX /volume1/docker/nginx/data/sigpro/ui
+          mkdir -p /volume1/docker/nginx/data/sigproui
+          rm -rf /volume1/docker/nginx/data/sigproui/*
+          cp -r source/docs/. /volume1/docker/nginx/data/sigproui/
+          chmod -R a+rX /volume1/docker/nginx/data/sigproui
