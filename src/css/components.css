@@ -1137,7 +1137,8 @@
 }
 .sp-slider::-webkit-slider-thumb {
   appearance: none;
-  margin-top: calc(0.175rem - 0.5rem);
+  /* Logical so the thumb centers on the track in both orientations. */
+  margin-block-start: calc(0.175rem - 0.5rem);
   width: 1rem;
   height: 1rem;
   border-radius: 50%;
@@ -1165,6 +1166,21 @@
   border-radius: 50%;
   border: 2px solid var(--primary);
   background: var(--background);
+}
+.sp-slider--vertical {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 1.25rem;
+  height: 10rem;
+}
+/* Track dimensions are physical, so swap them for the vertical axis. */
+.sp-slider--vertical::-webkit-slider-runnable-track {
+  width: 0.35rem;
+  height: 100%;
+}
+.sp-slider--vertical::-moz-range-track {
+  width: 0.35rem;
+  height: 100%;
 }
 
 /* ---- Select -------------------------------------------------------------- */
@@ -4774,3 +4790,41 @@
   border-left: 1px solid var(--border);
 }
 .sp-split-btn .sp-btn--icon.sp-split-btn-toggle { width: auto; padding-inline: 0.6rem; }
+
+/* ---- Chart --------------------------------------------------------------- */
+.sp-chart { display:flex; flex-direction:column; gap:0.75rem; width:100%; min-width:0; }
+.sp-chart-plot { position:relative; width:100%; min-width:0; }
+.sp-chart-canvas { display:block; width:100%; height:100%; }
+.sp-chart-overlay { position:absolute; inset:0; cursor:crosshair; }
+.sp-chart-tooltip {
+  position:absolute; left:0; top:0; pointer-events:none;
+  background:var(--popover); color:var(--popover-foreground);
+  border:1px solid var(--border); border-radius:8px; padding:0.5rem 0.65rem;
+  box-shadow:0 8px 20px rgb(0 0 0 / .12); font-size:12px; line-height:1.3;
+  opacity:0; transition:opacity .12s ease, transform .12s ease; will-change:transform;
+  min-width:120px;
+}
+.sp-chart-tooltip.is-show { opacity:1; }
+.sp-chart-tooltip-title { font-weight:600; margin-bottom:0.35rem; }
+.sp-chart-tooltip-row { display:flex; align-items:center; gap:0.4rem; }
+.sp-chart-tooltip-dot { width:0.55rem; height:0.55rem; border-radius:999px; flex:0 0 auto; }
+.sp-chart-tooltip-label { color:var(--muted-foreground); flex:1; }
+.sp-chart-tooltip-value { font-variant-numeric:tabular-nums; font-weight:500; }
+.sp-chart-legend { display:flex; flex-wrap:wrap; gap:0.4rem 1rem; align-items:center; }
+.sp-chart-legend-item {
+  display:inline-flex; align-items:center; gap:0.45rem; font-size:12px; color:var(--muted-foreground);
+  padding:0.2rem 0.35rem; border-radius:999px; transition:opacity .15s ease, background .15s ease;
+}
+.sp-chart-legend-item:hover { background: color-mix(in oklab, var(--accent) 60%, transparent); }
+.sp-chart-legend-item.is-off { opacity:.45; }
+.sp-chart-legend-item.is-off .sp-chart-legend-label { text-decoration: line-through; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); }
+.sp-chart-legend-dot { width:0.65rem; height:0.65rem; border-radius:999px; flex:0 0 auto; }
+.sp-chart-legend-dot-btn { width:0.7rem; height:0.7rem; border-radius:999px; border:2px solid transparent; padding:0; cursor:pointer; flex:0 0 auto; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); transition: transform .12s ease; }
+.sp-chart-legend-dot-btn:hover { transform: scale(1.2); }
+.sp-chart-legend-label { border:0; background:transparent; color:inherit; font:inherit; padding:0; cursor:pointer; }
+.sp-chart-color-panel { padding:0.5rem; }
+.sp-chart-brush { position:absolute; background:color-mix(in oklab, var(--primary) 14%, transparent); border:1px solid color-mix(in oklab, var(--primary) 40%, transparent); display:none; pointer-events:none; border-radius:4px; }
+.sp-chart-brush.is-show { display:block; }
+.sp-chart-toolbar { display:flex; justify-content:flex-end; }
+.sp-chart-reset { border:1px solid var(--border); background:var(--background); color:var(--foreground); border-radius:6px; padding:0.2rem 0.55rem; font-size:12px; cursor:pointer; }
+.sp-chart-reset:hover { background:var(--accent); }

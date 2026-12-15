@@ -249,3 +249,6 @@ export type { StepperProps, StepperStep } from "./components/stepper.ts";
 
 export { SplitButton } from "./components/split-button.ts";
 export type { SplitButtonProps } from "./components/split-button.ts";
+
+export { Chart } from "./components/chart.ts";
+export type { ChartProps, ChartType, ChartSeriesDef, ChartPointEvent } from "./components/chart-types.ts";
