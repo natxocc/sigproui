@@ -4,7 +4,7 @@ import { Button, CommandDialog, Toaster } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
 import { langPage } from "./lang-page.ts";
-import { helpersPage } from "./helpers-page.ts";
+import { requestPage } from "./request-page.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
 
@@ -82,9 +82,9 @@ const app = (): Element => {
   ];
   const helperEntries = [
     {
-      id: helpersPage.id,
-      title: helpersPage.title,
-      element: renderComponentPage(helpersPage),
+      id: requestPage.id,
+      title: requestPage.title,
+      element: renderComponentPage(requestPage),
     },
   ];
   const navList = (list: typeof componentEntries): Element =>
