@@ -1,34 +1,87 @@
 import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { Button } from "./button.ts";
+import { Checkbox } from "./checkbox.ts";
+import { ContextMenu } from "./context-menu.ts";
+import { DatePicker } from "./date-picker.ts";
+import { Input } from "./input.ts";
+import type { MenuEntry } from "./menu.ts";
 import { Pagination } from "./pagination.ts";
+import { Popover } from "./popover.ts";
+import { Select } from "./select.ts";
 
 export type DataTableSize = "sm" | "default" | "lg";
 export type DataTableMode = "virtual" | "pagination";
+export type DataTableSelect = "single" | "multiple" | false;
 export type SortDir = "asc" | "desc";
 export type FilterType = "text" | "number" | "date" | "select";
+
+export interface DataTableFilterOption {
+  value: string;
+  label: string;
+}
 
 export interface DataTableColumn<Row = Record<string, unknown>> {
   key: string;
   header: Child;
   cell?: (row: Row) => Child;
+  /** Fixed footer content, or a function receiving the filtered rows. */
+  footer?: Child | ((rows: Row[]) => Child);
   align?: "left" | "center" | "right";
   width?: number;
   minWidth?: number;
   sortable?: boolean;
   sortValue?: (row: Row) => unknown;
-  filter?: FilterType | { type: FilterType; options?: { value: string; label: string }[] };
-  filterOptions?: { value: string; label: string }[];
+  filter?: FilterType | { type: FilterType; options?: DataTableFilterOption[] };
+  filterOptions?: DataTableFilterOption[];
   visible?: boolean;
   pinned?: "left" | "right" | false;
-  editable?: boolean | ((row: Row) => boolean);
-  editor?: "text" | "number" | "date" | "select";
-  editorOptions?: { value: string; label: string }[];
   class?: string;
 }
 
-export interface DataTableSort { key: string; dir: SortDir; }
-export interface DataTableFilter { type: FilterType; value: string; value2?: string; }
+export interface DataTableSort {
+  key: string;
+  dir: SortDir;
+}
+
+export interface DataTableFilter {
+  type: FilterType;
+  value: string;
+  value2?: string;
+}
+
+export interface DataTableRange {
+  /** First row of the range (leaf index). */
+  r1: number;
+  /** First column of the range (visible column index). */
+  c1: number;
+  /** Last row of the range (leaf index). */
+  r2: number;
+  /** Last column of the range (visible column index). */
+  c2: number;
+}
+
+export interface DataTableCellRef<Row = Record<string, unknown>> {
+  row: Row;
+  /** Index of the row in the original `rows` array. */
+  rowIndex: number;
+  key: string;
+  value: unknown;
+}
+
+export interface DataTableSelection<Row = Record<string, unknown>> {
+  /** Unique rows touched by the selection (checkboxes and cell range). */
+  rows: Row[];
+  rowIndexes: number[];
+  /** One entry per selected cell, with the raw value. */
+  cells: DataTableCellRef<Row>[];
+  /** Keys of the selected columns. */
+  columns: string[];
+  /** Cell range in leaf-row / visible-column indexes, if any. */
+  range: DataTableRange | null;
+  count: number;
+}
 
 export interface DataTableProps<Row = Record<string, unknown>> {
   columns: DataTableColumn<Row>[];
@@ -36,135 +89,289 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   rowKey?: (row: Row, index: number) => string | number;
   size?: DataTableSize;
   mode?: DataTableMode;
+  /** Viewport height in px (virtual mode). Default 420. */
+  height?: number | string;
   pageSize?: number;
+  /** Column keys pinned to the left. Columns may also set `pinned`. */
+  pin?: string[];
+  /** Scale columns to fill the available width. Default true. */
+  autofit?: boolean;
+  /** Checkbox selection column: single, multiple, or false. Default false. */
+  select?: DataTableSelect;
+  /** Excel-like cell range selection. Default true. */
+  cellSelection?: boolean;
+  /** Restrict the global filter to one key; otherwise all visible columns. */
   filterKey?: string;
   filterPlaceholder?: string;
   groupBy?: string[];
-  selection?: "none" | "row" | "multiple" | "multiple-row" | "cell" | "cell-range";
   stickyHeader?: boolean;
-  virtualize?: boolean;
   empty?: Child;
   loading?: boolean | (() => boolean);
-  height?: number | string;
-  rowHeight?: number;
+  onSelectionChange?: (selection: DataTableSelection<Row>) => void;
   onRowAction?: (row: Row) => void;
-  onSelectionChange?: (rows: Row[]) => void;
-  onCellEdit?: (row: Row, key: string, value: unknown) => void;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
 type RowNode<Row> =
-  | { kind: "group"; key: string; level: number; value: unknown; count: number; depthPath: string }
-  | { kind: "row"; row: Row; rowIndex: number; level: number; leafIndex: number };
+  | {
+      kind: "group";
+      key: string;
+      level: number;
+      value: unknown;
+      count: number;
+      path: string;
+    }
+  | {
+      kind: "row";
+      row: Row;
+      rowIndex: number;
+      level: number;
+      leafIndex: number;
+    };
 
-const ROW_H: Record<DataTableSize, number> = { sm: 34, default: 40, lg: 48 };
-const getVal = (row: unknown, key: string): unknown => (row as Record<string, unknown>)?.[key];
+type Leaf<Row> = {
+  node: Extract<RowNode<Row>, { kind: "row" }>;
+  row: Row;
+  rowIndex: number;
+  leafIndex: number;
+  key: string | number;
+};
+
+type CtxTarget =
+  | { kind: "header"; colKey: string; colIndex: number }
+  | { kind: "cell"; colKey: string; leafIndex: number; colIndex: number }
+  | null;
+
+const ROW_H: Record<DataTableSize, number> = { sm: 32, default: 40, lg: 48 };
+const LEAD_W = 44;
+const OVERSCAN = 6;
+
+const getVal = (row: unknown, key: string): unknown =>
+  (row as Record<string, unknown>)?.[key];
 const toStr = (v: unknown): string => (v == null ? "" : String(v));
 const cmp = (a: unknown, b: unknown): number => {
   if (a == null && b == null) return 0;
   if (a == null) return 1;
   if (b == null) return -1;
   if (typeof a === "number" && typeof b === "number") return a - b;
-  const na = Number(a), nb = Number(b);
-  if (a !== "" && b !== "" && !Number.isNaN(na) && !Number.isNaN(nb) && typeof a !== "boolean" && typeof b !== "boolean") return na - nb;
-  return toStr(a).localeCompare(toStr(b), undefined, { numeric: true, sensitivity: "base" });
+  const na = Number(a),
+    nb = Number(b);
+  if (
+    a !== "" &&
+    b !== "" &&
+    !Number.isNaN(na) &&
+    !Number.isNaN(nb) &&
+    typeof a !== "boolean" &&
+    typeof b !== "boolean"
+  )
+    return na - nb;
+  return toStr(a).localeCompare(toStr(b), undefined, {
+    numeric: true,
+    sensitivity: "base",
+  });
 };
-const csvEscape = (v: unknown): string => { const s = toStr(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csvEscape = (v: unknown): string => {
+  const s = toStr(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
 const download = (name: string, content: string, type: string) => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([content], { type }));
-  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
 };
-const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
+const clamp = (n: number, min: number, max: number) =>
+  Math.max(min, Math.min(max, n));
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const parseIso = (v: string | undefined): Date | null => {
+  if (!v) return null;
+  const [y, m, d] = v.split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d);
+};
 
-export function DataTable<Row = Record<string, unknown>>(props: DataTableProps<Row>): Element {
+const FUNNEL = (): Element =>
+  h(
+    "svg",
+    {
+      class: "sp-dt-filter-icon",
+      viewBox: "0 0 24 24",
+      width: "13",
+      height: "13",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+    },
+    h("path", { d: "M22 3H2l8 9.46V19l4 2v-8.54L22 3z" }),
+  );
+
+/**
+ * DataTable — virtualized data grid.
+ *
+ *   DataTable({
+ *     columns,
+ *     rows,
+ *     pin: ["name"],
+ *     select: "multiple",
+ *     groupBy: ["team"],
+ *     onSelectionChange: (s) => console.log(s.cells),
+ *   })
+ */
+export function DataTable<Row = Record<string, unknown>>(
+  props: DataTableProps<Row>,
+): Element {
   const {
-    columns: initialColumns, rows, rowKey, size = "default", mode: modeProp, pageSize = 0,
-    filterKey, filterPlaceholder = "Filter…", groupBy = [], selection = "none",
-    stickyHeader = true, virtualize, empty = "No results.", loading, height, rowHeight,
-    onRowAction, onSelectionChange, onCellEdit, class: cls, ...rest
+    columns: initialColumns,
+    rows,
+    rowKey,
+    size = "default",
+    mode: modeProp,
+    height = 420,
+    pageSize: pageSizeProp,
+    pin = [],
+    autofit = true,
+    select = false,
+    cellSelection = true,
+    filterKey,
+    filterPlaceholder = "Search…",
+    groupBy = [],
+    stickyHeader = true,
+    empty = "No results.",
+    loading,
+    onSelectionChange,
+    onRowAction,
+    class: cls,
+    ...rest
   } = props;
 
-  const mode: DataTableMode = modeProp ?? (virtualize ? "virtual" : pageSize > 0 ? "pagination" : "virtual");
-  const selMode = (selection as string) === "multiple-row" ? "multiple" : (selection as string) === "cell-range" ? "cell" : (selection as "none" | "row" | "multiple" | "cell");
-  const rowH = rowHeight ?? ROW_H[size] ?? ROW_H.default;
-  const overscan = 6;
+  const mode: DataTableMode =
+    modeProp ?? (pageSizeProp != null ? "pagination" : "virtual");
+  const pageSize = pageSizeProp ?? 20;
+  const rowH = ROW_H[size] ?? ROW_H.default;
 
-  const colState = signal(initialColumns.map((c, i) => ({ ...c, visible: c.visible !== false, _i: i })));
-  const visibleCols = () => {
-    const all = colState();
-    const left = all.filter((c) => c.visible !== false && c.pinned === "left");
-    const mid = all.filter((c) => c.visible !== false && !c.pinned);
-    const right = all.filter((c) => c.visible !== false && c.pinned === "right");
-    return [...left, ...mid, ...right];
-  };
+  const pinSet = new Set(pin);
+  const colState = signal(
+    initialColumns.map((c) => ({
+      ...c,
+      visible: c.visible !== false,
+      pinned: pinSet.has(c.key) ? ("left" as const) : (c.pinned ?? false),
+    })),
+  );
   const allCols = () => colState();
+  const visibleCols = () => {
+    const all = colState().filter((c) => c.visible !== false);
+    return [
+      ...all.filter((c) => c.pinned === "left"),
+      ...all.filter((c) => !c.pinned),
+      ...all.filter((c) => c.pinned === "right"),
+    ];
+  };
 
   const globalQuery = signal("");
   const colFilters = signal<Record<string, DataTableFilter>>({});
   const sorts = signal<DataTableSort[]>([]);
-  const expanded = signal<Set<string>>(new Set());
-  const groupsInit = signal(false);
+  const collapsed = signal<Set<string>>(new Set());
   const page = signal(1);
   const scrollTop = signal(0);
   const viewportH = signal(typeof height === "number" ? height : 420);
+  const viewportW = signal(0);
+  const autofitState = signal(autofit);
   const selectedRows = signal<Set<string | number>>(new Set());
   const anchor = signal<{ r: number; c: number } | null>(null);
   const focus = signal<{ r: number; c: number } | null>(null);
   const dragging = signal(false);
-  const editing = signal<{ r: number; c: number; value: string } | null>(null);
-  const ctx = signal<{ kind: "header" | "cell"; colKey?: string; rowIndex?: number; colIndex?: number } | null>(null);
-  const ctxPos = signal<{ x: number; y: number } | null>(null);
+  const ctx = signal<CtxTarget>(null);
   const dragCol = signal<string | null>(null);
-  let bodyEl: HTMLDivElement | null = null;
+  let viewportEl: HTMLElement | null = null;
 
-  const isLoading = () => typeof loading === "function" ? loading() : !!loading;
-  const keyOf = (row: Row, index: number): string | number => rowKey ? rowKey(row, index) : index;
-  const getFilter = (c: DataTableColumn<Row>): FilterType | null => !c.filter ? null : typeof c.filter === "string" ? c.filter : c.filter.type;
-  const getFilterOptions = (c: DataTableColumn<Row>) => (typeof c.filter === "object" && c.filter.options) ? c.filter.options : (c.filterOptions ?? []);
+  const isLoading = () =>
+    typeof loading === "function" ? loading() : !!loading;
+  const keyOf = (row: Row, index: number): string | number =>
+    rowKey ? rowKey(row, index) : index;
+  const getFilter = (c: DataTableColumn<Row>): FilterType | null =>
+    !c.filter ? null : typeof c.filter === "string" ? c.filter : c.filter.type;
+  const getFilterOptions = (c: DataTableColumn<Row>) =>
+    typeof c.filter === "object" && c.filter.options
+      ? c.filter.options
+      : (c.filterOptions ?? []);
+  const leadWidth = () => (select ? LEAD_W : 0);
 
-  const filtered = (): Row[] => {
+  /* ---- pipeline: filter → sort → group -------------------------------- */
+
+  const filtered = (): { row: Row; rowIndex: number }[] => {
     const gq = globalQuery().trim().toLowerCase();
     const f = colFilters();
     const colsAll = allCols();
-    if (!gq && Object.keys(f).length === 0) return rows;
-    return rows.filter((row) => {
+    const out: { row: Row; rowIndex: number }[] = [];
+    rows.forEach((row, rowIndex) => {
       if (gq) {
-        if (filterKey) { if (!toStr(getVal(row, filterKey)).toLowerCase().includes(gq)) return false; }
-        else if (!colsAll.some((c) => c.visible !== false && toStr(getVal(row, c.key)).toLowerCase().includes(gq))) return false;
+        if (filterKey) {
+          if (!toStr(getVal(row, filterKey)).toLowerCase().includes(gq))
+            return;
+        } else if (
+          !colsAll.some(
+            (c) =>
+              c.visible !== false &&
+              toStr(getVal(row, c.key)).toLowerCase().includes(gq),
+          )
+        )
+          return;
       }
+      let ok = true;
       for (const col of colsAll) {
         const ff = f[col.key];
         if (!ff || (ff.value === "" && !ff.value2)) continue;
         const raw = getVal(row, col.key);
         const sv = toStr(raw).toLowerCase();
         if (ff.type === "text" || ff.type === "select") {
-          if (ff.value && !sv.includes(ff.value.toLowerCase())) return false;
+          if (ff.value && !sv.includes(ff.value.toLowerCase())) {
+            ok = false;
+            break;
+          }
         } else if (ff.type === "number") {
           const n = Number(raw);
           const min = ff.value !== "" ? Number(ff.value) : null;
           const max = ff.value2 ? Number(ff.value2) : null;
-          if (min !== null && !Number.isNaN(min) && !(n >= min)) return false;
-          if (max !== null && !Number.isNaN(max) && !(n <= max)) return false;
+          if (min !== null && !Number.isNaN(min) && !(n >= min)) {
+            ok = false;
+            break;
+          }
+          if (max !== null && !Number.isNaN(max) && !(n <= max)) {
+            ok = false;
+            break;
+          }
         } else if (ff.type === "date") {
           const dv = toStr(raw);
-          if (ff.value && dv < ff.value) return false;
-          if (ff.value2 && dv > ff.value2) return false;
+          if (ff.value && dv < ff.value) {
+            ok = false;
+            break;
+          }
+          if (ff.value2 && dv > ff.value2) {
+            ok = false;
+            break;
+          }
         }
       }
-      return true;
+      if (ok) out.push({ row, rowIndex });
     });
+    return out;
   };
 
-  const sortedRows = (): Row[] => {
-    const s = sorts();
+  const sortedRows = (): { row: Row; rowIndex: number }[] => {
+    const srt = sorts();
     const list = filtered();
-    if (!s.length) return list;
-    const decorated = list.map((row, i) => ({ row, i }));
+    if (!srt.length) return list;
     const colsAll = allCols();
+    const decorated = list.map((item, i) => ({ ...item, i }));
     decorated.sort((a, b) => {
-      for (const { key, dir } of s) {
+      for (const { key, dir } of srt) {
         const col = colsAll.find((c) => c.key === key);
         const av = col?.sortValue ? col.sortValue(a.row) : getVal(a.row, key);
         const bv = col?.sortValue ? col.sortValue(b.row) : getVal(b.row, key);
@@ -173,507 +380,1355 @@ export function DataTable<Row = Record<string, unknown>>(props: DataTableProps<R
       }
       return a.i - b.i;
     });
-    return decorated.map((d) => d.row);
+    return decorated.map((d) => ({ row: d.row, rowIndex: d.rowIndex }));
   };
 
-  const grouped = (): RowNode<Row>[] => {
+  const view = (): RowNode<Row>[] => {
     const src = sortedRows();
     const keys = groupBy.filter(Boolean);
-    if (!keys.length) return src.map((row, rowIndex) => ({ kind: "row", row, rowIndex, level: 0, leafIndex: rowIndex }));
-    if (!groupsInit()) {
-      const ex = new Set<string>();
-      const walk = (items: Row[], level: number, path: string) => {
-        if (level >= keys.length) return;
-        const k = keys[level]!;
-        const map = new Map<string, Row[]>();
-        for (const row of items) { const val = toStr(getVal(row, k)); if (!map.has(val)) map.set(val, []); map.get(val)!.push(row); }
-        for (const [val, children] of map) { const depthPath = path ? path + "|" + k + "=" + val : k + "=" + val; ex.add(depthPath); walk(children, level + 1, depthPath); }
-      };
-      walk(src, 0, ""); expanded(ex); groupsInit(true);
-    }
-    const ex = expanded();
+    if (!keys.length)
+      return src.map(({ row, rowIndex }, i) => ({
+        kind: "row" as const,
+        row,
+        rowIndex,
+        level: 0,
+        leafIndex: i,
+      }));
     const out: RowNode<Row>[] = [];
+    const closed = collapsed();
     let leaf = 0;
-    const build = (items: Row[], level: number, path: string) => {
-      if (level >= keys.length) { for (let i = 0; i < items.length; i++) { out.push({ kind: "row", row: items[i]!, rowIndex: leaf, level, leafIndex: leaf }); leaf++; } return; }
+    const build = (
+      items: { row: Row; rowIndex: number }[],
+      level: number,
+      path: string,
+    ) => {
+      if (level >= keys.length) {
+        for (const item of items) {
+          out.push({
+            kind: "row",
+            row: item.row,
+            rowIndex: item.rowIndex,
+            level,
+            leafIndex: leaf++,
+          });
+        }
+        return;
+      }
       const k = keys[level]!;
-      const map = new Map<string, Row[]>();
-      for (const row of items) { const val = toStr(getVal(row, k)); if (!map.has(val)) map.set(val, []); map.get(val)!.push(row); }
+      const map = new Map<string, { row: Row; rowIndex: number }[]>();
+      for (const item of items) {
+        const val = toStr(getVal(item.row, k));
+        if (!map.has(val)) map.set(val, []);
+        map.get(val)!.push(item);
+      }
       for (const [val, children] of map) {
-        const depthPath = path ? path + "|" + k + "=" + val : k + "=" + val;
-        out.push({ kind: "group", key: k, level, value: val, count: children.length, depthPath });
-        if (ex.has(depthPath)) build(children, level + 1, depthPath);
+        const p = path ? `${path}|${k}=${val}` : `${k}=${val}`;
+        out.push({
+          kind: "group",
+          key: k,
+          level,
+          value: val,
+          count: children.length,
+          path: p,
+        });
+        if (!closed.has(p)) build(children, level + 1, p);
       }
     };
     build(src, 0, "");
+    // Leaf indexes must be sequential across the whole tree.
+    let n = 0;
+    for (const node of out) if (node.kind === "row") node.leafIndex = n++;
     return out;
   };
 
-  const view = (): RowNode<Row>[] => grouped();
-  const leafCount = (): number => { let n = 0; for (const node of view()) if (node.kind === "row") n++; return n; };
+  const leafRows = (): Leaf<Row>[] =>
+    view()
+      .filter(
+        (n): n is Extract<RowNode<Row>, { kind: "row" }> => n.kind === "row",
+      )
+      .map((node) => ({
+        node,
+        row: node.row,
+        rowIndex: node.rowIndex,
+        leafIndex: node.leafIndex,
+        key: keyOf(node.row, node.rowIndex),
+      }));
+
+  const leafCount = () => leafRows().length;
+
+  const totalPages = () =>
+    mode !== "pagination"
+      ? 1
+      : Math.max(1, Math.ceil(leafCount() / Math.max(1, pageSize)));
+
   const pagedView = (): RowNode<Row>[] => {
     const v = view();
-    if (mode !== "pagination" || pageSize <= 0) return v;
-    const p = clamp(page(), 1, Math.max(1, Math.ceil(leafCount() / pageSize)));
-    const startLeaf = (p - 1) * pageSize;
-    const endLeaf = startLeaf + pageSize;
+    if (mode !== "pagination") return v;
+    const p = clamp(page(), 1, totalPages());
+    const start = (p - 1) * pageSize;
+    const end = start + pageSize;
     const out: RowNode<Row>[] = [];
-    let leaf = 0;
-    const groupStack: RowNode<Row>[] = [];
+    const stack: RowNode<Row>[] = [];
     for (const node of v) {
-      if (node.kind === "group") { groupStack[node.level] = node; groupStack.length = node.level + 1; continue; }
-      const inRange = leaf >= startLeaf && leaf < endLeaf;
-      if (inRange) {
-        for (let l = 0; l < node.level; l++) { const g = groupStack[l]; if (g && !out.includes(g)) out.push(g); }
-        out.push(node);
+      if (node.kind === "group") {
+        stack[node.level] = node;
+        stack.length = node.level + 1;
+        continue;
       }
-      leaf++;
-      if (leaf >= endLeaf) break;
+      if (node.leafIndex < start) continue;
+      if (node.leafIndex >= end) break;
+      for (let l = 0; l < node.level; l++) {
+        const g = stack[l];
+        if (g && !out.includes(g)) out.push(g);
+      }
+      out.push(node);
     }
     return out;
   };
-  const totalPages = (): number => mode !== "pagination" || pageSize <= 0 ? 1 : Math.max(1, Math.ceil(leafCount() / pageSize));
-  const displayRows = (): RowNode<Row>[] => mode === "pagination" ? pagedView() : view();
+
+  const displayRows = (): RowNode<Row>[] =>
+    mode === "pagination" ? pagedView() : view();
+
   const windowed = () => {
     const v = displayRows();
     const total = v.length;
-    if (mode !== "virtual") return { items: v, top: 0, bottom: 0, total, start: 0 };
+    if (mode !== "virtual")
+      return { items: v, top: 0, bottom: 0, total, start: 0 };
     const st = scrollTop();
     const vh = viewportH();
-    let start = Math.floor(st / rowH) - overscan;
-    let end = Math.ceil((st + vh) / rowH) + overscan;
+    let start = Math.floor(st / rowH) - OVERSCAN;
+    let end = Math.ceil((st + vh) / rowH) + OVERSCAN;
     if (start < 0) start = 0;
     if (end > total) end = total;
-    return { items: v.slice(start, end), top: start * rowH, bottom: Math.max(0, (total - end) * rowH), total, start };
+    return {
+      items: v.slice(start, end),
+      top: start * rowH,
+      bottom: Math.max(0, (total - end) * rowH),
+      total,
+      start,
+    };
   };
-  const rowAt = (visualIndex: number): RowNode<Row> | undefined => displayRows()[visualIndex];
 
-  const isCellSelected = (ri: number, ci: number): boolean => {
-    const a = anchor(); const f = focus();
-    if (!a || !f) return false;
-    const r1 = Math.min(a.r, f.r), r2 = Math.max(a.r, f.r);
-    const c1 = Math.min(a.c, f.c), c2 = Math.max(a.c, f.c);
-    return ri >= r1 && ri <= r2 && ci >= c1 && ci <= c2;
+  /* ---- column widths (autofit) ---------------------------------------- */
+
+  let widthCacheKey = "";
+  let widthCache: Map<string, number> | null = null;
+  const colWidths = (): Map<string, number> => {
+    const cols = visibleCols();
+    const key =
+      `${viewportW()}|${autofitState()}|` +
+      cols.map((c) => `${c.key}:${c.width ?? ""}:${c.minWidth ?? ""}`).join(",");
+    if (key === widthCacheKey && widthCache) return widthCache;
+    const base = cols.map((c) => c.width ?? 140);
+    const map = new Map<string, number>();
+    if (!autofitState() || viewportW() <= 0) {
+      cols.forEach((c, i) => map.set(c.key, base[i]!));
+    } else {
+      const avail = Math.max(160, viewportW() - leadWidth() - 2);
+      const total = base.reduce((a, b) => a + b, 0) || 1;
+      const factor = avail / total;
+      cols.forEach((c, i) => {
+        const min = c.minWidth ?? 56;
+        map.set(c.key, Math.max(min, Math.round(base[i]! * factor)));
+      });
+    }
+    widthCacheKey = key;
+    widthCache = map;
+    return map;
   };
+  const widthOf = (col: DataTableColumn<Row>): number =>
+    colWidths().get(col.key) ?? col.width ?? 140;
+  const tableWidth = () =>
+    leadWidth() + visibleCols().reduce((s, c) => s + widthOf(c), 0);
+  const leftOffset = (ci: number): number => {
+    const cs = visibleCols();
+    let x = leadWidth();
+    for (let i = 0; i < ci; i++) {
+      const c = cs[i];
+      if (c?.pinned === "left") x += widthOf(c);
+    }
+    return x;
+  };
+  const rightOffset = (ci: number): number => {
+    const cs = visibleCols();
+    let x = 0;
+    for (let i = cs.length - 1; i > ci; i--) {
+      const c = cs[i];
+      if (c?.pinned === "right") x += widthOf(c);
+    }
+    return x;
+  };
+
+  const headStyle = (col: DataTableColumn<Row>, ci: number): string => {
+    let s = `width:${widthOf(col)}px`;
+    if (col.minWidth) s += `;min-width:${col.minWidth}px`;
+    const sticky = stickyHeader || !!col.pinned;
+    if (sticky) s += ";position:sticky";
+    if (stickyHeader) s += ";top:0";
+    if (col.pinned === "left") s += `;left:${leftOffset(ci)}px`;
+    else if (col.pinned === "right") s += `;right:${rightOffset(ci)}px`;
+    return s;
+  };
+  const footStyle = (col: DataTableColumn<Row>, ci: number): string => {
+    let s = `width:${widthOf(col)}px;position:sticky;bottom:0`;
+    if (col.minWidth) s += `;min-width:${col.minWidth}px`;
+    if (col.pinned === "left") s += `;left:${leftOffset(ci)}px`;
+    else if (col.pinned === "right") s += `;right:${rightOffset(ci)}px`;
+    return s;
+  };
+  const bodyStyle = (col: DataTableColumn<Row>, ci: number): string => {
+    let s = `width:${widthOf(col)}px`;
+    if (col.minWidth) s += `;min-width:${col.minWidth}px`;
+    if (col.pinned === "left")
+      s += `;position:sticky;left:${leftOffset(ci)}px`;
+    else if (col.pinned === "right")
+      s += `;position:sticky;right:${rightOffset(ci)}px`;
+    return s;
+  };
+  const leadHeadStyle = () =>
+    `width:${LEAD_W}px;min-width:${LEAD_W}px;position:sticky;left:0;${
+      stickyHeader ? "top:0;" : ""
+    }z-index:8`;
+  const leadBodyStyle = () =>
+    `width:${LEAD_W}px;min-width:${LEAD_W}px;position:sticky;left:0;z-index:5`;
+  const leadFootStyle = () =>
+    `width:${LEAD_W}px;min-width:${LEAD_W}px;position:sticky;left:0;bottom:0;z-index:8`;
+
+  /* ---- selection ------------------------------------------------------- */
+
+  const maxLeaf = () => Math.max(0, leafCount() - 1);
+  const maxCol = () => Math.max(0, visibleCols().length - 1);
+
+  const isCellSelected = (leafIndex: number, ci: number): boolean => {
+    const a = anchor();
+    const f = focus();
+    if (!a || !f) return false;
+    return (
+      leafIndex >= Math.min(a.r, f.r) &&
+      leafIndex <= Math.max(a.r, f.r) &&
+      ci >= Math.min(a.c, f.c) &&
+      ci <= Math.max(a.c, f.c)
+    );
+  };
+
   const setCell = (r: number, c: number, extend = false) => {
-    const v = displayRows(); const cs = visibleCols();
-    const rr = clamp(r, 0, Math.max(0, v.length - 1));
-    const cc = clamp(c, 0, Math.max(0, cs.length - 1));
+    const rr = clamp(r, 0, maxLeaf());
+    const cc = clamp(c, 0, maxCol());
     focus({ r: rr, c: cc });
     if (!extend || !anchor()) anchor({ r: rr, c: cc });
   };
+
+  const selectionData = (): DataTableSelection<Row> => {
+    const cs = visibleCols();
+    const leaves = leafRows();
+    const rowsSel = selectedRows();
+    const rowMap = new Map<number, Row>();
+    const rowIndexes: number[] = [];
+    const addRow = (leaf: Leaf<Row>) => {
+      if (rowMap.has(leaf.rowIndex)) return;
+      rowMap.set(leaf.rowIndex, leaf.row);
+      rowIndexes.push(leaf.rowIndex);
+    };
+    for (const leaf of leaves) if (rowsSel.has(leaf.key)) addRow(leaf);
+
+    const cells: DataTableCellRef<Row>[] = [];
+    let range: DataTableRange | null = null;
+    const a = anchor();
+    const f = focus();
+    if (a && f && cs.length && leaves.length) {
+      const r1 = clamp(Math.min(a.r, f.r), 0, leaves.length - 1);
+      const r2 = clamp(Math.max(a.r, f.r), 0, leaves.length - 1);
+      const c1 = clamp(Math.min(a.c, f.c), 0, cs.length - 1);
+      const c2 = clamp(Math.max(a.c, f.c), 0, cs.length - 1);
+      range = { r1, c1, r2, c2 };
+      for (let r = r1; r <= r2; r++) {
+        const leaf = leaves[r];
+        if (!leaf) continue;
+        addRow(leaf);
+        for (let c = c1; c <= c2; c++) {
+          const col = cs[c];
+          if (!col) continue;
+          cells.push({
+            row: leaf.row,
+            rowIndex: leaf.rowIndex,
+            key: col.key,
+            value: getVal(leaf.row, col.key),
+          });
+        }
+      }
+    }
+    const columns = range
+      ? cs.slice(range.c1, range.c2 + 1).map((c) => c.key)
+      : [];
+    return {
+      rows: [...rowMap.values()],
+      rowIndexes,
+      cells,
+      columns,
+      range,
+      count: cells.length || rowMap.size,
+    };
+  };
+
+  const fireSelection = () => onSelectionChange?.(selectionData());
+
+  const rangeText = (): string => {
+    const cs = visibleCols();
+    const leaves = leafRows();
+    const a = anchor();
+    const f = focus();
+    if (!a || !f || !cs.length || !leaves.length) return "";
+    const r1 = clamp(Math.min(a.r, f.r), 0, leaves.length - 1);
+    const r2 = clamp(Math.max(a.r, f.r), 0, leaves.length - 1);
+    const c1 = clamp(Math.min(a.c, f.c), 0, cs.length - 1);
+    const c2 = clamp(Math.max(a.c, f.c), 0, cs.length - 1);
+    const lines: string[] = [];
+    for (let r = r1; r <= r2; r++) {
+      const leaf = leaves[r];
+      if (!leaf) continue;
+      const out: string[] = [];
+      for (let c = c1; c <= c2; c++) {
+        const col = cs[c];
+        if (col) out.push(toStr(getVal(leaf.row, col.key)));
+      }
+      lines.push(out.join("\t"));
+    }
+    return lines.join("\n");
+  };
+
+  const copySelection = async () => {
+    const text = rangeText();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
+  const selectAllRows = (checked: boolean) => {
+    if (!checked) {
+      selectedRows(new Set());
+      fireSelection();
+      return;
+    }
+    selectedRows(new Set(leafRows().map((l) => l.key)));
+    fireSelection();
+  };
+
+  const toggleRow = (key: string | number, checked: boolean) => {
+    if (select === "single") {
+      selectedRows(checked ? new Set([key]) : new Set());
+    } else {
+      const next = new Set(selectedRows());
+      if (checked) next.add(key);
+      else next.delete(key);
+      selectedRows(next);
+    }
+    fireSelection();
+  };
+
+  const allRowsSelected = () => {
+    const leaves = leafRows();
+    return (
+      leaves.length > 0 && leaves.every((l) => selectedRows().has(l.key))
+    );
+  };
+  const someRowsSelected = () => {
+    const sel = selectedRows();
+    return sel.size > 0 && !allRowsSelected();
+  };
+
+  /* ---- actions --------------------------------------------------------- */
 
   const toggleSort = (key: string, multi: boolean) => {
     const cur = sorts();
     const idx = cur.findIndex((s) => s.key === key);
     if (!multi) {
-      if (idx === 0 && cur.length === 1) sorts(cur[0]!.dir === "asc" ? [{ key, dir: "desc" }] : []);
+      if (cur.length === 1 && idx === 0)
+        sorts(cur[0]!.dir === "asc" ? [{ key, dir: "desc" }] : []);
       else sorts([{ key, dir: "asc" }]);
+    } else if (idx < 0) {
+      sorts([...cur, { key, dir: "asc" }]);
+    } else if (cur[idx]!.dir === "asc") {
+      const next = [...cur];
+      next[idx] = { key, dir: "desc" };
+      sorts(next);
     } else {
-      if (idx >= 0) {
-        const next = [...cur];
-        if (next[idx]!.dir === "asc") next[idx] = { key, dir: "desc" };
-        else next.splice(idx, 1);
-        sorts(next);
-      } else sorts([...cur, { key, dir: "asc" }]);
+      sorts(cur.filter((_, i) => i !== idx));
     }
     page(1);
   };
-  const setFilter = (key: string, patch: Partial<DataTableFilter> | null, type: FilterType) => {
+
+  const setFilter = (
+    key: string,
+    patch: Partial<DataTableFilter>,
+    type: FilterType,
+  ) => {
     const next = { ...colFilters() };
-    const merged = { type, value: patch?.value ?? next[key]?.value ?? "", value2: patch?.value2 ?? next[key]?.value2 ?? "" };
-    if (!patch || (merged.value === "" && !merged.value2)) delete next[key]; else next[key] = merged;
-    colFilters(next); page(1);
+    const cur = next[key];
+    const value = patch.value ?? cur?.value ?? "";
+    const value2 = patch.value2 ?? cur?.value2 ?? "";
+    if (value === "" && value2 === "") delete next[key];
+    else next[key] = { type, value, value2 };
+    colFilters(next);
+    page(1);
   };
-  const clearFilters = () => { colFilters({}); globalQuery(""); page(1); };
-
-  const exportCsv = (onlySelection = false) => {
-    const cs = visibleCols();
-    const v = displayRows();
-    const a = anchor(); const f = focus();
-    let rowNodes = v.filter((n): n is RowNode<Row> & { kind: "row" } => n.kind === "row");
-    let colList = cs;
-    if (onlySelection && a && f && selMode === "cell") {
-      const r1 = Math.min(a.r, f.r), r2 = Math.max(a.r, f.r);
-      const c1 = Math.min(a.c, f.c), c2 = Math.max(a.c, f.c);
-      rowNodes = v.slice(r1, r2 + 1).filter((n): n is RowNode<Row> & { kind: "row" } => n.kind === "row");
-      colList = cs.slice(c1, c2 + 1);
-    }
-    const header = colList.map((c) => csvEscape(typeof c.header === "string" ? c.header : c.key));
-    const lines = rowNodes.map((n) => colList.map((c) => csvEscape(c.cell ? toStr(c.cell(n.row)) : getVal(n.row, c.key))).join(","));
-    download("export.csv", [header.join(","), ...lines].join("\n"), "text/csv;charset=utf-8;");
+  const clearFilter = (key: string) => {
+    const next = { ...colFilters() };
+    delete next[key];
+    colFilters(next);
+    page(1);
   };
-  const copySelection = async () => {
-    const cs = visibleCols(); const v = displayRows();
-    const a = anchor(); const f = focus();
-    if (!a || !f) return;
-    const r1 = Math.min(a.r, f.r), r2 = Math.max(a.r, f.r);
-    const c1 = Math.min(a.c, f.c), c2 = Math.max(a.c, f.c);
-    const lines: string[] = [];
-    for (let r = r1; r <= r2; r++) {
-      const node = v[r];
-      if (!node || node.kind !== "row") continue;
-      const cells: string[] = [];
-      for (let c = c1; c <= c2; c++) {
-        const col = cs[c]; if (!col) continue;
-        cells.push(toStr(col.cell ? col.cell(node.row) : getVal(node.row, col.key)));
-      }
-      lines.push(cells.join("\t"));
-    }
-    try { await navigator.clipboard.writeText(lines.join("\n")); } catch {}
+  const clearFilters = () => {
+    colFilters({});
+    globalQuery("");
+    page(1);
   };
 
-  const toggleGroup = (depthPath: string) => { const next = new Set(expanded()); if (next.has(depthPath)) next.delete(depthPath); else next.add(depthPath); expanded(next); };
-  const toggleColumn = (key: string) => { colState(colState().map((c) => c.key === key ? { ...c, visible: c.visible === false } : c)); };
-  const pinColumn = (key: string, pinned: "left" | "right" | false) => { colState(colState().map((c) => c.key === key ? { ...c, pinned } : c)); };
+  const pinColumn = (key: string, pinned: "left" | "right" | false) => {
+    colState(
+      colState().map((c) => (c.key === key ? { ...c, pinned } : c)),
+    );
+  };
+  const toggleColumn = (key: string) => {
+    colState(
+      colState().map((c) =>
+        c.key === key ? { ...c, visible: c.visible === false } : c,
+      ),
+    );
+  };
   const moveColumn = (key: string, dir: -1 | 1) => {
-    const arr = [...colState()]; const i = arr.findIndex((c) => c.key === key); const j = i + dir;
-    if (i < 0 || j < 0 || j >= arr.length) return; const [item] = arr.splice(i, 1); arr.splice(j, 0, item!); colState(arr);
+    const arr = [...colState()];
+    const i = arr.findIndex((c) => c.key === key);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= arr.length) return;
+    const [item] = arr.splice(i, 1);
+    arr.splice(j, 0, item!);
+    colState(arr);
   };
   const autoSizeColumn = (key: string) => {
-    const col = allCols().find((c) => c.key === key); if (!col) return;
-    const headerLen = toStr(col.header).length; let max = headerLen;
-    for (const row of sortedRows().slice(0, 200)) { const v = toStr(col.cell ? col.cell(row) : getVal(row, key)); if (v.length > max) max = v.length; }
-    const w = clamp(max * 8 + 32, col.minWidth ?? 60, 560);
-    colState(colState().map((c) => c.key === key ? { ...c, width: w } : c));
+    const col = allCols().find((c) => c.key === key);
+    if (!col) return;
+    let max = toStr(typeof col.header === "string" ? col.header : key).length;
+    for (const item of sortedRows().slice(0, 300)) {
+      const v = toStr(
+        col.cell ? col.cell(item.row) : getVal(item.row, key),
+      );
+      if (v.length > max) max = v.length;
+    }
+    const w = clamp(max * 8 + 36, col.minWidth ?? 56, 560);
+    autofitState(false);
+    colState(
+      colState().map((c) => (c.key === key ? { ...c, width: w } : c)),
+    );
   };
   const startResize = (e: PointerEvent, key: string) => {
-    e.preventDefault(); e.stopPropagation();
+    e.preventDefault();
+    e.stopPropagation();
     const startX = e.clientX;
     const col = colState().find((c) => c.key === key);
-    const startW = col?.width ?? 140;
-    const onMove = (ev: PointerEvent) => { const w = Math.max(col?.minWidth ?? 60, startW + (ev.clientX - startX)); colState(colState().map((c) => c.key === key ? { ...c, width: w } : c)); };
-    const onUp = () => { window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); };
-    window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp);
+    const startW = col ? widthOf(col) : 140;
+    autofitState(false);
+    const onMove = (ev: PointerEvent) => {
+      const w = Math.max(col?.minWidth ?? 56, startW + (ev.clientX - startX));
+      colState(
+        colState().map((c) => (c.key === key ? { ...c, width: w } : c)),
+      );
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
   };
-  const onColDragStart = (key: string) => dragCol(key);
   const onColDrop = (targetKey: string) => {
-    const src = dragCol(); dragCol(null); if (!src || src === targetKey) return;
-    const arr = [...colState()]; const from = arr.findIndex((c) => c.key === src); const to = arr.findIndex((c) => c.key === targetKey);
-    if (from < 0 || to < 0) return; const [item] = arr.splice(from, 1); arr.splice(to, 0, item!); colState(arr);
+    const src = dragCol();
+    dragCol(null);
+    if (!src || src === targetKey) return;
+    const arr = [...colState()];
+    const from = arr.findIndex((c) => c.key === src);
+    const to = arr.findIndex((c) => c.key === targetKey);
+    if (from < 0 || to < 0) return;
+    const [item] = arr.splice(from, 1);
+    arr.splice(to, 0, item!);
+    colState(arr);
   };
-  const leftOffsets = (): number[] => { const cs = visibleCols(); const out: number[] = []; let left = 0; for (let i = 0; i < cs.length; i++) { out.push(left); left += cs[i]!.width ?? 140; } return out; };
-  const rightOffsets = (): number[] => { const cs = visibleCols(); const out = new Array(cs.length).fill(0); let right = 0; for (let i = cs.length - 1; i >= 0; i--) { out[i] = right; right += cs[i]!.width ?? 140; } return out; };
-  const totalWidth = () => visibleCols().reduce((s, c) => s + (c.width ?? 140), 0);
-
-  const selectAllRows = (checked: boolean) => {
-    if (!checked) { selectedRows(new Set()); onSelectionChange?.([]); return; }
-    const next = new Set<string | number>(); const src = sortedRows();
-    src.forEach((row, i) => next.add(keyOf(row, i)));
-    selectedRows(next); onSelectionChange?.([...src]);
+  const toggleGroup = (path: string) => {
+    const next = new Set(collapsed());
+    if (next.has(path)) next.delete(path);
+    else next.add(path);
+    collapsed(next);
   };
-  const allSelected = () => { const src = sortedRows(); return src.length > 0 && src.every((row, i) => selectedRows().has(keyOf(row, i))); };
 
-  const commitEdit = (moveDir: 0 | 1 | -1 = 0) => {
-    const ed = editing(); if (!ed) return;
-    const node = rowAt(ed.r);
-    if (node && node.kind === "row") {
-      const col = visibleCols()[ed.c];
-      if (col) {
-        const raw = ed.value;
-        const parsed = col.editor === "number" ? (raw === "" ? null : Number(raw)) : raw;
-        if (onCellEdit) onCellEdit(node.row, col.key, parsed);
-        else (node.row as any)[col.key] = parsed;
-      }
+  const reset = () => {
+    colState(
+      initialColumns.map((c) => ({
+        ...c,
+        visible: c.visible !== false,
+        pinned: pinSet.has(c.key) ? ("left" as const) : (c.pinned ?? false),
+      })),
+    );
+    sorts([]);
+    colFilters({});
+    globalQuery("");
+    collapsed(new Set());
+    selectedRows(new Set());
+    anchor(null);
+    focus(null);
+    page(1);
+    autofitState(autofit);
+  };
+
+  const exportCsv = (scope: "all" | "page" | "selection" = "all") => {
+    const cs = visibleCols();
+    const a = anchor();
+    const f = focus();
+    let cols = cs;
+    let nodes = displayRows().filter(
+      (n): n is Extract<RowNode<Row>, { kind: "row" }> => n.kind === "row",
+    );
+    if (scope === "selection" && a && f) {
+      const leaves = leafRows();
+      const r1 = clamp(Math.min(a.r, f.r), 0, leaves.length - 1);
+      const r2 = clamp(Math.max(a.r, f.r), 0, leaves.length - 1);
+      const c1 = clamp(Math.min(a.c, f.c), 0, cs.length - 1);
+      const c2 = clamp(Math.max(a.c, f.c), 0, cs.length - 1);
+      nodes = leaves
+        .slice(r1, r2 + 1)
+        .map((l) => l.node)
+        .filter(
+          (n): n is Extract<RowNode<Row>, { kind: "row" }> => n.kind === "row",
+        );
+      cols = cs.slice(c1, c2 + 1);
     }
-    editing(null);
-    if (moveDir !== 0) setCell(ed.r + moveDir, ed.c);
+    const header = cols.map((c) =>
+      csvEscape(typeof c.header === "string" ? c.header : c.key),
+    );
+    const lines = nodes.map((n) =>
+      cols.map((c) => csvEscape(getVal(n.row, c.key))).join(","),
+    );
+    download(
+      "data-table.csv",
+      [header.join(","), ...lines].join("\n"),
+      "text/csv;charset=utf-8;",
+    );
   };
-  const startEdit = (r: number, c: number) => {
-    const node = rowAt(r); const col = visibleCols()[c];
-    if (!node || node.kind !== "row" || !col) return;
-    const editable = typeof col.editable === "function" ? col.editable(node.row) : !!col.editable;
-    if (!editable) return;
-    const val = getVal(node.row, col.key);
-    editing({ r, c, value: val == null ? "" : String(val) });
-  };
-  const scrollToRow = (r: number) => {
-    if (mode !== "virtual" || !bodyEl) return;
-    const st = scrollTop(); const vh = viewportH(); const top = r * rowH; const bottom = top + rowH;
-    if (top < st) bodyEl.scrollTop = top; else if (bottom > st + vh) bodyEl.scrollTop = bottom - vh;
+
+  const scrollToLeaf = (leafIndex: number) => {
+    if (mode !== "virtual" || !viewportEl) return;
+    const idx = displayRows().findIndex(
+      (n) => n.kind === "row" && n.leafIndex === leafIndex,
+    );
+    if (idx < 0) return;
+    const top = idx * rowH;
+    const st = scrollTop();
+    const vh = viewportH();
+    if (top < st) viewportEl.scrollTop = top;
+    else if (top + rowH > st + vh) viewportEl.scrollTop = top + rowH - vh;
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    const ed = editing();
-    if (ed) {
-      if (e.key === "Enter") { e.preventDefault(); commitEdit(e.shiftKey ? -1 : 1); }
-      else if (e.key === "Escape") { e.preventDefault(); editing(null); }
-      else if (e.key === "Tab") { e.preventDefault(); commitEdit(0); const f = focus(); if (f) { setCell(f.r, f.c + (e.shiftKey ? -1 : 1)); const f2 = focus(); if (f2) startEdit(f2.r, f2.c); } }
+    if (!cellSelection) return;
+    const t = e.target as HTMLElement | null;
+    if (
+      t &&
+      t !== viewportEl &&
+      t.closest("input,select,textarea,button,[contenteditable]")
+    )
+      return;
+    const f = focus();
+    const maxR = maxLeaf();
+    const maxC = maxCol();
+    const pageRows = Math.max(1, Math.floor(viewportH() / rowH) - 1);
+    if (!f) {
+      if (
+        ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Tab"].includes(
+          e.key,
+        )
+      ) {
+        e.preventDefault();
+        setCell(0, 0, false);
+        fireSelection();
+      }
       return;
     }
-    const f = focus(); const v = displayRows(); const cs = visibleCols();
-    if (!f) { if (["ArrowDown","ArrowUp","ArrowLeft","ArrowRight","Tab"].includes(e.key)) { e.preventDefault(); if (v.length) setCell(0,0); } return; }
-    const maxR = Math.max(0, v.length - 1); const maxC = Math.max(0, cs.length - 1);
-    const pageRows = Math.max(1, Math.floor(viewportH() / rowH) - 1);
+    const meta = e.ctrlKey || e.metaKey;
     switch (e.key) {
-      case "ArrowDown": e.preventDefault(); setCell(f.r + 1, f.c, e.shiftKey); scrollToRow(focus()!.r); break;
-      case "ArrowUp": e.preventDefault(); setCell(f.r - 1, f.c, e.shiftKey); scrollToRow(focus()!.r); break;
-      case "ArrowLeft": e.preventDefault(); setCell(f.r, f.c - 1, e.shiftKey); break;
-      case "ArrowRight": e.preventDefault(); setCell(f.r, f.c + 1, e.shiftKey); break;
-      case "Tab": e.preventDefault(); setCell(f.r, f.c + (e.shiftKey ? -1 : 1), false); break;
-      case "Home": e.preventDefault(); if (e.ctrlKey || e.metaKey) setCell(0, 0, e.shiftKey); else setCell(f.r, 0, e.shiftKey); scrollToRow(focus()!.r); break;
-      case "End": e.preventDefault(); if (e.ctrlKey || e.metaKey) setCell(maxR, maxC, e.shiftKey); else setCell(f.r, maxC, e.shiftKey); scrollToRow(focus()!.r); break;
-      case "PageDown": e.preventDefault(); setCell(f.r + pageRows, f.c, e.shiftKey); scrollToRow(focus()!.r); break;
-      case "PageUp": e.preventDefault(); setCell(f.r - pageRows, f.c, e.shiftKey); scrollToRow(focus()!.r); break;
-      case "Enter": {
+      case "ArrowDown":
         e.preventDefault();
-        const node = rowAt(f.r);
-        if (node?.kind === "row") {
-          const col = cs[f.c]; const editable = col && (typeof col.editable === "function" ? col.editable(node.row) : !!col.editable);
-          if (editable) startEdit(f.r, f.c); else if (onRowAction) onRowAction(node.row);
-        } else if (node?.kind === "group") toggleGroup(node.depthPath);
+        setCell(f.r + 1, f.c, e.shiftKey);
         break;
-      }
-      case "c": if (e.ctrlKey || e.metaKey) { e.preventDefault(); copySelection(); } break;
-      case "a": if ((e.ctrlKey || e.metaKey) && (selMode === "multiple" || selMode === "row")) { e.preventDefault(); selectAllRows(true); } break;
-      case "Escape": anchor(null); focus(null); break;
+      case "ArrowUp":
+        e.preventDefault();
+        setCell(f.r - 1, f.c, e.shiftKey);
+        break;
+      case "ArrowLeft":
+        e.preventDefault();
+        setCell(f.r, f.c - 1, e.shiftKey);
+        break;
+      case "ArrowRight":
+        e.preventDefault();
+        setCell(f.r, f.c + 1, e.shiftKey);
+        break;
+      case "Tab":
+        e.preventDefault();
+        setCell(f.r, f.c + (e.shiftKey ? -1 : 1), false);
+        break;
+      case "Home":
+        e.preventDefault();
+        if (meta) setCell(0, 0, e.shiftKey);
+        else setCell(f.r, 0, e.shiftKey);
+        break;
+      case "End":
+        e.preventDefault();
+        if (meta) setCell(maxR, maxC, e.shiftKey);
+        else setCell(f.r, maxC, e.shiftKey);
+        break;
+      case "PageDown":
+        e.preventDefault();
+        setCell(f.r + pageRows, f.c, e.shiftKey);
+        break;
+      case "PageUp":
+        e.preventDefault();
+        setCell(f.r - pageRows, f.c, e.shiftKey);
+        break;
+      case "Escape":
+        anchor(null);
+        focus(null);
+        fireSelection();
+        return;
       default:
-        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          const node = rowAt(f.r); const col = cs[f.c];
-          const editable = node?.kind === "row" && col && (typeof col.editable === "function" ? col.editable(node.row) : !!col.editable);
-          if (editable) { e.preventDefault(); editing({ r: f.r, c: f.c, value: e.key }); }
+        if (meta && e.key.toLowerCase() === "c") {
+          e.preventDefault();
+          void copySelection();
+          return;
         }
+        if (meta && e.key.toLowerCase() === "a") {
+          e.preventDefault();
+          anchor({ r: 0, c: 0 });
+          focus({ r: maxR, c: maxC });
+          fireSelection();
+          return;
+        }
+        return;
     }
+    scrollToLeaf(focus()!.r);
+    fireSelection();
   };
 
-  const menuItems = () => {
-    const c = ctx(); const items: any[] = [];
-    if (!c) return items;
-    if (c.kind === "header" && c.colKey) {
+  /* ---- context menu ---------------------------------------------------- */
+
+  const menuItems = (): MenuEntry[] => {
+    const c = ctx();
+    if (!c)
+      return [
+        { label: "Copy selection", onSelect: () => void copySelection() },
+        { label: "Export CSV", onSelect: () => exportCsv("all") },
+      ];
+    if (c.kind === "header") {
       const key = c.colKey;
-      items.push({ label: "Sort ascending", onSelect: () => { sorts([{ key, dir: "asc" }]); page(1); } });
-      items.push({ label: "Sort descending", onSelect: () => { sorts([{ key, dir: "desc" }]); page(1); } });
-      items.push({ label: "Clear sort", onSelect: () => sorts(sorts().filter((s) => s.key !== key)) });
-      items.push({ separator: true, label: "" });
-      items.push({ label: "Pin left", onSelect: () => pinColumn(key, "left") });
-      items.push({ label: "Pin right", onSelect: () => pinColumn(key, "right") });
-      items.push({ label: "Unpin", onSelect: () => pinColumn(key, false) });
-      items.push({ separator: true, label: "" });
-      items.push({ label: "Auto size", onSelect: () => autoSizeColumn(key) });
-      items.push({ label: "Hide column", onSelect: () => toggleColumn(key) });
-      items.push({ label: "Move left", onSelect: () => moveColumn(key, -1) });
-      items.push({ label: "Move right", onSelect: () => moveColumn(key, 1) });
+      const col = allCols().find((x) => x.key === key);
+      const items: MenuEntry[] = [
+        {
+          label: "Sort ascending",
+          onSelect: () => {
+            sorts([{ key, dir: "asc" }]);
+            page(1);
+          },
+        },
+        {
+          label: "Sort descending",
+          onSelect: () => {
+            sorts([{ key, dir: "desc" }]);
+            page(1);
+          },
+        },
+        {
+          label: "Clear sort",
+          onSelect: () => sorts(sorts().filter((s) => s.key !== key)),
+        },
+        "-",
+        {
+          label: "Pin left",
+          checked: col?.pinned === "left",
+          onSelect: () => pinColumn(key, "left"),
+        },
+        {
+          label: "Pin right",
+          checked: col?.pinned === "right",
+          onSelect: () => pinColumn(key, "right"),
+        },
+        { label: "Unpin", onSelect: () => pinColumn(key, false) },
+        "-",
+        { label: "Auto size", onSelect: () => autoSizeColumn(key) },
+        { label: "Hide column", onSelect: () => toggleColumn(key) },
+        { label: "Move left", onSelect: () => moveColumn(key, -1) },
+        { label: "Move right", onSelect: () => moveColumn(key, 1) },
+      ];
       const hidden = allCols().filter((x) => x.visible === false);
-      if (hidden.length) { items.push({ separator: true, label: "" }); for (const hcol of hidden) items.push({ label: `Show ${toStr(hcol.header ?? hcol.key)}`, onSelect: () => toggleColumn(hcol.key) }); }
-      items.push({ separator: true, label: "" });
-      items.push({ label: "Clear filters", onSelect: () => clearFilters() });
-      items.push({ label: "Export CSV", onSelect: () => exportCsv(false) });
-    } else if (c.kind === "cell") {
-      items.push({ label: "Copy", onSelect: () => copySelection() });
-      items.push({ label: "Export CSV", onSelect: () => exportCsv(false) });
-      if (selMode === "cell") items.push({ label: "Export selection", onSelect: () => exportCsv(true) });
-      if (c.rowIndex != null) {
-        const node = rowAt(c.rowIndex);
-        if (node?.kind === "row" && onRowAction) { items.push({ separator: true, label: "" }); items.push({ label: "Row action…", onSelect: () => onRowAction(node.row) }); }
-        if (node?.kind === "row" && c.colIndex != null) {
-          const col = visibleCols()[c.colIndex];
-          const editable = col && (typeof col.editable === "function" ? col.editable(node.row) : !!col.editable);
-          if (editable) { items.push({ separator: true, label: "" }); items.push({ label: "Edit cell", onSelect: () => startEdit(c.rowIndex!, c.colIndex!) }); }
-        }
+      if (hidden.length) {
+        items.push("-", {
+          label: "Show columns",
+          children: hidden.map((hc) => ({
+            label: toStr(hc.header ?? hc.key),
+            onSelect: () => toggleColumn(hc.key),
+          })),
+        });
       }
+      items.push(
+        "-",
+        { label: "Clear filters", onSelect: clearFilters },
+        { label: "Export CSV", onSelect: () => exportCsv("all") },
+      );
+      return items;
+    }
+    const items: MenuEntry[] = [
+      { label: "Copy", shortcut: "Ctrl+C", onSelect: () => void copySelection() },
+      { label: "Export CSV", onSelect: () => exportCsv("all") },
+      { label: "Export selection", onSelect: () => exportCsv("selection") },
+    ];
+    const leaf = leafRows()[c.leafIndex];
+    if (leaf && onRowAction) {
+      items.push("-", {
+        label: "Row action…",
+        onSelect: () => onRowAction(leaf.row),
+      });
     }
     return items;
   };
 
-  const showCtxMenu = (x: number, y: number) => { ctxPos({ x, y }); };
-  const hideCtxMenu = () => { ctxPos(null); ctx(null); };
-  if (typeof window !== "undefined") {
-    window.addEventListener("mouseup", () => { dragging(false); });
-    window.addEventListener("mousedown", (e: MouseEvent) => { const t = e.target as HTMLElement | null; if (!t?.closest?.(".sp-dt-ctx")) hideCtxMenu(); });
-    window.addEventListener("scroll", () => { if (ctxPos()) hideCtxMenu(); }, true);
-  }
+  /* ---- header ---------------------------------------------------------- */
 
   const headerCell = (col: DataTableColumn<Row>, ci: number) => {
     const sortIdx = () => sorts().findIndex((s) => s.key === col.key);
-    const sortMark = () => { const i = sortIdx(); if (i < 0) return col.sortable ? "↕" : ""; const s = sorts()[i]!; const arrow = s.dir === "asc" ? "↑" : "↓"; return sorts().length > 1 ? `${arrow}${i + 1}` : arrow; };
-    const left = () => leftOffsets()[ci] ?? 0;
-    const right = () => rightOffsets()[ci] ?? 0;
-    const stickyStyle = () => col.pinned === "left" ? `position:sticky;left:${left()}px;z-index:4;` : col.pinned === "right" ? `position:sticky;right:${right()}px;z-index:4;` : stickyHeader ? `position:sticky;top:0;z-index:3;` : "";
-    return h("th", {
-      class: () => cn("sp-dt-th", col.align && `sp-table--${col.align}`, col.pinned && "sp-dt-pinned", sortIdx() >= 0 && "is-sorted"),
-      style: () => `width:${col.width ?? 140}px;min-width:${col.minWidth ?? 60}px;${stickyStyle()}`,
-      scope: "col",
-      draggable: "true",
-      ondragstart: (e: DragEvent) => { onColDragStart(col.key); e.dataTransfer?.setData("text/plain", col.key); },
-      ondragover: (e: DragEvent) => { e.preventDefault(); },
-      ondrop: (e: DragEvent) => { e.preventDefault(); onColDrop(col.key); },
-      oncontextmenu: () => { ctx({ kind: "header", colKey: col.key, colIndex: ci }); },
-      onclick: (e: MouseEvent) => { if ((e.target as HTMLElement)?.closest?.(".sp-dt-resize")) return; if (col.sortable) toggleSort(col.key, e.shiftKey); },
-      ondblclick: (e: MouseEvent) => { if ((e.target as HTMLElement)?.closest?.(".sp-dt-resize")) return; autoSizeColumn(col.key); },
-    }, [
+    const sortMark = () => {
+      const i = sortIdx();
+      if (i < 0) return col.sortable ? "↕" : "";
+      const s = sorts()[i]!;
+      const arrow = s.dir === "asc" ? "↑" : "↓";
+      return sorts().length > 1 ? `${arrow}${i + 1}` : arrow;
+    };
+    const ft = getFilter(col);
+    const isFiltered = () => !!colFilters()[col.key];
+
+    const trigger = h(
+      "button",
+      {
+        type: "button",
+        class: () => cn("sp-dt-filter-btn", isFiltered() && "is-active"),
+        title: "Filter",
+        "aria-label": `Filter ${toStr(col.header ?? col.key)}`,
+        onclick: (e: MouseEvent) => e.stopPropagation(),
+        onpointerdown: (e: Event) => e.stopPropagation(),
+        ondblclick: (e: Event) => e.stopPropagation(),
+      },
+      FUNNEL(),
+    );
+
+    return h(
+      "th",
+      {
+        class: () =>
+          cn(
+            "sp-dt-th",
+            col.pinned && "sp-dt-pinned",
+            sortIdx() >= 0 && "is-sorted",
+          ),
+        style: () => headStyle(col, ci),
+        scope: "col",
+        "aria-sort": () => {
+          const i = sortIdx();
+          if (i < 0) return undefined;
+          return sorts()[i]!.dir === "asc" ? "ascending" : "descending";
+        },
+        draggable: "true",
+        ondragstart: (e: DragEvent) => {
+          if ((e.target as HTMLElement)?.closest?.("button, .sp-dt-resize")) {
+            e.preventDefault();
+            return;
+          }
+          dragCol(col.key);
+          e.dataTransfer?.setData("text/plain", col.key);
+        },
+        ondragover: (e: DragEvent) => e.preventDefault(),
+        ondrop: (e: DragEvent) => {
+          e.preventDefault();
+          onColDrop(col.key);
+        },
+        oncontextmenu: () =>
+          ctx({ kind: "header", colKey: col.key, colIndex: ci }),
+        onclick: (e: MouseEvent) => {
+          if (
+            (e.target as HTMLElement)?.closest?.(
+              ".sp-dt-filter-btn, .sp-dt-resize",
+            )
+          )
+            return;
+          if (col.sortable) toggleSort(col.key, e.shiftKey);
+        },
+        ondblclick: (e: MouseEvent) => {
+          if ((e.target as HTMLElement)?.closest?.(".sp-dt-filter-btn"))
+            return;
+          autoSizeColumn(col.key);
+        },
+      },
       h("div", { class: "sp-dt-th-inner" }, [
-        h("span", { class: "sp-dt-th-label", title: typeof col.header === "string" ? col.header : col.key }, col.header as any),
-        col.sortable ? h("span", { class: () => `sp-data-table-arrow${sortIdx() >= 0 ? " is-active" : ""}` }, () => sortMark()) : null,
-        h("span", { class: "sp-dt-resize", title: "Drag to resize", onpointerdown: (e: PointerEvent) => startResize(e, col.key), onclick: (e: MouseEvent) => e.stopPropagation(), ondblclick: (e: MouseEvent) => { e.stopPropagation(); autoSizeColumn(col.key); } }),
+        h(
+          "span",
+          {
+            class: "sp-dt-th-label",
+            title: typeof col.header === "string" ? col.header : col.key,
+          },
+          col.header as any,
+        ),
+        col.sortable
+          ? h(
+              "span",
+              {
+                class: () =>
+                  cn("sp-dt-sort", sortIdx() >= 0 && "is-active"),
+              },
+              () => sortMark(),
+            )
+          : null,
+        ft
+          ? Popover({
+              trigger,
+              content: filterPanel(col, ft),
+              side: "bottom",
+              align: "end",
+              class: "sp-dt-filter-pop",
+            })
+          : null,
+        h("span", {
+          class: "sp-dt-resize",
+          title: "Drag to resize",
+          onpointerdown: (e: PointerEvent) => startResize(e, col.key),
+          onclick: (e: MouseEvent) => e.stopPropagation(),
+          ondblclick: (e: MouseEvent) => {
+            e.stopPropagation();
+            autoSizeColumn(col.key);
+          },
+        }),
       ]),
+    );
+  };
+
+  const filterPanel = (col: DataTableColumn<Row>, ft: FilterType): Element => {
+    const key = col.key;
+    const cur = () => colFilters()[key];
+    const controls: Child[] = [];
+    if (ft === "select") {
+      const opts = getFilterOptions(col);
+      controls.push(
+        Select({
+          items: [{ value: "", label: "All" }, ...opts],
+          value: () => cur()?.value ?? "",
+          onValueChange: (v: string) =>
+            setFilter(key, { value: v }, "select"),
+          placeholder: "All",
+          class: "sp-dt-filter-control",
+        } as any),
+      );
+    } else if (ft === "number") {
+      controls.push(
+        h("div", { class: "sp-dt-filter-row" }, [
+          h("label", { class: "sp-dt-filter-field" }, [
+            h("span", { class: "sp-dt-filter-label" }, "Min"),
+            Input({
+              class: "sp-dt-filter-control",
+              type: "number",
+              placeholder: "Min",
+              value: () => cur()?.value ?? "",
+              oninput: (e: Event) =>
+                setFilter(
+                  key,
+                  { value: (e.target as HTMLInputElement).value },
+                  "number",
+                ),
+            } as any),
+          ]),
+          h("label", { class: "sp-dt-filter-field" }, [
+            h("span", { class: "sp-dt-filter-label" }, "Max"),
+            Input({
+              class: "sp-dt-filter-control",
+              type: "number",
+              placeholder: "Max",
+              value: () => cur()?.value2 ?? "",
+              oninput: (e: Event) =>
+                setFilter(
+                  key,
+                  { value2: (e.target as HTMLInputElement).value },
+                  "number",
+                ),
+            } as any),
+          ]),
+        ]),
+      );
+    } else if (ft === "date") {
+      controls.push(
+        h("label", { class: "sp-dt-filter-field" }, [
+          h("span", { class: "sp-dt-filter-label" }, "From"),
+          DatePicker({
+            class: "sp-dt-filter-control",
+            placeholder: "From",
+            value: () => parseIso(cur()?.value),
+            onValueChange: (d: Date) =>
+              setFilter(key, { value: isoDate(d) }, "date"),
+          } as any),
+        ]),
+        h("label", { class: "sp-dt-filter-field" }, [
+          h("span", { class: "sp-dt-filter-label" }, "To"),
+          DatePicker({
+            class: "sp-dt-filter-control",
+            placeholder: "To",
+            value: () => parseIso(cur()?.value2),
+            onValueChange: (d: Date) =>
+              setFilter(key, { value2: isoDate(d) }, "date"),
+          } as any),
+        ]),
+      );
+    } else {
+      controls.push(
+        Input({
+          class: "sp-dt-filter-control",
+          type: "text",
+          placeholder: "Contains…",
+          value: () => cur()?.value ?? "",
+          oninput: (e: Event) =>
+            setFilter(
+              key,
+              { value: (e.target as HTMLInputElement).value },
+              "text",
+            ),
+        } as any),
+      );
+    }
+    controls.push(
+      h(
+        "div",
+        { class: "sp-dt-filter-actions" },
+        Button(
+          {
+            size: "sm",
+            variant: "ghost",
+            onclick: () => clearFilter(key),
+          },
+          "Clear",
+        ),
+      ),
+    );
+    return h("div", { class: "sp-dt-filter-panel" }, [
+      h(
+        "div",
+        { class: "sp-dt-filter-title" },
+        typeof col.header === "string" ? col.header : col.key,
+      ),
+      ...controls,
     ]);
   };
 
-  const filterRow = () => {
-    const cs = visibleCols();
-    const has = cs.some((c) => getFilter(c));
-    if (!has) return null;
-    return h("tr", { class: "sp-dt-filter-row" }, cs.map((col, ci) => {
-      const ft = getFilter(col);
-      const left = () => leftOffsets()[ci] ?? 0;
-      const right = () => rightOffsets()[ci] ?? 0;
-      const sticky = () => col.pinned === "left" ? `position:sticky;left:${left()}px;z-index:2;background:var(--card);` : col.pinned === "right" ? `position:sticky;right:${right()}px;z-index:2;background:var(--card);` : "background:var(--card);";
-      if (!ft) return h("th", { class: "sp-dt-filter-cell", style: sticky });
-      if (ft === "select") {
-        const opts = getFilterOptions(col);
-        return h("th", { class: "sp-dt-filter-cell", style: sticky }, h("select", { class: "sp-dt-filter-input sp-dt-filter-select", value: () => colFilters()[col.key]?.value ?? "", onchange: (e: Event) => setFilter(col.key, { value: (e.target as HTMLSelectElement).value }, "select") }, [h("option", { value: "" }, "All"), ...opts.map((o) => h("option", { value: o.value }, o.label))]));
-      }
-      if (ft === "number" || ft === "date") {
-        const inputType = ft === "number" ? "number" : "date";
-        return h("th", { class: "sp-dt-filter-cell", style: sticky }, h("div", { class: "sp-dt-filter-range" }, [
-          h("input", { class: "sp-input sp-dt-filter-input", type: inputType, placeholder: ft === "number" ? "Min" : "From", value: () => colFilters()[col.key]?.value ?? "", oninput: (e: Event) => setFilter(col.key, { value: (e.target as HTMLInputElement).value }, ft) }),
-          h("input", { class: "sp-input sp-dt-filter-input", type: inputType, placeholder: ft === "number" ? "Max" : "To", value: () => colFilters()[col.key]?.value2 ?? "", oninput: (e: Event) => setFilter(col.key, { value2: (e.target as HTMLInputElement).value }, ft) }),
-        ]));
-      }
-      return h("th", { class: "sp-dt-filter-cell", style: sticky }, h("input", { class: "sp-input sp-dt-filter-input", type: "text", placeholder: "Filter…", value: () => colFilters()[col.key]?.value ?? "", oninput: (e: Event) => setFilter(col.key, { value: (e.target as HTMLInputElement).value }, "text") }));
-    }));
-  };
+  /* ---- body ------------------------------------------------------------ */
+
+  const cellContent = (col: DataTableColumn<Row>, row: Row): Child =>
+    (col.cell ? col.cell(row) : (getVal(row, col.key) as any)) ?? "";
 
   const bodyRows = () => {
     const w = windowed();
     const cs = visibleCols();
-    const startIndex = w.start;
-    const items = w.items;
-    const rowsOut: any[] = [];
+    const out: Child[] = [];
+    const colCount = cs.length + (select ? 1 : 0);
 
-    if (mode === "virtual" && w.top > 0) rowsOut.push(h("tr", { class: "sp-dt-spacer", "aria-hidden": "true" }, h("td", { colspan: String(cs.length), style: `height:${w.top}px;padding:0;border:0;` })));
+    if (mode === "virtual" && w.top > 0) {
+      out.push(
+        h(
+          "tr",
+          { class: "sp-dt-spacer", "aria-hidden": "true" },
+          h("td", {
+            colspan: String(colCount),
+            style: `height:${w.top}px;padding:0;border:0;`,
+          }),
+        ),
+      );
+    }
 
-    items.forEach((node, i) => {
-      const realIndex = mode === "virtual" ? startIndex + i : i;
+    w.items.forEach((node) => {
       if (node.kind === "group") {
-        rowsOut.push(h("tr", { class: "sp-dt-group-row", onclick: () => toggleGroup(node.depthPath) },
-          h("td", { colspan: String(cs.length), class: "sp-dt-group-cell", style: `padding-left:${12 + node.level * 20}px;` }, [
-            h("span", { class: "sp-dt-caret" }, () => expanded().has(node.depthPath) ? "▾" : "▸"),
-            h("span", { class: "sp-dt-group-label" }, `${toStr(node.value) || "(empty)"}`),
-            h("span", { class: "sp-dt-group-count" }, ` (${node.count})`),
-          ])));
+        out.push(
+          h(
+            "tr",
+            {
+              class: "sp-dt-group-row",
+              onclick: () => toggleGroup(node.path),
+            },
+            h(
+              "td",
+              {
+                colspan: String(colCount),
+                class: "sp-dt-group-cell",
+              },
+              h(
+                "div",
+                {
+                  class: "sp-dt-group-inner",
+                  style: `padding-left:${12 + node.level * 20}px;`,
+                },
+                [
+                  h(
+                    "span",
+                    { class: "sp-dt-caret" },
+                    collapsed().has(node.path) ? "▸" : "▾",
+                  ),
+                  h(
+                    "span",
+                    { class: "sp-dt-group-label" },
+                    toStr(node.value) || "(empty)",
+                  ),
+                  h(
+                    "span",
+                    { class: "sp-dt-group-count" },
+                    `(${node.count})`,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
         return;
       }
+
+      const leafIndex = node.leafIndex;
       const row = node.row;
       const rowId = keyOf(row, node.rowIndex);
-      const isRowSelected = () => selectedRows().has(rowId);
-      rowsOut.push(h("tr", {
-        class: () => { const f = focus(); return cn("sp-dt-row", isRowSelected() && "is-selected", f?.r === realIndex && "is-focused"); },
-        "data-row-index": String(realIndex),
-        onclick: (e: MouseEvent) => {
-          if (selMode === "row" || selMode === "multiple") {
-            const multi = selMode === "multiple";
-            const next = new Set(multi ? selectedRows() : []);
-            if (multi && (e.ctrlKey || e.metaKey)) { if (next.has(rowId)) next.delete(rowId); else next.add(rowId); }
-            else if (multi && e.shiftKey && anchor()) {
-              const v = displayRows(); const a = anchor()!.r; const [r1, r2] = [Math.min(a, realIndex), Math.max(a, realIndex)];
-              for (let rr = r1; rr <= r2; rr++) { const n = v[rr]; if (n?.kind === "row") next.add(keyOf(n.row, n.rowIndex)); }
-            } else { if (!multi) next.clear(); if (next.has(rowId) && multi && !e.ctrlKey && !e.shiftKey) next.delete(rowId); else next.add(rowId); }
-            selectedRows(next); onSelectionChange?.(sortedRows().filter((r, idx) => next.has(keyOf(r, idx))));
-          }
-          if (!anchor()) anchor({ r: realIndex, c: 0 }); focus({ r: realIndex, c: focus()?.c ?? 0 });
-        },
-        ondblclick: () => { if (onRowAction) onRowAction(row); },
-      }, cs.map((col, ci) => {
-        const left = () => leftOffsets()[ci] ?? 0;
-        const right = () => rightOffsets()[ci] ?? 0;
-        const pinnedStyle = () => col.pinned === "left" ? `position:sticky;left:${left()}px;z-index:1;background:var(--sp-dt-cell-bg, var(--card));` : col.pinned === "right" ? `position:sticky;right:${right()}px;z-index:1;background:var(--sp-dt-cell-bg, var(--card));` : "";
-        const cellSelected = () => selMode === "cell" && isCellSelected(realIndex, ci);
-        const isEditing = () => { const ed = editing(); return !!ed && ed.r === realIndex && ed.c === ci; };
-        const isFocusedCell = () => { const f = focus(); return selMode === "cell" && f?.r === realIndex && f?.c === ci; };
-        return h("td", {
-          class: () => cn("sp-dt-td", col.align && `sp-table--${col.align}`, col.pinned && "sp-dt-pinned", cellSelected() && "is-cell-selected", isFocusedCell() && "is-focused-cell", isEditing() && "is-editing"),
-          style: () => `width:${col.width ?? 140}px;min-width:${col.minWidth ?? 60}px;${pinnedStyle()}`,
-          onmousedown: (e: MouseEvent) => { if (selMode !== "cell" || e.button !== 0) return; dragging(true); setCell(realIndex, ci, e.shiftKey); },
-          onmouseenter: () => { if (selMode !== "cell" || !dragging()) return; focus({ r: realIndex, c: ci }); },
-          ondblclick: (e: MouseEvent) => { e.stopPropagation(); const editable = typeof col.editable === "function" ? col.editable(row) : !!col.editable; if (editable) startEdit(realIndex, ci); else if (onRowAction) onRowAction(row); },
-          oncontextmenu: () => { ctx({ kind: "cell", colKey: col.key, rowIndex: realIndex, colIndex: ci }); if (selMode === "cell" && !isCellSelected(realIndex, ci)) setCell(realIndex, ci); },
-        }, () => {
-          const ed = editing();
-          if (ed && ed.r === realIndex && ed.c === ci) {
-            const editorType = col.editor ?? "text";
-            if (editorType === "select" && col.editorOptions) {
-              return h("select", { class: "sp-input sp-dt-editor", value: () => editing()?.value ?? "", onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; const cur = editing(); if (cur) editing({ ...cur, value: v }); commitEdit(0); }, onblur: () => commitEdit(0), onkeydown: (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); editing(null); } e.stopPropagation(); } }, col.editorOptions.map((o) => h("option", { value: o.value }, o.label)));
-            }
-            return h("input", { class: "sp-input sp-dt-editor", type: editorType === "number" ? "number" : editorType === "date" ? "date" : "text", value: () => editing()?.value ?? "", oninput: (e: Event) => { const v = (e.target as HTMLInputElement).value; const cur = editing(); if (cur) editing({ ...cur, value: v }); }, onblur: () => commitEdit(0), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); commitEdit(e.shiftKey ? -1 : 1); } else if (e.key === "Escape") { e.preventDefault(); editing(null); } e.stopPropagation(); } });
-          }
-          return (col.cell ? col.cell(row) : (getVal(row, col.key) as any)) ?? "";
-        });
-      })));
+      const rowSelected = () => selectedRows().has(rowId);
+      const cells: Child[] = [];
+
+      if (select) {
+        cells.push(
+          h(
+            "td",
+            { class: "sp-dt-td sp-dt-lead", style: leadBodyStyle },
+            Checkbox({
+              checked: rowSelected,
+              onCheckedChange: (v: boolean) => toggleRow(rowId, v),
+              "aria-label": "Select row",
+            } as any),
+          ),
+        );
+      }
+
+      cs.forEach((col, ci) => {
+        const selected = () => cellSelection && isCellSelected(leafIndex, ci);
+        cells.push(
+          h(
+            "td",
+            {
+              class: () =>
+                cn(
+                  "sp-dt-td",
+                  col.align && `sp-table--${col.align}`,
+                  col.pinned && "sp-dt-pinned",
+                  selected() && "is-cell-selected",
+                  focus()?.r === leafIndex &&
+                    focus()?.c === ci &&
+                    "is-focused-cell",
+                ),
+              style: () => bodyStyle(col, ci),
+              "aria-selected": () => (selected() ? "true" : undefined),
+              onmousedown: (e: MouseEvent) => {
+                if (!cellSelection || e.button !== 0) return;
+                e.preventDefault();
+                viewportEl?.focus({ preventScroll: true });
+                if (e.shiftKey && anchor())
+                  focus({ r: leafIndex, c: ci });
+                else {
+                  anchor({ r: leafIndex, c: ci });
+                  focus({ r: leafIndex, c: ci });
+                }
+                dragging(true);
+                fireSelection();
+              },
+              onmouseenter: () => {
+                if (cellSelection && dragging())
+                  focus({ r: leafIndex, c: ci });
+              },
+              oncontextmenu: () => {
+                if (!selected()) {
+                  anchor({ r: leafIndex, c: ci });
+                  focus({ r: leafIndex, c: ci });
+                  fireSelection();
+                }
+                ctx({
+                  kind: "cell",
+                  colKey: col.key,
+                  leafIndex,
+                  colIndex: ci,
+                });
+              },
+            },
+            cellContent(col, row),
+          ),
+        );
+      });
+
+      out.push(
+        h(
+          "tr",
+          {
+            class: () =>
+              cn("sp-dt-row", rowSelected() && "is-row-selected"),
+            "aria-selected": () => (rowSelected() ? "true" : undefined),
+            "data-leaf-index": String(leafIndex),
+          },
+          cells,
+        ),
+      );
     });
 
-    if (mode === "virtual" && w.bottom > 0) rowsOut.push(h("tr", { class: "sp-dt-spacer", "aria-hidden": "true" }, h("td", { colspan: String(cs.length), style: `height:${w.bottom}px;padding:0;border:0;` })));
-    if (items.length === 0) rowsOut.push(h("tr", {}, h("td", { class: "sp-table-empty sp-dt-empty", colspan: String(Math.max(1, cs.length)) }, () => isLoading() ? "Loading…" : (empty as any))));
-    return rowsOut;
+    if (mode === "virtual" && w.bottom > 0) {
+      out.push(
+        h(
+          "tr",
+          { class: "sp-dt-spacer", "aria-hidden": "true" },
+          h("td", {
+            colspan: String(colCount),
+            style: `height:${w.bottom}px;padding:0;border:0;`,
+          }),
+        ),
+      );
+    }
+
+    if (w.items.length === 0) {
+      out.push(
+        h(
+          "tr",
+          {},
+          h(
+            "td",
+            {
+              class: "sp-table-empty sp-dt-empty",
+              colspan: String(Math.max(1, colCount)),
+            },
+            isLoading() ? "Loading…" : (empty as any),
+          ),
+        ),
+      );
+    }
+    return out;
   };
+
+  /* ---- header / footer rows ------------------------------------------- */
+
+  const headerRow = () => {
+    const out: Child[] = [];
+    if (select) {
+      out.push(
+        h(
+          "th",
+          {
+            class: "sp-dt-th sp-dt-lead",
+            style: leadHeadStyle,
+            scope: "col",
+          },
+          select === "multiple"
+            ? Checkbox({
+                checked: allRowsSelected,
+                indeterminate: someRowsSelected,
+                onCheckedChange: (v: boolean) => selectAllRows(v),
+                "aria-label": "Select all rows",
+              } as any)
+            : null,
+        ),
+      );
+    }
+    visibleCols().forEach((col, ci) => out.push(headerCell(col, ci)));
+    return out;
+  };
+
+  const footerRow = () => {
+    const cs = visibleCols();
+    const shown = sortedRows().map((d) => d.row);
+    const out: Child[] = [];
+    if (select)
+      out.push(
+        h("th", {
+          class: "sp-dt-foot sp-dt-lead",
+          style: leadFootStyle,
+        }),
+      );
+    cs.forEach((col, ci) => {
+      const content =
+        typeof col.footer === "function" ? col.footer(shown) : col.footer;
+      out.push(
+        h(
+          "th",
+          {
+            class: () =>
+              cn(
+                "sp-dt-foot",
+                col.pinned && "sp-dt-pinned",
+                col.align && `sp-table--${col.align}`,
+              ),
+            style: () => footStyle(col, ci),
+          },
+          (content ?? "") as any,
+        ),
+      );
+    });
+    return out;
+  };
+
+  /* ---- chrome ---------------------------------------------------------- */
 
   const toolbar = h("div", { class: "sp-dt-toolbar" }, [
     h("div", { class: "sp-dt-toolbar-left" }, [
-      h("input", { class: "sp-input sp-dt-global-filter", type: "text", placeholder: filterPlaceholder, value: () => globalQuery(), oninput: (e: Event) => { globalQuery((e.target as HTMLInputElement).value); page(1); } }),
-      h("span", { class: "sp-dt-count" }, () => { const total = rows.length; const shown = sortedRows().length; return shown === total ? `${total} rows` : `${shown} / ${total} rows`; }),
+      Input({
+        class: "sp-dt-global-filter",
+        type: "text",
+        placeholder: filterPlaceholder,
+        value: () => globalQuery(),
+        oninput: (e: Event) => {
+          globalQuery((e.target as HTMLInputElement).value);
+          page(1);
+        },
+      } as any),
+      h("span", { class: "sp-dt-count" }, () => {
+        const shown = sortedRows().length;
+        return shown === rows.length
+          ? `${rows.length} rows`
+          : `${shown} / ${rows.length} rows`;
+      }),
     ]),
     h("div", { class: "sp-dt-toolbar-right" }, [
-      h("div", { class: "sp-dt-colmenu" }, [
-        h("button", { type: "button", class: "sp-btn sp-btn--sm sp-btn--outline sp-dt-colmenu-btn", onclick: (e: MouseEvent) => { const el = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement | null; if (el) el.toggleAttribute("data-open"); } }, "Columns ▾"),
-        h("div", { class: "sp-dt-colmenu-panel" }, [
-          ...allCols().map((col) => h("label", { class: "sp-dt-colmenu-item" }, [h("input", { type: "checkbox", checked: () => colState().find((c) => c.key === col.key)?.visible !== false, onchange: () => toggleColumn(col.key) }), h("span", {}, typeof col.header === "string" ? col.header : col.key)])),
-          h("div", { class: "sp-dt-colmenu-actions" }, [
-            h("button", { type: "button", class: "sp-btn sp-btn--sm sp-btn--ghost", onclick: () => colState(colState().map((c) => ({ ...c, visible: true }))) }, "Show all"),
-            h("button", { type: "button", class: "sp-btn sp-btn--sm sp-btn--ghost", onclick: () => { colState(initialColumns.map((c, i) => ({ ...c, visible: c.visible !== false, _i: i }))); sorts([]); colFilters({}); globalQuery(""); page(1); } }, "Reset"),
-          ]),
-        ]),
-      ]),
-      h("button", { type: "button", class: "sp-btn sp-btn--sm sp-btn--outline", onclick: () => exportCsv(false) }, "Export CSV"),
-      (selMode === "cell" ? h("button", { type: "button", class: "sp-btn sp-btn--sm sp-btn--ghost", onclick: () => copySelection() }, "Copy") : null),
+      Button(
+        { size: "sm", variant: "outline", onclick: reset },
+        "Reset",
+      ),
+      Button(
+        { size: "sm", variant: "outline", onclick: () => exportCsv("all") },
+        "Export CSV",
+      ),
     ]),
   ]);
 
-  const table = h("table", { class: () => cn("sp-table sp-dt-table", `sp-dt--${size}`), style: () => `min-width:${totalWidth()}px;` }, [
-    h("thead", { class: "sp-dt-thead" }, [h("tr", { class: "sp-dt-header-row" }, () => visibleCols().map((col, ci) => headerCell(col, ci))), () => filterRow()]),
-    h("tbody", { class: "sp-dt-tbody" }, () => bodyRows()),
+  const table = h(
+    "table",
+    {
+      class: () => cn("sp-table sp-dt-table", `sp-dt--${size}`),
+      style: () => `width:${tableWidth()}px;`,
+    },
+    [
+      h("thead", {}, h("tr", {}, () => headerRow())),
+      h("tbody", {}, () => bodyRows()),
+      () =>
+        visibleCols().some((c) => c.footer != null)
+          ? h("tfoot", {}, h("tr", {}, () => footerRow()))
+          : null,
+    ],
+  );
+
+  const viewport = h(
+    "div",
+    {
+      class: cn(
+        "sp-dt-viewport",
+        mode === "virtual" && "sp-dt-viewport--virtual",
+      ),
+      style:
+        mode === "virtual"
+          ? `height:${typeof height === "number" ? `${height}px` : height};`
+          : undefined,
+      tabindex: cellSelection ? "0" : undefined,
+      role: "grid",
+      "aria-rowcount": () => String(leafCount()),
+      "aria-colcount": () => String(visibleCols().length),
+      "aria-multiselectable": () => (cellSelection ? "true" : undefined),
+      onscroll: (e: Event) => {
+        scrollTop((e.currentTarget as HTMLElement).scrollTop);
+      },
+      onkeydown: onKeyDown,
+    },
+    table,
+  ) as HTMLElement;
+  viewportEl = viewport;
+
+  const footerBar = h("div", { class: "sp-dt-footer" }, [
+    h("span", { class: "sp-dt-footer-left" }, () => {
+      const parts: string[] = [];
+      const sel = selectedRows().size;
+      if (sel) parts.push(`${sel} selected`);
+      const a = anchor();
+      const f = focus();
+      if (a && f) {
+        const rN = Math.abs(a.r - f.r) + 1;
+        const cN = Math.abs(a.c - f.c) + 1;
+        parts.push(`Range ${rN}×${cN}`);
+      }
+      parts.push(`${leafCount()} rows`);
+      return parts.join(" · ");
+    }),
+    mode === "pagination"
+      ? h("div", { class: "sp-dt-footer-right" }, () =>
+          Pagination({
+            page: () => page(),
+            pageCount: () => totalPages(),
+            onPageChange: (p: number) => page(p),
+          }),
+        )
+      : null,
   ]);
 
-  const body = h("div", {
-    class: "sp-dt-body",
-    style: typeof height === "number" ? `height:${height}px;` : typeof height === "string" ? `height:${height};` : (mode === "virtual" ? "height:420px;" : undefined),
-    tabindex: "0",
-    onscroll: (e: Event) => { scrollTop((e.currentTarget as HTMLDivElement).scrollTop); },
-    onkeydown: onKeyDown,
-  }, table) as HTMLDivElement;
-  bodyEl = body;
+  const shell = h("div", { class: "sp-dt-shell" }, [
+    ContextMenu({
+      target: viewport,
+      items: () => menuItems(),
+    }),
+  ]);
+
+  const root = h(
+    "div",
+    { ...rest, class: mergeClass("sp-data-table sp-dt", cls) },
+    [toolbar, shell, footerBar],
+  ) as HTMLElement;
+
+  if (typeof window !== "undefined") {
+    const onUp = () => {
+      if (!dragging()) return;
+      dragging(false);
+      fireSelection();
+    };
+    window.addEventListener("mouseup", onUp);
+    const cleanups = ((root as unknown as { _cln?: (() => void)[] })._cln ??=
+      []);
+    cleanups.push(() => window.removeEventListener("mouseup", onUp));
+  }
+
   queueMicrotask(() => {
-    if (bodyEl) {
-      viewportH(bodyEl.clientHeight || 420);
-      if (typeof ResizeObserver !== "undefined") {
-        const ro = new ResizeObserver(() => { if (bodyEl) viewportH(bodyEl.clientHeight || 420); });
-        ro.observe(bodyEl);
-      }
+    if (!viewportEl) return;
+    viewportW(viewportEl.clientWidth);
+    viewportH(
+      viewportEl.clientHeight ||
+        (typeof height === "number" ? height : 420),
+    );
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => {
+        if (!viewportEl) return;
+        viewportW(viewportEl.clientWidth);
+        viewportH(
+          viewportEl.clientHeight ||
+            (typeof height === "number" ? height : 420),
+        );
+      });
+      ro.observe(viewportEl);
+      const cleanups = ((root as unknown as { _cln?: (() => void)[] })._cln ??=
+        []);
+      cleanups.push(() => ro.disconnect());
     }
   });
 
-  const footer = h("div", { class: "sp-dt-footer" }, [
-    h("div", { class: "sp-dt-footer-left" }, () => {
-      const parts: string[] = [];
-      const selCount = selectedRows().size; if (selCount > 0) parts.push(`${selCount} selected`);
-      const a = anchor(); const f = focus(); if (selMode === "cell" && a && f) { const rN = Math.abs(a.r - f.r) + 1; const cN = Math.abs(a.c - f.c) + 1; if (rN > 1 || cN > 1) parts.push(`Range ${rN}×${cN}`); }
-      const s = sorts(); if (s.length) parts.push(`Sort: ${s.map((x) => `${x.key} ${x.dir}`).join(", ")}`);
-      return parts.join(" · ") || "Ready";
-    }),
-    h("div", { class: "sp-dt-footer-right" }, () => { if (mode !== "pagination" || pageSize <= 0) return null as any; return Pagination({ page: () => page(), pageCount: () => totalPages(), onPageChange: (p: number) => page(p) }); }),
-  ]);
-
-  return h("div", { ...rest, class: mergeClass("sp-data-table sp-dt", cls) }, [
-    toolbar,
-    h("div", { class: "sp-dt-shell", oncontextmenu: (e: MouseEvent) => { e.preventDefault(); showCtxMenu(e.clientX, e.clientY); } }, [
-      body,
-      () => {
-        const pos = ctxPos(); if (!pos) return null;
-        const items = menuItems(); if (!items.length) return null;
-        return h("div", { class: "sp-menu sp-menu-dropdown sp-dt-ctx", role: "menu", style: `position:fixed;left:${pos.x}px;top:${pos.y}px;z-index:50;min-width:190px;` }, items.map((it: any) => it.separator ? h("div", { class: "sp-menu-separator", role: "separator" }) : h("button", { type: "button", class: "sp-menu-item", role: "menuitem", onclick: () => { hideCtxMenu(); it.onSelect?.(); } }, it.label)));
-      },
-    ]),
-    footer,
-  ]);
+  return root;
 }
 
 export const DataGrid = DataTable;

@@ -61,7 +61,10 @@ const server = Bun.serve({
 
     for (const candidate of [`./docs${pathname}`, `./docs/dist${pathname}`]) {
       const file = Bun.file(candidate);
-      if (await file.exists()) return new Response(file);
+      if (await file.exists())
+        return new Response(file, {
+          headers: { "cache-control": "no-store" },
+        });
     }
     return new Response("Not found", { status: 404 });
   },

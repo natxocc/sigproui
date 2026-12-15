@@ -213,8 +213,15 @@ export type {
   DataTableColumn,
   DataTableSort,
   DataTableFilter,
+  DataTableFilterOption,
   DataTableMode,
   DataTableSize,
+  DataTableSelect,
+  DataTableRange,
+  DataTableCellRef,
+  DataTableSelection,
+  SortDir,
+  FilterType,
 } from "./components/data-table.ts";
 export { Sidebar } from "./components/sidebar.ts";
 export type { SidebarProps, SidebarItem } from "./components/sidebar.ts";

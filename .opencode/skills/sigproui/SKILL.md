@@ -83,8 +83,18 @@ Component(props?, ...children) → Element
   `AvatarGroupCount({size}, "+3")` — size: `sm lg`.
 - `AspectRatio({ratio=16/9}, child)`.
 - `Table({columns: [{key, header, cell?, align}], rows, caption, empty})`.
-- `DataTable({columns, rows, filterKey="name", filterPlaceholder, pageSize})` —
-  columns also take `sortable`, `sortValue`.
+- `DataTable({columns, rows, mode: "virtual"|"pagination", size: "sm"|"lg",
+  height=420, pageSize=20, pin: ["name"], autofit=true,
+  select: "single"|"multiple", cellSelection=true, groupBy, rowKey,
+  onSelectionChange, onRowAction})` — virtual scroll (default) or paginated
+  leaf rows, fixed row heights, sticky header and footer, Excel-like cell
+  range selection (drag, arrows + Shift, Ctrl/Cmd+C, Ctrl/Cmd+A), optional
+  checkbox column, multilevel grouping, header filter popovers, column
+  context menu (sort, pin, autosize, hide, move) and CSV export.
+  `columns` take `header, cell, footer, align, width, minWidth, sortable,
+  sortValue, filter: "text"|"number"|"date"|"select", filterOptions,
+  pinned: "left"|"right", visible`. Every pinned/header cell sticks on both
+  axes, so pinned columns stay visible while scrolling horizontally.
 - `Tabs({items: [{value, label, content, disabled?, closable?}], variant:
   "default"|"line"|"boxed", value, onValueChange, closable, onClose})`.
 - `Accordion({items: [{value, title, content}], type: "single"|"multiple",
@@ -178,9 +188,17 @@ Dialog({
 
 // DataTable
 DataTable({
-  columns: [{ key: "name", header: "Name", sortable: true },
-            { key: "role", header: "Role" }],
-  rows, pageSize: 10,
+  columns: [
+    { key: "name", header: "Name", sortable: true, filter: "text" },
+    { key: "role", header: "Role", filter: "select",
+      filterOptions: [{ value: "admin", label: "Admin" }] },
+  ],
+  rows,
+  height: 360,
+  pin: ["name"],          // keep the name column visible on h-scroll
+  select: "multiple",     // checkbox column: "single" | "multiple" | false
+  groupBy: ["team"],
+  onSelectionChange: (s) => console.log(s.rowIndexes, s.cells),
 });
 ```
 
