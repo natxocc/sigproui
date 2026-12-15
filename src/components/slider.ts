@@ -1,6 +1,6 @@
 import { h } from "sigpro";
 import type { PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
+import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 
 export interface SliderProps {
@@ -10,6 +10,7 @@ export interface SliderProps {
   max?: number;
   step?: number;
   disabled?: PropValue<boolean>;
+  orientation?: "horizontal" | "vertical";
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -23,6 +24,7 @@ export function Slider(props: SliderProps = {}): Element {
     max = 100,
     step = 1,
     disabled,
+    orientation = "horizontal",
     class: cls,
     ...rest
   } = props;
@@ -31,7 +33,7 @@ export function Slider(props: SliderProps = {}): Element {
   return h("input", {
     type: "range",
     ...rest,
-    class: mergeClass("sp-slider", cls),
+    class: mergeClass(cn("sp-slider", orientation === "vertical" && "sp-slider--vertical"), cls),
     min,
     max,
     step,

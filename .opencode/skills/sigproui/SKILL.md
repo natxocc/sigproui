@@ -65,7 +65,7 @@ Component(props?, ...children) → Element
 - `Select({items: [{value, label}], value, onValueChange, placeholder})` — a
   custom listbox, not a native `<select>`.
 - `Combobox({items, value, onValueChange, creatable, onCreate})`.
-- `Slider({value, onValueChange, min, max, step})`,
+- `Slider({value, onValueChange, min, max, step, orientation})`,
   `Progress({value: number|null, max})`.
 - `FileUpload({url?, accept, multiple, maxSize, onFilesChange, onUpload})`.
 - `InputOTP({length=6, value, onValueChange, mode: "numeric"|"alpha"|"alphanumeric", separatorAfter})`.

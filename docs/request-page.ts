@@ -5,11 +5,11 @@ import type { ComponentPage } from "./page.ts";
 
 type Todo = { id: number; title: string; completed: boolean; userId: number };
 
-export const helpersPage: ComponentPage = {
-  id: "helpers",
-  title: "Helpers",
+export const requestPage: ComponentPage = {
+  id: "request",
+  title: "Request",
   description:
-    "Small utilities exported by sigproui. request() is a fetch helper for common GET/POST JSON requests.",
+    "Fetch helper for common GET/POST JSON requests, with loading state and abort support.",
   playground: {
     options: [
       {
