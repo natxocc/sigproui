@@ -4,6 +4,8 @@ on:
     branches: [master]
     paths:
       - 'docs/**'
+      - 'src/**'
+      - 'scripts/serve-docs.ts'
   workflow_dispatch:
 
 jobs:
@@ -32,7 +34,11 @@ jobs:
         run: |
           cd source
           bun install
-          bun run docs:build
+          bun run scripts/serve-docs.ts &
+          PID=$!
+          sleep 4
+          kill $PID 2>/dev/null || true
+          test -f docs/dist/main.js
 
       - name: Copiar web generada a Nginx
         run: |
