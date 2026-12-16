@@ -10,7 +10,7 @@ import { renderComponentPage } from "./page.ts";
 
 exposeTags();
 
-const { div, span, p, header, aside, main, section, h1, ul, li, a } = window;
+const { div, span, p, header, aside, main, section, h1, h2, h3, ul, li, a, pre, code } = window as any;
 
 /* ---------------------------------------------------------------- theme -- */
 
@@ -25,7 +25,6 @@ effect(() => {
 });
 
 /* --------------------------------------------------------------- routing -- */
-/* One section at a time: the hash selects the view ("" = home/hero).       */
 
 const route = signal<string>(window.location.hash.slice(1));
 window.addEventListener("hashchange", () => {
@@ -33,7 +32,6 @@ window.addEventListener("hashchange", () => {
   requestAnimationFrame(() => window.scrollTo(0, 0));
 });
 
-/** Controls the command palette (search the nav entries). */
 const searchOpen = signal(false);
 
 /* -------------------------------------------------------------- helpers -- */
@@ -41,104 +39,144 @@ const searchOpen = signal(false);
 const codeBlock = (src: string): Element =>
   h("pre", { class: "demo-code" }, h("code", {}, src.trim()));
 
-/* --------------------------------------------------------------- layout -- */
+const GITHUB_URL = "https://github.com/natxocc/sigproui";
 
-const hero = section({ class: "hero" }, [
-  h1("UI components, native to SigPro"),
-  p(
-    "Reactive, self-styled, and without Tailwind. Import the CSS once and use the components: the theme is controlled with variables (--primary, --radius…).",
-  ),
-  codeBlock(`import "sigproui/theme.css";
+const GitHubIcon = () =>
+  h("svg", { viewBox: "0 0 24 24", width: "18", height: "18", fill: "currentColor", "aria-hidden": "true" },
+    h("path", { d: "M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" })
+  );
+
+/* ----------------------------------------------------------------- pages -- */
+
+const homePage = section({ class: "demo hero-page" }, [
+  div({ class: "hero" }, [
+    p({ class: "demo-label", style: "margin-bottom:.75rem; letter-spacing:.08em; text-transform:uppercase;" }, "Pure JS · Powered by SigPro"),
+    h1({ style: "font-size:clamp(2rem,5vw,3.5rem); line-height:1.05; max-width:52rem;" }, "UI components that feel instant."),
+    p({ class: "demo-desc", style: "font-size:1.1rem; max-width:46rem; margin-top:1rem;" },
+      "sigproui is a pure JavaScript component library for SigPro. No virtual DOM, no heavy runtime — just fast, lightweight, ergonomic UI you can actually enjoy building."
+    ),
+    p({ class: "demo-desc", style: "max-width:46rem; margin-top:.5rem;" },
+      "Built on SigPro signals, every update is precise. Small bundles, direct code, real speed."
+    ),
+    div({ style: "display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.5rem;" }, [
+      h("a", { href: "#get-started", style: "text-decoration:none;" },
+        Button({ variant: "default" }, "Get started")
+      ),
+      h("a", { href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none;" },
+        Button({ variant: "outline" }, [GitHubIcon(), "GitHub"])
+      ),
+      h("a", { href: "https://sigpro.natxocc.com", target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none;" },
+        Button({ variant: "ghost" }, "SigPro docs")
+      ),
+    ]),
+  ]),
+  div({ class: "grid gap-4", style: "margin-top:2.25rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));" }, [
+    div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "⚡ Pure JS. Real speed."), p({ class: "demo-example-desc" }, "SigPro + sigproui are extremely fast and lightweight. No virtual DOM overhead, just precise reactive updates.")]),
+    div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "🧩 Ergonomic by design"), p({ class: "demo-example-desc" }, "Simple APIs, predictable components, and code that reads clean. Build more, fight less.")]),
+    div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "🎨 Styled, not locked in"), p({ class: "demo-example-desc" }, "Semantic CSS and theme variables. Customize everything without fighting a utility-class maze.")]),
+  ]),
+  div({ style: "margin-top:1.5rem;" }, [
+    h3({ class: "demo-example-title" }, "Quick look"),
+    codeBlock(`import "sigproui/theme.css";
 import "sigproui/components.css";
 import "sigproui/layout.css";
-import { Button } from "sigproui";
+import { Button, toast } from "sigproui";
 
 Button({ variant: "default", onclick: () => toast("Hello!") }, "Click me")`),
+  ]),
 ]);
+
+const getStartedPage = section({ id: "get-started", class: "demo" }, [
+  header({ class: "demo-head" }, [
+    h2({}, "Get started"),
+    p({ class: "demo-desc" }, "Install sigproui and start building with SigPro."),
+  ]),
+  div({ class: "demo-example" }, [
+    h3({ class: "demo-example-title" }, "1. Install"),
+    codeBlock(`npm install sigproui sigpro
+# or
+bun add sigproui sigpro`),
+  ]),
+  div({ class: "demo-example" }, [
+    h3({ class: "demo-example-title" }, "2. Import styles"),
+    p({ class: "demo-example-desc" }, "Import the CSS once in your app entry."),
+    codeBlock(`import "sigproui/theme.css";
+import "sigproui/components.css";
+import "sigproui/layout.css";`),
+  ]),
+  div({ class: "demo-example" }, [
+    h3({ class: "demo-example-title" }, "3. Use components"),
+    codeBlock(`import { signal } from "sigpro";
+import { Button, Input, toast } from "sigproui";
+
+const name = signal("");
+
+Input({ value: name, onInput: (e) => name(e.target.value), placeholder: "Your name" });
+Button({ onclick: () => toast(\`Hello \${name()}\`) }, "Greet");`),
+  ]),
+  div({ class: "demo-example" }, [
+    h3({ class: "demo-example-title" }, "4. Theme"),
+    p({ class: "demo-example-desc" }, "Customize with CSS variables (colors, radius, etc.)."),
+    codeBlock(`:root {
+  --primary: oklch(0.55 0.2 250);
+  --radius: 0.5rem;
+}`),
+    p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "To use a custom theme, create your own CSS file and import it after the base theme:"),
+    codeBlock(`/* src/theme-custom.css */
+:root {
+  --primary: oklch(0.6 0.2 145);
+  --primary-foreground: white;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --primary: oklch(0.72 0.18 145);
+}`),
+    codeBlock(`import "sigproui/theme.css";
+import "./theme-custom.css";   // your overrides
+import "sigproui/components.css";
+import "sigproui/layout.css";`),
+  ]),
+]);
+
+/* --------------------------------------------------------------- layout -- */
 
 const app = (): Element => {
   const componentEntries = [...pages]
-    .sort((a, b) =>
-      a.title.localeCompare(b.title, "en", { sensitivity: "base" }),
-    )
-    .map((page) => ({
-      id: page.id,
-      title: page.title,
-      element: renderComponentPage(page),
-    }));
-  const cssEntries = [
-    {
-      id: layoutPage.id,
-      title: layoutPage.title,
-      element: renderComponentPage(layoutPage),
-    },
-  ];
-  const langEntries = [
-    {
-      id: langPage.id,
-      title: langPage.title,
-      element: renderComponentPage(langPage),
-    },
-  ];
-  const helperEntries = [
-    {
-      id: requestPage.id,
-      title: requestPage.title,
-      element: renderComponentPage(requestPage),
-    },
-  ];
-  const navList = (list: typeof componentEntries): Element =>
-    ul(
-      {},
-      list.map((entry) =>
-        li(
-          {},
-          a(
-            {
-              href: `#${entry.id}`,
-              class: () => (route() === entry.id ? "is-active" : ""),
-            },
-            entry.title,
-          ),
-        ),
-      ),
-    );
-  const view = (entry: (typeof componentEntries)[number]): Element =>
+    .sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }))
+    .map((page) => ({ id: page.id, title: page.title, element: renderComponentPage(page) }));
+  const cssEntries = [{ id: layoutPage.id, title: layoutPage.title, element: renderComponentPage(layoutPage) }];
+  const langEntries = [{ id: langPage.id, title: langPage.title, element: renderComponentPage(langPage) }];
+  const helperEntries = [{ id: requestPage.id, title: requestPage.title, element: renderComponentPage(requestPage) }];
+
+  const navList = (list: { id: string; title: string }[]): Element =>
+    ul({}, list.map((entry) =>
+      li({}, a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : "") }, entry.title))
+    ));
+
+  const view = (entry: { id: string; element: Element }): Element =>
     div({ class: () => (route() === entry.id ? "" : "hidden") }, entry.element);
-  const searchItems = [
-    ...cssEntries,
-    ...langEntries,
-    ...helperEntries,
-    ...componentEntries,
-  ].map((entry) => ({
-    value: `#${entry.id}`,
-    label: entry.title,
-  }));
+
+
+  const mainEntries = [ ...cssEntries, ...langEntries, ...helperEntries, ...componentEntries ];
+
   return div({ class: "docs" }, [
     header({ class: "docs-header flex items-center justify-between" }, [
-      a({ class: "docs-title", href: "#" }, [
-        h("strong", {}, "sigproui"),
-        span("· UI for SigPro"),
+      a({ class: "docs-title", href: "#" }, [h("strong", {}, "sigproui"), span("· UI for SigPro")]),
+      div({ style: "display:flex; gap:.5rem; align-items:center; margin-left:auto;" }, [
+        Button({ variant: "outline", size: "sm", onclick: () => searchOpen(true) }, "Search…"),
+        h("a", { href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none; display:inline-flex;" },
+          Button({ variant: "outline", size: "sm" }, [GitHubIcon(), "GitHub"])
+        ),
+        Button({ variant: "outline", size: "sm", onclick: () => theme(theme() === "dark" ? "light" : "dark") }, () => (theme() === "dark" ? "☀ Light" : "☾ Dark")),
       ]),
-      Button(
-        {
-          variant: "outline",
-          size: "sm",
-          onclick: () => searchOpen(true),
-        },
-        "Search…",
-      ),
-      Button(
-        {
-          variant: "outline",
-          size: "sm",
-          onclick: () => theme(theme() === "dark" ? "light" : "dark"),
-        },
-        () => (theme() === "dark" ? "☀ Light theme" : "☾ Dark theme"),
-      ),
     ]),
     div({ class: "docs-body grid gap-8" }, [
       aside({ class: "docs-nav" }, [
+        p({ class: "docs-nav-title" }, "Home"),
+        navList([{ id: "", title: "Overview" }]),
+        p({ class: "docs-nav-title" }, "Get started"),
+        navList([{ id: "get-started", title: "Installation" }]),
         p({ class: "docs-nav-title" }, "CSS"),
         navList(cssEntries),
         p({ class: "docs-nav-title" }, "Language"),
@@ -148,24 +186,24 @@ const app = (): Element => {
         p({ class: "docs-nav-title" }, "Components"),
         navList(componentEntries),
       ]),
-      main(
-        { class: "docs-main" },
-        [
-          div({ class: () => (route() ? "hidden" : "") }, hero),
-          ...cssEntries.map(view),
-          ...langEntries.map(view),
-          ...helperEntries.map(view),
-          ...componentEntries.map(view),
-        ],
-      ),
+      main({ class: "docs-main" }, [
+        div({ class: () => (route() === "" ? "" : "hidden") }, homePage),
+        div({ class: () => (route() === "get-started" ? "" : "hidden") }, getStartedPage),
+        ...mainEntries.map((entry) => view(entry)),
+      ]),
     ]),
     CommandDialog({
       open: searchOpen,
       onOpenChange: (v) => searchOpen(v),
-      items: searchItems,
-      onSelect: (v) => {
-        window.location.hash = v;
-      },
+      items: [
+        { value: "#", label: "Home" },
+        { value: "#get-started", label: "Get started" },
+        ...cssEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
+        ...langEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
+        ...helperEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
+        ...componentEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
+      ],
+      onSelect: (v) => { window.location.hash = v; },
     }),
     Toaster({ position: toastPosition }),
   ]);

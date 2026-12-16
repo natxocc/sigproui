@@ -2,7 +2,7 @@ import { h, signal, untrack } from "sigpro";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import type { ChartDatum, ChartPointEvent, ChartProps, ChartRect, NormalizedSeries } from "./chart-types.ts";
-import { PALETTE, arcPath, catLabel, clamp, formatNum, lerp, niceMax, normalizeSeries, pieArcs, readData, resolveColor, toNum, yTicks } from "./chart-utils.ts";
+import { PALETTE, arcPath, catLabel, clamp, formatNum, lerp, niceMax, normalizeSeries, pieArcs, readData, resolveColor, toNum, yTicks, yTicksRange } from "./chart-utils.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { Color } from "./color.ts";
@@ -104,7 +104,12 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   function axisMaxValue(axis: string): number {
     const rows = visibleRows();
     const series = activeSeries();
-    return niceMax(yMax(series, rows, axis));
+    return yMinMax(series, rows, axis).max;
+  }
+  function axisMinValue(axis: string): number {
+    const rows = visibleRows();
+    const series = activeSeries();
+    return yMinMax(series, rows, axis).min;
   }
   function plotRect(series?: NormalizedSeries[]): ChartRect {
     const w = wrap.clientWidth || 300;
@@ -131,9 +136,9 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     return out;
   }
 
-  function yMax(series: NormalizedSeries[], rows: { row: ChartDatum; index: number }[], axis: string = "all") {
+  function yMinMax(series: NormalizedSeries[], rows: { row: ChartDatum; index: number }[], axis: string = "all") {
     const ss = axis === "all" ? series : series.filter(s => s.yAxis === axis);
-    if (!rows.length || !ss.length) return 1;
+    if (!rows.length || !ss.length) return { min: 0, max: 1 };
     if (p.stacked && (type === "bar" || type === "area" || type === "line")) {
       const stackable = ss.filter(s => s.type === "bar" || s.type === "area");
       if (stackable.length > 1) {
@@ -144,12 +149,20 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
           if (sum > m) m = sum;
         }
         for (const s of ss.filter(x => !stackable.includes(x))) for (const { row } of rows) m = Math.max(m, toNum(row[s.key]));
-        return m || 1;
+        return { min: 0, max: m || 1 };
       }
     }
-    let m = 0;
-    for (const s of ss) for (const { row } of rows) m = Math.max(m, toNum(row[s.key]));
-    return m || 1;
+    let min = Infinity, max = -Infinity;
+    for (const s of ss) for (const { row } of rows) { const v = toNum(row[s.key]); if (v < min) min = v; if (v > max) max = v; }
+    if (!Number.isFinite(min) || !Number.isFinite(max)) return { min: 0, max: 1 };
+    if (min === max) { max = min + 1; min = Math.min(0, min); }
+    // default baseline at 0 when values are non-negative
+    if (min > 0) min = 0;
+    if (max < 0) max = 0;
+    return { min, max };
+  }
+  function yMax(series: NormalizedSeries[], rows: { row: ChartDatum; index: number }[], axis: string = "all") {
+    return yMinMax(series, rows, axis).max;
   }
 
   function resolve(c: string) { return resolveColor(c, wrap); }
@@ -179,18 +192,26 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
 
     const axes = axesUsed(series);
     const axisMax: Record<string, number> = {};
+    const axisMin: Record<string, number> = {};
     const axisTicks: Record<string, number[]> = {};
     const dom = yDomain();
     const z = zoom();
-    for (const a of axes) {
-      let m = niceMax(yMax(series, vrows, a as any));
-      const o = dom[a];
-      if (o) m = niceMax(o.max);
-      if (z && (z.yMax != null) && (a === "left" || a === primaryAxisName(axes))) m = niceMax(z.yMax);
-      axisMax[a] = m;
-      axisTicks[a] = yTicks(axisMax[a], 4);
-    }
     const primary = primaryAxisName(axes);
+    for (const a of axes) {
+      let mm = yMinMax(series, vrows, a as any);
+      let min = mm.min;
+      let max = mm.max;
+      const o = dom[a];
+      if (o) { min = o.min; max = o.max; }
+      if (z && (a === "left" || a === primary)) {
+        if (z.yMax != null) max = z.yMax;
+        if (z.yMin != null) min = z.yMin;
+      }
+      if (max === min) max = min + 1;
+      axisMin[a] = min;
+      axisMax[a] = max;
+      axisTicks[a] = (min === 0 ? yTicks(max, 4) : yTicksRange(min, max, 4));
+    }
     // grid + y axis
     ctx.font = "11px system-ui, sans-serif";
     ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888";
@@ -198,7 +219,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     ctx.lineWidth = 1;
     if (showGrid) {
       for (const t of (axisTicks[primary] ?? [])) {
-        const y = rect.top + rect.height - (t / (axisMax[primary] || 1)) * rect.height;
+        const min = axisMin[primary] ?? 0; const max = axisMax[primary] || 1;
+        const y = rect.top + rect.height - ((t - min) / (max - min || 1)) * rect.height;
         ctx.beginPath(); ctx.moveTo(rect.left, y); ctx.lineTo(rect.left + rect.width, y); ctx.stroke();
       }
     }
@@ -214,7 +236,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       ctx.textAlign = "right";
       const x = rect.left - 6 - i * 38;
       for (const t of (axisTicks[a] ?? [])) {
-        const y = rect.top + rect.height - (t / (axisMax[a] || 1)) * rect.height;
+        const min = axisMin[a] ?? 0; const max = axisMax[a] || 1;
+        const y = rect.top + rect.height - ((t - min) / (max - min || 1)) * rect.height;
         ctx.fillText(fmtY(t), x, y);
       }
     });
@@ -224,7 +247,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       ctx.textAlign = "left";
       const x = rect.left + rect.width + 6 + i * 38;
       for (const t of (axisTicks[a] ?? [])) {
-        const y = rect.top + rect.height - (t / (axisMax[a] || 1)) * rect.height;
+        const min = axisMin[a] ?? 0; const max = axisMax[a] || 1;
+        const y = rect.top + rect.height - ((t - min) / (max - min || 1)) * rect.height;
         ctx.fillText(fmtY(t), x, y);
       }
     });
@@ -273,12 +297,13 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     const horizontal = !!p.horizontal && type === "bar";
     if (isScatter) {
       series.forEach((s) => {
+        const min = axisMin[s.yAxis] ?? 0;
         const max = axisMax[s.yAxis] || axisMax[primary] || 1;
         vrows.forEach(({ row, index }, i) => {
           const xv = xNum(row, index);
           const yv = toNum(row[s.key]);
           const x = rect.left + ((xv - xMin) / (xMax - xMin)) * rect.width;
-          const y = rect.top + rect.height - (yv / max) * rect.height;
+          const y = rect.top + rect.height - ((yv - min) / (max - min || 1)) * rect.height;
           const active = hover() === i;
           ctx.beginPath();
           ctx.fillStyle = resolve(s.color);
@@ -333,16 +358,18 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     } else {
     // bars
     barSeries.forEach((s, si) => {
+      const min = axisMin[s.yAxis] ?? 0;
       const max = axisMax[s.yAxis] || axisMax[primary] || 1;
       vrows.forEach(({ row }, i) => {
         const val = toNum(row[s.key]);
-        let base = 0;
+        let base = min > 0 ? min : 0;
         if (p.stacked && s.yAxis === primary) {
+          base = 0;
           for (let k = 0; k < si; k++) { const bs = barSeries[k]!; if (bs.yAxis !== primary) continue; base += Math.max(0, toNum(row[bs.key])); }
         }
         const v = p.stacked && s.yAxis === primary ? base + Math.max(0, val) : val;
-        const y0 = rect.top + rect.height - (base / max) * rect.height;
-        const y1 = rect.top + rect.height - (v / max) * rect.height;
+        const y0 = rect.top + rect.height - ((base - min) / (max - min || 1)) * rect.height;
+        const y1 = rect.top + rect.height - ((v - min) / (max - min || 1)) * rect.height;
         const eased = y0 + (y1 - y0) * progress;
         const x = rect.left + i * groupW + groupW / 2 - barsTotalW / 2 + (p.stacked ? 0 : si * barW);
         ctx.fillStyle = resolve(s.color);
@@ -353,11 +380,12 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
 
     // lines / areas
     if (!(p.horizontal && type === "bar")) lineSeries.forEach((s) => {
+      const min = axisMin[s.yAxis] ?? 0;
       const max = axisMax[s.yAxis] || axisMax[primary] || 1;
       const pts = vrows.map(({ row }, i) => {
         const x = rect.left + i * groupW + groupW / 2;
         const val = toNum(row[s.key]);
-        const y = rect.top + rect.height - (val / max) * rect.height * progress;
+        const y = rect.top + rect.height - ((val - min) / (max - min || 1)) * rect.height * progress;
         return { x, y, val };
       });
       if (!pts.length) return;
@@ -539,7 +567,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
         // nearest by x then y across series
         series.forEach((s) => {
           const max = (yDomain()[s.yAxis]?.max ?? axisMaxValue(s.yAxis)) || 1;
-          const py = rect.top + rect.height - (toNum(row[s.key]) / max) * rect.height;
+          const min = yDomain()[s.yAxis]?.min ?? 0;
+          const py = rect.top + rect.height - ((toNum(row[s.key]) - min) / (max - min || 1)) * rect.height;
           const d = Math.hypot(px - x, py - y);
           if (d < bestD) { bestD = d; best = i; }
         });
@@ -579,8 +608,9 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       const dy = d.startY - my; // drag up => increase max
       const range = d.max - d.min || 1;
       const delta = (dy / Math.max(30, rect.height)) * range;
-      const nextMax = Math.max(1, d.max + delta);
-      yDomain({ ...yDomain(), [d.axis]: { min: d.min, max: nextMax } });
+      const nextMin = d.min + delta;
+      const nextMax = d.max + delta;
+      yDomain({ ...yDomain(), [d.axis]: { min: nextMin, max: nextMax } });
       draw(1);
       return;
     }
@@ -600,12 +630,12 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       if (x < rect.left) {
         const idx = Math.min(leftAxes.length - 1, Math.floor((rect.left - x - 1) / 38));
         const axis = leftAxes[Math.max(0, leftAxes.length - 1 - idx)] ?? leftAxes[0];
-        if (axis) { e.preventDefault(); axisDrag({ axis, startY: y, min: 0, max: (yDomain()[axis]?.max ?? axisMaxValue(axis)) }); return; }
+        if (axis) { e.preventDefault(); const dom = yDomain()[axis]; axisDrag({ axis, startY: y, min: dom?.min ?? axisMinValue(axis), max: dom?.max ?? axisMaxValue(axis) }); return; }
       }
       if (x > rect.left + rect.width) {
         const idx = Math.min(rightAxes.length - 1, Math.floor((x - (rect.left + rect.width) - 1) / 38));
         const axis = rightAxes[idx] ?? rightAxes[0];
-        if (axis) { e.preventDefault(); axisDrag({ axis, startY: y, min: 0, max: (yDomain()[axis]?.max ?? axisMaxValue(axis)) }); return; }
+        if (axis) { e.preventDefault(); const dom = yDomain()[axis]; axisDrag({ axis, startY: y, min: dom?.min ?? axisMinValue(axis), max: dom?.max ?? axisMaxValue(axis) }); return; }
       }
     }
     if (zoomMode !== "select") return;
@@ -632,10 +662,12 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       const realEnd = vrows[i1]!.index;
       // map y selection to values (primary axis)
       const primary = primaryAxisName(axesUsed(activeSeries()));
-      const max = yDomain()[primary]?.max ?? axisMaxValue(primary);
-      const yMaxSel = ((rect.top + rect.height - yA) / rect.height) * max;
-      const yMinSel = ((rect.top + rect.height - yB) / rect.height) * max;
-      zoom({ start: realStart, end: realEnd, yMin: Math.max(0, yMinSel), yMax: Math.max(1, yMaxSel) });
+      const dom = yDomain()[primary];
+      const min = dom?.min ?? axisMinValue(primary);
+      const max = dom?.max ?? axisMaxValue(primary);
+      const yMaxSel = min + ((rect.top + rect.height - yA) / rect.height) * (max - min);
+      const yMinSel = min + ((rect.top + rect.height - yB) / rect.height) * (max - min);
+      zoom({ start: realStart, end: realEnd, yMin: yMinSel, yMax: yMaxSel });
       tip({ ...tip(), show: false });
       animateDraw();
     } else if (Math.abs(xB - xA) > 8 && i1 > i0) {

@@ -56,6 +56,23 @@ export function yTicks(max: number, count = 4): number[] {
   return out;
 }
 
+export function yTicksRange(min: number, max: number, count = 4): number[] {
+  if (max === min) { max = min + 1; }
+  const span = max - min;
+  const pow = Math.pow(10, Math.floor(Math.log10(span || 1)));
+  const n = span / pow;
+  const stepNice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+  const step = (stepNice * pow) / (count / 4);
+  const start = Math.floor(min / step) * step;
+  const out: number[] = [];
+  for (let v = start; v <= max + step * 0.001; v += step) {
+    if (v >= min - step * 0.001 && v <= max + step * 0.001) out.push(Number(v.toFixed(10)));
+    if (out.length > 8) break;
+  }
+  if (out.length < 2) return [min, max];
+  return out;
+}
+
 export function clamp(n: number, a: number, b: number): number { return Math.max(a, Math.min(b, n)); }
 
 export function lerp(a: number, b: number, t: number): number { return a + (b - a) * t; }
