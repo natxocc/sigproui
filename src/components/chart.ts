@@ -59,6 +59,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     if (!_csFrame) _csFrame = getComputedStyle(wrap);
     return _csFrame.getPropertyValue(name).trim() || fallback;
   };
+  // Cache resolveColor() results per draw frame too (var(--x) colors hit computed style).
+  let _resolveCache = new Map<string, string>();
 
   const tooltipEl = h("div", {
     class: () => cn("sp-chart-tooltip", tip().show && "is-show"),
@@ -174,10 +176,15 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     return yMinMax(series, rows, axis).max;
   }
 
-  function resolve(c: string) { return resolveColor(c, wrap); }
+  function resolve(c: string) {
+    let v = _resolveCache.get(c);
+    if (v === undefined) { v = resolveColor(c, wrap); _resolveCache.set(c, v); }
+    return v;
+  }
 
   function draw(progress = 1) {
     _csFrame = null; // refresh cached computed style each frame
+    _resolveCache = new Map();
     const dpr = window.devicePixelRatio || 1;
     const W = wrap.clientWidth || 300;
     const H = wrap.clientHeight || height;
@@ -543,7 +550,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     const valKey = p.value ?? series[0]?.key ?? "value";
     const values = rows.map((r) => Math.max(0, toNum(r[valKey])));
     const o = colorOverrides();
-    const colors = (p.colors ?? PALETTE).map((c, i) => resolveColor(o["__pie_" + i] ?? c, wrap));
+    const colors = (p.colors ?? PALETTE).map((c, i) => resolve(o["__pie_" + i] ?? c));
     const arcs = pieArcs(values);
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;

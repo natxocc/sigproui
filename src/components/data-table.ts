@@ -280,10 +280,12 @@ export function DataTable<Row = Record<string, unknown>>(
       if (list === prevList && srt === prevSrt) return _sortedRowsCache;
     }
     const colsAll = allCols();
+    // Map key→column once: the sort comparator runs O(n log n) times.
+    const colByKey = new Map(colsAll.map((c) => [c.key, c]));
     const decorated = list.map((item, i) => ({ ...item, i }));
     decorated.sort((a, b) => {
       for (const { key, dir } of srt) {
-        const col = colsAll.find((c) => c.key === key);
+        const col = colByKey.get(key);
         const av = col?.sortValue ? col.sortValue(a.row) : getVal(a.row, key);
         const bv = col?.sortValue ? col.sortValue(b.row) : getVal(b.row, key);
         const r = cmp(av, bv);
