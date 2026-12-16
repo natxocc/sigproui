@@ -1,6 +1,7 @@
 import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { t } from "../lang/index.ts";
 
 export interface CarouselProps {
   slides: Child[];
@@ -33,7 +34,7 @@ const ARROW = (dir: "left" | "right"): Element =>
 export function Carousel(props: CarouselProps): Element {
   const {
     slides,
-    label = "Carrusel",
+    label,
     showControls = true,
     showDots = true,
     class: cls,
@@ -60,7 +61,7 @@ export function Carousel(props: CarouselProps): Element {
     {
       type: "button",
       class: "sp-carousel-arrow sp-carousel-arrow--prev",
-      "aria-label": "Diapositiva anterior",
+      "aria-label": t("previousSlide"),
       disabled: () => index() === 0,
       onclick: () => go(index() - 1),
     },
@@ -72,7 +73,7 @@ export function Carousel(props: CarouselProps): Element {
     {
       type: "button",
       class: "sp-carousel-arrow sp-carousel-arrow--next",
-      "aria-label": "Diapositiva siguiente",
+      "aria-label": t("nextSlide"),
       disabled: () => index() === slides.length - 1,
       onclick: () => go(index() + 1),
     },
@@ -85,8 +86,8 @@ export function Carousel(props: CarouselProps): Element {
       ...rest,
       class: mergeClass("sp-carousel", cls),
       role: "region",
-      "aria-roledescription": "carrusel",
-      "aria-label": label,
+      "aria-roledescription": t("carousel"),
+      "aria-label": () => label ?? t("carousel")(),
       tabindex: "0",
       onkeydown: (e: KeyboardEvent) => {
         if (e.key === "ArrowLeft") {

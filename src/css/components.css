@@ -321,6 +321,16 @@
   min-height: 4rem;
   resize: vertical;
 }
+.sp-textarea--sm {
+  padding: 0.3125rem 0.5rem;
+  font-size: 0.75rem;
+  min-height: 3.25rem;
+}
+.sp-textarea--lg {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  min-height: 5rem;
+}
 @media (hover: hover) {
   .sp-input:hover:not(:disabled):not([aria-invalid="true"]),
   .sp-textarea:hover:not(:disabled):not([aria-invalid="true"]) {
@@ -782,13 +792,37 @@
   line-height: 1.4;
   white-space: nowrap;
 }
-.sp-tag--default { background: var(--primary); color: var(--primary-foreground); }
-.sp-tag--secondary { background: var(--secondary); color: var(--secondary-foreground); }
-.sp-tag--info { background: var(--info); color: var(--info-foreground); }
-.sp-tag--success { background: var(--success); color: var(--success-foreground); }
-.sp-tag--warning { background: var(--warning); color: var(--warning-foreground); }
-.sp-tag--error { background: var(--error); color: var(--error-foreground); }
-.sp-tag--outline { border-color: var(--border); color: var(--foreground); }
+.sp-tag--default {
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  color: var(--primary);
+}
+.sp-tag--secondary {
+  border-color: var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.sp-tag--info {
+  border-color: color-mix(in srgb, var(--info) 40%, transparent);
+  background: color-mix(in srgb, var(--info) 8%, var(--card));
+  color: color-mix(in srgb, var(--info) 85%, var(--foreground));
+}
+.sp-tag--success {
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 8%, var(--card));
+  color: color-mix(in srgb, var(--success) 85%, var(--foreground));
+}
+.sp-tag--warning {
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+  background: color-mix(in srgb, var(--warning) 10%, var(--card));
+  color: color-mix(in srgb, var(--warning) 75%, var(--foreground));
+}
+.sp-tag--error {
+  border-color: color-mix(in srgb, var(--error) 40%, transparent);
+  background: color-mix(in srgb, var(--error) 8%, var(--card));
+  color: var(--error);
+}
+.sp-tag--outline { border-color: var(--border); background: transparent; color: var(--foreground); }
 
 /* ---- Badge (indicator) -------------------------------------------------- */
 .sp-badge-wrap { position: relative; display: inline-flex; vertical-align: middle; flex: 0 0 auto; }
@@ -1043,7 +1077,7 @@
   transform: translateX(calc(2rem - 1.15rem));
 }
 
-/* ---- Toggle / ToggleGroup ------------------------------------------------ */
+/* ---- Toggle -------------------------------------------------------------- */
 .sp-toggle {
   display: inline-flex;
   align-items: center;
@@ -1088,10 +1122,6 @@
 .sp-toggle:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-.sp-toggle-group {
-  display: inline-flex;
-  gap: 0.25rem;
 }
 
 /* ---- Progress ------------------------------------------------------------ */
@@ -4916,4 +4946,104 @@
   color: var(--muted-foreground);
   font-size: 0.875rem;
   line-height: 1;
+}
+
+/* ---- Dock ---------------------------------------------------------------- */
+.sp-dock {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.04);
+  touch-action: none;
+}
+.sp-dock--vertical {
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem 0.5rem;
+}
+.sp-dock--disabled { opacity: 0.6; }
+.sp-dock--floating { z-index: 50; margin: 0; }
+.sp-dock--fixed { position: fixed; }
+.sp-dock--absolute { position: absolute; }
+.sp-dock--bottom { left: 50%; bottom: var(--sp-dock-offset, 1rem); transform: translateX(-50%); }
+.sp-dock--top { left: 50%; top: var(--sp-dock-offset, 1rem); transform: translateX(-50%); }
+.sp-dock--left { top: 50%; left: var(--sp-dock-offset, 1rem); transform: translateY(-50%); }
+.sp-dock--right { top: 50%; right: var(--sp-dock-offset, 1rem); transform: translateY(-50%); }
+.sp-dock-item {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 0.9rem;
+  outline: none;
+}
+.sp-dock--vertical .sp-dock-item { align-items: center; }
+.sp-dock-item:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.sp-dock-item:disabled,
+.sp-dock-item[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.sp-dock-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: bottom center;
+  will-change: transform, margin;
+  transition: transform 0.18s cubic-bezier(.2,.8,.2,1), margin 0.18s cubic-bezier(.2,.8,.2,1);
+}
+.sp-dock--vertical .sp-dock-icon-wrap { transform-origin: center left; }
+.sp-dock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--muted) 92%, white 8%), var(--muted));
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.35);
+  transition: background-color 0.15s, box-shadow 0.15s;
+  overflow: hidden;
+}
+.sp-dock-item:hover .sp-dock-icon {
+  background: var(--accent);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+.sp-dock-icon > svg { width: 52%; height: 52%; display: block; }
+.sp-dock-badge {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--error);
+  color: var(--error-foreground);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.1rem;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--card);
+  pointer-events: none;
 }

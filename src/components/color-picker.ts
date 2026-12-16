@@ -9,7 +9,6 @@ import { Color, type ColorProps } from "./color.ts";
 export type ColorPickerSize = "sm" | "default" | "lg";
 
 export interface ColorPickerProps extends Omit<ColorProps, "class"> {
-  placeholder?: string;
   size?: PropValue<ColorPickerSize>;
   class?: PropValue<string>;
 }
@@ -25,7 +24,7 @@ const normalizeHex = (v: string): string | null => {
 
 /** ColorPicker — trigger + popover with Color panel. */
 export function ColorPicker(props: ColorPickerProps): Element {
-  const { value, onValueChange, presets, placeholder = "Pick color", size, class: cls, ...rest } = props;
+  const { value, onValueChange, presets, size, class: cls, ...rest } = props;
   const state = useStateValue<string>(value as PropValue<string> | undefined, "#7C3AED", onValueChange as ((v: string) => void) | undefined);
   const open = signal(false);
   const guard = createDismissGuard();

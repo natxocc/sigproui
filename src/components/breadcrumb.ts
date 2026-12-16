@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { t } from "../lang/index.ts";
 
 export interface BreadcrumbItem {
   label: Child;
@@ -39,7 +40,7 @@ export function Breadcrumb(props: BreadcrumbProps): Element {
 
   return h(
     "nav",
-    { "aria-label": "breadcrumb", ...rest, class: mergeClass("sp-breadcrumb", cls) },
+    { "aria-label": t("breadcrumb"), ...rest, class: mergeClass("sp-breadcrumb", cls) },
     h(
       "ol",
       { class: "sp-breadcrumb-list" },

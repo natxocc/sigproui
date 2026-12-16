@@ -1,4 +1,5 @@
 import { effect, h, signal } from "sigpro";
+import { locale as appLocale, t } from "../lang/index.ts";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
@@ -93,10 +94,11 @@ const CHEVRONS = (dir: "left" | "right", double = false): Element => {
 };
 
 const weekdays = (locale: string | undefined, weekStartsOn: WeekStart): string[] => {
+  const loc = locale ?? appLocale();
   const out: string[] = [];
   for (let i = 0; i < 7; i++) {
     const day = new Date(2024, 0, 7 + ((i + weekStartsOn) % 7));
-    out.push(new Intl.DateTimeFormat(locale, { weekday: "short" }).format(day));
+    out.push(new Intl.DateTimeFormat(loc, { weekday: "short" }).format(day));
   }
   return out;
 };
@@ -165,7 +167,7 @@ function monthGrid(options: MonthGridOptions): Element {
           },
           disabled,
           "aria-selected": () => (isActive(stateOf()) ? "true" : undefined),
-          "aria-label": new Intl.DateTimeFormat(locale, {
+          "aria-label": new Intl.DateTimeFormat(locale ?? appLocale(), {
             dateStyle: "full",
           }).format(date),
           tabindex: () => (isActive(stateOf()) ? "0" : "-1"),
@@ -206,7 +208,7 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": "Año anterior",
+          "aria-label": t("previousYear"),
           onclick: () => setView(addYears(getView(), -1)),
         },
         CHEVRONS("left", true),
@@ -216,7 +218,7 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": "Mes anterior",
+          "aria-label": t("previousMonth"),
           onclick: () => setView(addMonths(getView(), -1)),
         },
         CHEVRONS("left"),
@@ -232,7 +234,7 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": "Mes siguiente",
+          "aria-label": t("nextMonth"),
           onclick: () => setView(addMonths(getView(), 1)),
         },
         CHEVRONS("right"),
@@ -242,7 +244,7 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": "Año siguiente",
+          "aria-label": t("nextYear"),
           onclick: () => setView(addYears(getView(), 1)),
         },
         CHEVRONS("right", true),

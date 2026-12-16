@@ -2,6 +2,7 @@ import { effect, h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { prefersReducedMotion } from "../primitives/animation.ts";
+import { t as tr } from "../lang/index.ts";
 
 export type ToastVariant = "default" | "info" | "success" | "warning" | "error";
 
@@ -144,7 +145,7 @@ function toastNode(t: ToastRecord, style?: ToastStyle): HTMLElement {
         {
           type: "button",
           class: "sp-toast-close",
-          "aria-label": "Cerrar notificación",
+          "aria-label": tr("closeNotification"),
           onclick: () => dismissToast(t.id),
         },
         "×",

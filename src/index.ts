@@ -8,7 +8,10 @@ export type { ClassValue, ReactiveClass } from "./core/cn.ts";
 export { cva } from "./core/variants.ts";
 export type { VariantMap, VariantOptions } from "./core/variants.ts";
 export { toISO } from "./core/dates.ts";
-export { locale, addLang, t } from "./lang/index.ts";
+import { addLang, locale, t } from "./lang/index.ts";
+import { ca, en, es } from "./lang/defaults.ts";
+addLang({ en, es, ca });
+export { locale, addLang, t };
 export { request, db } from "./helpers/request.ts";
 
 // Components — forms & basics
@@ -61,11 +64,6 @@ export { RadioGroup } from "./components/radio-group.ts";
 export type { RadioGroupProps, RadioItem } from "./components/radio-group.ts";
 export { Toggle } from "./components/toggle.ts";
 export type { ToggleProps, ToggleVariant, ToggleSize } from "./components/toggle.ts";
-export { ToggleGroup } from "./components/toggle-group.ts";
-export type {
-  ToggleGroupProps,
-  ToggleGroupItem,
-} from "./components/toggle-group.ts";
 export { Progress } from "./components/progress.ts";
 export type { ProgressProps } from "./components/progress.ts";
 export { Slider } from "./components/slider.ts";
@@ -215,6 +213,8 @@ export type { CarouselProps } from "./components/carousel.ts";
 export { DataTable, DataGrid } from "./components/data-table.ts";
 export type {
   DataTableProps,
+  DataTableCellStyle,
+  DataTableRowStyle,
   DataTableColumn,
   DataTableSort,
   DataTableFilter,
@@ -228,6 +228,7 @@ export type {
   SortDir,
   FilterType,
 } from "./components/data-table.ts";
+export { buildXlsx, downloadXlsx } from "./components/data-table-xls.js";
 export { Sidebar } from "./components/sidebar.ts";
 export type { SidebarProps, SidebarItem } from "./components/sidebar.ts";
 
@@ -239,6 +240,8 @@ export type { ColorProps } from "./components/color.ts";
 
 export { SpeedDial } from "./components/speed-dial.ts";
 export type { SpeedDialProps, SpeedDialAction } from "./components/speed-dial.ts";
+export { Dock } from "./components/dock.ts";
+export type { DockProps, DockItem } from "./components/dock.ts";
 
 export { Knob } from "./components/knob.ts";
 export type { KnobProps } from "./components/knob.ts";

@@ -63,8 +63,7 @@ Component(props?, ...children) → Element
 - `Checkbox({checked, onCheckedChange, indeterminate, disabled})`,
   `Switch({checked, onCheckedChange})`,
   `RadioGroup({items: [{value, label}], value, onValueChange})`.
-- `Toggle({pressed, onPressedChange, variant, size}, child)`,
-  `ToggleGroup({items, type: "single"|"multiple", value, onValueChange})` — size: `sm | default | lg` (omit for standard).
+- `Toggle({pressed, onPressedChange, variant, size}, child)` — size: `sm | default | lg` (omit for standard). For a toggle group, compose with `Join(...)`.
 - `Select({items: [{value, label}], value, onValueChange, placeholder})` — a
   custom listbox, not a native `<select>`.
 - `Combobox({items, value, onValueChange, creatable, onCreate})`.
@@ -92,15 +91,33 @@ Component(props?, ...children) → Element
   select: "single"|"multiple", cellSelection=true, groupBy, rowKey,
   onSelectionChange, onRowAction})` — virtual scroll (default) or paginated
   leaf rows, fixed row heights, sticky header, Excel-like cell range
-  selection (drag, arrows + Shift, Ctrl/Cmd+C, Ctrl/Cmd+A), optional
+  selection (drag, arrows + Shift, Ctrl/Cmd+C, Ctrl/Cmd+Shift+C copies with
+  column headers, Ctrl/Cmd+A), optional
   checkbox column, multilevel grouping, header filter popovers, column
-  context menu (sort, pin, autosize, hide, move) and CSV export. Status bar
+  context menu (sort, pin, auto size per column / auto fit fills the table
+  width, hide, move) and CSV/XLSX export. Status bar
   shows rows/range and numeric stats (Min/Max/Avg/Sum/Count) for selected
   ranges. Toolbar/filter/pagination controls follow table `size`.
   `columns` take `header, cell, align, width, minWidth, sortable,
   sortValue, filter: "text"|"number"|"date"|"select", filterOptions,
-  pinned: "left"|"right", visible`. Every pinned/header cell sticks on both
-  axes, so pinned columns stay visible while scrolling horizontally.
+  pinned: "left"|"right", visible`. Per-cell styling hooks:
+  `cellStyle(row, value) => {background?, color?, bold?, italic?}` colors the
+  whole <td> AND is forwarded to XLSX export as real Excel fills/fonts (use it
+  when the color must survive into the file); `cellClass(row, value) => string`
+  adds a CSS class to the <td> (UI only — classes are not readable by the XLSX
+  writer). Use the `value` arg for single-cell rules (`(_r, v) => v === "x"`),
+  `row` for cross-column rules; both are closures so they can look up other
+  datasets (e.g. a Map built from another table). Table-level:
+  `rowStyle(row) => {background?, color?, bold?, italic?}` styles every cell of
+  the row (`cellStyle` wins on conflicts) and `rowClass(row) => string` adds a
+  class to the <tr> (both UI only, not exported). Every
+  pinned/header cell sticks on both axes, so pinned columns stay visible while
+  scrolling horizontally. Export lives in the cell context menu (CSV/XLSX), not
+  the header menu or toolbar.
+- `buildXlsx({columns?, rows, sheetName?})` → `Uint8Array` of a real .xlsx
+  (dependency-free OOXML writer); `downloadXlsx(filename, opts)` triggers the
+  browser download. Rows can be objects (keyed by column key) or value arrays;
+  numbers/booleans/Dates become typed cells.
 - `Tabs({items: [{value, label, content, disabled?, closable?}], variant:
   "default"|"line"|"boxed", value, onValueChange, closable, onClose})`.
 - `Accordion({items: [{value, title, content}], type: "single"|"multiple",
@@ -113,6 +130,7 @@ Component(props?, ...children) → Element
 - `Sidebar({items, header, footer, collapsed, onCollapsedChange}, main)`,
   `NavBar({start, center, end, sticky})` — put any components in each slot.
   `NavigationMenu({items})`, `Menubar({menus})`.
+- `Dock({items: [{label, icon, href?, onSelect?, disabled?, badge?, color?}], side?, fixed?, offset?, magnify?, baseSize?, maxSize?, range?, onSelect})` — macOS-style launcher with pointer magnification. `side: "bottom"|"top"|"left"|"right"` anchors it; `fixed: true` keeps it visible on scroll (viewport). Without `side` it's inline.
 - `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
 - `Message({align}, MessageAvatar(…), MessageContent(…))`,
   `Bubble({variant, align}, BubbleContent(…))`, plus `MessageGroup`,
@@ -153,16 +171,21 @@ Component(props?, ...children) → Element
 - `toISO(date)` — formats a `Date` as `YYYY-MM-DD` (local time).
 - `locale()` / `locale("es")` — active locale signal (read/write).
 - `addLang({ en: { key: "Value" }, es: { key: "Valor" } })` — register/merge
-  dictionaries.
-- `t("key")` — returns a reactive getter `() => string` (fallback: key). Use as
-  `p({}, t("greeting"))`.
+  dictionaries (multiple calls / JSON imports merge per locale).
+- `t("key", vars?)` — returns a reactive getter `() => string` (fallback: current locale → en → key).
+  Supports `{name}` interpolation.
+- Keys: sigproui uses simple reserved words (`close`, `next`, `search`...). App translations can be added in the same dictionaries; use your own prefix for app keys if you want to avoid collisions.
 
 ```ts
 import { request, locale, addLang, t } from "sigproui";
 
-addLang({ en: { hello: "Hello" }, es: { hello: "Hola" } });
+addLang({
+  en: { hello: "Hello", welcome: "Welcome, {name}" },
+  es: { hello: "Hola", welcome: "Bienvenido, {name}" },
+});
 locale("es");
 p({}, t("hello")); // reactive
+p({}, t("welcome", { name: "Natxo" }));
 
 const data = await request("/api/items", null, (s) => loading(s));
 ```

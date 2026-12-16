@@ -1,4 +1,5 @@
 import { h, signal } from "sigpro";
+import { t } from "../lang/index.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
@@ -54,14 +55,14 @@ export function Rating(props: RatingProps): Element {
     ...rest,
     class: mergeClass(internal, cls),
     role: "radiogroup",
-    "aria-label": "Rating",
+    "aria-label": t("rating"),
     onmouseleave: () => hover(null),
   }, Array.from({ length: max }, (_, i) => {
     const n = i + 1;
     return h("button", {
       type: "button",
       class: () => "sp-rating-star" + (n <= active() ? " is-active" : ""),
-      "aria-label": `${n} star${n > 1 ? "s" : ""}`,
+      "aria-label": () => t(n > 1 ? "stars" : "star", { count: n })(),
       "aria-checked": () => (cur() === n ? "true" : "false"),
       role: "radio",
       disabled: () => isDisabled() || undefined,

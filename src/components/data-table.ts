@@ -1,4 +1,5 @@
 import { effect, h, signal, untrack } from "sigpro";
+import { t } from "../lang/index.ts";
 import type { Child } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
@@ -6,6 +7,7 @@ import { createFloating } from "../primitives/floating.ts";
 import { Button } from "./button.ts";
 import { Checkbox } from "./checkbox.ts";
 import { ContextMenu } from "./context-menu.ts";
+import { downloadXlsx } from "./data-table-xls.js";
 import { DatePickerRange } from "./date-picker.ts";
 import { Input } from "./input.ts";
 import type { MenuEntry } from "./menu.ts";
@@ -13,8 +15,10 @@ import { Pagination } from "./pagination.ts";
 import { Select } from "./select.ts";
 import type {
   DataTableCellRef,
+  DataTableCellStyle,
   DataTableColumn,
   DataTableFilter,
+  DataTableRowStyle,
   DataTableFilterOption,
   DataTableMode,
   DataTableProps,
@@ -43,6 +47,8 @@ import {
 
 export type {
   DataTableCellRef,
+  DataTableCellStyle,
+  DataTableRowStyle,
   DataTableColumn,
   DataTableFilter,
   DataTableFilterOption,
@@ -115,13 +121,15 @@ export function DataTable<Row = Record<string, unknown>>(
     select = false,
     cellSelection = true,
     filterKey,
-    filterPlaceholder = "Search…",
+    filterPlaceholder,
     groupBy = [],
     stickyHeader = true,
-    empty = "No results.",
+    empty,
     loading,
     onSelectionChange,
     onRowAction,
+    rowStyle: _rowStyle,
+    rowClass: _rowClass,
     class: cls,
     ...rest
   } = props;
@@ -401,13 +409,28 @@ export function DataTable<Row = Record<string, unknown>>(
     if (!autofitState() || viewportW() <= 0) {
       cols.forEach((c, i) => map.set(c.key, base[i]!));
     } else {
-      const avail = Math.max(160, viewportW() - leadWidth() - 2);
+      const avail = Math.max(160, viewportW() - leadWidth());
       const total = base.reduce((a, b) => a + b, 0) || 1;
       const factor = avail / total;
-      cols.forEach((c, i) => {
-        const min = c.minWidth ?? 56;
-        map.set(c.key, Math.max(min, Math.round(base[i]! * factor)));
-      });
+      const mins = cols.map((c) => c.minWidth ?? 56);
+      const widths = base.map((b, i) => Math.max(mins[i]!, Math.round(b * factor)));
+      // Rounding each column independently makes the sum drift a few px from
+      // `avail`, leaving a gap (or overflow) at the right edge. Distribute the
+      // remainder over the widest columns so the row fills the viewport exactly.
+      let diff = avail - widths.reduce((a, b) => a + b, 0);
+      if (diff !== 0) {
+        const order = widths.map((_, i) => i).sort((a, b) => widths[b]! - widths[a]!);
+        for (const i of order) {
+          if (diff === 0) break;
+          const step = diff > 0 ? 1 : -1;
+          const w = widths[i]! + step;
+          if (w >= mins[i]!) {
+            widths[i] = w;
+            diff -= step;
+          }
+        }
+      }
+      cols.forEach((c, i) => map.set(c.key, widths[i]!));
     }
     widthCacheKey = key;
     widthCache = map;
@@ -456,6 +479,24 @@ export function DataTable<Row = Record<string, unknown>>(
       s += `;position:sticky;right:${rightOffset(ci)}px`;
     return s;
   };
+
+  /** Semantic style object → inline CSS declarations (leading ";" included). */
+  const styleToCss = (st?: DataTableCellStyle): string => {
+    if (!st) return "";
+    let s = "";
+    if (st.background) s += `;background:${st.background}`;
+    if (st.color) s += `;color:${st.color}`;
+    if (st.bold) s += ";font-weight:600";
+    if (st.italic) s += ";font-style:italic";
+    return s;
+  };
+
+  /** Semantic cell style → inline CSS, appended to the structural bodyStyle. */
+  const userCellStyle = (col: DataTableColumn<Row>, row: Row): string =>
+    styleToCss(col.cellStyle?.(row, getVal(row, col.key)));
+
+  /** Semantic row style → inline CSS appended to every <td> of the row. */
+  const userRowStyle = (row: Row): string => styleToCss(props.rowStyle?.(row));
   const leadHeadStyle = () =>
     `width:${LEAD_W}px;min-width:${LEAD_W}px;position:sticky;left:0;${
       stickyHeader ? "top:0;" : ""
@@ -541,7 +582,7 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const fireSelection = () => onSelectionChange?.(selectionData());
 
-  const rangeText = (): string => {
+  const rangeText = (includeHeaders = false): string => {
     const cs = visibleCols();
     const leaves = leafRows();
     const a = anchor();
@@ -552,6 +593,14 @@ export function DataTable<Row = Record<string, unknown>>(
     const c1 = clamp(Math.min(a.c, f.c), 0, cs.length - 1);
     const c2 = clamp(Math.max(a.c, f.c), 0, cs.length - 1);
     const lines: string[] = [];
+    if (includeHeaders) {
+      const head: string[] = [];
+      for (let c = c1; c <= c2; c++) {
+        const col = cs[c];
+        if (col) head.push(toStr(col.header ?? col.key));
+      }
+      lines.push(head.join("\t"));
+    }
     for (let r = r1; r <= r2; r++) {
       const leaf = leaves[r];
       if (!leaf) continue;
@@ -565,8 +614,8 @@ export function DataTable<Row = Record<string, unknown>>(
     return lines.join("\n");
   };
 
-  const copySelection = async () => {
-    const text = rangeText();
+  const copySelection = async (withHeaders = false) => {
+    const text = rangeText(withHeaders);
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
@@ -752,7 +801,8 @@ export function DataTable<Row = Record<string, unknown>>(
     autofitState(autofit);
   };
 
-  const exportCsv = (scope: "all" | "page" | "selection" = "all") => {
+  /** Columns + row nodes for an export scope ("selection" needs anchor+focus). */
+  const scopeData = (scope: "all" | "page" | "selection") => {
     const cs = visibleCols();
     const a = anchor();
     const f = focus();
@@ -774,6 +824,11 @@ export function DataTable<Row = Record<string, unknown>>(
         );
       cols = cs.slice(c1, c2 + 1);
     }
+    return { cols, nodes };
+  };
+
+  const exportCsv = (scope: "all" | "page" | "selection" = "all") => {
+    const { cols, nodes } = scopeData(scope);
     const header = cols.map((c) =>
       csvEscape(typeof c.header === "string" ? c.header : c.key),
     );
@@ -785,6 +840,23 @@ export function DataTable<Row = Record<string, unknown>>(
       [header.join(","), ...lines].join("\n"),
       "text/csv;charset=utf-8;",
     );
+  };
+
+  const exportXls = (scope: "all" | "page" | "selection" = "all") => {
+    const { cols, nodes } = scopeData(scope);
+    downloadXlsx("data-table.xlsx", {
+      columns: cols.map((c) => ({
+        key: c.key,
+        header: typeof c.header === "string" ? c.header : c.key,
+        // Forward the semantic per-cell style so Excel matches the UI.
+        cellStyle: c.cellStyle
+          ? (row: unknown) =>
+              c.cellStyle?.(row as Row, getVal(row, c.key)) ?? undefined
+          : undefined,
+      })),
+      rows: nodes.map((n) => n.row),
+      sheetName: "Data",
+    });
   };
 
   const scrollToLeaf = (leafIndex: number) => {
@@ -873,7 +945,7 @@ export function DataTable<Row = Record<string, unknown>>(
       default:
         if (meta && e.key.toLowerCase() === "c") {
           e.preventDefault();
-          void copySelection();
+          void copySelection(e.shiftKey);
           return;
         }
         if (meta && e.key.toLowerCase() === "a") {
@@ -896,7 +968,13 @@ export function DataTable<Row = Record<string, unknown>>(
     if (!c)
       return [
         { label: "Copy selection", onSelect: () => void copySelection() },
+        {
+          label: "Copy with headers",
+          shortcut: "Ctrl+Shift+C",
+          onSelect: () => void copySelection(true),
+        },
         { label: "Export CSV", onSelect: () => exportCsv("all") },
+        { label: "Export XLSX", onSelect: () => exportXls("all") },
       ];
     if (c.kind === "header") {
       const key = c.colKey;
@@ -917,7 +995,7 @@ export function DataTable<Row = Record<string, unknown>>(
           },
         },
         {
-          label: "Clear sort",
+          label: () => t("clearSort")(),
           onSelect: () => sorts(sorts().filter((s) => s.key !== key)),
         },
         "-",
@@ -934,6 +1012,11 @@ export function DataTable<Row = Record<string, unknown>>(
         { label: "Unpin", onSelect: () => pinColumn(key, false) },
         "-",
         { label: "Auto size", onSelect: () => autoSizeColumn(key) },
+        {
+          label: "Auto fit",
+          checked: autofitState(),
+          onSelect: () => autofitState(!autofitState()),
+        },
         { label: "Hide column", onSelect: () => toggleColumn(key) },
         { label: "Move left", onSelect: () => moveColumn(key, -1) },
         { label: "Move right", onSelect: () => moveColumn(key, 1) },
@@ -955,16 +1038,21 @@ export function DataTable<Row = Record<string, unknown>>(
         isGrouped
           ? { label: "Ungroup column", onSelect: () => { groupKeys(gk.filter((k) => k !== key)); collapsed(new Set()); } }
           : { label: "Group by column", onSelect: () => { groupKeys([...gk, key]); collapsed(new Set()); } },
-        { label: "Clear grouping", disabled: gk.length === 0, onSelect: () => { groupKeys([]); collapsed(new Set()); } },
+        { label: () => t("clearGrouping")(), disabled: gk.length === 0, onSelect: () => { groupKeys([]); collapsed(new Set()); } },
         "-",
-        { label: "Clear filters", onSelect: clearFilters },
-        { label: "Export CSV", onSelect: () => exportCsv("all") },
+        { label: () => t("clearFilters")(), onSelect: clearFilters },
       );
       return items;
     }
     const items: MenuEntry[] = [
       { label: "Copy", shortcut: "Ctrl+C", onSelect: () => void copySelection() },
+      {
+        label: "Copy with headers",
+        shortcut: "Ctrl+Shift+C",
+        onSelect: () => void copySelection(true),
+      },
       { label: "Export CSV", onSelect: () => exportCsv("all") },
+      { label: "Export XLSX", onSelect: () => exportXls("all") },
       { label: "Export selection", onSelect: () => exportCsv("selection") },
     ];
     const leaf = leafRows()[c.leafIndex];
@@ -993,7 +1081,7 @@ export function DataTable<Row = Record<string, unknown>>(
         {
           type: "button",
           class: () => cn("sp-dt-filter-btn", isFiltered() && "is-active"),
-          title: "Filter",
+          title: t("filter"),
           "aria-label": `Filter ${toStr(col.header ?? col.key)}`,
           ondblclick: (e: Event) => e.stopPropagation(),
         },
@@ -1205,7 +1293,7 @@ export function DataTable<Row = Record<string, unknown>>(
           value: () => cur()?.value ?? "",
           onValueChange: (v: string) =>
             setFilter(key, { value: v }, "select"),
-          placeholder: "All",
+          placeholder: () => t("all")(),
           class: "sp-dt-filter-control",
         } as any),
       );
@@ -1218,7 +1306,7 @@ export function DataTable<Row = Record<string, unknown>>(
               size: controlSize,
               class: "sp-dt-filter-control",
               type: "number",
-              placeholder: "Min",
+              placeholder: () => t("min")(),
               value: () => cur()?.value ?? "",
               oninput: (e: Event) =>
                 setFilter(
@@ -1234,7 +1322,7 @@ export function DataTable<Row = Record<string, unknown>>(
               size: controlSize,
               class: "sp-dt-filter-control",
               type: "number",
-              placeholder: "Max",
+              placeholder: () => t("max")(),
               value: () => cur()?.value2 ?? "",
               oninput: (e: Event) =>
                 setFilter(
@@ -1253,7 +1341,7 @@ export function DataTable<Row = Record<string, unknown>>(
           DatePickerRange({
             size: controlSize,
             class: "sp-dt-filter-control",
-            placeholder: "Select range",
+            placeholder: () => t("selectRange")(),
             value: () => {
               const c = cur();
               const from = parseIso(c?.value);
@@ -1278,7 +1366,7 @@ export function DataTable<Row = Record<string, unknown>>(
           size: controlSize,
           class: "sp-dt-filter-control",
           type: "text",
-          placeholder: "Contains…",
+          placeholder: () => t("contains")(),
           value: () => cur()?.value ?? "",
           oninput: (e: Event) =>
             setFilter(
@@ -1299,7 +1387,7 @@ export function DataTable<Row = Record<string, unknown>>(
             variant: "ghost",
             onclick: () => clearFilter(key),
           },
-          "Clear",
+          t("clear"),
         ),
       ),
     );
@@ -1315,8 +1403,8 @@ export function DataTable<Row = Record<string, unknown>>(
           {
             type: "button",
             class: "sp-dt-filter-close",
-            "aria-label": "Close filter",
-            title: "Close",
+            "aria-label": t("closeFilter"),
+            title: t("close"),
             onclick: close,
           },
           "×",
@@ -1399,17 +1487,21 @@ export function DataTable<Row = Record<string, unknown>>(
       const row = node.row;
       const rowId = keyOf(row, node.rowIndex);
       const rowSelected = () => selectedRows().has(rowId);
+      // Row-level semantic style: applied to every <td> of the row (the <td>
+      // paints its own opaque background, so a <tr> background would be hidden).
+      // Cell-level cellStyle is appended after it and wins on conflicts.
+      const rowCss = userRowStyle(row);
       const cells: Child[] = [];
 
       if (select) {
         cells.push(
           h(
             "td",
-            { class: "sp-dt-td sp-dt-lead", style: leadBodyStyle },
+            { class: "sp-dt-td sp-dt-lead", style: () => leadBodyStyle + rowCss },
             Checkbox({
               checked: rowSelected,
               onCheckedChange: (v: boolean) => toggleRow(rowId, v),
-              "aria-label": "Select row",
+              "aria-label": t("selectRow"),
             } as any),
           ),
         );
@@ -1430,8 +1522,9 @@ export function DataTable<Row = Record<string, unknown>>(
                   focus()?.r === leafIndex &&
                     focus()?.c === ci &&
                     "is-focused-cell",
+                  col.cellClass?.(row, getVal(row, col.key)),
                 ),
-              style: () => bodyStyle(col, ci),
+              style: () => bodyStyle(col, ci) + rowCss + userCellStyle(col, row),
               "aria-selected": () => (selected() ? "true" : undefined),
               onmousedown: (e: MouseEvent) => {
                 if (!cellSelection || e.button !== 0) return;
@@ -1474,7 +1567,7 @@ export function DataTable<Row = Record<string, unknown>>(
           "tr",
           {
             class: () =>
-              cn("sp-dt-row", rowSelected() && "is-row-selected"),
+              cn("sp-dt-row", rowSelected() && "is-row-selected", props.rowClass?.(row)),
             "aria-selected": () => (rowSelected() ? "true" : undefined),
             "data-leaf-index": String(leafIndex),
           },
@@ -1524,7 +1617,7 @@ export function DataTable<Row = Record<string, unknown>>(
               class: "sp-table-empty sp-dt-empty",
               colspan: String(Math.max(1, colCount)),
             },
-            isLoading() ? "Loading…" : (empty as any),
+            isLoading() ? t("loading")() : ((empty as any) ?? t("noResults")()),
           ),
         ),
       );
@@ -1550,7 +1643,7 @@ export function DataTable<Row = Record<string, unknown>>(
                 checked: allRowsSelected,
                 indeterminate: someRowsSelected,
                 onCheckedChange: (v: boolean) => selectAllRows(v),
-                "aria-label": "Select all rows",
+                "aria-label": t("selectAllRows"),
               } as any)
             : null,
         ),
@@ -1570,7 +1663,7 @@ export function DataTable<Row = Record<string, unknown>>(
         class: "sp-dt-global-filter",
         type: "text",
         size: size === "default" ? undefined : size,
-        placeholder: filterPlaceholder,
+        placeholder: () => filterPlaceholder ?? t("search")(),
         value: () => globalQuery(),
         oninput: (e: Event) => {
           globalQuery((e.target as HTMLInputElement).value);
@@ -1588,10 +1681,6 @@ export function DataTable<Row = Record<string, unknown>>(
       Button(
         { size: size === "lg" ? "lg" : "sm", variant: "outline", onclick: reset },
         "Reset",
-      ),
-      Button(
-        { size: size === "lg" ? "lg" : "sm", variant: "outline", onclick: () => exportCsv("all") },
-        "Export CSV",
       ),
     ]),
   ]);

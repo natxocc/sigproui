@@ -11,10 +11,35 @@ export interface DataTableFilterOption {
   label: string;
 }
 
+/** Semantic per-cell style. Applied to the <td> in the UI and mapped to real
+ * Excel fills/fonts when exporting XLSX, so table and file stay in sync. */
+export interface DataTableCellStyle {
+  /** Cell background, e.g. "#fecaca" or "FFCACA". */
+  background?: string;
+  /** Text color, same formats as `background`. */
+  color?: string;
+  bold?: boolean;
+  italic?: boolean;
+}
+
+/** Semantic per-row style. Applied to every cell of the row in the UI
+ * (row-level; not forwarded to XLSX export). */
+export interface DataTableRowStyle {
+  background?: string;
+  color?: string;
+  bold?: boolean;
+  italic?: boolean;
+}
+
 export interface DataTableColumn<Row = Record<string, unknown>> {
   key: string;
   header: Child;
   cell?: (row: Row) => Child;
+  /** Per-cell semantic style (background/color/bold/italic). Evaluated per
+   * rendered row; cheap pure functions recommended. */
+  cellStyle?: (row: Row, value: unknown) => DataTableCellStyle | undefined;
+  /** Extra CSS class for the <td>, e.g. your own stylesheet hooks. */
+  cellClass?: (row: Row, value: unknown) => string | undefined;
   align?: "left" | "center" | "right";
   width?: number;
   minWidth?: number;
@@ -73,6 +98,11 @@ export interface DataTableSelection<Row = Record<string, unknown>> {
 export interface DataTableProps<Row = Record<string, unknown>> {
   columns: DataTableColumn<Row>[];
   rows: Row[];
+  /** Per-row semantic style, applied to every cell of the row. Evaluated per
+   * rendered row; `cellStyle` wins on conflicts. UI only (not exported). */
+  rowStyle?: (row: Row) => DataTableRowStyle | undefined;
+  /** Extra CSS class for the <tr>, e.g. your own stylesheet hooks. UI only. */
+  rowClass?: (row: Row) => string | undefined;
   rowKey?: (row: Row, index: number) => string | number;
   size?: DataTableSize;
   mode?: DataTableMode;

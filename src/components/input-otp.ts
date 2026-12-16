@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { t } from "../lang/index.ts";
 import { useStateValue } from "../core/state.ts";
 
 export type InputOTPMode = "numeric" | "alpha" | "alphanumeric";
@@ -64,7 +65,7 @@ export function InputOTP(props: InputOTPProps = {}): Element {
       inputmode: inputMode,
       autocomplete: "one-time-code",
       maxlength: "1",
-      "aria-label": `Character ${i + 1} of ${length}`,
+      "aria-label": () => t("otpChar", { index: i + 1, total: length })(),
       disabled,
       value: () => state.read()[i] ?? "",
       oninput: (e: Event) => {

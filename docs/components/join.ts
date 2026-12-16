@@ -1,4 +1,5 @@
-import { Addon, Button, Input, Join, Select, Tag } from "../../src/index.ts";
+import { signal } from "sigpro";
+import { Addon, Button, Input, Join, Select, Tag, Toggle } from "../../src/index.ts";
 import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
@@ -72,6 +73,46 @@ export const joinPage: ComponentPage = {
           }),
         ),
       ]),
+    },
+    {
+      title: "Toggle group (single)",
+      code: `const align = signal<string | null>("left");
+
+Join({ role: "group" },
+  Toggle({ pressed: () => align() === "left", onPressedChange: () => align(align() === "left" ? null : "left") }, "Left"),
+  Toggle({ pressed: () => align() === "center", onPressedChange: () => align(align() === "center" ? null : "center") }, "Center"),
+  Toggle({ pressed: () => align() === "right", onPressedChange: () => align(align() === "right" ? null : "right") }, "Right"),
+)`,
+      element: (() => {
+        const align = signal<string | null>("left");
+        return Join({ role: "group" },
+          Toggle({ pressed: () => align() === "left", onPressedChange: () => align(align() === "left" ? null : "left") }, "Left"),
+          Toggle({ pressed: () => align() === "center", onPressedChange: () => align(align() === "center" ? null : "center") }, "Center"),
+          Toggle({ pressed: () => align() === "right", onPressedChange: () => align(align() === "right" ? null : "right") }, "Right"),
+        );
+      })(),
+    },
+    {
+      title: "Toggle group (multiple)",
+      code: `const on = signal<string[]>(["bold"]);
+
+const toggle = (v: string) =>
+  on(on().includes(v) ? on().filter(x => x !== v) : [...on(), v]);
+
+Join({ role: "group" },
+  Toggle({ pressed: () => on().includes("bold"), onPressedChange: () => toggle("bold") }, "Bold"),
+  Toggle({ pressed: () => on().includes("italic"), onPressedChange: () => toggle("italic") }, "Italic"),
+  Toggle({ pressed: () => on().includes("underline"), onPressedChange: () => toggle("underline") }, "Underline"),
+)`,
+      element: (() => {
+        const on = signal<string[]>(["bold"]);
+        const toggle = (v: string) => on(on().includes(v) ? on().filter((x) => x !== v) : [...on(), v]);
+        return Join({ role: "group" },
+          Toggle({ pressed: () => on().includes("bold"), onPressedChange: () => toggle("bold") }, "Bold"),
+          Toggle({ pressed: () => on().includes("italic"), onPressedChange: () => toggle("italic") }, "Italic"),
+          Toggle({ pressed: () => on().includes("underline"), onPressedChange: () => toggle("underline") }, "Underline"),
+        );
+      })(),
     },
     {
       title: "Tag + select",

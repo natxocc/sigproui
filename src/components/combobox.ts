@@ -68,8 +68,8 @@ export function Combobox(props: ComboboxProps): Element {
     creatable = false,
     onCreate,
     createLabel,
-    placeholder = "Seleccionar…",
-    searchPlaceholder = "Buscar…",
+    placeholder,
+    searchPlaceholder,
     empty = "Sin resultados.",
     size,
     class: cls,
@@ -119,7 +119,7 @@ export function Combobox(props: ComboboxProps): Element {
 
   const label = (): string => {
     const current = state.read();
-    if (current == null) return placeholder;
+    if (current == null) return placeholder ?? "";
     return commandItems.find((i) => i.value === current)?.label ?? current;
   };
 

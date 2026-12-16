@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { t } from "../lang/index.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
@@ -52,7 +53,7 @@ export function Sidebar(props: SidebarProps): Element {
             {
               type: "button",
               class: "sp-sidebar-toggle",
-              "aria-label": "Alternar barra lateral",
+              "aria-label": t("toggleSidebar"),
               "aria-expanded": () => (state.read() ? "false" : "true"),
               onclick: () => state.write(!state.read()),
             },

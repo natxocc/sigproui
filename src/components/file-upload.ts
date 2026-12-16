@@ -1,4 +1,5 @@
 import { h, onMount, signal } from "sigpro";
+import { t } from "../lang/index.ts";
 import { request } from "../helpers/request.ts";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
@@ -118,7 +119,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     maxSize,
     disabled,
     files,
-    label = "Arrastra archivos o haz clic para seleccionar",
+    label,
     hint,
     onFilesChange,
     onUpload,
@@ -173,14 +174,14 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     for (const file of incoming) {
       if (maxSize !== undefined && file.size > maxSize) {
         const error = new Error(
-          `"${file.name}" supera el máximo de ${formatSize(maxSize)}.`,
+          t("fileTooLarge", { name: file.name, max: formatSize(maxSize) })(),
         );
         onError?.(error, file);
         continue;
       }
       if (!matchesAccept(file, accept)) {
         const error = new Error(
-          `"${file.name}" no es un tipo de archivo permitido.`,
+          t("fileInvalidType", { name: file.name })(),
         );
         onError?.(error, file);
         continue;
@@ -251,10 +252,12 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     },
     [
       UPLOAD_ICON(),
-      h("span", { class: "sp-file-upload-copy" }, [
-        h("span", { class: "sp-file-upload-label" }, label),
-        hint ? h("span", { class: "sp-file-upload-hint" }, hint) : null,
-      ]),
+      label || hint
+        ? h("span", { class: "sp-file-upload-copy" }, [
+            label ? h("span", { class: "sp-file-upload-label" }, label) : null,
+            hint ? h("span", { class: "sp-file-upload-hint" }, hint) : null,
+          ])
+        : null,
     ],
   );
 

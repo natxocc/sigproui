@@ -90,7 +90,7 @@ export function Select(props: SelectProps): Element {
     value,
     onValueChange,
     multiple = false,
-    placeholder = "Seleccionar…",
+    placeholder,
     disabled,
     size,
     class: cls,
@@ -128,11 +128,11 @@ export function Select(props: SelectProps): Element {
   const label = (): string => {
     if (multiple) {
       const vals = currentArray();
-      if (!vals.length) return placeholder;
+      if (!vals.length) return placeholder ?? "";
       const labels = vals.map((v) => items.find((i) => i.value === v)?.label ?? v);
       return labels.join(", ");
     }
-    return items.find((i) => i.value === state.read())?.label ?? placeholder;
+    return items.find((i) => i.value === state.read())?.label ?? placeholder ?? "";
   };
 
   const trigger = h(

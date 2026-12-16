@@ -1,6 +1,7 @@
 import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { t } from "../lang/index.ts";
 import { useStateValue } from "../core/state.ts";
 
 export interface KnobProps {
@@ -77,7 +78,7 @@ export function Knob(props: KnobProps): Element {
       style: `width:${size}px;height:${size}px;`,
       role: "slider",
       tabindex: () => (typeof disabled === "function" ? disabled() : disabled) ? "-1" : "0",
-      "aria-label": label ?? "Knob",
+      "aria-label": () => label ?? t("knob")(),
       "aria-valuemin": String(min),
       "aria-valuemax": String(max),
       "aria-valuenow": () => String(cur()),

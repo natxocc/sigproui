@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { t } from "../lang/index.ts";
 import { cva } from "../core/variants.ts";
 
 const paginationStyles = cva("sp-pagination", {
@@ -96,7 +97,7 @@ export function Pagination(props: PaginationProps): Element {
   return h(
     "nav",
     {
-      "aria-label": "pagination",
+      "aria-label": t("pagination"),
       ...rest,
       // Expose the digit count of the largest page number so every numbered
       // button can share one fixed width (see .sp-pagination-num in CSS).
@@ -112,7 +113,7 @@ export function Pagination(props: PaginationProps): Element {
           {
             type: "button",
             class: "sp-pagination-btn",
-            "aria-label": "Página anterior",
+            "aria-label": t("previousPage"),
             disabled: () => read() <= 1,
             onclick: () => go(read() - 1),
           },
@@ -145,7 +146,7 @@ export function Pagination(props: PaginationProps): Element {
           {
             type: "button",
             class: "sp-pagination-btn",
-            "aria-label": "Página siguiente",
+            "aria-label": t("nextPage"),
             disabled: () => read() >= count(),
             onclick: () => go(read() + 1),
           },

@@ -2,6 +2,7 @@ import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
+import { t } from "../lang/index.ts";
 
 const inputStyles = cva("sp-input", {
   variants: {
@@ -76,7 +77,7 @@ export function Input(props: InputProps = {}): Element {
       ? h("button", {
           type: "button",
           class: "sp-input-toggle",
-          "aria-label": () => (show() ? "Hide password" : "Show password"),
+          "aria-label": () => (show() ? t("hidePassword")() : t("showPassword")()),
           onclick: () => show(!show()),
         }, () => (show() ? EYE_OFF() : EYE()))
       : null,
@@ -84,6 +85,7 @@ export function Input(props: InputProps = {}): Element {
 }
 
 export interface TextareaProps {
+  size?: PropValue<InputSize>;
   class?: PropValue<string>;
   invalid?: PropValue<boolean>;
   rows?: number;
@@ -92,7 +94,7 @@ export interface TextareaProps {
 
 /** Textarea — self-styling multiline input. */
 export function Textarea(props: TextareaProps = {}): Element {
-  const { class: cls, invalid, rows, ...rest } = props;
+  const { class: cls, invalid, rows, size, ...rest } = props;
   const ariaInvalid =
     typeof invalid === "function"
       ? () => (invalid() ? "true" : null)
@@ -102,7 +104,15 @@ export function Textarea(props: TextareaProps = {}): Element {
   return h("textarea", {
     rows: rows ?? 3,
     ...rest,
-    class: mergeClass("sp-textarea", cls),
+    class: mergeClass(
+      () => {
+        const s = typeof size === "function" ? (size as () => InputSize | undefined)() : size;
+        return ["sp-textarea", s === "sm" ? "sp-textarea--sm" : s === "lg" ? "sp-textarea--lg" : ""]
+          .filter(Boolean)
+          .join(" ");
+      },
+      cls,
+    ),
     "aria-invalid": ariaInvalid,
   });
 }

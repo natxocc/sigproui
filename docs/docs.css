@@ -304,3 +304,13 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre;
 }
+
+/* DataTable demo hooks — examples of user-defined classes used via the
+   cellClass / rowClass props (see the "Colored cells" example). */
+.dt-demo-muted {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+.dt-demo-row-inactive {
+  opacity: 0.55;
+}

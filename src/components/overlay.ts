@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { t } from "../lang/index.ts";
 import type { Child } from "sigpro";
 import { cn } from "../core/cn.ts";
 import { createDismissLayer } from "../primitives/dismissable.ts";
@@ -85,7 +86,7 @@ export function createOverlay(options: OverlayOptions): Element {
           {
             type: "button",
             class: "sp-overlay-close",
-            "aria-label": options.closeLabel ?? "Close",
+            "aria-label": () => options.closeLabel ?? t("close")(),
             onclick: close,
           },
           CLOSE_SVG(),

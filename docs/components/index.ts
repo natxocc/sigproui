@@ -22,6 +22,7 @@ import { dataTablePage } from "./data-table.ts";
 import { datePickerPage } from "./date-picker.ts";
 import { datePickerRangePage } from "./date-picker-range.ts";
 import { dialogPage } from "./dialog.ts";
+import { dockPage } from "./dock.ts";
 import { drawerPage } from "./drawer.ts";
 import { dropdownMenuPage } from "./dropdown-menu.ts";
 import { fieldPage } from "./field.ts";
@@ -62,7 +63,6 @@ import { tagPage } from "./tag.ts";
 import { textareaPage } from "./textarea.ts";
 import { toastPage } from "./toast.ts";
 import { togglePage } from "./toggle.ts";
-import { toggleGroupPage } from "./toggle-group.ts";
 import { tooltipPage } from "./tooltip.ts";
 import { tracePage } from "./trace.ts";
 import { winboxPage } from "./winbox.ts";
@@ -93,6 +93,7 @@ export const pages: ComponentPage[] = [
   datePickerPage,
   datePickerRangePage,
   dialogPage,
+  dockPage,
   drawerPage,
   dropdownMenuPage,
   fieldPage,
@@ -132,7 +133,6 @@ export const pages: ComponentPage[] = [
   textareaPage,
   toastPage,
   togglePage,
-  toggleGroupPage,
   tooltipPage,
   tracePage,
   winboxPage,

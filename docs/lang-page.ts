@@ -1,11 +1,11 @@
 import { addLang, locale, t } from "../src/index.ts";
 import { Button } from "../src/index.ts";
-import { div, p, span } from "./dom.ts";
+import { div, p, span, pre } from "./dom.ts";
 import type { ComponentPage } from "./page.ts";
 
 addLang({
-  en: { greeting: "Hello", save: "Save", language: "Language" },
-  es: { greeting: "Hola", save: "Guardar", language: "Idioma" },
+  en: { greeting: "Hello", save: "Save", welcome: "Welcome, {name}" },
+  es: { greeting: "Hola", save: "Guardar", welcome: "Bienvenido, {name}" },
 });
 
 const pill = (code: string, label: string) =>
@@ -22,7 +22,7 @@ export const langPage: ComponentPage = {
   id: "lang",
   title: "Language (i18n)",
   description:
-    "Reactive i18n built into sigproui. Register dictionaries with addLang, read/change locale with locale, and translate with t().",
+    "Reactive i18n built into sigproui. Register dictionaries with addLang, read/change locale with locale, and translate with t(). Dictionaries merge, so app and library keys can live together. Built-in locales: en (default), es, ca.",
   playground: {
     options: [
       {
@@ -38,22 +38,22 @@ export const langPage: ComponentPage = {
       locale(v.locale ?? "en");
       return div({ class: "flex flex-col gap-3" }, [
         p({ class: "text-lg font-medium" }, t("greeting")),
+        p({}, t("welcome", { name: "Natxo" })),
         div({}, [Button({ size: "sm" }, t("save"))]),
       ]);
     },
     code: (v) =>
       `import { addLang, locale, t } from "sigproui";
-import { Button } from "sigproui";
 
 addLang({
-  en: { greeting: "Hello", save: "Save" },
-  es: { greeting: "Hola",  save: "Guardar" },
+  en: { greeting: "Hello", save: "Save", welcome: "Welcome, {name}" },
+  es: { greeting: "Hola",  save: "Guardar", welcome: "Bienvenido, {name}" },
 });
 
 locale(${JSON.stringify(v.locale ?? "en")});
 
 p({}, t("greeting"));
-Button({ size: "sm" }, t("save"));`,
+p({}, t("welcome", { name: "Natxo" }));`,
   },
   examples: [
     {
@@ -61,21 +61,40 @@ Button({ size: "sm" }, t("save"));`,
       code: `import { addLang, locale, t } from "sigproui";
 
 addLang({
-  en: { greeting: "Hello", save: "Save" },
-  es: { greeting: "Hola",  save: "Guardar" },
+  en: { greeting: "Hello", welcome: "Welcome, {name}" },
+  es: { greeting: "Hola",  welcome: "Bienvenido, {name}" },
 });
 
 locale();        // "en" (read)
 locale("es");    // change locale
 
-p({}, t("greeting")); // reactive: updates when locale changes`,
+p({}, t("greeting"));                 // reactive
+p({}, t("welcome", { name: "Natxo" })); // interpolation`,
       element: div({ class: "flex flex-col gap-3" }, [
         div({ class: "flex items-center gap-2" }, [
           span({ class: "text-sm text-muted-foreground" }, () => `locale = ${locale()}`),
         ]),
         div({ class: "flex items-center gap-2" }, [pill("en", "EN"), pill("es", "ES")]),
         p({ class: "text-lg font-medium" }, t("greeting")),
+        p({}, t("welcome", { name: "Natxo" })),
         Button({ size: "sm" }, t("save")),
+      ]),
+    },
+    {
+      title: "Merge app translations (JSON / multiple calls)",
+      code: `import { addLang, locale } from "sigproui";
+import en from "./i18n/en.json";
+import es from "./i18n/es.json";
+
+// Library keys and app keys merge together
+addLang({ en, es });
+addLang({ fr: { welcome: "Bienvenue, {name}" } });
+
+locale("fr");`,
+      element: div({ class: "flex flex-col gap-2" }, [
+        p({ class: "text-sm text-muted-foreground" },
+          "addLang() merges dictionaries per locale. You can call it multiple times and mix JSON files."),
+        pre({ class: "text-xs" }, `// en.json\n{ "welcome": "Welcome, {name}", "checkout": "Checkout" }`),
       ]),
     },
   ],
@@ -93,13 +112,19 @@ p({}, t("greeting")); // reactive: updates when locale changes`,
     {
       name: "addLang(obj)",
       type: "(obj: Record<string, Record<string, string>>) => void",
-      description: "Registers/merges translation dictionaries per locale.",
+      description: "Registers/merges translation dictionaries per locale. Multiple calls and JSON imports are merged.",
     },
     {
-      name: 't("key")',
-      type: "(key: string) => () => string",
+      name: 't("key", vars?)',
+      type: "(key: string, vars?: Record<string, string | number>) => () => string",
       description:
-        "Returns a reactive getter for the key. Fallback is the key itself.",
+        "Returns a reactive getter for the key. Supports {name} interpolation. Fallback: current locale → en → key.",
+    },
+    {
+      name: "Key convention",
+      type: "simple words",
+      description:
+        "sigproui uses simple reserved keys (close, next, search...). App keys can be added in the same dictionaries; use your own prefix if you want to avoid collisions.",
     },
   ],
 };

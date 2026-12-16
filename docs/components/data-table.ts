@@ -100,6 +100,71 @@ const columns: DataTableColumn<Person>[] = [
   { key: "joined", header: "Joined", width: 120, sortable: true, filter: "date" },
 ];
 
+// Demo: semantic per-cell colors via `cellStyle` (also exported to XLSX).
+// A second dataset ("Team quotas") feeds conditions into the main table:
+// cellStyle is just a closure, so it can look up anything — here a Map built
+// from another table's rows.
+const quotas = teams.map((t, i) => ({ team: t, quota: 60_000 + i * 15_000 }));
+const quotaByTeam = new Map(quotas.map((q) => [q.team, q.quota]));
+
+const coloredColumns: DataTableColumn<Person>[] = [
+  { key: "name", header: "Name", width: 180, sortable: true },
+  {
+    key: "role",
+    header: "Role",
+    width: 110,
+    // Only this cell's value matters → use the `value` param (r is unused).
+    cellStyle: (_r, v) =>
+      v === "Admin" ? { background: "#ede9fe", color: "#5b21b6", bold: true } : undefined,
+  },
+  {
+    key: "age",
+    header: "Age",
+    width: 80,
+    align: "right",
+    // Cross-column rule (same row): highlight old admins only.
+    cellStyle: (r) =>
+      r.role === "Admin" && r.age >= 55
+        ? { background: "#fee2e2", color: "#991b1b" }
+        : undefined,
+  },
+  {
+    key: "salary",
+    header: "Salary",
+    width: 120,
+    align: "right",
+    // Cross-table rule: compare against the quotas of the OTHER table.
+    cellStyle: (r) => {
+      const q = quotaByTeam.get(r.team);
+      if (q == null) return undefined;
+      if (r.salary > q * 1.25) return { background: "#dcfce7", color: "#166534", bold: true };
+      if (r.salary < q * 0.75) return { background: "#fee2e2", color: "#991b1b" };
+      return undefined;
+    },
+  },
+  {
+    key: "status",
+    header: "Status",
+    width: 105,
+    // cellStyle (semantic) → UI + XLSX export…
+    cellStyle: (_r, v) =>
+      v === "pending" ? { background: "#fef9c3", color: "#854d0e" } : undefined,
+    // …cellClass (plain CSS class) → UI only. Class defined in docs.css.
+    cellClass: (_r, v) => (v === "inactive" ? "dt-demo-muted" : undefined),
+  },
+];
+
+const quotaColumns: DataTableColumn<(typeof quotas)[number]>[] = [
+  { key: "team", header: "Team", width: 120 },
+  {
+    key: "quota",
+    header: "Quota",
+    width: 120,
+    align: "right",
+    cell: (q) => "$" + q.quota.toLocaleString(),
+  },
+];
+
 const sizes = (["sm", "default", "lg"] as const).map((size) =>
   div({ class: "grid gap-1" }, [
     p({ class: "text-xs text-muted-foreground" }, `size: "${size}"`),
@@ -145,7 +210,7 @@ export const dataTablePage: ComponentPage = {
   id: "data-table",
   title: "DataTable",
   description:
-    "Virtualized data grid: Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with sigproui controls, configurable pinned columns, autofit, multilevel grouping tree, fixed header, keyboard navigation and CSV export.",
+    "Virtualized data grid: Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with sigproui controls, configurable pinned columns, autofit, multilevel grouping tree, fixed header, keyboard navigation, semantic per-cell colors (cellStyle) and CSV/XLSX export.",
   examples: [
     {
       title: "Row sizes",
@@ -231,6 +296,70 @@ export const dataTablePage: ComponentPage = {
       ]),
     },
     {
+      title: "Colored cells (cellStyle)",
+      description:
+        "Two styling hooks per column: `cellStyle(row, value)` returns a semantic style (`background`, `color`, `bold`, `italic`) applied to the whole <td> AND forwarded to the XLSX export as real Excel fills/fonts; `cellClass(row, value)` returns a plain CSS class for the <td> (UI only — classes are not readable by the exporter). Rules can read any column of the row — and even data from another table: they are just closures, so they can look up a Map built from a second dataset (see Salary vs. the Team quotas table below). Table-level `rowStyle`/`rowClass` do the same for whole rows (UI only): here Manager rows get a slate tint via rowStyle and inactive rows fade via rowClass.",
+      code: `// Second dataset feeding conditions into the main table:
+const quotaByTeam = new Map(quotas.map((q) => [q.team, q.quota]));
+
+columns: [
+  // Only this cell's value matters → use (row, value), ignore row:
+  { key: "role", header: "Role",
+    cellStyle: (_r, v) => v === "Admin"
+      ? { background: "#ede9fe", color: "#5b21b6", bold: true } : undefined },
+  // Rule spans columns of the same row → use (row):
+  { key: "age", header: "Age", align: "right",
+    cellStyle: (r) => r.role === "Admin" && r.age >= 55
+      ? { background: "#fee2e2", color: "#991b1b" } : undefined },
+  { key: "salary", header: "Salary", align: "right",
+    // cross-table rule: compare against the OTHER table's data
+    cellStyle: (r) => {
+      const q = quotaByTeam.get(r.team);
+      if (q == null) return undefined;
+      if (r.salary > q * 1.25) return { background: "#dcfce7", color: "#166534", bold: true };
+      if (r.salary < q * 0.75) return { background: "#fee2e2", color: "#991b1b" };
+    } },
+  // cellClass = plain CSS class, UI only (class defined in your stylesheet):
+  { key: "status", header: "Status",
+    cellClass: (_r, v) => v === "inactive" ? "dt-demo-muted" : undefined },
+]
+
+DataTable({
+  columns, rows,
+  // Table-level hooks style the whole row (UI only):
+  rowStyle: (r) => r.role === "Manager"
+    ? { background: "#f1f5f9", color: "#475569" } : undefined,
+  rowClass: (r) => r.status === "inactive" ? "dt-demo-row-inactive" : undefined,
+});`,
+      element: div({ class: "grid gap-3" }, [
+        DataTable<(typeof quotas)[number]>({
+          columns: quotaColumns,
+          rows: quotas,
+          rowKey: (q) => q.team,
+          mode: "pagination",
+          pageSize: 4,
+          autofit: false,
+        }),
+        p(
+          { class: "text-xs text-muted-foreground" },
+          "The table above feeds the Salary column below: green = salary > quota × 1.25, red = salary < quota × 0.75.",
+        ),
+        DataTable<Person>({
+          columns: coloredColumns,
+          rows: rows.slice(0, 60),
+          rowKey: (r) => r.id,
+          mode: "pagination",
+          pageSize: 8,
+          height: 390,
+          autofit: false,
+          // Table-level hooks style the whole row (UI only):
+          rowStyle: (r) =>
+            r.role === "Manager" ? { background: "#f1f5f9", color: "#475569" } : undefined,
+          rowClass: (r) => (r.status === "inactive" ? "dt-demo-row-inactive" : undefined),
+        }),
+      ]),
+    },
+    {
       title: "Pagination and single selection",
       description:
         "Pagination counts leaf rows; group headers appear only for the rows on the current page. `select: \"single\"` keeps one checkbox active at a time.",
@@ -259,6 +388,10 @@ export const dataTablePage: ComponentPage = {
   ],
   options: [
     { name: "rows / columns", type: "Row[] / DataTableColumn<Row>[]", description: "Data and column definitions (cell, align, width, minWidth, sortable, sortValue, filter, pinned, visible)." },
+    { name: "column.cellStyle", type: "(row, value) => DataTableCellStyle | undefined", description: "Semantic per-cell style ({background?, color?, bold?, italic?}). Applied to the whole <td> AND forwarded to XLSX export as real Excel fills/fonts. Use `value` for single-cell rules, `row` for cross-column rules; closures can look up other datasets." },
+    { name: "column.cellClass", type: "(row, value) => string | undefined", description: "Plain CSS class added to the <td>. UI only — classes are not readable by the XLSX exporter." },
+    { name: "rowStyle", type: "(row) => DataTableRowStyle | undefined", description: "Semantic style applied to every cell of a row ({background?, color?, bold?, italic?}). UI only; `cellStyle` wins on conflicts." },
+    { name: "rowClass", type: "(row) => string | undefined", description: "CSS class added to the <tr>. UI only — style its cells from your own stylesheet, e.g. `.my-row .sp-dt-td { … }`." },
     { name: "mode", type: '"virtual" | "pagination"', default: '"virtual"', description: "Virtual scroll or paginated leaf rows." },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Fixed row height (32 / 40 / 48px)." },
     { name: "height", type: "number | string", default: "420 (virtual)", description: "Viewport height. Applies to virtual mode by default; set it in pagination mode to keep a stable height." },

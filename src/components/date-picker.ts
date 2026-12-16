@@ -6,6 +6,7 @@ import { useStateValue } from "../core/state.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { Calendar, CalendarRange, sameRange, type DateRange, type WeekStart } from "./calendar.ts";
+import { locale as appLocale, t } from "../lang/index.ts";
 
 const CALENDAR_SVG = (): Element =>
   h(
@@ -30,7 +31,7 @@ const CALENDAR_SVG = (): Element =>
   );
 
 const formatDate = (d: Date, locale?: string): string =>
-  new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(d);
+  new Intl.DateTimeFormat(locale ?? appLocale(), { dateStyle: "medium" }).format(d);
 
 export type DatePickerSize = "sm" | "default" | "lg";
 
@@ -140,7 +141,7 @@ export function DatePicker(props: DatePickerProps = {}): Element {
   const {
     value,
     onValueChange,
-    placeholder = "Elegir fecha",
+    placeholder,
     locale,
     weekStartsOn,
     size,
@@ -160,7 +161,7 @@ export function DatePicker(props: DatePickerProps = {}): Element {
     size,
     isPlaceholder: () => state.read() === null,
     label: () =>
-      state.read() ? formatDate(state.read() as Date, locale) : placeholder,
+      state.read() ? formatDate(state.read() as Date, locale) : (placeholder ?? ""),
     panel: (close) =>
       h(
         "div",
@@ -214,7 +215,7 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
   const {
     value,
     onValueChange,
-    placeholder = "Elegir rango",
+    placeholder,
     locale,
     weekStartsOn,
     presets,
@@ -249,7 +250,7 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
 
   const label = (): string => {
     const range = selected();
-    if (!range || (!range.from && !range.to)) return placeholder;
+    if (!range || (!range.from && !range.to)) return placeholder ?? "";
     if (range.from && range.to) {
       return `${formatDate(range.from, locale)} – ${formatDate(range.to, locale)}`;
     }

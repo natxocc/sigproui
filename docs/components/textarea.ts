@@ -5,6 +5,7 @@ import type { ComponentPage } from "../page.ts";
 
 const textareaProps = (v: Record<string, string>): Record<string, unknown> => ({
   placeholder: "Write your biography…",
+  ...(v.size !== "default" ? { size: v.size } : {}),
   ...(v.invalid === "true" ? { invalid: true } : {}),
   ...(v.disabled === "true" ? { disabled: true } : {}),
 });
@@ -15,6 +16,15 @@ export const textareaPage: ComponentPage = {
   description: "Multiline text area with the same states as Input.",
   playground: {
     options: [
+      {
+        id: "size",
+        label: "Size",
+        values: [
+          { value: "sm", label: "sm" },
+          { value: "default", label: "default" },
+          { value: "lg", label: "lg" },
+        ],
+      },
       {
         id: "invalid",
         label: "Invalid",
@@ -45,6 +55,12 @@ export const textareaPage: ComponentPage = {
     },
   ],
   options: [
+    {
+      name: "size",
+      type: '"sm" | "default" | "lg" | (() => ...)',
+      default: "default",
+      description: "Control size. Omit for the default size.",
+    },
     {
       name: "invalid",
       type: "boolean | (() => boolean)",

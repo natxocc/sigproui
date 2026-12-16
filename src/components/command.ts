@@ -71,7 +71,7 @@ const PLUS_SVG = (): Element =>
 export function Command(props: CommandProps): Element {
   const {
     items,
-    placeholder = "Buscar…",
+    placeholder,
     empty = "Sin resultados.",
     onSelect,
     onCreate,
