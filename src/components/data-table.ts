@@ -27,6 +27,8 @@ import type {
   DataTableSelection,
   DataTableSize,
   DataTableSort,
+  DataTableFilterChange,
+  DataTableSortChange,
   FilterType,
   SortDir,
 } from "./data-table-types.ts";
@@ -59,6 +61,8 @@ export type {
   DataTableSelection,
   DataTableSize,
   DataTableSort,
+  DataTableFilterChange,
+  DataTableSortChange,
   FilterType,
   SortDir,
 } from "./data-table-types.ts";
@@ -128,6 +132,8 @@ export function DataTable<Row = Record<string, unknown>>(
     loading,
     onSelectionChange,
     onRowAction,
+    onFilterChange,
+    onSortChange,
     rowStyle: _rowStyle,
     rowClass: _rowClass,
     class: cls,
@@ -659,6 +665,29 @@ export function DataTable<Row = Record<string, unknown>>(
 
   /* ---- actions --------------------------------------------------------- */
 
+  /** Emit filter state + filtered rows (current sort order) to onFilterChange. */
+  const fireFilterChange = () => {
+    if (!onFilterChange) return;
+    const list = sortedRows();
+    onFilterChange({
+      global: globalQuery(),
+      columns: colFilters(),
+      rows: list.map((x) => x.row),
+      rowIndexes: list.map((x) => x.rowIndex),
+    });
+  };
+
+  /** Emit sort state + rows in the current order to onSortChange. */
+  const fireSortChange = () => {
+    if (!onSortChange) return;
+    const list = sortedRows();
+    onSortChange({
+      sorts: sorts(),
+      rows: list.map((x) => x.row),
+      rowIndexes: list.map((x) => x.rowIndex),
+    });
+  };
+
   const toggleSort = (key: string, multi: boolean) => {
     const cur = sorts();
     const idx = cur.findIndex((s) => s.key === key);
@@ -676,6 +705,7 @@ export function DataTable<Row = Record<string, unknown>>(
       sorts(cur.filter((_, i) => i !== idx));
     }
     page(1);
+    fireSortChange();
   };
 
   const setFilter = (
@@ -691,17 +721,20 @@ export function DataTable<Row = Record<string, unknown>>(
     else next[key] = { type, value, value2 };
     colFilters(next);
     page(1);
+    fireFilterChange();
   };
   const clearFilter = (key: string) => {
     const next = { ...colFilters() };
     delete next[key];
     colFilters(next);
     page(1);
+    fireFilterChange();
   };
   const clearFilters = () => {
     colFilters({});
     globalQuery("");
     page(1);
+    fireFilterChange();
   };
 
   const pinColumn = (key: string, pinned: "left" | "right" | false) => {
@@ -799,6 +832,8 @@ export function DataTable<Row = Record<string, unknown>>(
     focus(null);
     page(1);
     autofitState(autofit);
+    fireFilterChange();
+    fireSortChange();
   };
 
   /** Columns + row nodes for an export scope ("selection" needs anchor+focus). */
@@ -985,6 +1020,7 @@ export function DataTable<Row = Record<string, unknown>>(
           onSelect: () => {
             sorts([{ key, dir: "asc" }]);
             page(1);
+            fireSortChange();
           },
         },
         {
@@ -992,11 +1028,15 @@ export function DataTable<Row = Record<string, unknown>>(
           onSelect: () => {
             sorts([{ key, dir: "desc" }]);
             page(1);
+            fireSortChange();
           },
         },
         {
           label: () => t("clearSort")(),
-          onSelect: () => sorts(sorts().filter((s) => s.key !== key)),
+          onSelect: () => {
+            sorts(sorts().filter((s) => s.key !== key));
+            fireSortChange();
+          },
         },
         "-",
         {
@@ -1668,6 +1708,7 @@ export function DataTable<Row = Record<string, unknown>>(
         oninput: (e: Event) => {
           globalQuery((e.target as HTMLInputElement).value);
           page(1);
+          fireFilterChange();
         },
       } as any),
       h("span", { class: "sp-dt-count" }, () => {

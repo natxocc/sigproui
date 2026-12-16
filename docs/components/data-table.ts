@@ -2,6 +2,7 @@ import { signal } from "sigpro";
 import {
   Tag,
   Button,
+  Chart,
   DataTable,
   Winbox,
   toast,
@@ -385,6 +386,51 @@ DataTable({
         autofit: false,
       }),
     },
+    {
+      title: "DataTable + Chart (filtered rows)",
+      description:
+        "Filter or sort the table and watch the chart update reactively. `onFilterChange` / `onSortChange` emit the filtered rows; feed them to Chart via a signal.",
+      code: `const viewRows = signal(rows);
+
+DataTable({
+  columns,
+  rows,
+  onFilterChange: (s) => viewRows(s.rows),
+  onSortChange:   (s) => viewRows(s.rows),
+});
+
+Chart({
+  type: "bar",
+  data: () => viewRows(),
+  x: "name",
+  y: [{ key: "salary", label: "Salary" }],
+})`,
+      element: (() => {
+        const viewRows = signal(rows.slice(0, 30));
+        return div({ class: "grid gap-3" }, [
+          DataTable<Person>({
+            columns: columns.filter((c) => ["name", "salary", "age"].includes(c.key)),
+            rows: rows.slice(0, 30),
+            rowKey: (r) => r.id,
+            mode: "pagination",
+            pageSize: 10,
+            height: 320,
+            autofit: false,
+            onFilterChange: (s) => viewRows(s.rows),
+            onSortChange: (s) => viewRows(s.rows),
+          }),
+          Chart({
+            type: "bar",
+            data: () => viewRows(),
+            x: "name",
+            y: [{ key: "salary", label: "Salary", color: "#3b82f6" }],
+            height: 280,
+            tooltip: true,
+            legend: false,
+          }),
+        ]);
+      })(),
+    },
   ],
   options: [
     { name: "rows / columns", type: "Row[] / DataTableColumn<Row>[]", description: "Data and column definitions (cell, align, width, minWidth, sortable, sortValue, filter, pinned, visible)." },
@@ -405,6 +451,8 @@ DataTable({
     { name: "filterKey / filterPlaceholder", type: "string", description: "Restrict the global filter to one key; placeholder text." },
     { name: "onSelectionChange", type: "(selection) => void", description: "Receives selected rows and indexes, cell refs, columns, range and count (filtered, sorted and grouped leaves)." },
     { name: "onRowAction", type: "(row) => void", description: "Row action (open a Dialog or Winbox to edit)." },
+    { name: "onFilterChange", type: "(state) => void", description: "Fires when the global or a column filter changes. Receives `{ global, columns, rows, rowIndexes }` — `rows` are the filtered rows in the current sort order (same object references as your source array), ready to feed e.g. Chart via `data: () => viewRows()`." },
+    { name: "onSortChange", type: "(state) => void", description: "Fires when sorting changes (header click, context menu, reset). Receives `{ sorts, rows, rowIndexes }` — `rows` are the filtered rows in the current sort order." },
     { name: "stickyHeader", type: "boolean", default: "true", description: "Keep the header visible while scrolling vertically." },
   ],
 };

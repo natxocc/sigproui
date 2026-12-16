@@ -63,6 +63,28 @@ export interface DataTableFilter {
   value2?: string;
 }
 
+/** Payload emitted by `onFilterChange` when the global or a column filter changes. */
+export interface DataTableFilterChange<Row = Record<string, unknown>> {
+  /** Current text of the global filter box. */
+  global: string;
+  /** Active per-column filters (key -> filter). */
+  columns: Record<string, DataTableFilter>;
+  /** Rows passing all filters, in the current sort order. Same object references as `rows`. */
+  rows: Row[];
+  /** Original indexes (in the source `rows` array) of those rows. */
+  rowIndexes: number[];
+}
+
+/** Payload emitted by `onSortChange` when sorting changes (header click, context menu, reset). */
+export interface DataTableSortChange<Row = Record<string, unknown>> {
+  /** Current sort state (multi-column order with Shift+click). */
+  sorts: DataTableSort[];
+  /** Rows passing all filters, in this sort order. Same object references as `rows`. */
+  rows: Row[];
+  /** Original indexes (in the source `rows` array) of those rows. */
+  rowIndexes: number[];
+}
+
 export interface DataTableRange {
   /** First row of the range (leaf index). */
   r1: number;
@@ -126,6 +148,10 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   loading?: boolean | (() => boolean);
   onSelectionChange?: (selection: DataTableSelection<Row>) => void;
   onRowAction?: (row: Row) => void;
+  /** Fires when the global or a column filter changes (includes filtered rows). */
+  onFilterChange?: (state: DataTableFilterChange<Row>) => void;
+  /** Fires when sorting changes (includes rows in the current sort order). */
+  onSortChange?: (state: DataTableSortChange<Row>) => void;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
