@@ -1,6 +1,6 @@
 {
   "name": "sigproui",
-  "version": "0.1.0",
+  "version": "2.1.2",
   "description": "UI component library for SigPro — self-styling reactive components, zero CSS frameworks.",
   "type": "module",
   "license": "MIT",
