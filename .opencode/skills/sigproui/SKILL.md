@@ -39,6 +39,9 @@ Component(props?, ...children) → Element
 - DOM events/attrs pass through: `onclick`, `oninput`, `type`, `id`, `style`,
   `"aria-label"`.
 - `class` merges with the internal classes (string or getter).
+- Content slots use `children` (positional or prop). Anchor elements use `trigger`.
+- Size scale is canonical `sm | default | lg` (omit `default`). Exceptions: `Button` also accepts `icon`; `Knob.size` is a number (px).
+- Do not re-declare native HTML attrs that are only forwarded via `...rest`. Type only props the component consumes/normalizes (state, slots, variants, callbacks, a11y transforms).
 - Mount once and let getters update: `mount(() => App(), "#app")`. Do not
   rebuild the tree on every change.
 - Overlays (`Dialog`, `Drawer`, `Popover`, menus, `Tooltip`, toasts) portal to
@@ -49,10 +52,10 @@ Component(props?, ...children) → Element
 
 ### Forms & basics
 
-- `Button({variant, size, type, disabled}, label)` — variant: `default
-  secondary info success warning error outline ghost link`; size: `sm lg icon`
-  (omit for standard).
-- `Input({type, value, invalid, size: "sm"|"lg", ...attrs})`, `Textarea({rows, value, invalid})`,
+- `Button({variant, size, ...nativeButtonAttrs}, label)` — variant: `default
+  secondary info success warning error outline ghost link`; size: `sm | default | lg | icon`
+  (omit or `default` for standard; `icon` is square icon-only). Native attrs like `disabled`, `type`, `onclick` pass through `...rest`.
+- `Input({type, value, invalid, size: "sm"|"default"|"lg", ...attrs})`, `Textarea({rows, value, invalid})`,
   `Label({htmlFor})`.
 - `Field({label, description, error, required, float, orientation}, control)` +
   `FieldGroup({columns: 1|2|3}, …)`, `FieldSet`, `FieldLegend`.
@@ -61,7 +64,7 @@ Component(props?, ...children) → Element
   `Switch({checked, onCheckedChange})`,
   `RadioGroup({items: [{value, label}], value, onValueChange})`.
 - `Toggle({pressed, onPressedChange, variant, size}, child)`,
-  `ToggleGroup({items, type: "single"|"multiple", value, onValueChange})` — size: `sm lg` (omit for standard).
+  `ToggleGroup({items, type: "single"|"multiple", value, onValueChange})` — size: `sm | default | lg` (omit for standard).
 - `Select({items: [{value, label}], value, onValueChange, placeholder})` — a
   custom listbox, not a native `<select>`.
 - `Combobox({items, value, onValueChange, creatable, onCreate})`.
@@ -69,21 +72,22 @@ Component(props?, ...children) → Element
   `Progress({value: number|null, max})`.
 - `FileUpload({url?, accept, multiple, maxSize, onFilesChange, onUpload})`.
 - `InputOTP({length=6, value, onValueChange, mode: "numeric"|"alpha"|"alphanumeric", separatorAfter})`.
-- `Badge({variant}, label)` — same variants as Button plus `outline`.
-- `Kbd`, `Spinner({size, label})` (size: `sm lg`), `Separator({orientation})`, `Skeleton`,
+- `Badge({value, dot, max, variant, position}, child)` — count/dot indicator attached to another element.
+- `Tag({variant}, label)` — status label (variants: `default secondary info success warning error outline`).
+- `Kbd`, `Spinner({size, label})` (size: `sm | default | lg`), `Separator({orientation})`, `Skeleton`,
   `Marker({variant: "default"|"border"|"separator"}, MarkerIcon(…),
   MarkerContent(…))`.
 
 ### Layout & data
 
-- `Card({title, description, footer}, body…)` (body also via `content`).
+- `Card({title, description, footer}, body…)`.
 - `Alert({variant, style: "soft"|"outline", title, description, icon})`.
-- `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper (size: `sm md lg`).
+- `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper (size: `sm | default | lg`).
 - `Avatar({src, alt, fallback, size})`, `AvatarGroup(…)`,
-  `AvatarGroupCount({size}, "+3")` — size: `sm lg`.
+  `AvatarGroupCount({size}, "+3")` — size: `sm | default | lg`.
 - `AspectRatio({ratio=16/9}, child)`.
 - `Table({columns: [{key, header, cell?, align}], rows, caption, empty})`.
-- `DataTable({columns, rows, mode: "virtual"|"pagination", size: "sm"|"lg",
+- `DataTable({columns, rows, mode: "virtual"|"pagination", size: "sm"|"default"|"lg",
   height=420, pageSize=20, pin: ["name"], autofit=true,
   select: "single"|"multiple", cellSelection=true, groupBy, rowKey,
   onSelectionChange, onRowAction})` — virtual scroll (default) or paginated
@@ -100,7 +104,7 @@ Component(props?, ...children) → Element
 - `Tabs({items: [{value, label, content, disabled?, closable?}], variant:
   "default"|"line"|"boxed", value, onValueChange, closable, onClose})`.
 - `Accordion({items: [{value, title, content}], type: "single"|"multiple",
-  collapsible, value, onValueChange})`.
+  collapsible, size: "sm"|"lg", value, onValueChange})`.
 - `Collapsible({open, onOpenChange, trigger}, content)`.
 - `Breadcrumb({items: [{label, href}], separator})`,
   `Pagination({page, pageCount, onPageChange, siblings, size: "sm"|"lg"})`.
@@ -109,6 +113,7 @@ Component(props?, ...children) → Element
 - `Sidebar({items, header, footer, collapsed, onCollapsedChange}, main)`,
   `NavBar({start, center, end, sticky})` — put any components in each slot.
   `NavigationMenu({items})`, `Menubar({menus})`.
+- `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
 - `Message({align}, MessageAvatar(…), MessageContent(…))`,
   `Bubble({variant, align}, BubbleContent(…))`, plus `MessageGroup`,
   `BubbleGroup`, `BubbleReactions`.
@@ -118,17 +123,18 @@ Component(props?, ...children) → Element
 ### Overlays & feedback
 
 - `Dialog({open, onOpenChange, title, description, footer, dismissible,
-  showClose}, children)` — `Modal` is the non-dismissible variant.
+  showClose, fullwidth?, fullscreen?}, children)` — `Modal` is the
+  non-dismissible variant.
 - `Winbox({open, title, footer, defaultPosition, defaultSize, draggable,
   resizable, minimizable, maximizable, closable}, content)` — non-blocking
   floating window (no backdrop, focus trap or scroll lock), portaled to
   `<body>` and clamped so its title bar never leaves the viewport.
-- `Drawer({side: "left"|"right"|"top"|"bottom", ...DialogProps})` (also exported as `Sheet`, defaulting to right).
-- `Popover({trigger, content, open, onOpenChange, side, align})`,
-  `Tooltip({content, side, delay}, element)`,
-  `HoverCard({content, delay}, element)`.
+- `Drawer({side: "left"|"right"|"top"|"bottom", ...DialogProps})`, defaulting to left (the `Sheet` alias defaults to right).
+- `Popover({trigger, children, open, onOpenChange, side, align})` — `children` is the panel content.
+- `Tooltip({trigger, children, side, delay})` — `children` is the tooltip text, `trigger` is the anchor element.
+- `HoverCard({trigger, children, side, align, delay})` — `children` is the panel content, `trigger` is the anchor element.
 - `DropdownMenu({trigger, items, side, align})`,
-  `ContextMenu({target, items})`, `Menu({items, framed})` — `MenuEntry`:
+  `ContextMenu({trigger, items})`, `Menu({items, framed})` — `MenuEntry`:
   `{label, onSelect, shortcut, disabled, checked, separator, children}`.
 - `Command({items, placeholder, onSelect, onCreate})` (⌘K palette),
   `CommandDialog({open, onOpenChange, ...})`.

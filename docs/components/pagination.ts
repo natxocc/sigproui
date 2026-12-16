@@ -103,7 +103,7 @@ Pagination({ page, pageCount: 12, onPageChange: (p) => page(p) })`,
     },
     {
       name: "size",
-      type: '"sm" | "lg"',
+      type: '"sm" | "default" | "lg"',
       description: "Height and typography of the controls. Omit for the standard size.",
     },
   ],

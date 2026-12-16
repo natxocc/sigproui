@@ -68,7 +68,7 @@ export const avatarPage: ComponentPage = {
     },
     {
       name: "size",
-      type: '"sm" | "lg"',
+      type: '"sm" | "default" | "lg"',
       description: "Avatar size.",
     },
     {

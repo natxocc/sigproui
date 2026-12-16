@@ -12,7 +12,7 @@ const inputStyles = cva("sp-input", {
   },
 });
 
-export type InputSize = "sm" | "lg";
+export type InputSize = "sm" | "default" | "lg";
 
 export interface InputProps {
   class?: PropValue<string>;

@@ -11,7 +11,6 @@ export interface PopoverProps {
   trigger: Element;
   open?: PropValue<boolean>;
   onOpenChange?: (open: boolean) => void;
-  content?: Child | Child[];
   children?: Child | Child[];
   /** Focus the first focusable element inside when opened (default false). */
   autoFocus?: boolean;
@@ -26,14 +25,13 @@ export interface PopoverProps {
  *
  *   const open = signal(false);
  *   Popover({ trigger: Button({}, "Filtros"), open, onOpenChange: (v) => open(v),
- *             content: p("Contenido") })
+ *             children: p("Contenido") })
  */
 export function Popover(props: PopoverProps): Element {
   const {
     trigger,
     open,
     onOpenChange,
-    content,
     children,
     autoFocus = false,
     side = "bottom",
@@ -51,7 +49,7 @@ export function Popover(props: PopoverProps): Element {
       role: "dialog",
       tabindex: "-1",
     },
-    content ?? children,
+    children,
   ) as HTMLElement;
 
   if (autoFocus) {

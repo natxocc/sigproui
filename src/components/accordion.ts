@@ -1,7 +1,19 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
+
+const accordionStyles = cva("sp-accordion", {
+  variants: {
+    size: {
+      sm: "sp-accordion--sm",
+      lg: "sp-accordion--lg",
+    },
+  },
+});
+
+export type AccordionSize = "sm" | "default" | "lg";
 
 export interface AccordionItem {
   value: string;
@@ -14,6 +26,7 @@ export interface AccordionProps {
   items: AccordionItem[];
   type?: "single" | "multiple";
   collapsible?: boolean;
+  size?: PropValue<AccordionSize>;
   value?: PropValue<string | null> | PropValue<string[]>;
   onValueChange?: (value: string | string[] | null) => void;
   class?: PropValue<string>;
@@ -44,6 +57,7 @@ export function Accordion(props: AccordionProps): Element {
     items,
     type = "single",
     collapsible = true,
+    size,
     value,
     onValueChange,
     class: cls,
@@ -82,7 +96,7 @@ export function Accordion(props: AccordionProps): Element {
 
   return h(
     "div",
-    { ...rest, class: mergeClass("sp-accordion", cls) },
+    { ...rest, class: mergeClass(accordionStyles({ size }), cls) },
     items.map((item, i) => {
       const id = `sp-accordion-${i}`;
       return h("div", { class: "sp-accordion-item", "data-state": () => (isOpen(item.value) ? "open" : "closed") }, [

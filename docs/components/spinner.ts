@@ -1,4 +1,4 @@
-import { Badge, Button, Spinner } from "../../src/index.ts";
+import { Button, Spinner, Tag } from "../../src/index.ts";
 import { div } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
@@ -17,7 +17,7 @@ export const spinnerPage: ComponentPage = {
       {
         id: "size",
         label: "Size",
-        values: [{ value: "sm" }, { value: "lg" }],
+        values: [{ value: "sm" }, { value: "default" }, { value: "lg" }],
       },
     ],
     render: (v) => Spinner(spinnerProps(v)),
@@ -27,21 +27,17 @@ export const spinnerPage: ComponentPage = {
     {
       title: "Inside other components",
       code: `Button({ disabled: true }, Spinner({ size: "sm" }), "Processing…")
-Badge({ variant: "secondary" }, Spinner({ size: "sm" }), "Syncing")`,
+Tag({ variant: "secondary" }, Spinner({ size: "sm" }), "Syncing")`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Button({ disabled: true }, Spinner({ size: "sm" }), "Processing…"),
-        Badge(
-          { variant: "secondary" },
-          Spinner({ size: "sm" }),
-          "Syncing",
-        ),
+        Tag({ variant: "secondary" }, Spinner({ size: "sm" }), " Syncing"),
       ]),
     },
   ],
   options: [
     {
       name: "size",
-      type: '"sm" | "lg"',
+      type: '"sm" | "default" | "lg"',
       description: "Size of the indicator.",
     },
     {

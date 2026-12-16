@@ -1706,7 +1706,7 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const shell = h("div", { class: "sp-dt-shell" }, [
     ContextMenu({
-      target: viewport,
+      trigger: viewport,
       items: () => menuItems(),
     }),
   ]);

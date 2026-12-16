@@ -1,11 +1,11 @@
 import { signal } from "sigpro";
-import { Button, Stepper } from "../../src/index.ts";
+import { Button, Steps } from "../../src/index.ts";
 import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
-export const stepperPage: ComponentPage = {
-  id: "stepper",
-  title: "Stepper",
+export const stepsPage: ComponentPage = {
+  id: "steps",
+  title: "Steps",
   description: "Step progress indicator.",
   playground: {
     options: [
@@ -17,23 +17,23 @@ export const stepperPage: ComponentPage = {
     ],
     render: (v) => {
       const step = signal(1);
-      const steps = [
+      const items = [
         { label: "Account", description: "Create account", icon: "👤" },
         { label: "Plan", description: "Choose plan", color: "#8B5CF6" },
         { label: "Done", description: "Start using app" },
       ];
       return div({ class: "flex flex-col gap-4 w-full" }, [
-        Stepper({ steps, value: step, orientation: v.orientation as "horizontal" | "vertical" }),
+        Steps({ items, value: step, orientation: v.orientation as "horizontal" | "vertical" }),
         div({ class: "flex gap-2" }, [
           Button({ variant: "outline", size: "sm", onclick: () => step(Math.max(0, step() - 1)) }, "Back"),
-          Button({ size: "sm", onclick: () => step(Math.min(steps.length - 1, step() + 1)) }, "Next"),
+          Button({ size: "sm", onclick: () => step(Math.min(items.length - 1, step() + 1)) }, "Next"),
         ]),
       ]);
     },
     code: (v) => `const step = signal(1);
 
-Stepper({
-  steps: [
+Steps({
+  items: [
     { label: "Account", description: "Create account", icon: "👤" },
     { label: "Plan", description: "Choose plan", color: "#8B5CF6" },
     { label: "Done", description: "Start using app" },
@@ -44,7 +44,7 @@ Stepper({
   },
   examples: [],
   options: [
-    { name: "steps", type: "StepperStep[]", description: "Steps ({label, description?, icon?, color?, disabled?})." },
+    { name: "items", type: "StepsItem[]", description: "Items ({label, description?, icon?, color?, disabled?})." },
     { name: "value", type: "number | (() => number)", default: "0", description: "Current step index (0-based)." },
     { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Layout direction." },
   ],

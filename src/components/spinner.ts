@@ -2,7 +2,7 @@ import { h } from "sigpro";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 
-export type SpinnerSize = "sm" | "lg";
+export type SpinnerSize = "sm" | "default" | "lg";
 
 export interface SpinnerProps {
   size?: PropValue<SpinnerSize>;
@@ -21,7 +21,7 @@ export function Spinner(props: SpinnerProps = {}): Element {
 
   const internal = (): string => {
     const value = typeof size === "function" ? size() : size;
-    return cn("sp-spinner", value && `sp-spinner--${value}`);
+    return cn("sp-spinner", value && value !== "default" && `sp-spinner--${value}`);
   };
 
   return h(

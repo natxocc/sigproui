@@ -20,10 +20,11 @@ const toClassString = (v: PropValue<string> | undefined): string | undefined =>
   typeof v === "function" ? v() : v;
 
 /**
- * Drawer — panel that slides in from an edge. Bottom side shows a drag handle.
+ * Drawer — panel that slides in from an edge (default: left). The bottom
+ * side shows a drag handle.
  */
 export function Drawer(props: DrawerProps): Element {
-  const side = props.side ?? "bottom";
+  const side = props.side ?? "left";
   const variant: OverlayVariant =
     side === "bottom" ? "drawer" : (`sheet-${side}` as OverlayVariant);
   return createOverlay({
@@ -37,7 +38,7 @@ export function Drawer(props: DrawerProps): Element {
     title: props.title,
     description: props.description,
     footer: props.footer,
-    content: props.children,
+    children: props.children,
     panelClass: toClassString(props.class),
   });
 }

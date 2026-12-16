@@ -46,7 +46,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "docs": "bun run scripts/serve-docs.ts",
-    "tunnel": "bunx localtunnel --port 4173"
+    "tunnel": "bun run scripts/tunnel.ts"
   },
   "peerDependencies": {
     "sigpro": "^2.0.0"

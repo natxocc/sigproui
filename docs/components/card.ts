@@ -8,7 +8,6 @@ const cardProps = (v: Record<string, string>): Record<string, unknown> => ({
   ...(v.description === "true"
     ? { description: "Full access to all features." }
     : {}),
-  content: p("Monthly billing, cancel anytime."),
   ...(v.footer === "true"
     ? {
         footer: [
@@ -42,9 +41,12 @@ export const cardPage: ComponentPage = {
         ],
       },
     ],
-    render: (v) => div({ class: "max-w-80" }, [Card(cardProps(v))]),
+    render: (v) =>
+      div({ class: "max-w-80" }, [
+        Card(cardProps(v), p("Monthly billing, cancel anytime.")),
+      ]),
     code: (v) =>
-      `Card(${propsCode({ ...cardProps(v), content: 'p("…")', footer: v.footer === "true" ? "[Button(…), Button(…)]" : undefined })})`,
+      `Card(${propsCode({ ...cardProps(v), footer: v.footer === "true" ? "[Button(…), Button(…)]" : undefined })}, p("…"))`,
   },
   examples: [
     {
@@ -52,22 +54,25 @@ export const cardPage: ComponentPage = {
       code: `Card({
   title: "Free plan",
   description: "To try SigPro.",
-  content: p("1 project · community"),
   footer: Button({ variant: "outline", size: "sm" }, "Choose Free"),
-})`,
+}, p("1 project · community"))`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
-        Card({
-          title: "Free plan",
-          description: "To try SigPro.",
-          content: p("1 project · community"),
-          footer: Button({ variant: "outline", size: "sm" }, "Choose Free"),
-        }),
-        Card({
-          title: "Pro plan",
-          description: "Full access.",
-          content: p("Unlimited projects · support"),
-          footer: Button({ size: "sm" }, "Choose Pro"),
-        }),
+        Card(
+          {
+            title: "Free plan",
+            description: "To try SigPro.",
+            footer: Button({ variant: "outline", size: "sm" }, "Choose Free"),
+          },
+          p("1 project · community"),
+        ),
+        Card(
+          {
+            title: "Pro plan",
+            description: "Full access.",
+            footer: Button({ size: "sm" }, "Choose Pro"),
+          },
+          p("Unlimited projects · support"),
+        ),
       ]),
     },
   ],
@@ -78,9 +83,9 @@ export const cardPage: ComponentPage = {
       description: "Card header.",
     },
     {
-      name: "content",
+      name: "children (positional)",
       type: "Child | Child[]",
-      description: "Body; ignored if you pass positional children.",
+      description: "Body; passed after the props object.",
     },
     {
       name: "footer",

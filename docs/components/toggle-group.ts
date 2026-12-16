@@ -59,7 +59,7 @@ export const toggleGroupPage: ComponentPage = {
     },
     {
       name: "variant / size",
-      type: '"default" | "outline" / "sm" | "lg"',
+      type: '"default" | "outline" / "sm" | "default" | "lg"',
       description: "Style and size shared by the toggles.",
     },
   ],

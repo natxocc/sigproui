@@ -5,6 +5,7 @@ import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
 import { langPage } from "./lang-page.ts";
 import { requestPage } from "./request-page.ts";
+import { joinPage } from "./components/join.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
 
@@ -147,7 +148,10 @@ const app = (): Element => {
     .map((page) => ({ id: page.id, title: page.title, element: renderComponentPage(page) }));
   const cssEntries = [{ id: layoutPage.id, title: layoutPage.title, element: renderComponentPage(layoutPage) }];
   const langEntries = [{ id: langPage.id, title: langPage.title, element: renderComponentPage(langPage) }];
-  const helperEntries = [{ id: requestPage.id, title: requestPage.title, element: renderComponentPage(requestPage) }];
+  const helperEntries = [
+    { id: requestPage.id, title: requestPage.title, element: renderComponentPage(requestPage) },
+    { id: joinPage.id, title: joinPage.title, element: renderComponentPage(joinPage) },
+  ];
 
   const navList = (list: { id: string; title: string }[]): Element =>
     ul({}, list.map((entry) =>

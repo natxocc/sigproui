@@ -1,7 +1,6 @@
 import { h } from "sigpro";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
-import { Button } from "./button.ts";
 import { DropdownMenu } from "./dropdown-menu.ts";
 import type { MenuEntry } from "./menu.ts";
 
@@ -34,13 +33,13 @@ export function NavigationMenu(props: NavigationMenuProps): Element {
           { class: "sp-navmenu-item" },
           item.items && item.items.length > 0
             ? DropdownMenu({
-                trigger: Button(
+                trigger: h(
+                  "button",
                   {
-                    variant: "ghost",
-                    size: "sm",
-                    class: cn("sp-navmenu-trigger", item.active && "is-active"),
+                    type: "button",
+                    class: cn("sp-navmenu-link sp-navmenu-trigger", item.active && "is-active"),
                   },
-                  item.label,
+                  [item.label, h("svg", { width:"14", height:"14", viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", "stroke-width":"2", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true", style:"margin-left:0.25rem; opacity:.7;" }, h("path", { d:"m6 9 6 6 6-6" }))],
                 ),
                 items: item.items,
                 align: "start",

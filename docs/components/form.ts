@@ -71,7 +71,7 @@ export const formPage: ComponentPage = {
             { label: "Department" },
             Select({
               value: department,
-              onValueChange: (v) => department(v),
+              onValueChange: (v) => department(v as string),
               items: [
                 { value: "engineering", label: "Engineering" },
                 { value: "design", label: "Design" },

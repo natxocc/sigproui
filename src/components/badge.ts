@@ -6,7 +6,8 @@ export type BadgeVariant = "default" | "secondary" | "info" | "success" | "warni
 export type BadgePosition = "top-right" | "top-left" | "bottom-right" | "bottom-left";
 
 export interface BadgeProps {
-  content?: PropValue<Child>;
+  /** Value shown in the badge (number, text, or custom content). */
+  value?: PropValue<Child>;
   dot?: boolean;
   max?: number;
   showZero?: boolean;
@@ -19,7 +20,7 @@ export interface BadgeProps {
 /** Badge — indicator attached to another element (count/dot). */
 export function Badge(props: BadgeProps = {}, child?: Child): Element {
   const {
-    content,
+    value,
     dot = false,
     max = 99,
     showZero = false,
@@ -31,7 +32,7 @@ export function Badge(props: BadgeProps = {}, child?: Child): Element {
 
   const text = () => {
     if (dot) return "";
-    const v = typeof content === "function" ? (content as () => Child)() : content;
+    const v = typeof value === "function" ? (value as () => Child)() : value;
     if (v == null || v === false) return "";
     if (typeof v === "number") {
       if (v === 0 && !showZero) return "";

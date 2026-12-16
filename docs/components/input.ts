@@ -98,7 +98,7 @@ Input({ disabled: true, placeholder: "Disabled", value: "Not editable" })`,
     },
     {
       name: "size",
-      type: '"sm" | "lg"',
+      type: '"sm" | "default" | "lg"',
       description: "Height and typography. Omit for the standard size.",
     },
     {

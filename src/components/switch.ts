@@ -8,7 +8,6 @@ export interface SwitchProps {
   onCheckedChange?: (checked: boolean) => void;
   class?: PropValue<string>;
   disabled?: PropValue<boolean>;
-  onclick?: (e: MouseEvent) => void;
   [key: string]: unknown;
 }
 
@@ -19,9 +18,9 @@ export function Switch(props: SwitchProps = {}): Element {
     onCheckedChange,
     class: cls,
     disabled,
-    onclick: userClick,
     ...rest
   } = props;
+  const userClick = (props as any).onclick as ((e: MouseEvent) => void) | undefined;
   const state = useStateValue(checked, false, onCheckedChange);
 
   return h(

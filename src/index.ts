@@ -37,6 +37,8 @@ export { Form } from "./components/form.ts";
 export type { FormProps } from "./components/form.ts";
 export { Kbd } from "./components/kbd.ts";
 export type { KbdProps } from "./components/kbd.ts";
+export { Join, Addon } from "./components/join.ts";
+export type { JoinProps, AddonProps } from "./components/join.ts";
 export { Marker, MarkerIcon, MarkerContent } from "./components/marker.ts";
 export type {
   MarkerProps,
@@ -122,7 +124,7 @@ export type { TableProps, TableColumn } from "./components/table.ts";
 export { Tabs } from "./components/tabs.ts";
 export type { TabsProps, TabItem } from "./components/tabs.ts";
 export { Accordion } from "./components/accordion.ts";
-export type { AccordionProps, AccordionItem } from "./components/accordion.ts";
+export type { AccordionProps, AccordionItem, AccordionSize } from "./components/accordion.ts";
 export { Collapsible } from "./components/collapsible.ts";
 export type { CollapsibleProps } from "./components/collapsible.ts";
 export { Breadcrumb } from "./components/breadcrumb.ts";
@@ -244,11 +246,11 @@ export type { KnobProps } from "./components/knob.ts";
 export { Rating } from "./components/rating.ts";
 export type { RatingProps } from "./components/rating.ts";
 
-export { Stepper } from "./components/stepper.ts";
-export type { StepperProps, StepperStep } from "./components/stepper.ts";
+export { Steps } from "./components/steps.ts";
+export type { StepsProps, StepsItem } from "./components/steps.ts";
 
 export { SplitButton } from "./components/split-button.ts";
 export type { SplitButtonProps } from "./components/split-button.ts";
 
 export { Chart } from "./components/chart.ts";
-export type { ChartProps, ChartType, ChartSeriesDef, ChartPointEvent } from "./components/chart-types.ts";
+export type { ChartProps, ChartType, ChartSeriesDef, ChartPointEvent, ChartBand, ChartLine, ChartYAxisId } from "./components/chart-types.ts";

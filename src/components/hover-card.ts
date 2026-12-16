@@ -7,8 +7,9 @@ import type { Align, Side } from "../primitives/popper.ts";
 
 export interface HoverCardProps {
   /** Rich content revealed on hover/focus. */
-  content: Child | Child[];
-  children: Element;
+  children: Child | Child[];
+  /** Anchor element (usually a Button). */
+  trigger: Element;
   side?: Side;
   align?: Align;
   /** Open delay in ms (default 200). */
@@ -22,8 +23,8 @@ export interface HoverCardProps {
  */
 export function HoverCard(props: HoverCardProps): Element {
   const {
-    content,
-    children: trigger,
+    children,
+    trigger,
     side = "bottom",
     align = "center",
     delay = 200,
@@ -34,7 +35,7 @@ export function HoverCard(props: HoverCardProps): Element {
   const panel = h(
     "div",
     { class: mergeClass("sp-hovercard", cls), tabindex: "-1" },
-    content,
+    children,
   ) as HTMLElement;
 
   const disposeFloating = createFloating({

@@ -42,7 +42,7 @@ export const splitButtonPage: ComponentPage = {
     { name: "onClick", type: "() => void", description: "Main action handler." },
     { name: "items", type: "MenuEntry[]", description: "Secondary actions shown in the dropdown." },
     { name: "variant", type: '"default" | "secondary" | "outline" | "ghost" | "info" | "success" | "warning" | "error"', default: '"default"', description: "Visual style." },
-    { name: "size", type: '"sm" | "lg" | "icon"', description: "Button size." },
+    { name: "size", type: '"sm" | "default" | "lg" | "icon"', description: "Button size." },
     { name: "disabled", type: "boolean | (() => boolean)", description: "Disables both actions." },
   ],
 };

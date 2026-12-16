@@ -6,13 +6,13 @@ import type { ComponentPage } from "../page.ts";
 
 const auraProps = (v: Record<string, string>): AuraProps => ({
   ...(v.variant && v.variant !== "default" ? { variant: v.variant } : {}),
-  ...(v.size && v.size !== "md" ? { size: v.size } : {}),
+  ...(v.size && v.size !== "default" ? { size: v.size } : {}),
 }) as AuraProps;
 
 const wrapped = (v: Record<string, string>) => {
   if (v.wraps === "button") return Button({}, "Highlight me");
   if (v.wraps === "input") return Input({ placeholder: "Email address" });
-  return Card({ content: p("This card has aura") });
+  return Card({}, p("This card has aura"));
 };
 
 const wrappedCode = (v: Record<string, string>): string =>
@@ -20,7 +20,7 @@ const wrappedCode = (v: Record<string, string>): string =>
     ? 'Button({}, "Highlight me")'
     : v.wraps === "input"
       ? 'Input({ placeholder: "Email address" })'
-      : 'Card({ content: p("This card has aura") })';
+      : 'Card({}, p("This card has aura"))';
 
 export const auraPage: ComponentPage = {
   id: "aura",
@@ -42,10 +42,10 @@ export const auraPage: ComponentPage = {
       {
         id: "size",
         label: "Size",
-        default: "md",
+        default: "default",
         values: [
           { value: "sm" },
-          { value: "md" },
+          { value: "default" },
           { value: "lg" },
         ],
         hint: "Thickness of the light frame around the element.",
@@ -77,13 +77,13 @@ export const auraPage: ComponentPage = {
       title: "Styles",
       description:
         "The default rotating beam, a pulsing glow, and a double beam. Set color on the Aura to retint the light.",
-      code: `Aura({}, Card({ content: p("This card has aura") }))
-Aura({ variant: "glow" }, Card({ content: p("This card has glow aura") }))
-Aura({ variant: "dual" }, Card({ content: p("This card has dual aura") }))`,
+      code: `Aura({}, Card({}, p("This card has aura")))
+Aura({ variant: "glow" }, Card({}, p("This card has glow aura")))
+Aura({ variant: "dual" }, Card({}, p("This card has dual aura")))`,
       element: div({ class: "flex flex-wrap gap-8 p-2" }, [
-        Aura({}, Card({ content: p("This card has aura") })),
-        Aura({ variant: "glow" }, Card({ content: p("This card has glow aura") })),
-        Aura({ variant: "dual" }, Card({ content: p("This card has dual aura") })),
+        Aura({}, Card({}, p("This card has aura"))),
+        Aura({ variant: "glow" }, Card({}, p("This card has glow aura"))),
+        Aura({ variant: "dual" }, Card({}, p("This card has dual aura"))),
       ]),
     },
     {

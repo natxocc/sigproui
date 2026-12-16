@@ -1,5 +1,5 @@
 import { h, signal } from "sigpro";
-import type { PropValue } from "sigpro";
+import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 
@@ -10,7 +10,9 @@ export interface RatingProps {
   /** Allow clearing by clicking the current value. Default true. */
   clearable?: boolean;
   disabled?: PropValue<boolean>;
-  size?: "sm" | "default" | "lg";
+  size?: PropValue<"sm" | "default" | "lg">;
+  /** Custom icon (defaults to star). */
+  icon?: Child;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -18,15 +20,17 @@ export interface RatingProps {
 const STAR = () =>
   h("svg", { viewBox: "0 0 24 24", width: "1em", height: "1em", "aria-hidden": "true" },
     h("path", {
-      d: "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+      d: "M11.48 3.5a.56.56 0 0 1 1.04 0l2.12 4.3c.16.32.47.55.83.6l4.75.69c.52.08.73.71.35 1.08l-3.44 3.35c-.26.25-.38.62-.32.98l.81 4.73c.09.52-.46.91-.92.67l-4.25-2.23a1 1 0 0 0-.93 0l-4.25 2.23c-.46.24-1.01-.15-.92-.67l.81-4.73a1.1 1.1 0 0 0-.32-.98L3.4 10.17a.62.62 0 0 1 .35-1.08l4.75-.69c.36-.05.67-.28.83-.6l2.15-4.3Z",
       class: "sp-rating-star-shape",
-      "stroke-width": "1.5",
+      "stroke-width": "1.4",
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
     }),
   );
 
 /** Rating — star rating input. */
 export function Rating(props: RatingProps): Element {
-  const { value, onValueChange, max = 5, clearable = true, disabled, size = "default", class: cls, ...rest } = props;
+  const { value, onValueChange, max = 5, clearable = true, disabled, size = "default", icon, class: cls, ...rest } = props;
   const state = useStateValue<number>(value, 0, onValueChange);
   const hover = signal<number | null>(null);
 
@@ -41,9 +45,14 @@ export function Rating(props: RatingProps): Element {
     hover(null);
   };
 
+  const internal = (): string => {
+    const sz = typeof size === "function" ? (size as () => string)() : size;
+    return cn("sp-rating", sz && sz !== "default" && `sp-rating--${sz}`);
+  };
+
   return h("div", {
     ...rest,
-    class: mergeClass(cn("sp-rating", size !== "default" && `sp-rating--${size}`), cls),
+    class: mergeClass(internal, cls),
     role: "radiogroup",
     "aria-label": "Rating",
     onmouseleave: () => hover(null),
@@ -65,7 +74,7 @@ export function Rating(props: RatingProps): Element {
         if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); set(clamp(cur() + 1, 1, max)); }
         if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); set(clamp(cur() - 1, clearable ? 0 : 1, max)); }
       },
-    }, STAR());
+    }, icon ?? STAR());
   }));
 
   function clamp(n: number, min: number, max: number) { return Math.max(min, Math.min(max, n)); }

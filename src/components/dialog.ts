@@ -1,4 +1,5 @@
 import type { Child, PropValue } from "sigpro";
+import { cn } from "../core/cn.ts";
 import { createOverlay } from "./overlay.ts";
 
 export interface DialogProps {
@@ -14,6 +15,10 @@ export interface DialogProps {
   /** Close on backdrop click / Escape (default true). */
   dismissible?: boolean;
   closeLabel?: string;
+  /** Stretch the panel to the full viewport width (keeps margins, border and radius). */
+  fullwidth?: boolean;
+  /** Take over the whole screen: no margins, border or radius. Wins over `fullwidth`. */
+  fullscreen?: boolean;
   class?: PropValue<string>;
 }
 
@@ -22,6 +27,13 @@ const toGetter = (v: PropValue<boolean>): (() => boolean) =>
 
 const toClassString = (v: PropValue<string> | undefined): string | undefined =>
   typeof v === "function" ? v() : v;
+
+/** Size modifier classes for the dialog panel, merged with the user `class`. */
+const sizeClasses = (props: DialogProps): string =>
+  cn(
+    props.fullscreen && "sp-dialog--fullscreen",
+    props.fullwidth && "sp-dialog--fullwidth",
+  );
 
 /**
  * Dialog — modal window with backdrop, focus trap and scroll lock.
@@ -41,8 +53,8 @@ export function Dialog(props: DialogProps): Element {
     title: props.title,
     description: props.description,
     footer: props.footer,
-    content: props.children,
-    panelClass: toClassString(props.class),
+    children: props.children,
+    panelClass: cn(sizeClasses(props), toClassString(props.class)),
   });
 }
 
@@ -62,7 +74,7 @@ export function Modal(props: DialogProps): Element {
     title: props.title,
     description: props.description,
     footer: props.footer,
-    content: props.children,
-    panelClass: toClassString(props.class),
+    children: props.children,
+    panelClass: cn(sizeClasses(props), toClassString(props.class)),
   });
 }

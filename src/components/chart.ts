@@ -14,16 +14,16 @@ function getSeries(props: AnyProps): NormalizedSeries[] {
   const base = (props.type === "area" ? "area" : props.type === "bar" ? "bar" : props.type === "scatter" ? "scatter" : "line") as "line" | "area" | "bar" | "scatter";
   if (props.type === "pie" || props.type === "donut") {
     const k = props.value ?? "value";
-    return [{ key: k, label: k, color: colors[0]!, type: base, yAxis: "left" }];
+    return [{ key: k, label: k, color: colors[0]!, type: base, yAxis: "left", smooth: !!props.smooth }];
   }
-  const s = normalizeSeries(props.y, base, colors);
+  const s = normalizeSeries(props.y, base, colors, !!props.smooth);
   if (s.length) return s;
   // infer numeric keys
   const rows = readData(props.data);
   const first = rows[0] ?? {};
   const x = props.x;
   const keys = Object.keys(first).filter((k) => k !== x && typeof first[k] === "number");
-  return keys.map((k, i) => ({ key: k, label: k, color: colors[i % colors.length]!, type: base, yAxis: "left" as const }));
+  return keys.map((k, i) => ({ key: k, label: k, color: colors[i % colors.length]!, type: base, yAxis: "left" as const, smooth: !!props.smooth }));
 }
 
 export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): Element {
@@ -46,7 +46,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   const zoom = signal<{ start: number; end: number; yMin?: number; yMax?: number } | null>(null);
   const brush = signal<{ x1: number; y1: number; x2: number; y2: number; active: boolean } | null>(null);
   const yDomain = signal<Record<string, { min: number; max: number }>>({});
-  const axisDrag = signal<{ axis: string; startY: number; min: number; max: number } | null>(null);
+  const axisDrag = signal<{ axis: string; startY: number; min: number; max: number; mode: "pan" | "zoom" } | null>(null);
 
   const canvas = h("canvas", { class: "sp-chart-canvas" }) as HTMLCanvasElement;
   const overlay = h("div", { class: "sp-chart-overlay" }) as HTMLDivElement;
@@ -93,14 +93,15 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   };
   const activeSeries = () => seriesAll().filter((s) => !hidden().has(s.key));
 
-  type AxisId = "left" | "right" | "left2" | "right2";
+  type AxisId = string;
   function axesUsed(series: NormalizedSeries[]): AxisId[] {
-    const order: AxisId[] = ["left","left2","right","right2"];
-    const set = new Set(series.map(s => s.yAxis as AxisId));
+    const set = new Set<string>(series.map((s) => String(s.yAxis || "left")));
     if (!set.size) set.add("left");
-    return order.filter(a => set.has(a));
+    const side = (a: string) => (a.startsWith("right") ? 1 : 0);
+    const num = (a: string) => { const m = a.match(/(\d+)$/); return m ? Number(m[1]) : 1; };
+    return [...set].sort((a, b) => side(a) - side(b) || num(a) - num(b) || a.localeCompare(b));
   }
-  function primaryAxisName(axes: AxisId[]): AxisId { return axes.find(a=>a.startsWith("left")) ?? axes[0] ?? "left"; }
+  function primaryAxisName(axes: AxisId[]): AxisId { return axes.find((a) => a.startsWith("left")) ?? axes[0] ?? "left"; }
   function axisMaxValue(axis: string): number {
     const rows = visibleRows();
     const series = activeSeries();
@@ -295,6 +296,94 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     }
 
     const horizontal = !!p.horizontal && type === "bar";
+    const bands = p.band ? (Array.isArray(p.band) ? p.band : [p.band]) : [];
+    if (bands.length) {
+      for (const b of bands as any[]) {
+        const rawAxis = (b.axis ?? "left") as string;
+        const axis = rawAxis === "y" ? "left" : rawAxis;
+        if (axis === "x") {
+          if (isScatter) {
+            const v1 = Math.min(b.from, b.to), v2 = Math.max(b.from, b.to);
+            const x1 = rect.left + ((v1 - xMin) / ((xMax - xMin) || 1)) * rect.width;
+            const x2 = rect.left + ((v2 - xMin) / ((xMax - xMin) || 1)) * rect.width;
+            ctx.fillStyle = b.color;
+            ctx.fillRect(Math.min(x1, x2), rect.top, Math.abs(x2 - x1), rect.height);
+            if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(b.label, (x1 + x2) / 2, rect.top + 4); ctx.restore(); }
+          } else if (horizontal) {
+            const nB = Math.max(1, vrows.length);
+            const rowH = rect.height / nB;
+            const i1 = Math.max(0, Math.min(nB - 1, Math.floor(Math.min(b.from, b.to))));
+            const i2 = Math.max(0, Math.min(nB - 1, Math.ceil(Math.max(b.from, b.to))));
+            const y1 = rect.top + i1 * rowH;
+            const y2 = rect.top + (i2 + 1) * rowH;
+            ctx.fillStyle = b.color;
+            ctx.fillRect(rect.left, y1, rect.width, Math.max(0, y2 - y1));
+            if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(b.label, rect.left + 6, (y1 + y2) / 2); ctx.restore(); }
+          } else {
+            const nB = Math.max(1, vrows.length);
+            const i1 = Math.max(0, Math.min(nB - 1, Math.floor(Math.min(b.from, b.to))));
+            const i2 = Math.max(0, Math.min(nB - 1, Math.ceil(Math.max(b.from, b.to))));
+            const x1 = rect.left + i1 * groupW;
+            const x2 = rect.left + (i2 + 1) * groupW;
+            ctx.fillStyle = b.color;
+            ctx.fillRect(x1, rect.top, Math.max(0, x2 - x1), rect.height);
+            if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(b.label, (x1 + x2) / 2, rect.top + 4); ctx.restore(); }
+          }
+          continue;
+        }
+        if (!(axis in axisMin)) continue; // axis not active
+        const min = axisMin[axis] ?? 0; const max = axisMax[axis] ?? 1;
+        const v1 = Math.min(b.from, b.to), v2 = Math.max(b.from, b.to);
+        if (horizontal) {
+          const x1 = rect.left + ((v1 - min) / ((max - min) || 1)) * rect.width;
+          const x2 = rect.left + ((v2 - min) / ((max - min) || 1)) * rect.width;
+          ctx.fillStyle = b.color;
+          ctx.fillRect(Math.min(x1, x2), rect.top, Math.abs(x2 - x1), rect.height);
+          if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(b.label, (x1 + x2) / 2, rect.top + rect.height - 4); ctx.restore(); }
+        } else {
+          const y1 = rect.top + rect.height - ((v2 - min) / ((max - min) || 1)) * rect.height;
+          const y2 = rect.top + rect.height - ((v1 - min) / ((max - min) || 1)) * rect.height;
+          ctx.fillStyle = b.color;
+          ctx.fillRect(rect.left, Math.min(y1, y2), rect.width, Math.abs(y2 - y1));
+          if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(b.label, rect.left + rect.width / 2, (y1 + y2) / 2); ctx.restore(); }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const lines = p.line ? (Array.isArray(p.line) ? p.line : [p.line]) : [];
+    if (lines.length) {
+      ctx.save();
+      for (const ln of lines as any[]) {
+        const rawAxis = (ln.axis ?? "left") as string;
+        const axis = rawAxis === "y" ? "left" : rawAxis;
+        ctx.strokeStyle = ln.color ?? (getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888");
+        ctx.lineWidth = ln.width ?? 1;
+        ctx.setLineDash(Array.isArray(ln.dash) ? ln.dash : []);
+        ctx.beginPath();
+        if (axis === "x") {
+          let x: number;
+          if (isScatter) { x = rect.left + ((ln.value - xMin) / ((xMax - xMin) || 1)) * rect.width; }
+          else if (horizontal) { const nL = Math.max(1, vrows.length); const rowH = rect.height / nL; x = rect.top + (ln.value + 0.5) * rowH; ctx.moveTo(rect.left, x); ctx.lineTo(rect.left + rect.width, x); ctx.stroke(); if (ln.label) { ctx.fillStyle = ln.color ?? "#888"; ctx.setLineDash([]); ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(ln.label, rect.left + 4, x - 2); } continue; }
+          else { x = rect.left + (ln.value + 0.5) * groupW; }
+          ctx.moveTo(x, rect.top); ctx.lineTo(x, rect.top + rect.height); ctx.stroke();
+          if (ln.label) { ctx.fillStyle = ln.color ?? "#888"; ctx.setLineDash([]); ctx.textAlign = "right"; ctx.textBaseline = "top"; ctx.fillText(ln.label, x - 4, rect.top + 4); }
+        } else {
+          if (!(axis in axisMin)) continue;
+          const min = axisMin[axis] ?? 0; const max = axisMax[axis] ?? 1;
+          if (horizontal) {
+            const x = rect.left + ((ln.value - min) / ((max - min) || 1)) * rect.width;
+            ctx.moveTo(x, rect.top); ctx.lineTo(x, rect.top + rect.height); ctx.stroke();
+            if (ln.label) { ctx.fillStyle = ln.color ?? "#888"; ctx.setLineDash([]); ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(ln.label, x, rect.top + rect.height - 2); }
+          } else {
+            const y = rect.top + rect.height - ((ln.value - min) / ((max - min) || 1)) * rect.height;
+            ctx.moveTo(rect.left, y); ctx.lineTo(rect.left + rect.width, y); ctx.stroke();
+            if (ln.label) { ctx.fillStyle = ln.color ?? "#888"; ctx.setLineDash([]); ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(ln.label, rect.left + rect.width - 4, y - 2); }
+          }
+        }
+      }
+      ctx.restore();
+    }
     if (isScatter) {
       series.forEach((s) => {
         const min = axisMin[s.yAxis] ?? 0;
@@ -390,7 +479,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       });
       if (!pts.length) return;
       ctx.beginPath();
-      if (p.smooth && pts.length > 2) smoothPath(ctx, pts);
+      if (s.smooth && pts.length > 2) smoothPath(ctx, pts);
       else { ctx.moveTo(pts[0]!.x, pts[0]!.y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i]!.x, pts[i]!.y); }
       if (s.type === "area") {
         const last = pts[pts.length - 1]!;
@@ -405,7 +494,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
         ctx.restore();
         // stroke on top
         ctx.beginPath();
-        if (p.smooth && pts.length > 2) smoothPath(ctx, pts);
+        if (s.smooth && pts.length > 2) smoothPath(ctx, pts);
         else { ctx.moveTo(pts[0]!.x, pts[0]!.y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i]!.x, pts[i]!.y); }
       }
       ctx.strokeStyle = resolve(s.color);
@@ -594,6 +683,22 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     draw(1);
   }
 
+  const axisAt = (mx: number, my: number): string | null => {
+    const rect = plotRect();
+    if (my < rect.top || my > rect.top + rect.height) return null;
+    const leftAxes = axesUsed(activeSeries()).filter(a=>a.startsWith("left"));
+    const rightAxes = axesUsed(activeSeries()).filter(a=>a.startsWith("right"));
+    if (mx < rect.left && mx >= rect.left - leftAxes.length * 38 - 6) {
+      const idx = Math.min(leftAxes.length - 1, Math.floor((rect.left - mx - 1) / 38));
+      return leftAxes[Math.max(0, leftAxes.length - 1 - idx)] ?? leftAxes[0] ?? null;
+    }
+    if (mx > rect.left + rect.width && mx <= rect.left + rect.width + rightAxes.length * 38 + 6) {
+      const idx = Math.min(rightAxes.length - 1, Math.floor((mx - (rect.left + rect.width) - 1) / 38));
+      return rightAxes[idx] ?? rightAxes[0] ?? null;
+    }
+    return null;
+  };
+
   overlay.addEventListener("mousemove", (e) => {
     const bounds = wrap.getBoundingClientRect();
     const mx = e.clientX - bounds.left;
@@ -603,20 +708,33 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       return;
     }
     if (axisDrag()) {
+      overlay.style.cursor = "ns-resize";
       const d = axisDrag()!;
       const rect = plotRect();
-      const dy = d.startY - my; // drag up => increase max
+      const dy = d.startY - my;
       const range = d.max - d.min || 1;
-      const delta = (dy / Math.max(30, rect.height)) * range;
-      const nextMin = d.min + delta;
-      const nextMax = d.max + delta;
-      yDomain({ ...yDomain(), [d.axis]: { min: nextMin, max: nextMax } });
+      if (d.mode === "zoom") {
+        // drag up => zoom in (smaller range), drag down => zoom out
+        const factor = Math.exp((-dy / Math.max(40, rect.height)) * 1.2);
+        const mid = (d.min + d.max) / 2;
+        const half = (range / 2) * factor;
+        yDomain({ ...yDomain(), [d.axis]: { min: mid - half, max: mid + half } });
+      } else {
+        // pan
+        const delta = (dy / Math.max(30, rect.height)) * range;
+        yDomain({ ...yDomain(), [d.axis]: { min: d.min + delta, max: d.max + delta } });
+      }
       draw(1);
       return;
     }
+    overlay.style.cursor = axisAt(mx, my) ? "ns-resize" : (zoomMode === "select" ? "crosshair" : "default");
     if (showTooltip) updateTooltip(e.clientX, e.clientY);
   });
-  overlay.addEventListener("mouseleave", () => { hover(null); tip({ ...tip(), show: false }); if (!brush()?.active) draw(1); });
+  overlay.addEventListener("mouseleave", () => { hover(null); tip({ ...tip(), show: false }); overlay.style.cursor = "default"; if (!brush()?.active) draw(1); });
+  overlay.addEventListener("contextmenu", (e) => {
+    const bounds = wrap.getBoundingClientRect();
+    if (axisAt(e.clientX - bounds.left, e.clientY - bounds.top)) e.preventDefault();
+  });
   overlay.addEventListener("mousedown", (e) => {
     if (isPie) return;
     const bounds = wrap.getBoundingClientRect();
@@ -630,12 +748,12 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       if (x < rect.left) {
         const idx = Math.min(leftAxes.length - 1, Math.floor((rect.left - x - 1) / 38));
         const axis = leftAxes[Math.max(0, leftAxes.length - 1 - idx)] ?? leftAxes[0];
-        if (axis) { e.preventDefault(); const dom = yDomain()[axis]; axisDrag({ axis, startY: y, min: dom?.min ?? axisMinValue(axis), max: dom?.max ?? axisMaxValue(axis) }); return; }
+        if (axis) { e.preventDefault(); const dom = yDomain()[axis]; axisDrag({ axis, startY: y, min: dom?.min ?? axisMinValue(axis), max: dom?.max ?? axisMaxValue(axis), mode: e.button === 2 ? "zoom" : "pan" }); return; }
       }
       if (x > rect.left + rect.width) {
         const idx = Math.min(rightAxes.length - 1, Math.floor((x - (rect.left + rect.width) - 1) / 38));
         const axis = rightAxes[idx] ?? rightAxes[0];
-        if (axis) { e.preventDefault(); const dom = yDomain()[axis]; axisDrag({ axis, startY: y, min: dom?.min ?? axisMinValue(axis), max: dom?.max ?? axisMaxValue(axis) }); return; }
+        if (axis) { e.preventDefault(); const dom = yDomain()[axis]; axisDrag({ axis, startY: y, min: dom?.min ?? axisMinValue(axis), max: dom?.max ?? axisMaxValue(axis), mode: e.button === 2 ? "zoom" : "pan" }); return; }
       }
     }
     if (zoomMode !== "select") return;
@@ -643,7 +761,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     brush({ x1: x, y1: y, x2: x, y2: y, active: true });
   });
   const onMouseUp = (e: MouseEvent) => {
-    if (axisDrag()) { axisDrag(null); return; }
+    if (axisDrag()) { axisDrag(null); overlay.style.cursor = "default"; return; }
     const b = brush();
     if (!b?.active) return;
     const rect = plotRect();
@@ -771,14 +889,20 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   }
 
   const root = h("div", {
-    ...Object.fromEntries(Object.entries(props).filter(([k]) => !["type","data","x","y","name","value","height","stacked","horizontal","smooth","tooltip","legend","grid","animate","zoom","colors","formatY","formatX","aria-label","class","onSelect"].includes(k))),
+    ...Object.fromEntries(Object.entries(props).filter(([k]) => !["type","data","x","y","name","value","height","stacked","horizontal","smooth","tooltip","legend","grid","animate","zoom","colors","formatY","formatX","band","line","aria-label","class","onSelect"].includes(k))),
     class: mergeClass("sp-chart", p.class as PropValue<string>),
     role: "img",
     "aria-label": p["aria-label"] ?? "Chart",
   }, [
-    untrack(() => legend()),
+    h("div", { class: "sp-chart-top" }, [
+      h("div", { class: "sp-chart-top-main" }, [untrack(() => legend())]),
+      h("div", { class: "sp-chart-top-actions" }, [
+        () => (zoom() || Object.keys(yDomain()).length)
+          ? h("button", { type: "button", class: "sp-chart-reset", onclick: () => { zoom(null); yDomain({}); animateDraw(); } }, "Reset zoom")
+          : null,
+      ]),
+    ]),
     wrap,
-    () => (zoom() || Object.keys(yDomain()).length) ? h("div", { class: "sp-chart-toolbar" }, h("button", { type: "button", class: "sp-chart-reset", onclick: () => { zoom(null); yDomain({}); animateDraw(); } }, "Reset zoom")) : null,
   ]) as Element;
 
   // cleanup

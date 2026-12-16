@@ -12,7 +12,7 @@ const paginationStyles = cva("sp-pagination", {
   },
 });
 
-export type PaginationSize = "sm" | "lg";
+export type PaginationSize = "sm" | "default" | "lg";
 
 export interface PaginationProps {
   page: PropValue<number>;

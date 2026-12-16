@@ -7,13 +7,13 @@ import type { ComponentPage } from "../page.ts";
 
 const hoverProps = (v: Record<string, string>): HoverCardProps =>
   ({
-    content: [
+    children: [
       h("strong", {}, "Ada Lovelace"),
       p({ class: "demo-state" }, "British mathematician, first programmer."),
       Button({ size: "sm", variant: "outline" }, "View profile"),
     ],
     side: v.side,
-    children: Avatar({ alt: "Ada Lovelace" }),
+    trigger: Avatar({ alt: "Ada Lovelace" }),
   }) as HoverCardProps;
 
 export const hoverCardPage: ComponentPage = {
@@ -31,16 +31,16 @@ export const hoverCardPage: ComponentPage = {
     ],
     render: (v) => div({ class: "flex flex-wrap items-center gap-2" }, [HoverCard(hoverProps(v))]),
     code: (v) =>
-      `HoverCard(${propsCode({ ...hoverProps(v), content: "[…]", children: "Avatar(…)" })})`,
+      `HoverCard(${propsCode({ ...hoverProps(v), children: "[…]", trigger: "Avatar(…)" })})`,
   },
   options: [
     {
-      name: "content",
+      name: "children",
       type: "Child | Child[]",
       description: "Rich content (can be interactive).",
     },
     {
-      name: "children",
+      name: "trigger",
       type: "Element",
       description: "Element that triggers the card.",
     },

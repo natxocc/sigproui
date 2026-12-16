@@ -5,7 +5,7 @@ import { Menu, type MenuEntry } from "./menu.ts";
 
 export interface ContextMenuProps {
   /** Element that opens the menu on right click. */
-  target: Element;
+  trigger: Element;
   items: PropValue<MenuEntry[]>;
   class?: PropValue<string>;
   [key: string]: unknown;
@@ -16,7 +16,7 @@ export interface ContextMenuProps {
  * the ContextMenu key or Shift+F10 (keyboard accessible).
  */
 export function ContextMenu(props: ContextMenuProps): Element {
-  const { target, items, class: cls } = props;
+  const { trigger, items, class: cls } = props;
   const open = signal(false);
   const point = { x: 0, y: 0 };
 
@@ -35,7 +35,7 @@ export function ContextMenu(props: ContextMenuProps): Element {
     focusOnOpen: true,
   });
 
-  const disposeContextMenu = listen(target, "contextmenu", ((e: Event) => {
+  const disposeContextMenu = listen(trigger, "contextmenu", ((e: Event) => {
     const me = e as MouseEvent;
     me.preventDefault();
     point.x = me.clientX;
@@ -43,17 +43,17 @@ export function ContextMenu(props: ContextMenuProps): Element {
     open(true);
   }) as EventListener);
 
-  const disposeKey = listen(target, "keydown", ((e: Event) => {
+  const disposeKey = listen(trigger, "keydown", ((e: Event) => {
     const ke = e as KeyboardEvent;
     if (ke.key !== "ContextMenu" && !(ke.shiftKey && ke.key === "F10")) return;
     ke.preventDefault();
-    const r = (target as HTMLElement).getBoundingClientRect();
+    const r = (trigger as HTMLElement).getBoundingClientRect();
     point.x = r.left + 8;
     point.y = r.top + 8;
     open(true);
   }) as EventListener);
 
-  const root = h("span", { class: "sp-popup-root" }, target) as Element;
+  const root = h("span", { class: "sp-popup-root" }, trigger) as Element;
   ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
     disposeContextMenu();
     disposeKey();

@@ -1,4 +1,4 @@
-import type { ChartDatum, NormalizedSeries } from "./chart-types.ts";
+import type { ChartDatum, ChartYAxisId, NormalizedSeries } from "./chart-types.ts";
 
 export const PALETTE = [
   "#3b82f6",
@@ -33,11 +33,11 @@ export function toNum(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-export function normalizeSeries(y: string | string[] | { key: string; label?: string; color?: string; type?: "line" | "area" | "bar" | "scatter"; yAxis?: "left" | "right" | "left2" | "right2" }[] | undefined, fallbackType: "line" | "area" | "bar" | "scatter", colors: string[]): NormalizedSeries[] {
+export function normalizeSeries(y: string | string[] | { key: string; label?: string; color?: string; type?: "line" | "area" | "bar" | "scatter"; yAxis?: string; smooth?: boolean }[] | undefined, fallbackType: "line" | "area" | "bar" | "scatter", colors: string[], smoothDefault = false): NormalizedSeries[] {
   const list = y == null ? [] : Array.isArray(y) ? y : [y];
   return list.map((item, i) => {
-    if (typeof item === "string") return { key: item, label: item, color: colors[i % colors.length]!, type: fallbackType, yAxis: "left" as const };
-    return { key: item.key, label: item.label ?? item.key, color: item.color ?? colors[i % colors.length]!, type: (item.type ?? fallbackType) as any, yAxis: (item.yAxis ?? "left") as any };
+    if (typeof item === "string") return { key: item, label: item, color: colors[i % colors.length]!, type: fallbackType, yAxis: "left" as ChartYAxisId, smooth: smoothDefault };
+    return { key: item.key, label: item.label ?? item.key, color: item.color ?? colors[i % colors.length]!, type: (item.type ?? fallbackType) as any, yAxis: ((item.yAxis ?? "left") as ChartYAxisId), smooth: item.smooth ?? smoothDefault };
   });
 }
 

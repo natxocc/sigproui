@@ -7,7 +7,7 @@ export interface AvatarProps {
   alt?: string;
   /** Custom fallback text; defaults to the alt initials. */
   fallback?: string;
-  size?: PropValue<"sm" | "lg">;
+  size?: PropValue<"sm" | "default" | "lg">;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -25,14 +25,16 @@ export function Avatar(props: AvatarProps = {}): Element {
   const { src, alt = "", fallback, size, class: cls, ...rest } =
     props;
 
+  const internal = (): string => {
+    const value = typeof size === "function" ? (size as () => string)() : size;
+    return cn("sp-avatar", value && value !== "default" && `sp-avatar--${value}`);
+  };
+
   const root = h(
     "span",
     {
       ...rest,
-      class: mergeClass(
-        cn("sp-avatar", size && `sp-avatar--${size}`),
-        cls,
-      ),
+      class: mergeClass(internal, cls),
     },
     [
       src
@@ -76,7 +78,7 @@ export function AvatarGroup(
 }
 
 export interface AvatarGroupCountProps {
-  size?: PropValue<"sm" | "lg">;
+  size?: PropValue<"sm" | "default" | "lg">;
   class?: PropValue<string>;
   [key: string]: unknown;
 }

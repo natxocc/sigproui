@@ -23,22 +23,22 @@ export const badgePage: ComponentPage = {
     render: (v) => {
       const n = Number(v.content);
       const common = { dot: v.mode === "dot", variant: v.variant as any, position: v.position as any };
-      const content = v.mode === "dot" ? undefined : n;
+      const value = v.mode === "dot" ? undefined : n;
       return div({ class: "flex items-center gap-8 p-4" }, [
-        Badge({ ...common, content }, Button({ variant: "ghost", size: "icon", "aria-label": "Notifications" }, Bell())),
-        Badge({ ...common, content }, Button({ variant: "outline", size: "icon", "aria-label": "Notifications" }, Bell())),
-        Badge({ ...common, content }, Avatar({ fallback: "NC" })),
-        Badge({ ...common, content, max: 99 }, Button({ variant: "outline" }, "Inbox")),
+        Badge({ ...common, value }, Button({ variant: "ghost", size: "icon", "aria-label": "Notifications" }, Bell())),
+        Badge({ ...common, value }, Button({ variant: "outline", size: "icon", "aria-label": "Notifications" }, Bell())),
+        Badge({ ...common, value }, Avatar({ fallback: "NC" })),
+        Badge({ ...common, value, max: 99 }, Button({ variant: "outline" }, "Inbox")),
       ]);
     },
-    code: (v) => `Badge({ ${v.mode === "dot" ? "dot: true" : `content: ${v.content}`}, variant: "${v.variant}", position: "${v.position}" }, Button({ variant: "ghost", size: "icon" }, BellIcon()))`,
+    code: (v) => `Badge({ ${v.mode === "dot" ? "dot: true" : `value: ${v.content}`}, variant: "${v.variant}", position: "${v.position}" }, Button({ variant: "ghost", size: "icon" }, BellIcon()))`,
   },
   examples: [],
   options: [
-    { name: "content", type: "number | string | Child | (() => Child)", description: "Count/text to show." },
-    { name: "dot", type: "boolean", default: "false", description: "Show a small dot instead of content." },
-    { name: "max", type: "number", default: "99", description: "Caps numeric content (e.g. 99+)." },
-    { name: "showZero", type: "boolean", default: "false", description: "Show when numeric content is 0." },
+    { name: "value", type: "number | string | Child | (() => Child)", description: "Count/text to show." },
+    { name: "dot", type: "boolean", default: "false", description: "Show a small dot instead of the value." },
+    { name: "max", type: "number", default: "99", description: "Caps numeric value (e.g. 99+)." },
+    { name: "showZero", type: "boolean", default: "false", description: "Show when numeric value is 0." },
     { name: "variant", type: '"default" | "secondary" | "info" | "success" | "warning" | "error"', default: '"error"', description: "Indicator color." },
     { name: "position", type: '"top-right" | "top-left" | "bottom-right" | "bottom-left"', default: '"top-right"', description: "Corner position." },
   ],

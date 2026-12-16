@@ -14,6 +14,8 @@ const dialogProps = (v: Record<string, string>): Record<string, unknown> => ({
   description: "This action will update your profile.",
   ...(v.dismissible === "false" ? { dismissible: false } : {}),
   ...(v.showClose === "false" ? { showClose: false } : {}),
+  ...(v.fullscreen === "true" ? { fullscreen: true } : {}),
+  ...(v.fullwidth === "true" ? { fullwidth: true } : {}),
   footer: [
     Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
     Button({ onclick: () => open(false) }, "Save"),
@@ -45,6 +47,24 @@ export const dialogPage: ComponentPage = {
           { value: "false", label: "No" },
         ],
       },
+      {
+        id: "fullwidth",
+        label: "Full width",
+        values: [
+          { value: "false", label: "No" },
+          { value: "true", label: "Yes" },
+        ],
+        hint: "Panel stretches to the viewport width, keeping margins.",
+      },
+      {
+        id: "fullscreen",
+        label: "Fullscreen",
+        values: [
+          { value: "false", label: "No" },
+          { value: "true", label: "Yes" },
+        ],
+        hint: "Panel takes over the whole screen.",
+      },
     ],
     render: (v) => [
       Button({ onclick: () => open(true) }, "Open dialog"),
@@ -59,6 +79,8 @@ export const dialogPage: ComponentPage = {
         description: props.description,
         dismissible: props.dismissible,
         showClose: props.showClose,
+        fullscreen: props.fullscreen,
+        fullwidth: props.fullwidth,
         footer: "[Button(…), Button(…)]",
       })}, p("Dialog content…"))`;
     },
@@ -95,6 +117,18 @@ export const dialogPage: ComponentPage = {
       type: "boolean",
       default: "true",
       description: "Shows the X in the corner.",
+    },
+    {
+      name: "fullwidth",
+      type: "boolean",
+      default: "false",
+      description: "Stretches the panel to the viewport width, keeping margins.",
+    },
+    {
+      name: "fullscreen",
+      type: "boolean",
+      default: "false",
+      description: "Takes over the whole screen (no margins, border or radius).",
     },
     {
       name: "children",

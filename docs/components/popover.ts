@@ -9,7 +9,7 @@ const popoverProps = (v: Record<string, string>): PopoverProps =>
     trigger: Button({ variant: "outline" }, "Open popover"),
     autoFocus: v.autoFocus === "true",
     side: v.side,
-    content: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
+    children: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
       Label({ htmlFor: "pop-name" }, "Name"),
       Input({ id: "pop-name", placeholder: "Ada Lovelace" }),
       p({ class: "demo-state" }, "Content can be interactive."),
@@ -40,7 +40,7 @@ export const popoverPage: ComponentPage = {
     ],
     render: (v) => div({ class: "flex flex-wrap items-center gap-2" }, [Popover(popoverProps(v))]),
     code: (v) =>
-      `Popover(${propsCode({ ...popoverProps(v), trigger: "Button(…)", content: "div(…)" })})`,
+      `Popover(${propsCode({ ...popoverProps(v), trigger: "Button(…)", children: "div(…)" })})`,
   },
   options: [
     {
@@ -49,7 +49,7 @@ export const popoverPage: ComponentPage = {
       description: "Anchor element (usually a Button).",
     },
     {
-      name: "content / children",
+      name: "children",
       type: "Child | Child[]",
       description: "Panel content.",
     },

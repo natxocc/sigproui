@@ -24,7 +24,7 @@ export const togglePage: ComponentPage = {
       {
         id: "size",
         label: "Size",
-        values: [{ value: "sm" }, { value: "lg" }],
+        values: [{ value: "sm" }, { value: "default" }, { value: "lg" }],
       },
       {
         id: "pressed",
@@ -65,7 +65,7 @@ export const togglePage: ComponentPage = {
     },
     {
       name: "size",
-      type: '"sm" | "lg"',
+      type: '"sm" | "default" | "lg"',
       description: "Button size.",
     },
     {

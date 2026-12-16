@@ -7,8 +7,10 @@ import { bindHover } from "../primitives/hover.ts";
 import type { Side } from "../primitives/popper.ts";
 
 export interface TooltipProps {
-  content: Child;
-  children: Element;
+  /** Content of the tooltip. */
+  children: Child;
+  /** Anchor element (usually a Button). */
+  trigger: Element;
   side?: Side;
   /** Open delay in ms (default 120). */
   delay?: number;
@@ -19,7 +21,7 @@ export interface TooltipProps {
  * Tooltip — short text shown on hover/focus. Wired with `aria-describedby`.
  */
 export function Tooltip(props: TooltipProps): Element {
-  const { content, children: trigger, side = "top", delay = 120, class: cls } =
+  const { children, trigger, side = "top", delay = 120, class: cls } =
     props;
   const open = signal(false);
   const id = uid("sp-tooltip");
@@ -27,7 +29,7 @@ export function Tooltip(props: TooltipProps): Element {
   const panel = h(
     "div",
     { class: mergeClass("sp-tooltip", cls), role: "tooltip", id },
-    content,
+    children,
   ) as HTMLElement;
 
   const disposeFloating = createFloating({

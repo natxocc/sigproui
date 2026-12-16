@@ -12,17 +12,17 @@ const auraStyles = cva("sp-aura", {
     },
     size: {
       sm: "sp-aura--sm",
-      md: "sp-aura--md",
+      default: "sp-aura--default",
       lg: "sp-aura--lg",
     },
   },
-  defaultVariants: { variant: "default", size: "md" },
+  defaultVariants: { variant: "default", size: "default" },
 });
 
 /** Border-light treatment: rotating beam, pulsing glow, or double beam. */
 export type AuraVariant = "default" | "glow" | "dual";
 /** Thickness of the light frame around the wrapped element. */
-export type AuraSize = "sm" | "md" | "lg";
+export type AuraSize = "sm" | "default" | "lg";
 
 export interface AuraProps {
   variant?: PropValue<AuraVariant>;
@@ -38,12 +38,12 @@ export interface AuraProps {
  * The light color follows `currentColor`, so set `color` (or a text color
  * class) on the Aura or an ancestor to retint it.
  *
- *   Aura({ variant: "glow" }, Card({ content: p("This card has aura") }))
+ *   Aura({ variant: "glow" }, Card({}, p("This card has aura")))
  */
 export function Aura(props: AuraProps = {}, ...children: Child[]): Element {
   const {
     variant = "default",
-    size = "md",
+    size = "default",
     children: propChildren,
     class: cls,
     ...rest

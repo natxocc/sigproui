@@ -19,7 +19,7 @@ const toggleStyles = cva("sp-toggle", {
 });
 
 export type ToggleVariant = "default" | "outline";
-export type ToggleSize = "sm" | "lg";
+export type ToggleSize = "sm" | "default" | "lg";
 
 export interface ToggleProps {
   pressed?: PropValue<boolean>;
@@ -28,7 +28,6 @@ export interface ToggleProps {
   size?: PropValue<ToggleSize>;
   class?: PropValue<string>;
   disabled?: PropValue<boolean>;
-  onclick?: (e: MouseEvent) => void;
   [key: string]: unknown;
 }
 
@@ -41,9 +40,9 @@ export function Toggle(props: ToggleProps = {}, ...children: Child[]): Element {
     size,
     class: cls,
     disabled,
-    onclick: userClick,
     ...rest
   } = props;
+  const userClick = (props as any).onclick as ((e: MouseEvent) => void) | undefined;
   const state = useStateValue(pressed, false, onPressedChange);
 
   return h(

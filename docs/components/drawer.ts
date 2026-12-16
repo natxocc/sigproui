@@ -27,8 +27,8 @@ export const drawerPage: ComponentPage = {
         id: "side",
         label: "Side",
         values: [
-          { value: "right" },
           { value: "left" },
+          { value: "right" },
           { value: "top" },
           { value: "bottom" },
         ],
@@ -54,7 +54,7 @@ export const drawerPage: ComponentPage = {
     {
       name: "side",
       type: '"left" | "right" | "top" | "bottom"',
-      default: '"bottom"',
+      default: '"left"',
       description: "Edge from which the panel enters.",
     },
     {

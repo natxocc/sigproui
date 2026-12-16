@@ -1,5 +1,5 @@
 import { Accordion } from "../../src/index.ts";
-import type { AccordionProps } from "../../src/index.ts";
+import type { AccordionProps, AccordionSize } from "../../src/index.ts";
 import { p } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
@@ -27,6 +27,7 @@ const accordionProps = (v: Record<string, string>): AccordionProps =>
   ({
     type: v.type,
     collapsible: v.collapsible === "true",
+    ...(v.size ? { size: v.size as AccordionSize } : {}),
     items,
   }) as AccordionProps;
 
@@ -51,6 +52,17 @@ export const accordionPage: ComponentPage = {
         ],
         hint: "In single mode, allows closing the open section.",
       },
+      {
+        id: "size",
+        label: "Size",
+        values: [
+          { value: "", label: "standard" },
+          { value: "sm" },
+          { value: "lg" },
+        ],
+        default: "",
+        hint: "Trigger height and typography.",
+      },
     ],
     render: (v) => Accordion(accordionProps(v)),
     code: (v) => `Accordion(${propsCode({ ...accordionProps(v), items: "[…]" })})`,
@@ -72,6 +84,11 @@ export const accordionPage: ComponentPage = {
       type: "boolean",
       default: "true",
       description: "In single mode, allows closing the open section.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "default" | "lg"',
+      description: "Trigger height and typography. Omit for the standard size.",
     },
     {
       name: "value / onValueChange",

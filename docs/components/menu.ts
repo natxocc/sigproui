@@ -1,5 +1,5 @@
 import { signal } from "sigpro";
-import { Button, Menu, Sheet, toast } from "../../src/index.ts";
+import { Button, Drawer, Menu, toast } from "../../src/index.ts";
 import type { MenuEntry } from "../../src/index.ts";
 import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
@@ -140,39 +140,38 @@ export const menuPage: ComponentPage = {
     {
       title: "Inside a drawer",
       description:
-        "Menu is a plain static list, so it drops straight into a Sheet panel.",
+        "Close the drawer from leaf items via their onSelect; headers only expand, so opening a submenu never closes it.",
       code: `const open = signal(false);
 
 Button({ variant: "outline", onclick: () => open(true) }, "Open drawer")
 
-Sheet({
+Drawer({
   open,
   onOpenChange: (v) => open(v),
-  side: "left",
   title: "Menu",
   children: Menu({ items: [
-    { label: "Home", onSelect: () => toast("Home") },
+    { label: "Home", onSelect: () => { toast("Home"); open(false); } },
     { label: "Library", children: [
-      { label: "Recently added", onSelect: () => toast("Recently added") },
-      { label: "Favorites", onSelect: () => toast("Favorites") },
+      // Expanding this header never closes the drawer; only leaf selection does.
+      { label: "Recently added", onSelect: () => { toast("Recently added"); open(false); } },
+      { label: "Favorites", onSelect: () => { toast("Favorites"); open(false); } },
     ]},
   ]}),
 })`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Button({ variant: "outline", onclick: () => drawerOpen(true) }, "Open drawer"),
-        Sheet({
+        Drawer({
           open: drawerOpen,
           onOpenChange: (v: boolean) => drawerOpen(v),
-          side: "left",
           title: "Menu",
           children: Menu({
             items: [
-              { label: "Home", onSelect: () => toast("Home") },
+              { label: "Home", onSelect: () => { toast("Home"); drawerOpen(false); } },
               {
                 label: "Library",
                 children: [
-                  { label: "Recently added", onSelect: () => toast("Recently added") },
-                  { label: "Favorites", onSelect: () => toast("Favorites") },
+                  { label: "Recently added", onSelect: () => { toast("Recently added"); drawerOpen(false); } },
+                  { label: "Favorites", onSelect: () => { toast("Favorites"); drawerOpen(false); } },
                 ],
               },
             ],

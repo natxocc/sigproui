@@ -6,9 +6,9 @@ import type { ComponentPage } from "../page.ts";
 
 const tooltipProps = (v: Record<string, string>): TooltipProps =>
   ({
-    content: v.content === "long" ? "Delete permanently" : "Save changes",
+    children: v.content === "long" ? "Delete permanently" : "Save changes",
     side: v.side,
-    children: Button(
+    trigger: Button(
       { size: "icon", "aria-label": "Action" },
       v.content === "long" ? "🗑" : "💾",
     ),
@@ -41,16 +41,16 @@ export const tooltipPage: ComponentPage = {
     ],
     render: (v) => div({ class: "flex flex-wrap items-center gap-2" }, [Tooltip(tooltipProps(v))]),
     code: (v) =>
-      `Tooltip(${propsCode({ ...tooltipProps(v), children: "Button(…)" })})`,
+      `Tooltip(${propsCode({ ...tooltipProps(v), trigger: "Button(…)" })})`,
   },
   options: [
     {
-      name: "content",
+      name: "children",
       type: "Child",
       description: "Text shown by the tooltip.",
     },
     {
-      name: "children",
+      name: "trigger",
       type: "Element",
       description: "Element that triggers the tooltip on hover/focus.",
     },

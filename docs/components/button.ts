@@ -104,7 +104,7 @@ Button({ disabled: true }, "Disabled")`,
     },
     {
       name: "size",
-      type: '"sm" | "lg" | "icon"',
+      type: '"sm" | "default" | "lg" | "icon"',
       description: "Height, padding, and typography. Omit for the standard size.",
     },
     {

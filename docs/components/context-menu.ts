@@ -22,7 +22,7 @@ export const contextMenuPage: ComponentPage = {
     {
       title: "Context menu",
       code: `ContextMenu({
-  target: div({ class: "drop-zone", tabindex: "0" }, "Right-click here"),
+  trigger: div({ class: "drop-zone", tabindex: "0" }, "Right-click here"),
   items: [
     { label: "Copy", shortcut: "⌘C", onSelect: copy },
     "-",
@@ -30,7 +30,7 @@ export const contextMenuPage: ComponentPage = {
   ],
 })`,
       element: ContextMenu({
-        target: div(
+        trigger: div(
           { class: "demo-context", tabindex: "0" },
           "Right-click here",
         ),
@@ -40,7 +40,7 @@ export const contextMenuPage: ComponentPage = {
   ],
   options: [
     {
-      name: "target",
+      name: "trigger",
       type: "Element",
       description: "Element that opens the menu on right-click.",
     },

@@ -35,14 +35,13 @@ export type ButtonVariant =
   | "outline"
   | "ghost"
   | "link";
-export type ButtonSize = "sm" | "lg" | "icon";
+/** `default` is the base size. `icon` is a square icon-only button. */
+export type ButtonSize = "sm" | "default" | "lg" | "icon";
 
 export interface ButtonProps {
   variant?: PropValue<ButtonVariant>;
   size?: PropValue<ButtonSize>;
   class?: PropValue<string>;
-  disabled?: PropValue<boolean>;
-  type?: "button" | "submit" | "reset";
   [key: string]: unknown;
 }
 
