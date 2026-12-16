@@ -196,10 +196,20 @@ export function DataTable<Row = Record<string, unknown>>(
 
   /* ---- pipeline: filter → sort → group -------------------------------- */
 
+  // Memoization caches for the derived pipeline. Each level is cached by the
+  // identity of its signal inputs; recomputation happens only when an input changes.
+  let _filteredCache: { row: Row; rowIndex: number }[] | null = null;
+  let _filteredKey: [string, Record<string, DataTableFilter>, ReturnType<typeof allCols>] | null = null;
+
   const filtered = (): { row: Row; rowIndex: number }[] => {
     const gq = globalQuery().trim().toLowerCase();
     const f = colFilters();
     const colsAll = allCols();
+    // Check cache by input identity.
+    if (_filteredCache && _filteredKey) {
+      const [prevGQ, prevF, prevCols] = _filteredKey;
+      if (gq === prevGQ && f === prevF && colsAll === prevCols) return _filteredCache;
+    }
     const out: { row: Row; rowIndex: number }[] = [];
     rows.forEach((row, rowIndex) => {
       if (gq) {
@@ -252,13 +262,23 @@ export function DataTable<Row = Record<string, unknown>>(
       }
       if (ok) out.push({ row, rowIndex });
     });
+    _filteredCache = out;
+    _filteredKey = [gq, f, colsAll];
     return out;
   };
+
+  let _sortedRowsCache: { row: Row; rowIndex: number }[] | null = null;
+  let _sortedRowsKey: [ReturnType<typeof filtered>, DataTableSort[], ReturnType<typeof allCols>] | null = null;
 
   const sortedRows = (): { row: Row; rowIndex: number }[] => {
     const srt = sorts();
     const list = filtered();
     if (!srt.length) return list;
+    // Check cache.
+    if (_sortedRowsCache && _sortedRowsKey) {
+      const [prevList, prevSrt, prevCols] = _sortedRowsKey;
+      if (list === prevList && srt === prevSrt) return _sortedRowsCache;
+    }
     const colsAll = allCols();
     const decorated = list.map((item, i) => ({ ...item, i }));
     decorated.sort((a, b) => {
@@ -271,20 +291,33 @@ export function DataTable<Row = Record<string, unknown>>(
       }
       return a.i - b.i;
     });
-    return decorated.map((d) => ({ row: d.row, rowIndex: d.rowIndex }));
+    _sortedRowsCache = decorated.map((d) => ({ row: d.row, rowIndex: d.rowIndex }));
+    _sortedRowsKey = [list, srt, colsAll];
+    return _sortedRowsCache;
   };
+
+  let _viewCache: RowNode<Row>[] | null = null;
+  let _viewKey: [ReturnType<typeof sortedRows>, string[], Set<string>] | null = null;
 
   const view = (): RowNode<Row>[] => {
     const src = sortedRows();
     const keys = groupKeys().filter(Boolean);
-    if (!keys.length)
-      return src.map(({ row, rowIndex }, i) => ({
+    // Check cache.
+    if (_viewCache && _viewKey) {
+      const [prevSrc, prevKeys, prevClosed] = _viewKey;
+      if (src === prevSrc && keys.length === prevKeys.length && keys.every((k, i) => k === prevKeys[i]) && collapsed() === prevClosed) return _viewCache;
+    }
+    if (!keys.length) {
+      _viewCache = src.map(({ row, rowIndex }, i) => ({
         kind: "row" as const,
         row,
         rowIndex,
         level: 0,
         leafIndex: i,
       }));
+      _viewKey = [src, keys, collapsed()];
+      return _viewCache;
+    }
     const out: RowNode<Row>[] = [];
     const closed = collapsed();
     let leaf = 0;
@@ -329,11 +362,19 @@ export function DataTable<Row = Record<string, unknown>>(
     // Leaf indexes must be sequential across the whole tree.
     let n = 0;
     for (const node of out) if (node.kind === "row") node.leafIndex = n++;
+    _viewCache = out;
+    _viewKey = [src, keys, closed];
     return out;
   };
 
-  const leafRows = (): Leaf<Row>[] =>
-    view()
+  let _leafRowsCache: Leaf<Row>[] | null = null;
+  let _leafRowsKey: RowNode<Row>[] | null = null;
+
+  const leafRows = (): Leaf<Row>[] => {
+    const v = view();
+    // Check cache.
+    if (_leafRowsCache && _leafRowsKey && v === _leafRowsKey) return _leafRowsCache;
+    _leafRowsCache = v
       .filter(
         (n): n is Extract<RowNode<Row>, { kind: "row" }> => n.kind === "row",
       )
@@ -344,6 +385,9 @@ export function DataTable<Row = Record<string, unknown>>(
         leafIndex: node.leafIndex,
         key: keyOf(node.row, node.rowIndex),
       }));
+    _leafRowsKey = v;
+    return _leafRowsCache;
+  };
 
   const leafCount = () => leafRows().length;
 
@@ -1774,9 +1818,10 @@ export function DataTable<Row = Record<string, unknown>>(
     if (r1 === r2 && c1 === c2) return null;
     const cols = visibleCols();
     const leaves = leafRows();
+    // leafRows() is ordered by leafIndex 0..n-1 (assigned in view()), so direct indexing is safe.
     const nums: number[] = [];
     for (let r = r1; r <= r2; r++) {
-      const leaf = leaves.find((l) => l.leafIndex === r);
+      const leaf = leaves[r];
       if (!leaf) continue;
       for (let c = c1; c <= c2; c++) {
         const col = cols[c];

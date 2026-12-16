@@ -1,4 +1,4 @@
-import { h, signal, untrack } from "sigpro";
+import { effect, h, signal, untrack } from "sigpro";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import type { ChartDatum, ChartPointEvent, ChartProps, ChartRect, NormalizedSeries } from "./chart-types.ts";
@@ -42,6 +42,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   const hidden = signal<Set<string>>(new Set());
   const colorOverrides = signal<Record<string, string>>({});
   const hover = signal<number | null>(null);
+  let lastDrawnHover: number | null = null;
   const tip = signal<{ x: number; y: number; show: boolean; title: string; rows: { label: string; value: string; color: string }[] }>({ x: 0, y: 0, show: false, title: "", rows: [] });
   const zoom = signal<{ start: number; end: number; yMin?: number; yMax?: number } | null>(null);
   const brush = signal<{ x1: number; y1: number; x2: number; y2: number; active: boolean } | null>(null);
@@ -51,6 +52,13 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   const canvas = h("canvas", { class: "sp-chart-canvas" }) as HTMLCanvasElement;
   const overlay = h("div", { class: "sp-chart-overlay" }) as HTMLDivElement;
   const wrap = h("div", { class: "sp-chart-plot", style: `height:${height}px;` }, [canvas, overlay]) as HTMLDivElement;
+
+  // Cache computed CSS variables per draw frame (avoids ~18 getComputedStyle calls per frame).
+  let _csFrame: CSSStyleDeclaration | null = null;
+  const cssVar = (name: string, fallback: string) => {
+    if (!_csFrame) _csFrame = getComputedStyle(wrap);
+    return _csFrame.getPropertyValue(name).trim() || fallback;
+  };
 
   const tooltipEl = h("div", {
     class: () => cn("sp-chart-tooltip", tip().show && "is-show"),
@@ -169,6 +177,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   function resolve(c: string) { return resolveColor(c, wrap); }
 
   function draw(progress = 1) {
+    _csFrame = null; // refresh cached computed style each frame
     const dpr = window.devicePixelRatio || 1;
     const W = wrap.clientWidth || 300;
     const H = wrap.clientHeight || height;
@@ -215,8 +224,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     }
     // grid + y axis
     ctx.font = "11px system-ui, sans-serif";
-    ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888";
-    ctx.strokeStyle = getComputedStyle(wrap).getPropertyValue("--border").trim() || "rgba(127,127,127,.2)";
+    ctx.fillStyle = cssVar("--muted-foreground", "#888");
+    ctx.strokeStyle = cssVar("--border", "rgba(127,127,127,.2)");
     ctx.lineWidth = 1;
     if (showGrid) {
       for (const t of (axisTicks[primary] ?? [])) {
@@ -230,7 +239,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     const leftAxes = axes.filter(a=>a.startsWith("left"));
     const rightAxes = axes.filter(a=>a.startsWith("right"));
     const multiAxis = axes.length > 1;
-    const baseAxisColor = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888";
+    const baseAxisColor = cssVar("--muted-foreground", "#888");
     leftAxes.forEach((a, i) => {
       const sForAxis = series.find(s=>s.yAxis===a);
       ctx.fillStyle = multiAxis ? resolve(sForAxis?.color ?? baseAxisColor) : baseAxisColor;
@@ -273,12 +282,12 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       for (let i = 0; i <= 4; i++) {
         const val = xMin + ((xMax - xMin) * i) / 4;
         const x = rect.left + ((val - xMin) / (xMax - xMin)) * rect.width;
-        ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888";
+        ctx.fillStyle = cssVar("--muted-foreground", "#888");
         ctx.fillText(p.formatX ? p.formatX(val) : formatNum(val), x, rect.top + rect.height + 6);
       }
       // vertical grid for scatter
       if (showGrid) {
-        ctx.strokeStyle = getComputedStyle(wrap).getPropertyValue("--border").trim() || "rgba(127,127,127,.2)";
+        ctx.strokeStyle = cssVar("--border", "rgba(127,127,127,.2)");
         for (let i = 0; i <= 4; i++) {
           const x = rect.left + (i/4) * rect.width;
           ctx.beginPath(); ctx.moveTo(x, rect.top); ctx.lineTo(x, rect.top + rect.height); ctx.stroke();
@@ -290,7 +299,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       vrows.forEach(({ row, index }, i) => {
         if (i % step !== 0 && i !== n - 1) return;
         const x = rect.left + i * groupW + groupW / 2;
-        ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888";
+        ctx.fillStyle = cssVar("--muted-foreground", "#888");
         ctx.fillText(catLabel(row, p.x, index, p.formatX), x, rect.top + rect.height + 6);
       });
     }
@@ -308,7 +317,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
             const x2 = rect.left + ((v2 - xMin) / ((xMax - xMin) || 1)) * rect.width;
             ctx.fillStyle = b.color;
             ctx.fillRect(Math.min(x1, x2), rect.top, Math.abs(x2 - x1), rect.height);
-            if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(b.label, (x1 + x2) / 2, rect.top + 4); ctx.restore(); }
+            if (b.label) { ctx.save(); ctx.fillStyle = cssVar("--muted-foreground", "#888"); ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(b.label, (x1 + x2) / 2, rect.top + 4); ctx.restore(); }
           } else if (horizontal) {
             const nB = Math.max(1, vrows.length);
             const rowH = rect.height / nB;
@@ -318,7 +327,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
             const y2 = rect.top + (i2 + 1) * rowH;
             ctx.fillStyle = b.color;
             ctx.fillRect(rect.left, y1, rect.width, Math.max(0, y2 - y1));
-            if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(b.label, rect.left + 6, (y1 + y2) / 2); ctx.restore(); }
+            if (b.label) { ctx.save(); ctx.fillStyle = cssVar("--muted-foreground", "#888"); ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(b.label, rect.left + 6, (y1 + y2) / 2); ctx.restore(); }
           } else {
             const nB = Math.max(1, vrows.length);
             const i1 = Math.max(0, Math.min(nB - 1, Math.floor(Math.min(b.from, b.to))));
@@ -327,7 +336,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
             const x2 = rect.left + (i2 + 1) * groupW;
             ctx.fillStyle = b.color;
             ctx.fillRect(x1, rect.top, Math.max(0, x2 - x1), rect.height);
-            if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(b.label, (x1 + x2) / 2, rect.top + 4); ctx.restore(); }
+            if (b.label) { ctx.save(); ctx.fillStyle = cssVar("--muted-foreground", "#888"); ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(b.label, (x1 + x2) / 2, rect.top + 4); ctx.restore(); }
           }
           continue;
         }
@@ -339,13 +348,13 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
           const x2 = rect.left + ((v2 - min) / ((max - min) || 1)) * rect.width;
           ctx.fillStyle = b.color;
           ctx.fillRect(Math.min(x1, x2), rect.top, Math.abs(x2 - x1), rect.height);
-          if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(b.label, (x1 + x2) / 2, rect.top + rect.height - 4); ctx.restore(); }
+          if (b.label) { ctx.save(); ctx.fillStyle = cssVar("--muted-foreground", "#888"); ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(b.label, (x1 + x2) / 2, rect.top + rect.height - 4); ctx.restore(); }
         } else {
           const y1 = rect.top + rect.height - ((v2 - min) / ((max - min) || 1)) * rect.height;
           const y2 = rect.top + rect.height - ((v1 - min) / ((max - min) || 1)) * rect.height;
           ctx.fillStyle = b.color;
           ctx.fillRect(rect.left, Math.min(y1, y2), rect.width, Math.abs(y2 - y1));
-          if (b.label) { ctx.save(); ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(b.label, rect.left + rect.width / 2, (y1 + y2) / 2); ctx.restore(); }
+          if (b.label) { ctx.save(); ctx.fillStyle = cssVar("--muted-foreground", "#888"); ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(b.label, rect.left + rect.width / 2, (y1 + y2) / 2); ctx.restore(); }
         }
       }
       ctx.globalAlpha = 1;
@@ -357,7 +366,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       for (const ln of lines as any[]) {
         const rawAxis = (ln.axis ?? "left") as string;
         const axis = rawAxis === "y" ? "left" : rawAxis;
-        ctx.strokeStyle = ln.color ?? (getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888");
+        ctx.strokeStyle = ln.color ?? (cssVar("--muted-foreground", "#888"));
         ctx.lineWidth = ln.width ?? 1;
         ctx.setLineDash(Array.isArray(ln.dash) ? ln.dash : []);
         ctx.beginPath();
@@ -410,14 +419,14 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       const totalH = bh * Math.max(1, p.stacked ? 1 : barSeries.length);
       // grid vertical
       if (showGrid) {
-        ctx.strokeStyle = getComputedStyle(wrap).getPropertyValue("--border").trim() || "rgba(127,127,127,.2)";
+        ctx.strokeStyle = cssVar("--border", "rgba(127,127,127,.2)");
         for (const t of (axisTicks[primary] ?? [])) {
           const x = rect.left + (t / max) * rect.width;
           ctx.beginPath(); ctx.moveTo(x, rect.top); ctx.lineTo(x, rect.top + rect.height); ctx.stroke();
         }
       }
       // x axis labels (values)
-      ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888";
+      ctx.fillStyle = cssVar("--muted-foreground", "#888");
       ctx.textAlign = "center"; ctx.textBaseline = "top";
       for (const t of (axisTicks[primary] ?? [])) {
         const x = rect.left + (t / max) * rect.width;
@@ -427,7 +436,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       ctx.textAlign = "right"; ctx.textBaseline = "middle";
       vrows.forEach(({ row, index }, i) => {
         const y = rect.top + i * rowH + rowH / 2;
-        ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--muted-foreground").trim() || "#888";
+        ctx.fillStyle = cssVar("--muted-foreground", "#888");
         ctx.fillText(catLabel(row, p.x, index, p.formatX), rect.left - 6, y);
       });
       barSeries.forEach((s, si) => {
@@ -522,7 +531,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     if (!isScatter && hov != null && hov >= 0 && hov < n) {
       const x = rect.left + hov * groupW + groupW / 2;
       ctx.save();
-      ctx.strokeStyle = getComputedStyle(wrap).getPropertyValue("--border").trim() || "rgba(127,127,127,.35)";
+      ctx.strokeStyle = cssVar("--border", "rgba(127,127,127,.35)");
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(x, rect.top); ctx.lineTo(x, rect.top + rect.height); ctx.stroke();
       ctx.restore();
@@ -555,7 +564,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       ctx.globalAlpha = hov != null && hov !== i ? 0.45 : 1;
       ctx.fill(path);
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = getComputedStyle(wrap).getPropertyValue("--background").trim() || "#ffffff";
+      ctx.strokeStyle = cssVar("--background", "#ffffff");
       ctx.lineWidth = 2;
       ctx.stroke(path);
     });
@@ -601,6 +610,13 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     raf = requestAnimationFrame(step);
   }
 
+  // Redraw the canvas only when the hovered index actually changes; mousemove
+  // fires far more often than hover does, and tooltip DOM updates stay per-move.
+  function redrawIfHoverChanged() {
+    const hv = hover();
+    if (hv !== lastDrawnHover) { lastDrawnHover = hv; draw(1); }
+  }
+
   function updateTooltip(clientX: number, clientY: number) {
     const rows = getRows();
     const series = activeSeries();
@@ -609,7 +625,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     const x = clientX - bounds.left;
     const y = clientY - bounds.top;
     if (x < rect.left || x > rect.left + rect.width || y < rect.top || y > rect.top + rect.height) {
-      hover(null); tip({ ...tip(), show: false }); draw(1); return;
+      hover(null); tip({ ...tip(), show: false }); redrawIfHoverChanged(); return;
     }
     const vrows = visibleRows();
     const n = Math.max(1, vrows.length);
@@ -621,7 +637,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       const dist = Math.sqrt(dx * dx + dy * dy);
       const r = Math.min(rect.width, rect.height) / 2 - 4;
       const r0 = type === "donut" ? r * 0.58 : 0;
-      if (dist < r0 || dist > r) { hover(null); tip({ ...tip(), show: false }); draw(1); return; }
+      if (dist < r0 || dist > r) { hover(null); tip({ ...tip(), show: false }); redrawIfHoverChanged(); return; }
       const values = vrows.map(v => Math.max(0, toNum(v.row[p.value ?? series[0]?.key ?? "value"])));
       const arcs = pieArcs(values);
       const pa = Math.atan2(dy, dx);
@@ -642,7 +658,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       const basePie = (p.colors ?? PALETTE)[found % (p.colors ?? PALETTE).length]!;
       const pieColor = colorOverrides()["__pie_" + found] ?? basePie;
       tip({ x: clamp(x + 12, 8, bounds.width - 160), y: clamp(y - 10, 8, bounds.height - 60), show: true, title: String(row[nameKey] ?? found), rows: [{ label: String(row[nameKey] ?? valKey), value: fmtY(val), color: pieColor }] });
-      draw(1);
+      redrawIfHoverChanged();
       return;
     }
 
@@ -662,13 +678,13 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
           if (d < bestD) { bestD = d; best = i; }
         });
       });
-      if (best < 0 || bestD > 30) { hover(null); tip({ ...tip(), show: false }); draw(1); return; }
+      if (best < 0 || bestD > 30) { hover(null); tip({ ...tip(), show: false }); redrawIfHoverChanged(); return; }
       const { row, index } = vrows[best]!;
       hover(best);
       const title = p.x ? String(row[p.x] ?? index) : String(index);
       const rowsTip = series.map(s => ({ label: s.label, value: fmtY(toNum(row[s.key])), color: s.color }));
       tip({ x: clamp(x + 12, 8, bounds.width - 180), y: clamp(y - 10, 8, bounds.height - 80), show: true, title, rows: rowsTip });
-      draw(1);
+      redrawIfHoverChanged();
       return;
     }
 
@@ -680,7 +696,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     const title = catLabel(row, p.x, index, p.formatX);
     const rowsTip = series.map(s => ({ label: s.label, value: fmtY(toNum(row[s.key])), color: s.color }));
     tip({ x: clamp(rect.left + idx * groupW + groupW / 2 + 12, 8, bounds.width - 180), y: clamp(y - 10, 8, bounds.height - 80), show: true, title, rows: rowsTip });
-    draw(1);
+    redrawIfHoverChanged();
   }
 
   const axisAt = (mx: number, my: number): string | null => {
@@ -730,7 +746,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     overlay.style.cursor = axisAt(mx, my) ? "ns-resize" : (zoomMode === "select" ? "crosshair" : "default");
     if (showTooltip) updateTooltip(e.clientX, e.clientY);
   });
-  overlay.addEventListener("mouseleave", () => { hover(null); tip({ ...tip(), show: false }); overlay.style.cursor = "default"; if (!brush()?.active) draw(1); });
+  overlay.addEventListener("mouseleave", () => { hover(null); tip({ ...tip(), show: false }); overlay.style.cursor = "default"; if (!brush()?.active) redrawIfHoverChanged(); });
   overlay.addEventListener("contextmenu", (e) => {
     const bounds = wrap.getBoundingClientRect();
     if (axisAt(e.clientX - bounds.left, e.clientY - bounds.top)) e.preventDefault();
@@ -875,17 +891,14 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     ro.observe(wrap);
   });
 
-  // redraw when data source is reactive
+  // redraw when data source is reactive (effect tracks signal reads inside p.data)
   if (typeof p.data === "function") {
-    let last = "";
-    const tick = () => {
-      const rows = getRows();
-      const key = JSON.stringify(rows);
-      if (key !== last) { last = key; animateDraw(); }
-    };
-    tick();
-    const id = window.setInterval(tick, 300);
-    (wrap as any)._chartCleanup = () => window.clearInterval(id);
+    let first = true;
+    const stopEffect = effect(() => {
+      readData(p.data as () => ChartDatum[]); // track only signals read by the data fn
+      untrack(() => { if (first) { first = false; draw(1); } else animateDraw(); });
+    });
+    (wrap as any)._chartCleanup = stopEffect;
   }
 
   const root = h("div", {
