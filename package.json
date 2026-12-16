@@ -9,6 +9,7 @@
     "email": "sigpro@natxocc.com",
     "url": "https://sigpro.natxocc.com"
   },
+  "homepage": "https://sigproui.natxocc.com/#/",
   "repository": {
     "type": "git",
     "url": "https://github.com/natxocc/sigproui"
