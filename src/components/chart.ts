@@ -50,6 +50,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   const axisDrag = signal<{ axis: string; startY: number; min: number; max: number; mode: "pan" | "zoom" } | null>(null);
 
   const canvas = h("canvas", { class: "sp-chart-canvas" }) as HTMLCanvasElement;
+  const baseCanvas = document.createElement("canvas");
+  const baseCtx = baseCanvas.getContext("2d");
   const overlay = h("div", { class: "sp-chart-overlay" }) as HTMLDivElement;
   const wrap = h("div", { class: "sp-chart-plot", style: `height:${height}px;` }, [canvas, overlay]) as HTMLDivElement;
 
@@ -90,6 +92,20 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
 
   let ro: ResizeObserver | null = null;
   let raf = 0;
+  let resizeRaf = 0;
+  let baseReady = false;
+  let lastGeom: {
+    rect: ChartRect;
+    axisMin: Record<string, number>;
+    axisMax: Record<string, number>;
+    primary: string;
+    groupW: number;
+    n: number;
+    xMin: number;
+    xMax: number;
+    vrows: { row: ChartDatum; index: number }[];
+    dpr: number;
+  } | null = null;
   let animFrom: number[] | null = null;
   let animTo: number[] | null = null;
   let animStart = 0;
@@ -136,14 +152,20 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     return { left, top, width: Math.max(20, w - left - right), height: Math.max(20, h - top - bottom) };
   }
 
+  let _vrowsCache: { rows: ChartDatum[]; z: any; out: { row: ChartDatum; index: number }[] } | null = null;
   function visibleRows() {
     const rows = getRows();
     const z = zoom();
-    if (!z || isPie) return rows.map((row, index) => ({ row, index }));
-    const start = clamp(Math.min(z.start, z.end), 0, rows.length - 1);
-    const end = clamp(Math.max(z.start, z.end), 0, rows.length - 1);
-    const out: { row: ChartDatum; index: number }[] = [];
-    for (let i = start; i <= end; i++) out.push({ row: rows[i]!, index: i });
+    if (_vrowsCache && _vrowsCache.rows === rows && _vrowsCache.z === z) return _vrowsCache.out;
+    let out: { row: ChartDatum; index: number }[];
+    if (!z || isPie) out = rows.map((row, index) => ({ row, index }));
+    else {
+      const start = clamp(Math.min(z.start, z.end), 0, rows.length - 1);
+      const end = clamp(Math.max(z.start, z.end), 0, rows.length - 1);
+      out = [];
+      for (let i = start; i <= end; i++) out.push({ row: rows[i]!, index: i });
+    }
+    _vrowsCache = { rows, z, out };
     return out;
   }
 
@@ -175,6 +197,30 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   function yMax(series: NormalizedSeries[], rows: { row: ChartDatum; index: number }[], axis: string = "all") {
     return yMinMax(series, rows, axis).max;
   }
+  function tooltipRange(
+    axis: string,
+    series: NormalizedSeries[],
+    rows: ChartDatum[],
+    start: number,
+    end: number,
+  ) {
+    const dom = yDomain()[axis];
+    if (dom) return dom;
+    let min = Infinity, max = -Infinity;
+    for (const s of series) {
+      if (s.yAxis !== axis) continue;
+      for (let i = start; i <= end; i++) {
+        const v = toNum(rows[i]?.[s.key]);
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
+    }
+    if (!Number.isFinite(min) || !Number.isFinite(max)) return { min: 0, max: 1 };
+    if (min === max) { max = min + 1; min = Math.min(0, min); }
+    if (min > 0) min = 0;
+    if (max < 0) max = 0;
+    return { min, max };
+  }
 
   function resolve(c: string) {
     let v = _resolveCache.get(c);
@@ -185,15 +231,27 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   function draw(progress = 1) {
     _csFrame = null; // refresh cached computed style each frame
     _resolveCache = new Map();
+    baseReady = false;
     const dpr = window.devicePixelRatio || 1;
     const W = wrap.clientWidth || 300;
     const H = wrap.clientHeight || height;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
-    canvas.style.width = W + "px";
-    canvas.style.height = H + "px";
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const bw = Math.floor(W * dpr);
+    const bh = Math.floor(H * dpr);
+    if (canvas.width !== bw) canvas.width = bw;
+    if (canvas.height !== bh) canvas.height = bh;
+    if (canvas.style.width !== W + "px") canvas.style.width = W + "px";
+    if (canvas.style.height !== H + "px") canvas.style.height = H + "px";
+    const visibleCtx = canvas.getContext("2d");
+    if (!visibleCtx) return;
+    let ctx: CanvasRenderingContext2D;
+    if (isPie) {
+      ctx = visibleCtx;
+    } else {
+      if (!baseCtx) return;
+      if (baseCanvas.width !== bw) baseCanvas.width = bw;
+      if (baseCanvas.height !== bh) baseCanvas.height = bh;
+      ctx = baseCtx;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
@@ -204,6 +262,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
 
     if (isPie) {
       drawPie(ctx, rect, vrows.map(v => v.row), series, all, progress);
+      lastDrawnHover = hover();
       return;
     }
 
@@ -404,20 +463,21 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       series.forEach((s) => {
         const min = axisMin[s.yAxis] ?? 0;
         const max = axisMax[s.yAxis] || axisMax[primary] || 1;
-        vrows.forEach(({ row, index }, i) => {
+        const color = resolve(s.color);
+        ctx.beginPath();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.85;
+        for (let i = 0; i < vrows.length; i++) {
+          const { row, index } = vrows[i]!;
           const xv = xNum(row, index);
           const yv = toNum(row[s.key]);
           const x = rect.left + ((xv - xMin) / (xMax - xMin)) * rect.width;
           const y = rect.top + rect.height - ((yv - min) / (max - min || 1)) * rect.height;
-          const active = hover() === i;
-          ctx.beginPath();
-          ctx.fillStyle = resolve(s.color);
-          ctx.globalAlpha = active ? 1 : 0.85;
-          ctx.arc(x, y, active ? 5 : 3.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.globalAlpha = 1;
-          if (active) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke(); }
-        });
+          ctx.moveTo(x + 3.5, y);
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.globalAlpha = 1;
       });
     } else if (horizontal) {
       const max = axisMax[primary] || 1;
@@ -447,6 +507,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
         ctx.fillText(catLabel(row, p.x, index, p.formatX), rect.left - 6, y);
       });
       barSeries.forEach((s, si) => {
+        ctx.fillStyle = resolve(s.color);
         vrows.forEach(({ row }, i) => {
           const val = toNum(row[s.key]);
           let base = 0;
@@ -456,7 +517,6 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
           const x1 = rect.left + (v / max) * rect.width;
           const eased = x0 + (x1 - x0) * progress;
           const y = rect.top + i * rowH + rowH / 2 - totalH / 2 + (p.stacked ? 0 : si * bh);
-          ctx.fillStyle = resolve(s.color);
           ctx.fillRect(x0 + 1, y + 1, Math.max(0, eased - x0 - 2), bh - 2);
         });
       });
@@ -465,6 +525,9 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     barSeries.forEach((s, si) => {
       const min = axisMin[s.yAxis] ?? 0;
       const max = axisMax[s.yAxis] || axisMax[primary] || 1;
+      ctx.beginPath();
+      ctx.fillStyle = resolve(s.color);
+      const dense = barW < 3;
       vrows.forEach(({ row }, i) => {
         const val = toNum(row[s.key]);
         let base = min > 0 ? min : 0;
@@ -477,23 +540,77 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
         const y1 = rect.top + rect.height - ((v - min) / (max - min || 1)) * rect.height;
         const eased = y0 + (y1 - y0) * progress;
         const x = rect.left + i * groupW + groupW / 2 - barsTotalW / 2 + (p.stacked ? 0 : si * barW);
-        ctx.fillStyle = resolve(s.color);
-        roundRect(ctx, x + 1, eased, barW - 2, y0 - eased, 4);
-        ctx.fill();
+        if (dense) {
+          const top = Math.min(y0, eased);
+          ctx.rect(x + 1, top, Math.max(0.5, Math.abs(barW - 2)), Math.abs(y0 - eased));
+        } else {
+          roundRect(ctx, x + 1, eased, barW - 2, y0 - eased, 4);
+        }
       });
+      ctx.fill();
     });
 
     // lines / areas
     if (!(p.horizontal && type === "bar")) lineSeries.forEach((s) => {
       const min = axisMin[s.yAxis] ?? 0;
       const max = axisMax[s.yAxis] || axisMax[primary] || 1;
-      const pts = vrows.map(({ row }, i) => {
-        const x = rect.left + i * groupW + groupW / 2;
-        const val = toNum(row[s.key]);
-        const y = rect.top + rect.height - ((val - min) / (max - min || 1)) * rect.height * progress;
-        return { x, y, val };
-      });
-      if (!pts.length) return;
+      const total = vrows.length;
+      if (!total) return;
+      const span = max - min || 1;
+      const color = resolve(s.color);
+      const xAt = (i: number) => rect.left + i * groupW + groupW / 2;
+      const yAt = (val: number) =>
+        rect.top + rect.height - ((val - min) / span) * rect.height * progress;
+      type Pt = { x: number; y: number; val: number; i: number };
+      let pts: Pt[];
+      const maxPts = Math.max(1200, Math.floor(rect.width) * 2);
+      if (total > maxPts) {
+        // Largest-Triangle-Three-Buckets decimation: one representative point
+        // per pixel column keeps shape and hover performance with big series.
+        const threshold = Math.max(2, Math.floor(rect.width));
+        const sampled = new Array<number>(threshold);
+        let a = 0;
+        sampled[0] = 0;
+        const bucketSize = (total - 2) / (threshold - 2);
+        for (let i = 0; i < threshold - 2; i++) {
+          const rangeOffs = Math.floor((i + 1) * bucketSize) + 1;
+          const rangeTo = Math.min(total, Math.floor((i + 2) * bucketSize) + 1);
+          let avgX = 0, avgY = 0;
+          const len = Math.max(1, rangeTo - rangeOffs);
+          for (let j = rangeOffs; j < rangeTo; j++) {
+            avgX += j;
+            avgY += toNum(vrows[j]!.row[s.key]);
+          }
+          avgX /= len;
+          avgY /= len;
+          const ax = a;
+          const ay = toNum(vrows[a]!.row[s.key]);
+          const from = Math.floor(i * bucketSize) + 1;
+          const to = Math.min(total, Math.floor((i + 1) * bucketSize) + 1);
+          let best = from;
+          let maxArea = -1;
+          for (let j = from; j < to; j++) {
+            const y = toNum(vrows[j]!.row[s.key]);
+            const area = Math.abs((ax - avgX) * (y - ay) - (ax - j) * (avgY - ay));
+            if (area > maxArea) { maxArea = area; best = j; }
+          }
+          sampled[i + 1] = best;
+          a = best;
+        }
+        sampled[threshold - 1] = total - 1;
+        pts = new Array(threshold);
+        for (let i = 0; i < threshold; i++) {
+          const idx = sampled[i]!;
+          const val = toNum(vrows[idx]!.row[s.key]);
+          pts[i] = { x: xAt(idx), y: yAt(val), val, i: idx };
+        }
+      } else {
+        pts = new Array(total);
+        for (let i = 0; i < total; i++) {
+          const val = toNum(vrows[i]!.row[s.key]);
+          pts[i] = { x: xAt(i), y: yAt(val), val, i };
+        }
+      }
       ctx.beginPath();
       if (s.smooth && pts.length > 2) smoothPath(ctx, pts);
       else { ctx.moveTo(pts[0]!.x, pts[0]!.y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i]!.x, pts[i]!.y); }
@@ -505,7 +622,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
         ctx.closePath();
         ctx.save();
         ctx.globalAlpha = 0.18;
-        ctx.fillStyle = resolve(s.color);
+        ctx.fillStyle = color;
         ctx.fill();
         ctx.restore();
         // stroke on top
@@ -513,36 +630,118 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
         if (s.smooth && pts.length > 2) smoothPath(ctx, pts);
         else { ctx.moveTo(pts[0]!.x, pts[0]!.y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i]!.x, pts[i]!.y); }
       }
-      ctx.strokeStyle = resolve(s.color);
+      ctx.strokeStyle = color;
       ctx.lineWidth = 2;
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       ctx.stroke();
 
       // points
-      const hov = hover();
-      ctx.fillStyle = resolve(s.color);
-      for (let i = 0; i < pts.length; i++) {
-        const pt = pts[i]!;
-        const active = hov === i;
-        if (active || p.points) {
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, active ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
-          if (active) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = resolve(s.color); ctx.lineWidth = 2; }
+      ctx.fillStyle = color;
+      if (p.points) {
+        ctx.beginPath();
+        for (let k = 0; k < pts.length; k++) {
+          const pt = pts[k]!;
+          ctx.moveTo(pt.x + 2.5, pt.y);
+          ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
         }
+        ctx.fill();
       }
     });
 
     }
-    // hover line
+    lastGeom = {
+      rect,
+      axisMin,
+      axisMax,
+      primary,
+      groupW,
+      n,
+      xMin,
+      xMax,
+      vrows,
+      dpr,
+    };
+    visibleCtx.setTransform(1, 0, 0, 1, 0, 0);
+    visibleCtx.clearRect(0, 0, canvas.width, canvas.height);
+    visibleCtx.drawImage(baseCanvas, 0, 0);
+    visibleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawHoverOverlay(visibleCtx);
+    baseReady = true;
+    lastDrawnHover = hover();
+  }
+
+  function drawHoverOverlay(ctx: CanvasRenderingContext2D) {
+    const g = lastGeom;
+    if (!g) return;
     const hov = hover();
-    if (!isScatter && hov != null && hov >= 0 && hov < n) {
-      const x = rect.left + hov * groupW + groupW / 2;
+    if (hov == null || hov < 0 || hov >= g.n) return;
+    if (!isScatter) {
+      const x = g.rect.left + hov * g.groupW + g.groupW / 2;
       ctx.save();
       ctx.strokeStyle = cssVar("--border", "rgba(127,127,127,.35)");
       ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(x, rect.top); ctx.lineTo(x, rect.top + rect.height); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, g.rect.top);
+      ctx.lineTo(x, g.rect.top + g.rect.height);
+      ctx.stroke();
       ctx.restore();
     }
+    const vr = g.vrows[hov];
+    if (!vr) return;
+    const series = activeSeries();
+    if (isScatter) {
+      for (const s of series) {
+        const min = g.axisMin[s.yAxis] ?? 0;
+        const max = g.axisMax[s.yAxis] || g.axisMax[g.primary] || 1;
+        const xv = p.x ? toNum(vr.row[p.x]) : vr.index;
+        const x = g.rect.left + ((xv - g.xMin) / (g.xMax - g.xMin)) * g.rect.width;
+        const y = g.rect.top + g.rect.height - ((toNum(vr.row[s.key]) - min) / (max - min || 1)) * g.rect.height;
+        ctx.beginPath();
+        ctx.fillStyle = resolve(s.color);
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      return;
+    }
+    const x = g.rect.left + hov * g.groupW + g.groupW / 2;
+    for (const s of series) {
+      if (s.type === "bar") continue;
+      const min = g.axisMin[s.yAxis] ?? 0;
+      const max = g.axisMax[s.yAxis] || g.axisMax[g.primary] || 1;
+      const y = g.rect.top + g.rect.height - ((toNum(vr.row[s.key]) - min) / (max - min || 1)) * g.rect.height;
+      ctx.beginPath();
+      ctx.fillStyle = resolve(s.color);
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+
+  function drawHoverOnly() {
+    if (
+      !baseReady ||
+      isPie ||
+      !lastGeom ||
+      baseCanvas.width !== canvas.width ||
+      baseCanvas.height !== canvas.height
+    ) {
+      draw(1);
+      return;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(baseCanvas, 0, 0);
+    ctx.setTransform(lastGeom.dpr, 0, 0, lastGeom.dpr, 0, 0);
+    drawHoverOverlay(ctx);
+    lastDrawnHover = hover();
   }
 
   function drawPie(ctx: CanvasRenderingContext2D, rect: ChartRect, rows: ChartDatum[], series: NormalizedSeries[], all: NormalizedSeries[], progress: number) {
@@ -580,7 +779,6 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, rad: number) {
     const r = Math.min(rad, Math.abs(w) / 2, Math.abs(h) / 2);
     const hh = h;
-    ctx.beginPath();
     ctx.moveTo(x, y + hh);
     ctx.lineTo(x, y + r);
     ctx.quadraticCurveTo(x, y, x + r, y);
@@ -621,7 +819,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   // fires far more often than hover does, and tooltip DOM updates stay per-move.
   function redrawIfHoverChanged() {
     const hv = hover();
-    if (hv !== lastDrawnHover) { lastDrawnHover = hv; draw(1); }
+    if (hv !== lastDrawnHover) { lastDrawnHover = hv; drawHoverOnly(); }
   }
 
   function updateTooltip(clientX: number, clientY: number) {
@@ -634,8 +832,14 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     if (x < rect.left || x > rect.left + rect.width || y < rect.top || y > rect.top + rect.height) {
       hover(null); tip({ ...tip(), show: false }); redrawIfHoverChanged(); return;
     }
-    const vrows = visibleRows();
-    const n = Math.max(1, vrows.length);
+    const z = zoom();
+    let start = 0;
+    let end = rows.length - 1;
+    if (!isPie && z && rows.length) {
+      start = clamp(Math.min(z.start, z.end), 0, rows.length - 1);
+      end = clamp(Math.max(z.start, z.end), 0, rows.length - 1);
+    }
+    const n = Math.max(1, end - start + 1);
 
     if (isPie) {
       const cx = rect.left + rect.width / 2;
@@ -645,7 +849,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
       const r = Math.min(rect.width, rect.height) / 2 - 4;
       const r0 = type === "donut" ? r * 0.58 : 0;
       if (dist < r0 || dist > r) { hover(null); tip({ ...tip(), show: false }); redrawIfHoverChanged(); return; }
-      const values = vrows.map(v => Math.max(0, toNum(v.row[p.value ?? series[0]?.key ?? "value"])));
+      const valKey = p.value ?? series[0]?.key ?? "value";
+      const values = rows.map((row) => Math.max(0, toNum(row[valKey])));
       const arcs = pieArcs(values);
       const pa = Math.atan2(dy, dx);
       let found = 0;
@@ -658,9 +863,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
         found = i;
       }
       hover(found);
-      const row = vrows[found]?.row ?? {};
+      const row = rows[found] ?? {};
       const nameKey = p.name ?? "name";
-      const valKey = p.value ?? series[0]?.key ?? "value";
       const val = toNum(row[valKey]);
       const basePie = (p.colors ?? PALETTE)[found % (p.colors ?? PALETTE).length]!;
       const pieColor = colorOverrides()["__pie_" + found] ?? basePie;
@@ -670,23 +874,39 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     }
 
     if (isScatter) {
-      const xs = vrows.map(v => p.x ? toNum(v.row[p.x]) : v.index);
-      const xMin = xs.length ? Math.min(...xs) : 0; let xMax = xs.length ? Math.max(...xs) : 1; if (xMax===xMin) xMax=xMin+1;
-      let best = -1; let bestD = Infinity;
-      vrows.forEach(({ row, index }, i) => {
-        const xv = p.x ? toNum(row[p.x]) : index;
+      const xKey = p.x;
+      let xMin = Infinity, xMax = -Infinity;
+      for (let i = start; i <= end; i++) {
+        const row = rows[i];
+        if (!row) continue;
+        const xv = xKey ? toNum(row[xKey]) : i;
+        if (xv < xMin) xMin = xv;
+        if (xv > xMax) xMax = xv;
+      }
+      if (!Number.isFinite(xMin) || !Number.isFinite(xMax)) { xMin = 0; xMax = 1; }
+      if (xMax === xMin) xMax = xMin + 1;
+      const ranges = new Map<string, { min: number; max: number }>();
+      for (const s of series) {
+        if (!ranges.has(s.yAxis)) ranges.set(s.yAxis, tooltipRange(s.yAxis, series, rows, start, end));
+      }
+      let best = -1;
+      let bestD = Infinity;
+      for (let i = start; i <= end; i++) {
+        const row = rows[i]!;
+        const xv = xKey ? toNum(row[xKey]) : i;
         const px = rect.left + ((xv - xMin) / (xMax - xMin)) * rect.width;
-        // nearest by x then y across series
-        series.forEach((s) => {
-          const max = (yDomain()[s.yAxis]?.max ?? axisMaxValue(s.yAxis)) || 1;
-          const min = yDomain()[s.yAxis]?.min ?? 0;
+        for (const s of series) {
+          const range = ranges.get(s.yAxis)!;
+          const max = range.max || 1;
+          const min = range.min ?? 0;
           const py = rect.top + rect.height - ((toNum(row[s.key]) - min) / (max - min || 1)) * rect.height;
           const d = Math.hypot(px - x, py - y);
-          if (d < bestD) { bestD = d; best = i; }
-        });
-      });
+          if (d < bestD) { bestD = d; best = i - start; }
+        }
+      }
       if (best < 0 || bestD > 30) { hover(null); tip({ ...tip(), show: false }); redrawIfHoverChanged(); return; }
-      const { row, index } = vrows[best]!;
+      const index = start + best;
+      const row = rows[index]!;
       hover(best);
       const title = p.x ? String(row[p.x] ?? index) : String(index);
       const rowsTip = series.map(s => ({ label: s.label, value: fmtY(toNum(row[s.key])), color: s.color }));
@@ -699,7 +919,8 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     let idx = Math.round((x - rect.left - groupW / 2) / groupW);
     idx = clamp(idx, 0, n - 1);
     hover(idx);
-    const { row, index } = vrows[idx]!;
+    const index = start + idx;
+    const row = rows[index] ?? {};
     const title = catLabel(row, p.x, index, p.formatX);
     const rowsTip = series.map(s => ({ label: s.label, value: fmtY(toNum(row[s.key])), color: s.color }));
     tip({ x: clamp(rect.left + idx * groupW + groupW / 2 + 12, 8, bounds.width - 180), y: clamp(y - 10, 8, bounds.height - 80), show: true, title, rows: rowsTip });
@@ -894,7 +1115,10 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   // initial render / observe
   requestAnimationFrame(() => {
     animateDraw();
-    ro = new ResizeObserver(() => { draw(1); });
+    ro = new ResizeObserver(() => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; draw(1); });
+    });
     ro.observe(wrap);
   });
 
@@ -903,7 +1127,11 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     let first = true;
     const stopEffect = effect(() => {
       readData(p.data as () => ChartDatum[]); // track only signals read by the data fn
-      untrack(() => { if (first) { first = false; draw(1); } else animateDraw(); });
+      untrack(() => {
+        _vrowsCache = null;
+        if (first) { first = false; return; } // initial rAF draws once mounted/measured
+        animateDraw();
+      });
     });
     (wrap as any)._chartCleanup = stopEffect;
   }
@@ -928,7 +1156,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   // cleanup
   const prev = (root as any)._cln;
   (root as any)._cln = Array.isArray(prev) ? prev : [];
-  (root as any)._cln.push(() => { ro?.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("mouseup", onMouseUp); (wrap as any)._chartCleanup?.(); legendCleanups.forEach(fn => fn()); });
+  (root as any)._cln.push(() => { ro?.disconnect(); cancelAnimationFrame(raf); cancelAnimationFrame(resizeRaf); window.removeEventListener("mouseup", onMouseUp); (wrap as any)._chartCleanup?.(); legendCleanups.forEach(fn => fn()); });
 
   return root;
 }
