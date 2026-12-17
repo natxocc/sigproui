@@ -2222,6 +2222,7 @@
 .sp-dt-group-count { margin-left: 0.35rem; color: var(--muted-foreground); font-weight: 400; }
 .sp-dt-table td.sp-dt-empty { padding: 1.5rem; text-align: center; color: var(--muted-foreground); }
 .sp-dt-table .sp-dt-spacer td { padding: 0; border: 0; background: var(--card); }
+.sp-dt-table .sp-dt-td.sp-dt-vspacer { padding: 0; pointer-events: none; }
 .sp-dt-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; min-height: 1.75rem; }
 .sp-dt-footer-left { font-size: 0.78rem; color: var(--muted-foreground); }
 .sp-dt-footer-right { display: flex; align-items: center; gap: 0.5rem; }

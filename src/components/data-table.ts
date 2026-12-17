@@ -171,6 +171,7 @@ export function DataTable<Row = Record<string, unknown>>(
   const collapsed = signal<Set<string>>(new Set());
   const page = signal(1);
   const scrollTop = signal(0);
+  const scrollLeft = signal(0);
   const viewportH = signal(typeof height === "number" ? height : 420);
   const viewportW = signal(0);
   const autofitState = signal(autofit);
@@ -530,6 +531,117 @@ export function DataTable<Row = Record<string, unknown>>(
     else if (col.pinned === "right")
       s += `;position:sticky;right:${rightOffset(ci)}px`;
     return s;
+  };
+
+  /* ---- column virtualization ------------------------------------------ */
+
+  // Only the visible horizontal slice of cells is rendered per body row;
+  // pinned columns stay mounted and skipped columns collapse into spacer cells.
+  const COL_OVERSCAN = 2;
+  type ColEntry = { col: DataTableColumn<Row>; ci: number };
+  type ColWindow = {
+    left: ColEntry[];
+    mid: ColEntry[];
+    right: ColEntry[];
+    skipBefore: number;
+    skipAfter: number;
+  };
+
+  let lastColWinKey = "";
+  let lastColWin: ColWindow = {
+    left: [],
+    mid: [],
+    right: [],
+    skipBefore: 0,
+    skipAfter: 0,
+  };
+
+  const computeColWindow = (): ColWindow => {
+    const cs = visibleCols();
+    const n = cs.length;
+    if (!n) {
+      const empty: ColWindow = {
+        left: [],
+        mid: [],
+        right: [],
+        skipBefore: 0,
+        skipAfter: 0,
+      };
+      if (lastColWinKey !== "empty") {
+        lastColWinKey = "empty";
+        lastColWin = empty;
+      }
+      return lastColWin;
+    }
+    let L = 0;
+    while (L < n && cs[L]!.pinned === "left") L++;
+    let U = n;
+    while (U > L && cs[U - 1]!.pinned === "right") U--;
+
+    const widths = cs.map(widthOf);
+    const leftBlockW =
+      leadWidth() + widths.slice(0, L).reduce((s, w) => s + w, 0);
+    const rightBlockW = widths.slice(U).reduce((s, w) => s + w, 0);
+    const totalW = leadWidth() + widths.reduce((s, w) => s + w, 0);
+    const vw = viewportW();
+    const sl = scrollLeft();
+
+    let start = L;
+    let end = U;
+    if (vw > 0 && U > L && totalW > vw) {
+      const visStart = sl + leftBlockW;
+      const visEnd = sl + vw - rightBlockW;
+      let x = leftBlockW;
+      let first = -1;
+      let last = -1;
+      if (visEnd > visStart) {
+        for (let i = L; i < U; i++) {
+          const c0 = x;
+          const c1 = c0 + widths[i]!;
+          x = c1;
+          if (c1 > visStart && c0 < visEnd) {
+            if (first < 0) first = i;
+            last = i;
+          }
+        }
+      }
+      if (first >= 0) {
+        start = Math.max(L, first - COL_OVERSCAN);
+        end = Math.min(U, last + 1 + COL_OVERSCAN);
+      } else {
+        start = L;
+        end = L;
+      }
+    }
+
+    const key = `${n}|${L}|${U}|${start}|${end}|` + cs
+      .map((c, i) => `${c.key}:${widths[i]}`)
+      .join(",");
+    if (key === lastColWinKey) return lastColWin;
+    lastColWinKey = key;
+    const entries = (from: number, to: number): ColEntry[] =>
+      cs.slice(from, to).map((col, i) => ({ col, ci: from + i }));
+    const mid = entries(start, end);
+    lastColWin = {
+      left: entries(0, L),
+      mid,
+      right: entries(U, n),
+      skipBefore: mid.length ? mid[0]!.ci - L : Math.max(0, U - L),
+      skipAfter: mid.length
+        ? U - (mid[mid.length - 1]!.ci + 1)
+        : 0,
+    };
+    return lastColWin;
+  };
+
+  let activeColWin = computeColWindow();
+  const colWindowState = signal<ColWindow>(activeColWin);
+  const syncColWindow = () => {
+    const next = computeColWindow();
+    if (next !== activeColWin) {
+      activeColWin = next;
+      colWindowState(next);
+    }
   };
 
   /** Semantic style object → inline CSS declarations (leading ";" included). */
@@ -953,6 +1065,36 @@ export function DataTable<Row = Record<string, unknown>>(
     else if (top + rowH > st + vh) viewportEl.scrollTop = top + rowH - vh;
   };
 
+  const scrollToCol = (ci: number) => {
+    if (!viewportEl) return;
+    const cs = visibleCols();
+    const col = cs[ci];
+    if (!col || col.pinned) return;
+    const widths = cs.map(widthOf);
+    const c0 = leadWidth() + widths.slice(0, ci).reduce((s, w) => s + w, 0);
+    const c1 = c0 + (widths[ci] ?? 0);
+    const leftPinnedW = cs.reduce(
+      (s, c, i) => (c.pinned === "left" ? s + (widths[i] ?? 0) : s),
+      0,
+    );
+    const rightPinnedW = cs.reduce(
+      (s, c, i) => (c.pinned === "right" ? s + (widths[i] ?? 0) : s),
+      0,
+    );
+    const stickyLeft = leadWidth() + leftPinnedW;
+    const vw = viewportW();
+    const sl = viewportEl.scrollLeft;
+    let next = sl;
+    if (c0 < sl + stickyLeft) next = c0 - stickyLeft;
+    else if (c1 > sl + vw - rightPinnedW)
+      next = c1 - (vw - rightPinnedW);
+    next = Math.max(0, next);
+    if (next !== sl) {
+      viewportEl.scrollLeft = next;
+      scrollLeft(next);
+    }
+  };
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (!cellSelection) return;
     const t = e.target as HTMLElement | null;
@@ -1039,6 +1181,7 @@ export function DataTable<Row = Record<string, unknown>>(
         return;
     }
     scrollToLeaf(focus()!.r);
+    scrollToCol(focus()!.c);
     fireSelection();
   };
 
@@ -1155,6 +1298,7 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const filterPops = new Map<string, Element>();
   const dtCleanups: (() => void)[] = [];
+  dtCleanups.push(effect(syncColWindow));
   const getFilterPop = (col: DataTableColumn<Row>, ft: FilterType): Element => {
     const cached = filterPops.get(col.key);
     if (cached) return cached;
@@ -1508,8 +1652,17 @@ export function DataTable<Row = Record<string, unknown>>(
   const bodyRows = () => {
     const w = windowed();
     const cs = visibleCols();
+    const cw = colWindowState();
     const out: Child[] = [];
     const colCount = cs.length + (select ? 1 : 0);
+    const spacerCell = (count: number) =>
+      count > 0
+        ? h("td", {
+            class: "sp-dt-td sp-dt-vspacer",
+            colspan: String(count),
+            "aria-hidden": "true",
+          })
+        : null;
 
     if (mode === "virtual" && w.top > 0) {
       out.push(
@@ -1593,7 +1746,7 @@ export function DataTable<Row = Record<string, unknown>>(
         );
       }
 
-      cs.forEach((col, ci) => {
+      const appendCol = ({ col, ci }: ColEntry) => {
         const selected = () => cellSelection && isCellSelected(leafIndex, ci);
         cells.push(
           h(
@@ -1646,7 +1799,13 @@ export function DataTable<Row = Record<string, unknown>>(
             cellContent(col, row),
           ),
         );
-      });
+      };
+
+      cw.left.forEach(appendCol);
+      if (cw.skipBefore > 0) cells.push(spacerCell(cw.skipBefore));
+      cw.mid.forEach(appendCol);
+      if (cw.skipAfter > 0) cells.push(spacerCell(cw.skipAfter));
+      cw.right.forEach(appendCol);
 
       out.push(
         h(
@@ -1801,7 +1960,9 @@ export function DataTable<Row = Record<string, unknown>>(
       "aria-colcount": () => String(visibleCols().length),
       "aria-multiselectable": () => (cellSelection ? "true" : undefined),
       onscroll: (e: Event) => {
-        scrollTop((e.currentTarget as HTMLElement).scrollTop);
+        const el = e.currentTarget as HTMLElement;
+        scrollTop(el.scrollTop);
+        scrollLeft(el.scrollLeft);
       },
       onkeydown: onKeyDown,
     },
