@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 
 export interface FormProps {
   title?: Child;
@@ -15,8 +16,9 @@ export interface FormProps {
  * Form — semantic form wrapper with a header, body and action row.
  * Compose fields with Field / FieldGroup inside it.
  */
-export function Form(props: FormProps = {}, ...children: Child[]): Element {
-  const { title, description, actions, class: cls, ...rest } = props;
+export function Form(props: FormProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as FormProps; }
+  const { title, description, actions, class: cls, ...rest } = props as FormProps;
 
   return h("form", { ...rest, class: mergeClass("sp-form", cls) }, [
     title || description

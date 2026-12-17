@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 
 export interface AvatarProps {
   src?: string;
@@ -65,11 +66,9 @@ export interface AvatarGroupProps {
 }
 
 /** AvatarGroup — overlapping avatars for teams, participants, etc. */
-export function AvatarGroup(
-  props: AvatarGroupProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function AvatarGroup(props: AvatarGroupProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as AvatarGroupProps; }
+  const { class: cls, ...rest } = props as AvatarGroupProps;
   return h(
     "div",
     { role: "group", ...rest, class: mergeClass("sp-avatar-group", cls) },
@@ -84,11 +83,9 @@ export interface AvatarGroupCountProps {
 }
 
 /** AvatarGroupCount — remaining participant count rendered as an avatar. */
-export function AvatarGroupCount(
-  props: AvatarGroupCountProps = {},
-  ...children: Child[]
-): Element {
-  const { size, class: cls, ...rest } = props;
+export function AvatarGroupCount(props: AvatarGroupCountProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as AvatarGroupCountProps; }
+  const { size, class: cls, ...rest } = props as AvatarGroupCountProps;
   const internal = (): string => {
     const value = typeof size === "function" ? size() : size;
     return cn(

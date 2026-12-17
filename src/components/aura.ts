@@ -2,6 +2,7 @@ import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
+import { isChildArg } from "../core/args.ts";
 
 const auraStyles = cva("sp-aura", {
   variants: {
@@ -40,14 +41,15 @@ export interface AuraProps {
  *
  *   Aura({ variant: "glow" }, Card({}, p("This card has aura")))
  */
-export function Aura(props: AuraProps = {}, ...children: Child[]): Element {
+export function Aura(props: AuraProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as AuraProps; }
   const {
     variant = "default",
     size = "default",
     children: propChildren,
     class: cls,
     ...rest
-  } = props;
+  } = props as AuraProps;
   return h(
     "div",
     { ...rest, class: mergeClass(auraStyles({ variant, size }), cls) },

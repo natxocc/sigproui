@@ -82,13 +82,13 @@ Button({ variant: "link" }, "Link")`,
     {
       title: "Sizes",
       code: `Button({ size: "sm" }, "Small")
-Button({}, "Default")
+Button("Default")
 Button({ size: "lg" }, "Large")
 Button({ size: "icon", "aria-label": "Favorite" }, "★")
 Button({ disabled: true }, "Disabled")`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
         Button({ size: "sm" }, "Small"),
-        Button({}, "Default"),
+        Button("Default"),
         Button({ size: "lg" }, "Large"),
         Button({ size: "icon", "aria-label": "Favorite" }, "★"),
         Button({ disabled: true }, "Disabled"),

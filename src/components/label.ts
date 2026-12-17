@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 
 export interface LabelProps {
   class?: PropValue<string>;
@@ -10,7 +11,8 @@ export interface LabelProps {
 }
 
 /** Label — self-styling form label. */
-export function Label(props: LabelProps = {}, ...children: Child[]): Element {
-  const { class: cls, ...rest } = props;
+export function Label(props: LabelProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as LabelProps; }
+  const { class: cls, ...rest } = props as LabelProps;
   return h("label", { ...rest, class: mergeClass("sp-label", cls) }, children);
 }

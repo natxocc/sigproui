@@ -32,13 +32,13 @@ export const tracePage: ComponentPage = {
           {},
           TraceLine(
             traceProps(v),
-            TraceIcon({}, "▸"),
-            TraceTitle({}, "Running pnpm build"),
+            TraceIcon("▸"),
+            TraceTitle("Running pnpm build"),
           ),
         ),
       ]),
     code: (v) =>
-      `Trace({},\n  TraceLine(${propsCode(traceProps(v))},\n    TraceIcon({}, "▸"),\n    TraceTitle({}, "Running pnpm build")))`,
+      `Trace(\n  TraceLine(${propsCode(traceProps(v))},\n    TraceIcon("▸"),\n    TraceTitle("Running pnpm build")))`,
   },
   options: [
     {

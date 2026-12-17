@@ -190,10 +190,10 @@ const editWindow = Winbox({
   const row = editing();
   if (!row) return p("No row selected.");
   return div({ class: "grid gap-2" }, [
-    p({}, [span({ style: "font-weight:600" }, "Name: "), row.name]),
-    p({}, [span({ style: "font-weight:600" }, "Email: "), row.email]),
-    p({}, [span({ style: "font-weight:600" }, "Team: "), row.team]),
-    p({}, [span({ style: "font-weight:600" }, "Role: "), row.role]),
+    p([span({ style: "font-weight:600" }, "Name: "), row.name]),
+    p([span({ style: "font-weight:600" }, "Email: "), row.email]),
+    p([span({ style: "font-weight:600" }, "Team: "), row.team]),
+    p([span({ style: "font-weight:600" }, "Role: "), row.role]),
     Button(
       {
         size: "sm",

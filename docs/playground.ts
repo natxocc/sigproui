@@ -115,7 +115,7 @@ export function Playground(spec: PlaygroundSpec): Element {
     ]),
     pre(
       { class: "playground-code" },
-      code({}, () => spec.code(values())),
+      code(() => spec.code(values())),
     ),
   ]);
 }

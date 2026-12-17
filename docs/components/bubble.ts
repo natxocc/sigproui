@@ -21,10 +21,10 @@ const bubbleProps = (v: Record<string, string>): Record<string, unknown> => ({
   ...(v.reactions === "true"
     ? {
         children: [
-          BubbleContent({}, "Have you reviewed the log?"),
+          BubbleContent("Have you reviewed the log?"),
           BubbleReactions(
             { "aria-label": "Reactions: like" },
-            span({}, "👍"),
+            span("👍"),
           ),
         ],
       }
@@ -55,29 +55,29 @@ export const bubblePage: ComponentPage = {
     render: (v) =>
       v.reactions === "true"
         ? Bubble(bubbleProps(v))
-        : Bubble(bubbleProps(v), BubbleContent({}, v.variant)),
+        : Bubble(bubbleProps(v), BubbleContent(v.variant)),
     code: (v) =>
       v.reactions === "true"
-        ? `Bubble({ variant: "${v.variant}" },\n  BubbleContent({}, "…"),\n  BubbleReactions({}, span({}, "👍")))`
-        : `Bubble(${propsCode({ variant: v.variant })}, BubbleContent({}, "${v.variant}"))`,
+        ? `Bubble({ variant: "${v.variant}" },\n  BubbleContent("…"),\n  BubbleReactions(span("👍")))`
+        : `Bubble(${propsCode({ variant: v.variant })}, BubbleContent("${v.variant}"))`,
   },
   examples: [
     {
       title: "All variants",
-      code: `Bubble({}, BubbleContent({}, "default"))
-Bubble({ variant: "secondary" }, BubbleContent({}, "secondary"))
-Bubble({ variant: "muted" }, BubbleContent({}, "muted"))
-Bubble({ variant: "tinted" }, BubbleContent({}, "tinted"))
-Bubble({ variant: "outline" }, BubbleContent({}, "outline"))
-Bubble({ variant: "ghost" }, BubbleContent({}, "ghost"))
-Bubble({ variant: "info" }, BubbleContent({}, "info"))
-Bubble({ variant: "success" }, BubbleContent({}, "success"))
-Bubble({ variant: "warning" }, BubbleContent({}, "warning"))
-Bubble({ variant: "error" }, BubbleContent({}, "error"))`,
+      code: `Bubble(BubbleContent("default"))
+Bubble({ variant: "secondary" }, BubbleContent("secondary"))
+Bubble({ variant: "muted" }, BubbleContent("muted"))
+Bubble({ variant: "tinted" }, BubbleContent("tinted"))
+Bubble({ variant: "outline" }, BubbleContent("outline"))
+Bubble({ variant: "ghost" }, BubbleContent("ghost"))
+Bubble({ variant: "info" }, BubbleContent("info"))
+Bubble({ variant: "success" }, BubbleContent("success"))
+Bubble({ variant: "warning" }, BubbleContent("warning"))
+Bubble({ variant: "error" }, BubbleContent("error"))`,
       element: div(
         { class: "flex flex-wrap items-center gap-2" },
         variants.map((variant) =>
-          Bubble({ variant }, BubbleContent({}, variant)),
+          Bubble({ variant }, BubbleContent(variant)),
         ),
       ),
     },

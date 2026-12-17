@@ -3,6 +3,7 @@ import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
+import { isChildArg } from "../core/args.ts";
 
 const toggleStyles = cva("sp-toggle", {
   variants: {
@@ -32,7 +33,8 @@ export interface ToggleProps {
 }
 
 /** Toggle — two-state button (aria-pressed). */
-export function Toggle(props: ToggleProps = {}, ...children: Child[]): Element {
+export function Toggle(props: ToggleProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as ToggleProps; }
   const {
     pressed,
     onPressedChange,
@@ -41,7 +43,7 @@ export function Toggle(props: ToggleProps = {}, ...children: Child[]): Element {
     class: cls,
     disabled,
     ...rest
-  } = props;
+  } = props as ToggleProps;
   const userClick = (props as any).onclick as ((e: MouseEvent) => void) | undefined;
   const state = useStateValue(pressed, false, onPressedChange);
 

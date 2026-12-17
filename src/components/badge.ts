@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 
 export type BadgeVariant = "default" | "secondary" | "info" | "success" | "warning" | "error";
 export type BadgePosition = "top-right" | "top-left" | "bottom-right" | "bottom-left";
@@ -18,7 +19,8 @@ export interface BadgeProps {
 }
 
 /** Badge — indicator attached to another element (count/dot). */
-export function Badge(props: BadgeProps = {}, child?: Child): Element {
+export function Badge(props: BadgeProps | Child = {}, child?: Child): Element  {
+  if (isChildArg(props)) { child = props as Child; props = {} as BadgeProps; }
   const {
     value,
     dot = false,
@@ -28,7 +30,7 @@ export function Badge(props: BadgeProps = {}, child?: Child): Element {
     position = "top-right",
     class: cls,
     ...rest
-  } = props;
+  } = props as BadgeProps;
 
   const text = () => {
     if (dot) return "";

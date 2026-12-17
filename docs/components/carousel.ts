@@ -4,7 +4,7 @@ import { div, p } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
 const slide = (title: string, text: string): Element =>
-  div({}, [
+  div([
     h("h3", { class: "mb-2" }, title),
     p({ class: "m-0", style: "color:var(--muted-foreground)" }, text),
   ]);

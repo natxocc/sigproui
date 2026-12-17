@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 
 export type AlertVariant = "default" | "info" | "success" | "warning" | "error";
 
@@ -106,7 +107,8 @@ const ERROR_SVG = (): Element =>
   );
 
 /** Alert — inline callout for statuses and notices. */
-export function Alert(props: AlertProps = {}, ...children: Child[]): Element {
+export function Alert(props: AlertProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as AlertProps; }
   const {
     variant = "default",
     style,
@@ -115,7 +117,7 @@ export function Alert(props: AlertProps = {}, ...children: Child[]): Element {
     icon,
     class: cls,
     ...rest
-  } = props;
+  } = props as AlertProps;
 
   const iconNode =
     icon === null

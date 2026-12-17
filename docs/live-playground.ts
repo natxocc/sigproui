@@ -26,11 +26,11 @@ const total = computed(() => price() * qty());
 
 return div({ class: "flex flex-col gap-3", style: "max-width:20rem;" }, [
   div({ class: "flex items-center gap-2" }, [
-    span({}, "Price"),
+    span("Price"),
     Input({ type: "number", value: () => String(price()), oninput: (e) => price(Number(e.target.value)) }),
   ]),
   div({ class: "flex items-center gap-2" }, [
-    span({}, "Qty"),
+    span("Qty"),
     Input({ type: "number", value: () => String(qty()), oninput: (e) => qty(Number(e.target.value)) }),
   ]),
   p({ style: "font-weight:600" }, () => \`Total: $\${total()}\`),
@@ -58,7 +58,7 @@ return div({ class: "flex flex-col gap-3", style: "max-width:22rem; width:100%;"
 return div({ class: "flex flex-col gap-3" }, [
   div({ class: "flex items-center gap-3" }, [
     Switch({ checked: enabled, onCheckedChange: (v) => enabled(v) }),
-    span({}, () => (enabled() ? "Enabled" : "Disabled")),
+    span(() => (enabled() ? "Enabled" : "Disabled")),
   ]),
   p({ class: "demo-desc" }, () => enabled() ? "Feature is ON" : "Feature is OFF"),
 ]);`,
@@ -70,7 +70,7 @@ return div({ class: "flex flex-col gap-3" }, [
 
 return label({ class: "flex items-center gap-2", style: "cursor:pointer;" }, [
   Checkbox({ checked: done, onCheckedChange: (v) => done(v) }),
-  span({}, () => (done() ? "Done!" : "Mark as done")),
+  span(() => (done() ? "Done!" : "Mark as done")),
 ]);`,
   },
   {
@@ -134,7 +134,7 @@ return div({ class: "flex flex-col gap-3", style: "max-width:16rem;" }, [
     label: "Dialog",
     code: `const open = signal(false);
 
-return div({}, [
+return div([
   Button({ onclick: () => open(true) }, "Open dialog"),
   Dialog({
     open,
@@ -145,7 +145,7 @@ return div({}, [
       Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
       Button({ onclick: () => { open(false); toast("Confirmed"); } }, "Confirm"),
     ],
-    children: p({}, "Edit the code and see changes instantly."),
+    children: p("Edit the code and see changes instantly."),
   }),
 ]);`,
   },
@@ -155,9 +155,9 @@ return div({}, [
     code: `return Tabs({
   defaultValue: "account",
   items: [
-    { value: "account", label: "Account", content: p({}, "Manage your account settings.") },
-    { value: "password", label: "Password", content: p({}, "Change your password here.") },
-    { value: "team", label: "Team", content: p({}, "Invite and manage team members.") },
+    { value: "account", label: "Account", content: p("Manage your account settings.") },
+    { value: "password", label: "Password", content: p("Change your password here.") },
+    { value: "team", label: "Team", content: p("Invite and manage team members.") },
   ],
 });`,
   },
@@ -166,9 +166,9 @@ return div({}, [
     label: "Accordion",
     code: `return Accordion({
   items: [
-    { value: "a", title: "What is SigPro?", content: p({}, "A tiny reactive UI runtime. No virtual DOM.") },
-    { value: "b", title: "What is sigproui?", content: p({}, "A component library built on top of SigPro.") },
-    { value: "c", title: "Do I need a compiler?", content: p({}, "No. Write JS and run it.") },
+    { value: "a", title: "What is SigPro?", content: p("A tiny reactive UI runtime. No virtual DOM.") },
+    { value: "b", title: "What is sigproui?", content: p("A component library built on top of SigPro.") },
+    { value: "c", title: "Do I need a compiler?", content: p("No. Write JS and run it.") },
   ],
 });`,
   },
@@ -181,17 +181,17 @@ return div({}, [
   description: "Pure JS UI components for SigPro.",
   footer: [
     Button({ variant: "outline" }, "Docs"),
-    Button({}, "Get started"),
+    Button("Get started"),
   ],
 }, [
-  p({}, "Fast, lightweight, and easy to customize."),
+  p("Fast, lightweight, and easy to customize."),
 ]);`,
   },
   {
     id: "tag",
     label: "Tags",
     code: `return div({ class: "flex flex-wrap gap-2" }, [
-  Tag({}, "Default"),
+  Tag("Default"),
   Tag({ variant: "secondary" }, "Secondary"),
   Tag({ variant: "outline" }, "Outline"),
   Tag({ variant: "success" }, "Success"),
@@ -328,7 +328,7 @@ return Card({
     label: "Tooltip",
     code: `return div({ class: "flex gap-3" }, [
   Tooltip({ children: "Hello!", trigger: Button({ variant: "outline" }, "Hover me") }),
-  Tooltip({ children: "Another tip", trigger: Button({}, "Or me") }),
+  Tooltip({ children: "Another tip", trigger: Button("Or me") }),
 ]);`,
   },
 ];

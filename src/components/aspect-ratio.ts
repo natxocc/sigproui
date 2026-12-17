@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 
 export interface AspectRatioProps {
   /** Width / height ratio. Default 16 / 9. */
@@ -10,11 +11,9 @@ export interface AspectRatioProps {
 }
 
 /** AspectRatio — keeps its content at a fixed ratio. */
-export function AspectRatio(
-  props: AspectRatioProps = {},
-  ...children: Child[]
-): Element {
-  const { ratio = 16 / 9, class: cls, ...rest } = props;
+export function AspectRatio(props: AspectRatioProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as AspectRatioProps; }
+  const { ratio = 16 / 9, class: cls, ...rest } = props as AspectRatioProps;
   return h(
     "div",
     {

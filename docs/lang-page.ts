@@ -38,8 +38,8 @@ export const langPage: ComponentPage = {
       locale(v.locale ?? "en");
       return div({ class: "flex flex-col gap-3" }, [
         p({ class: "text-lg font-medium" }, t("greeting")),
-        p({}, t("welcome", { name: "Natxo" })),
-        div({}, [Button({ size: "sm" }, t("save"))]),
+        p(t("welcome", { name: "Natxo" })),
+        div([Button({ size: "sm" }, t("save"))]),
       ]);
     },
     code: (v) =>
@@ -52,8 +52,8 @@ addLang({
 
 locale(${JSON.stringify(v.locale ?? "en")});
 
-p({}, t("greeting"));
-p({}, t("welcome", { name: "Natxo" }));`,
+p(t("greeting"));
+p(t("welcome", { name: "Natxo" }));`,
   },
   examples: [
     {
@@ -68,15 +68,15 @@ addLang({
 locale();        // "en" (read)
 locale("es");    // change locale
 
-p({}, t("greeting"));                 // reactive
-p({}, t("welcome", { name: "Natxo" })); // interpolation`,
+p(t("greeting"));                 // reactive
+p(t("welcome", { name: "Natxo" })); // interpolation`,
       element: div({ class: "flex flex-col gap-3" }, [
         div({ class: "flex items-center gap-2" }, [
           span({ class: "text-sm text-muted-foreground" }, () => `locale = ${locale()}`),
         ]),
         div({ class: "flex items-center gap-2" }, [pill("en", "EN"), pill("es", "ES")]),
         p({ class: "text-lg font-medium" }, t("greeting")),
-        p({}, t("welcome", { name: "Natxo" })),
+        p(t("welcome", { name: "Natxo" })),
         Button({ size: "sm" }, t("save")),
       ]),
     },

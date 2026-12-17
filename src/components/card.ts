@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 
 export interface CardProps {
   title?: Child;
@@ -11,8 +12,9 @@ export interface CardProps {
 }
 
 /** Card — surface container with optional header, body and footer. */
-export function Card(props: CardProps = {}, ...children: Child[]): Element {
-  const { title, description, footer, class: cls, ...rest } = props;
+export function Card(props: CardProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as CardProps; }
+  const { title, description, footer, class: cls, ...rest } = props as CardProps;
 
   const header =
     title || description

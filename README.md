@@ -32,7 +32,7 @@ import "sigproui/components.css"; // component styles
 const name = signal("");
 
 mount(
-  Card({}, [
+  Card([
     Input({ placeholder: "Your name…", value: name }),
     Button({ onclick: () => alert(`Hello ${name()}`) }, "Greet"),
   ]),
@@ -40,7 +40,7 @@ mount(
 );
 ```
 
-Components are just functions: `Button({ variant: "outline" }, "Cancel")` returns an element you can nest, store in a signal or return from another component. Any prop accepts a reactive getter (a signal read as `() => value`), so the DOM stays in sync automatically.
+Components are just functions: `Button({ variant: "outline" }, "Cancel")` returns an element you can nest, store in a signal or return from another component. The first argument can be props or content (like `h()` in SigPro), so when there are no props you can skip the object: `Button("Cancel")`. Any prop accepts a reactive getter (a signal read as `() => value`), so the DOM stays in sync automatically.
 
 ## Components
 

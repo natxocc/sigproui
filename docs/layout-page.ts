@@ -25,7 +25,7 @@ export const layoutPage: ComponentPage = {
   id: "layout",
   title: "Layout (CSS)",
   description:
-    'sigproui positioning utilities (import "sigproui/layout.css"): flexbox, grid, spacing and sizes with compact classes like gap-4 or max-w-104. The scale is --sp-spacing (0.25rem) multiplied by the number.',
+    'sigproui positioning utilities (import "sigproui/layout.css"): flexbox and a 12-column grid, plus spacing and sizes with compact classes like gap-4 or max-w-104. The grid uses grid-cols-1..12 and col-span-* for distribution. The scale is --sp-spacing (0.25rem) multiplied by the number.',
   playground: {
     options: [
       {
@@ -84,6 +84,7 @@ export const layoutPage: ComponentPage = {
   div({ class: "p-3 w-16" }, "A"),
   div({ class: "p-3 w-16" }, "B"),
   div({ class: "p-3 w-16" }, "C"),
+  div({ class: "p-3 w-16" }, "D"),
 ])
 
 div({ class: "flex flex-col gap-2 max-w-64" }, [
@@ -117,8 +118,34 @@ div({ class: "flex flex-col gap-2 max-w-64" }, [
       ),
     },
     {
-      title: "Grid",
-      description: "Three columns with a gap; one cell spans two.",
+      title: "Grid (12 columns)",
+      description: "The grid is based on 12 columns. Use grid-cols-12 and col-span-* to distribute content.",
+      code: `div({ class: "grid grid-cols-12 gap-2" }, [
+  div({ class: "p-3 col-span-12" }, "12 / 12"),
+  div({ class: "p-3 col-span-6" }, "6 / 12"),
+  div({ class: "p-3 col-span-6" }, "6 / 12"),
+  div({ class: "p-3 col-span-4" }, "4 / 12"),
+  div({ class: "p-3 col-span-4" }, "4 / 12"),
+  div({ class: "p-3 col-span-4" }, "4 / 12"),
+  div({ class: "p-3 col-span-3" }, "3"),
+  div({ class: "p-3 col-span-6" }, "6"),
+  div({ class: "p-3 col-span-3" }, "3"),
+])`,
+      element: div({ class: "grid grid-cols-12 gap-2 w-full" }, [
+        box("12 / 12", "col-span-12"),
+        box("6 / 12", "col-span-6"),
+        box("6 / 12", "col-span-6"),
+        box("4 / 12", "col-span-4"),
+        box("4 / 12", "col-span-4"),
+        box("4 / 12", "col-span-4"),
+        box("3", "col-span-3"),
+        box("6", "col-span-6"),
+        box("3", "col-span-3"),
+      ]),
+    },
+    {
+      title: "Simple grid",
+      description: "You can also use smaller grids like grid-cols-3 with spans.",
       code: `div({ class: "grid grid-cols-3 gap-2" }, [
   div({ class: "p-3" }, "1"),
   div({ class: "p-3 col-span-2" }, "2 (span 2)"),
@@ -145,21 +172,21 @@ div({ class: "flex flex-col gap-2 max-w-64" }, [
 ])
 
 div({ class: "flex flex-col gap-2" }, [
-  div({ class: "w-1/4 h-6" }, "w-1/4"),
-  div({ class: "w-1/2 h-6" }, "w-1/2"),
-  div({ class: "w-3/4 h-6" }, "w-3/4"),
+  div({ class: "w-1/4 h-8 p-2" }, "w-1/4"),
+  div({ class: "w-1/2 h-8 p-2" }, "w-1/2"),
+  div({ class: "w-3/4 h-8 p-2" }, "w-3/4"),
 ])`,
       element: div({ class: "flex flex-col gap-4" }, [
         div({ class: "flex flex-wrap items-center gap-2" }, [
-          box("p-1", "p-1"),
-          box("p-2", "p-2"),
-          box("p-4", "p-4"),
-          box("p-6", "p-6"),
+          div({ class: "p-1 text-center", style: "background:var(--muted);border:1px solid var(--border);border-radius:calc(var(--radius) * 0.6);font-size:.8rem" }, "p-1"),
+          div({ class: "p-2 text-center", style: "background:var(--muted);border:1px solid var(--border);border-radius:calc(var(--radius) * 0.6);font-size:.8rem" }, "p-2"),
+          div({ class: "p-4 text-center", style: "background:var(--muted);border:1px solid var(--border);border-radius:calc(var(--radius) * 0.6);font-size:.8rem" }, "p-4"),
+          div({ class: "p-6 text-center", style: "background:var(--muted);border:1px solid var(--border);border-radius:calc(var(--radius) * 0.6);font-size:.8rem" }, "p-6"),
         ]),
         div({ class: "flex flex-col gap-2 w-full max-w-96" }, [
-          box("w-1/4", "w-1/4 h-8 p-2 text-left"),
-          box("w-1/2", "w-1/2 h-8 p-2 text-left"),
-          box("w-3/4", "w-3/4 h-8 p-2 text-left"),
+          div({ class: "w-1/4 h-8 p-2", style: "background:var(--muted);border:1px solid var(--border);border-radius:calc(var(--radius) * 0.6);font-size:.8rem" }, "w-1/4"),
+          div({ class: "w-1/2 h-8 p-2", style: "background:var(--muted);border:1px solid var(--border);border-radius:calc(var(--radius) * 0.6);font-size:.8rem" }, "w-1/2"),
+          div({ class: "w-3/4 h-8 p-2", style: "background:var(--muted);border:1px solid var(--border);border-radius:calc(var(--radius) * 0.6);font-size:.8rem" }, "w-3/4"),
         ]),
       ]),
     },
@@ -227,7 +254,7 @@ div({ class: "flex flex-col gap-2" }, [
     {
       name: "grid-cols-* / col-span-*",
       type: "1…12, none, subgrid, full",
-      description: "Grid columns and cells that span multiple.",
+      description: "12-column grid system. Use grid-cols-12 for a 12-column layout and col-span-* to distribute column width.",
     },
     {
       name: "items-* / justify-* / place-*",

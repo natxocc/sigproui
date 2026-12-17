@@ -10,12 +10,12 @@ export const joinPage: ComponentPage = {
   examples: [
     {
       title: "Buttons",
-      code: `Join({},
+      code: `Join(
   Button({ variant: "outline" }, "Left"),
   Button({ variant: "outline" }, "Middle"),
   Button({ variant: "outline" }, "Right"),
 )`,
-      element: Join({},
+      element: Join(
         Button({ variant: "outline" }, "Left"),
         Button({ variant: "outline" }, "Middle"),
         Button({ variant: "outline" }, "Right"),
@@ -23,36 +23,36 @@ export const joinPage: ComponentPage = {
     },
     {
       title: "Input + button",
-      code: `Join({},
+      code: `Join(
   Input({ placeholder: "Search..." }),
-  Button({}, "Go"),
+  Button("Go"),
 )`,
       element: div({ class: "max-w-sm" }, [
-        Join({},
+        Join(
           Input({ placeholder: "Search..." }),
-          Button({}, "Go"),
+          Button("Go"),
         ),
       ]),
     },
     {
       title: "Addon + input + addon",
-      code: `Join({},
-  Addon({}, "€"),
+      code: `Join(
+  Addon("€"),
   Input({ type: "number", placeholder: "0.00" }),
-  Addon({}, "EUR"),
+  Addon("EUR"),
 )`,
       element: div({ class: "max-w-sm" }, [
-        Join({},
-          Addon({}, "€"),
+        Join(
+          Addon("€"),
           Input({ type: "number", placeholder: "0.00" }),
-          Addon({}, "EUR"),
+          Addon("EUR"),
         ),
       ]),
     },
     {
       title: "Addon + select",
-      code: `Join({},
-  Addon({}, "Estado"),
+      code: `Join(
+  Addon("Estado"),
   Select({
     placeholder: "Select...",
     items: [
@@ -62,8 +62,8 @@ export const joinPage: ComponentPage = {
   }),
 )`,
       element: div({ class: "max-w-sm" }, [
-        Join({},
-          Addon({}, "Estado"),
+        Join(
+          Addon("Estado"),
           Select({
             placeholder: "Select...",
             items: [
@@ -116,7 +116,7 @@ Join({ role: "group" },
     },
     {
       title: "Tag + select",
-      code: `Join({},
+      code: `Join(
   Tag({ variant: "secondary" }, "Estado"),
   Select({
     placeholder: "Select...",
@@ -127,7 +127,7 @@ Join({ role: "group" },
   }),
 )`,
       element: div({ class: "max-w-sm" }, [
-        Join({},
+        Join(
           Tag({ variant: "secondary" }, "Estado"),
           Select({
             placeholder: "Select...",

@@ -2,6 +2,7 @@ import { effect, h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
+import { isChildArg } from "../core/args.ts";
 import { uid } from "../primitives/dom.ts";
 
 export type TraceStatus = "running" | "error" | "pending";
@@ -45,17 +46,16 @@ const CHEVRON = (): Element =>
  * Trace — list of step rows. Use it for reasoning, tool calls, sources and
  * plans; each row shares the same shape (icon, title, description, status).
  */
-export function Trace(props: TraceProps = {}, ...children: Child[]): Element {
-  const { class: cls, ...rest } = props;
+export function Trace(props: TraceProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceProps; }
+  const { class: cls, ...rest } = props as TraceProps;
   return h("div", { ...rest, class: mergeClass("sp-trace", cls) }, children);
 }
 
 /** TraceLine — one row: an icon and a title, plus optional description. */
-export function TraceLine(
-  props: TraceLineProps = {},
-  ...children: Child[]
-): Element {
-  const { status, class: cls, ...rest } = props;
+export function TraceLine(props: TraceLineProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceLineProps; }
+  const { status, class: cls, ...rest } = props as TraceLineProps;
   return h(
     "span",
     {
@@ -68,11 +68,9 @@ export function TraceLine(
 }
 
 /** TraceIcon — decorative icon slot, hidden from assistive tech. */
-export function TraceIcon(
-  props: TraceProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function TraceIcon(props: TraceProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceProps; }
+  const { class: cls, ...rest } = props as TraceProps;
   return h(
     "span",
     { ...rest, class: mergeClass("sp-trace-icon", cls), "aria-hidden": "true" },
@@ -81,11 +79,9 @@ export function TraceIcon(
 }
 
 /** TraceTitle — one sentence on one line, truncated when it overflows. */
-export function TraceTitle(
-  props: TraceProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function TraceTitle(props: TraceProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceProps; }
+  const { class: cls, ...rest } = props as TraceProps;
   return h(
     "span",
     { ...rest, class: mergeClass("sp-trace-title", cls) },
@@ -94,11 +90,9 @@ export function TraceTitle(
 }
 
 /** TraceDescription — secondary text after the title (counts, durations...). */
-export function TraceDescription(
-  props: TraceProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function TraceDescription(props: TraceProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceProps; }
+  const { class: cls, ...rest } = props as TraceProps;
   return h(
     "span",
     { ...rest, class: mergeClass("sp-trace-description", cls) },
@@ -119,10 +113,8 @@ export interface TraceCollapsibleProps {
  * TraceCollapsible — a row that expands. Wire its state to the
  * TraceCollapsibleTrigger and TraceCollapsibleContent passed as children.
  */
-export function TraceCollapsible(
-  props: TraceCollapsibleProps = {},
-  ...children: Child[]
-): Element {
+export function TraceCollapsible(props: TraceCollapsibleProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceCollapsibleProps; }
   const {
     open,
     defaultOpen = false,
@@ -130,7 +122,7 @@ export function TraceCollapsible(
     class: cls,
     children: propChildren,
     ...rest
-  } = props;
+  } = props as TraceCollapsibleProps;
   const state = useStateValue<boolean>(open, defaultOpen, onOpenChange);
   const base = uid("sp-trace");
   const kids = children.length > 0 ? children : (propChildren ?? null);
@@ -181,11 +173,9 @@ export function TraceCollapsible(
 export interface TraceCollapsibleTriggerProps extends TraceProps {}
 
 /** TraceCollapsibleTrigger — button that toggles the row; adds a chevron. */
-export function TraceCollapsibleTrigger(
-  props: TraceCollapsibleTriggerProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceCollapsibleTriggerProps; }
+  const { class: cls, ...rest } = props as TraceCollapsibleTriggerProps;
   return h(
     "button",
     {
@@ -206,11 +196,9 @@ export interface TraceCollapsibleContentProps extends TraceProps {
 }
 
 /** TraceCollapsibleContent — the detail of a row that expands. */
-export function TraceCollapsibleContent(
-  props: TraceCollapsibleContentProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, keepMounted: _keepMounted, ...rest } = props;
+export function TraceCollapsibleContent(props: TraceCollapsibleContentProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceCollapsibleContentProps; }
+  const { class: cls, keepMounted: _keepMounted, ...rest } = props as TraceCollapsibleContentProps;
   return h(
     "div",
     { ...rest, class: mergeClass("sp-trace-collapsible-content", cls) },

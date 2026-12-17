@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 
 export type MarkerVariant = "default" | "border" | "separator";
 
@@ -22,11 +23,9 @@ const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
  * Marker — inline conversation note, status row or labeled separator.
  * Use role="status" for streaming updates and MarkerIcon for decorative icons.
  */
-export function Marker(
-  props: MarkerProps = {},
-  ...children: Child[]
-): Element {
-  const { variant = "default", class: cls, ...rest } = props;
+export function Marker(props: MarkerProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MarkerProps; }
+  const { variant = "default", class: cls, ...rest } = props as MarkerProps;
   const kind = asValue(variant, "default");
   const internal = (): string =>
     cn("sp-marker", kind() !== "default" && `sp-marker--${kind()}`);
@@ -43,11 +42,9 @@ export function Marker(
 }
 
 /** MarkerIcon — decorative icon slot; hidden from assistive tech. */
-export function MarkerIcon(
-  props: MarkerSlotProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function MarkerIcon(props: MarkerSlotProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MarkerSlotProps; }
+  const { class: cls, ...rest } = props as MarkerSlotProps;
   return h(
     "span",
     {
@@ -60,11 +57,9 @@ export function MarkerIcon(
 }
 
 /** MarkerContent — the marker text. */
-export function MarkerContent(
-  props: MarkerSlotProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function MarkerContent(props: MarkerSlotProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MarkerSlotProps; }
+  const { class: cls, ...rest } = props as MarkerSlotProps;
   return h(
     "span",
     { ...rest, class: mergeClass("sp-marker-content", cls) },

@@ -2,6 +2,7 @@ import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
+import { isChildArg } from "../core/args.ts";
 
 export const buttonStyles = cva("sp-btn", {
   variants: {
@@ -50,8 +51,9 @@ export interface ButtonProps {
  *
  *   Button({ variant: "error", onclick: save }, "Delete")
  */
-export function Button(props: ButtonProps = {}, ...children: Child[]): Element {
-  const { variant = "default", size, class: cls, ...rest } = props;
+export function Button(props: ButtonProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as ButtonProps; }
+  const { variant = "default", size, class: cls, ...rest } = props as ButtonProps;
   return h(
     "button",
     {

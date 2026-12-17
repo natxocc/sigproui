@@ -27,26 +27,26 @@ export const markerPage: ComponentPage = {
     ],
     render: (v) =>
       div({ class: "w-full max-w-104" }, [
-        Marker(markerProps(v), MarkerContent({}, "Today")),
+        Marker(markerProps(v), MarkerContent("Today")),
       ]),
-    code: (v) => `Marker(${propsCode(markerProps(v))}, MarkerContent({}, "Today"))`,
+    code: (v) => `Marker(${propsCode(markerProps(v))}, MarkerContent("Today"))`,
   },
   examples: [
     {
       title: "With icon and status",
-      code: `Marker({}, MarkerIcon({}, "✓"), MarkerContent({}, "Explored 4 files"))
+      code: `Marker(MarkerIcon("✓"), MarkerContent("Explored 4 files"))
 
 Marker({ role: "status" },
-  MarkerIcon({}, Spinner({ size: "sm" })),
-  MarkerContent({}, "Compacting conversation"))`,
+  MarkerIcon(Spinner({ size: "sm" })),
+  MarkerContent("Compacting conversation"))`,
       element: div(
         { class: "flex flex-col gap-4 w-full max-w-120" },
         [
-          Marker({}, MarkerIcon({}, "✓"), MarkerContent({}, "Explored 4 files")),
+          Marker(MarkerIcon("✓"), MarkerContent("Explored 4 files")),
           Marker(
             { role: "status" },
-            MarkerIcon({}, Spinner({ size: "sm" })),
-            MarkerContent({}, "Compacting conversation"),
+            MarkerIcon(Spinner({ size: "sm" })),
+            MarkerContent("Compacting conversation"),
           ),
         ],
       ),

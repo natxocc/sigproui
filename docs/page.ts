@@ -47,7 +47,7 @@ export interface ComponentPage {
 }
 
 const codeBlock = (src: string): Element =>
-  pre({ class: "demo-code" }, code({}, src.trim()));
+  pre({ class: "demo-code" }, code(src.trim()));
 
 const exampleBlock = (example: ComponentExample): Element =>
   div({ class: "demo-example" }, [
@@ -65,22 +65,22 @@ const optionsTable = (options: ComponentOption[]): Element =>
   div({ class: "demo-options" }, [
     h3({ class: "demo-options-title" }, "Options"),
     table({ class: "options-table" }, [
-      thead({}, [
-        tr({}, [
-          th({}, "Prop"),
-          th({}, "Type"),
-          th({}, "Default"),
-          th({}, "Description"),
+      thead([
+        tr([
+          th("Prop"),
+          th("Type"),
+          th("Default"),
+          th("Description"),
         ]),
       ]),
       tbody(
         {},
         options.map((option) =>
-          tr({}, [
-            td({}, code({}, option.name)),
+          tr([
+            td(code(option.name)),
             td({ class: "options-type" }, option.type),
             td({ class: "options-default" }, option.default ?? "—"),
-            td({}, option.description),
+            td(option.description),
           ]),
         ),
       ),
@@ -91,7 +91,7 @@ const optionsTable = (options: ComponentOption[]): Element =>
 export function renderComponentPage(doc: ComponentPage): Element {
   return section({ id: doc.id, class: "demo" }, [
     header({ class: "demo-head" }, [
-      h2({}, doc.title),
+      h2(doc.title),
       p({ class: "demo-desc" }, doc.description),
     ]),
     doc.playground ? Playground(doc.playground) : null,

@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 
 export type MessageAlign = "start" | "end";
 
@@ -32,11 +33,9 @@ const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
  *     ),
  *   )
  */
-export function Message(
-  props: MessageProps = {},
-  ...children: Child[]
-): Element {
-  const { align = "start", class: cls, ...rest } = props;
+export function Message(props: MessageProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageProps; }
+  const { align = "start", class: cls, ...rest } = props as MessageProps;
   const side = asValue(align, "start");
 
   return h(
@@ -51,11 +50,9 @@ export function Message(
 }
 
 /** MessageGroup — stacks consecutive messages from the same conversation. */
-export function MessageGroup(
-  props: MessageSlotProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function MessageGroup(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
+  const { class: cls, ...rest } = props as MessageSlotProps;
   return h(
     "div",
     { ...rest, class: mergeClass("sp-message-group", cls) },
@@ -64,11 +61,9 @@ export function MessageGroup(
 }
 
 /** MessageAvatar — avatar slot aligned to the bottom of the message. */
-export function MessageAvatar(
-  props: MessageSlotProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function MessageAvatar(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
+  const { class: cls, ...rest } = props as MessageSlotProps;
   return h(
     "div",
     { ...rest, class: mergeClass("sp-message-avatar", cls) },
@@ -77,11 +72,9 @@ export function MessageAvatar(
 }
 
 /** MessageContent — column with the header, bubble and footer. */
-export function MessageContent(
-  props: MessageSlotProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function MessageContent(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
+  const { class: cls, ...rest } = props as MessageSlotProps;
   return h(
     "div",
     { ...rest, class: mergeClass("sp-message-content", cls) },
@@ -90,11 +83,9 @@ export function MessageContent(
 }
 
 /** MessageHeader — sender name and metadata above the bubble. */
-export function MessageHeader(
-  props: MessageSlotProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function MessageHeader(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
+  const { class: cls, ...rest } = props as MessageSlotProps;
   return h(
     "div",
     { ...rest, class: mergeClass("sp-message-header", cls) },
@@ -103,11 +94,9 @@ export function MessageHeader(
 }
 
 /** MessageFooter — delivery status or message-level actions below the bubble. */
-export function MessageFooter(
-  props: MessageSlotProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function MessageFooter(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
+  const { class: cls, ...rest } = props as MessageSlotProps;
   return h(
     "div",
     { ...rest, class: mergeClass("sp-message-footer", cls) },

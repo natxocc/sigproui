@@ -30,6 +30,7 @@ Peer dependency: `sigpro`.
 Component(props?, ...children) → Element
 ```
 
+- The first argument is props **or** content (same rule as SigPro's `h()`): when there are no props, skip the object — `Button("Save")`, `Card(p("Hi"))`. Use the object only when passing props: `Button({ variant: "error" }, "Delete")`.
 - Children: strings, Elements, arrays, `null`, nested arrays.
 - Reactive props: pass the signal/getter, not its value: `value: name`,
   `disabled: () => busy()`. `value: name()` freezes the value.

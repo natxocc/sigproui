@@ -9,13 +9,13 @@ export const kbdPage: ComponentPage = {
   examples: [
     {
       title: "Shortcuts",
-      code: `Kbd({}, "⌘")
-Kbd({}, "K")
-Kbd({}, "Ctrl + Shift + P")`,
+      code: `Kbd("⌘")
+Kbd("K")
+Kbd("Ctrl + Shift + P")`,
       element: div({ class: "flex flex-wrap items-center gap-2" }, [
-        Kbd({}, "⌘"),
-        Kbd({}, "K"),
-        Kbd({}, "Ctrl + Shift + P"),
+        Kbd("⌘"),
+        Kbd("K"),
+        Kbd("Ctrl + Shift + P"),
       ]),
     },
   ],

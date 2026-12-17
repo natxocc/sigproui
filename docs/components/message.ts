@@ -22,24 +22,24 @@ export const messagePage: ComponentPage = {
   examples: [
     {
       title: "Conversation",
-      code: `MessageGroup({},
+      code: `MessageGroup(
   Message({ align: "start" },
-    MessageAvatar({}, Avatar({ alt: "Rocío", size: "sm" })),
-    MessageContent({},
-      MessageHeader({}, "Rocío · 10:24"),
+    MessageAvatar(Avatar({ alt: "Rocío", size: "sm" })),
+    MessageContent(
+      MessageHeader("Rocío · 10:24"),
       Bubble({ variant: "secondary" },
-        BubbleContent({}, "Have you checked the log?"),
-        BubbleReactions({}, span({}, "👍 2")),
+        BubbleContent("Have you checked the log?"),
+        BubbleReactions(span("👍 2")),
       ),
     ),
   ),
 
   Message({ align: "end" },
-    MessageAvatar({}, Avatar({ alt: "You", size: "sm" })),
-    MessageContent({},
-      MessageHeader({}, "You · 10:25"),
-      Bubble({ variant: "default" }, BubbleContent({}, "Yes, I just pushed the changes.")),
-      MessageFooter({}, "Delivered · Read",
+    MessageAvatar(Avatar({ alt: "You", size: "sm" })),
+    MessageContent(
+      MessageHeader("You · 10:25"),
+      Bubble({ variant: "default" }, BubbleContent("Yes, I just pushed the changes.")),
+      MessageFooter("Delivered · Read",
         Button({ variant: "ghost", size: "sm" }, "Copy")),
     ),
   ),
@@ -48,25 +48,25 @@ export const messagePage: ComponentPage = {
         {},
         Message(
           { align: "start" },
-          MessageAvatar({}, Avatar({ alt: "Rocío", size: "sm" })),
+          MessageAvatar(Avatar({ alt: "Rocío", size: "sm" })),
           MessageContent(
             {},
-            MessageHeader({}, "Rocío · 10:24"),
+            MessageHeader("Rocío · 10:24"),
             Bubble({ variant: "secondary" },
-              BubbleContent({}, "Have you checked the log? Yesterday the deploy failed."),
-              BubbleReactions({ "aria-label": "Reactions" }, span({}, "👍 2")),
+              BubbleContent("Have you checked the log? Yesterday the deploy failed."),
+              BubbleReactions({ "aria-label": "Reactions" }, span("👍 2")),
             ),
           ),
         ),
         Message(
           { align: "end" },
-          MessageAvatar({}, Avatar({ alt: "You", size: "sm" })),
+          MessageAvatar(Avatar({ alt: "You", size: "sm" })),
           MessageContent(
             {},
-            MessageHeader({}, "You · 10:25"),
+            MessageHeader("You · 10:25"),
             Bubble(
               { variant: "default" },
-              BubbleContent({}, "Yes, I just pushed the changes. Try again."),
+              BubbleContent("Yes, I just pushed the changes. Try again."),
             ),
             MessageFooter(
               {},

@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { isChildArg } from "../core/args.ts";
 import { uid } from "../primitives/dom.ts";
 
 export type FieldOrientation = "vertical" | "horizontal";
@@ -67,7 +68,8 @@ function findControl(nodes: Child[]): HTMLElement | null {
  * Select, Combobox and DatePicker also work: their trigger gets linked to the
  * label automatically.
  */
-export function Field(props: FieldProps = {}, ...children: Child[]): Element {
+export function Field(props: FieldProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as FieldProps; }
   const {
     label,
     description,
@@ -79,7 +81,7 @@ export function Field(props: FieldProps = {}, ...children: Child[]): Element {
     htmlFor,
     class: cls,
     ...rest
-  } = props;
+  } = props as FieldProps;
 
   const control = findControl(children);
 
@@ -203,11 +205,9 @@ export function Field(props: FieldProps = {}, ...children: Child[]): Element {
 }
 
 /** FieldGroup — stacks fields and optionally lays them out in columns. */
-export function FieldGroup(
-  props: FieldGroupProps = {},
-  ...children: Child[]
-): Element {
-  const { columns, class: cls, ...rest } = props;
+export function FieldGroup(props: FieldGroupProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as FieldGroupProps; }
+  const { columns, class: cls, ...rest } = props as FieldGroupProps;
   const cols = (): string | undefined => {
     const value = typeof columns === "function" ? columns() : columns;
     return value ? String(value) : undefined;
@@ -225,11 +225,9 @@ export function FieldGroup(
 }
 
 /** FieldSet — semantic fieldset for grouping related fields. */
-export function FieldSet(
-  props: FieldGroupProps = {},
-  ...children: Child[]
-): Element {
-  const { class: cls, ...rest } = props;
+export function FieldSet(props: FieldGroupProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as FieldGroupProps; }
+  const { class: cls, ...rest } = props as FieldGroupProps;
   return h(
     "fieldset",
     { ...rest, class: mergeClass("sp-field-set", cls) },
@@ -238,11 +236,9 @@ export function FieldSet(
 }
 
 /** FieldLegend — legend for a FieldSet. */
-export function FieldLegend(
-  props: { variant?: "legend" | "label"; class?: PropValue<string>; [key: string]: unknown } = {},
-  ...children: Child[]
-): Element {
-  const { variant = "legend", class: cls, ...rest } = props;
+export function FieldLegend(props: { variant?: "legend" | "label"; class?: PropValue<string>; [key: string]: unknown } | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as { variant?: "legend" | "label"; class?: PropValue<string>; [key: string]: unknown }; }
+  const { variant = "legend", class: cls, ...rest } = props as { variant?: "legend" | "label"; class?: PropValue<string>; [key: string]: unknown };
   return h(
     "legend",
     {

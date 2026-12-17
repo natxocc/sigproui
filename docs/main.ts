@@ -90,7 +90,7 @@ Button({ variant: "default", onclick: () => toast("Hello!") }, "Click me")`),
 
 const getStartedPage = section({ id: "get-started", class: "demo" }, [
   header({ class: "demo-head" }, [
-    h2({}, "Get started"),
+    h2("Get started"),
     p({ class: "demo-desc" }, "Install sigproui and start building with SigPro."),
   ]),
   div({ class: "demo-example" }, [
@@ -157,8 +157,8 @@ const app = (): Element => {
   const playgroundEntry = { id: "playground", title: "Playground", element: livePlaygroundSection() };
 
   const navList = (list: { id: string; title: string }[]): Element =>
-    ul({}, list.map((entry) =>
-      li({}, a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : "") }, entry.title))
+    ul(list.map((entry) =>
+      li(a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : "") }, entry.title))
     ));
 
   const view = (entry: { id: string; element: Element }): Element =>
