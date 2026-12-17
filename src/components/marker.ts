@@ -4,14 +4,17 @@ import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
 export type MarkerVariant = "default" | "border" | "separator";
+export type MarkerOrientation = "horizontal" | "vertical";
 
 export interface MarkerProps {
   variant?: PropValue<MarkerVariant>;
-  class?: PropValue<string>;
-  [key: string]: unknown;
-}
-
-export interface MarkerSlotProps {
+  /** Decorative icon shown before the content. */
+  icon?: Child;
+  /** Orientation for `variant: "separator"`. Default "horizontal". */
+  orientation?: MarkerOrientation;
+  /** Separator is decorative and ignored by assistive tech. */
+  decorative?: boolean;
+  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -19,50 +22,64 @@ export interface MarkerSlotProps {
 const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
   () => (typeof value === "function" ? (value as () => T)() : (value ?? fallback));
 
+const markerIcon = (children: Child): Element =>
+  h(
+    "span",
+    { class: "sp-marker-icon", "aria-hidden": "true" },
+    children,
+  );
+
+const markerContent = (children: Child): Element =>
+  h("span", { class: "sp-marker-content" }, children);
+
 /**
- * Marker — inline conversation note, status row or labeled separator.
- * Use role="status" for streaming updates and MarkerIcon for decorative icons.
+ * Marker — inline conversation note, status row or horizontal/vertical separator.
+ *
+ *   Marker({ icon: "✓" }, "Explored 4 files")
+ *   Marker({ variant: "separator" }, "Today")
  */
 export function Marker(props: MarkerProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as MarkerProps; }
-  const { variant = "default", class: cls, ...rest } = props as MarkerProps;
+  const {
+    variant = "default",
+    icon,
+    orientation = "horizontal",
+    decorative = false,
+    children: propChildren,
+    class: cls,
+    ...rest
+  } = props as MarkerProps;
   const kind = asValue(variant, "default");
   const internal = (): string =>
     cn("sp-marker", kind() !== "default" && `sp-marker--${kind()}`);
+  const body: Child[] =
+    children.length > 0
+      ? children
+      : Array.isArray(propChildren)
+        ? propChildren
+        : propChildren == null
+          ? []
+          : [propChildren];
 
-  return h(
-    "div",
-    {
-      ...rest,
-      class: mergeClass(internal, cls),
-      "data-variant": kind,
+  const isSeparator = (): boolean => kind() === "separator";
+  const role = rest.role;
+  const ariaOrientation = rest["aria-orientation"];
+
+  const attrs = {
+    ...rest,
+    class: mergeClass(internal, cls),
+    "data-variant": kind,
+    "data-orientation": orientation,
+    role: () => (isSeparator() && !decorative ? "separator" : role),
+    "aria-orientation": () => {
+      if (!isSeparator()) return ariaOrientation;
+      return decorative ? undefined : orientation;
     },
-    children,
-  );
-}
+  };
 
-/** MarkerIcon — decorative icon slot; hidden from assistive tech. */
-export function MarkerIcon(props: MarkerSlotProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MarkerSlotProps; }
-  const { class: cls, ...rest } = props as MarkerSlotProps;
-  return h(
-    "span",
-    {
-      ...rest,
-      class: mergeClass("sp-marker-icon", cls),
-      "aria-hidden": "true",
-    },
-    children,
-  );
-}
+  const iconNode =
+    icon != null && icon !== false ? markerIcon(icon) : null;
+  const contentNode = body.length > 0 ? markerContent(body) : null;
 
-/** MarkerContent — the marker text. */
-export function MarkerContent(props: MarkerSlotProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MarkerSlotProps; }
-  const { class: cls, ...rest } = props as MarkerSlotProps;
-  return h(
-    "span",
-    { ...rest, class: mergeClass("sp-marker-content", cls) },
-    children,
-  );
+  return h("div", attrs, [iconNode, contentNode]);
 }

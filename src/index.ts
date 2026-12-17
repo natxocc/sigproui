@@ -30,7 +30,7 @@ export type {
 } from "./components/file-upload.ts";
 export { Label } from "./components/label.ts";
 export type { LabelProps } from "./components/label.ts";
-export { Field, FieldGroup, FieldSet, FieldLegend } from "./components/field.ts";
+export { Field, FieldGroup } from "./components/field.ts";
 export type {
   FieldProps,
   FieldGroupProps,
@@ -42,18 +42,18 @@ export { Kbd } from "./components/kbd.ts";
 export type { KbdProps } from "./components/kbd.ts";
 export { Join, Addon } from "./components/join.ts";
 export type { JoinProps, AddonProps } from "./components/join.ts";
-export { Marker, MarkerIcon, MarkerContent } from "./components/marker.ts";
+export { Marker } from "./components/marker.ts";
 export type {
   MarkerProps,
-  MarkerSlotProps,
   MarkerVariant,
+  MarkerOrientation,
 } from "./components/marker.ts";
 export { Badge } from "./components/badge.ts";
 export type { BadgeProps, BadgeVariant, BadgePosition } from "./components/badge.ts";
 export { Tag } from "./components/tag.ts";
 export type { TagProps, TagVariant } from "./components/tag.ts";
-export { Separator, Skeleton } from "./components/misc.ts";
-export type { SeparatorProps, SkeletonProps } from "./components/misc.ts";
+export { Skeleton } from "./components/misc.ts";
+export type { SkeletonProps } from "./components/misc.ts";
 export { Checkbox } from "./components/checkbox.ts";
 export type { CheckboxProps } from "./components/checkbox.ts";
 export { Spinner } from "./components/spinner.ts";
@@ -88,32 +88,23 @@ export { Alert } from "./components/alert.ts";
 export type { AlertProps, AlertStyle, AlertVariant } from "./components/alert.ts";
 export { Aura } from "./components/aura.ts";
 export type { AuraProps, AuraSize, AuraVariant } from "./components/aura.ts";
-export {
-  Message,
-  MessageGroup,
-  MessageAvatar,
-  MessageContent,
-  MessageHeader,
-  MessageFooter,
-} from "./components/message.ts";
+export { Message, MessageGroup } from "./components/message.ts";
 export type {
   MessageProps,
-  MessageSlotProps,
+  MessageGroupProps,
   MessageAlign,
 } from "./components/message.ts";
-export { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "./components/bubble.ts";
+export { Bubble, BubbleGroup } from "./components/bubble.ts";
 export type {
   BubbleProps,
-  BubbleSlotProps,
+  BubbleGroupProps,
   BubbleAlign,
   BubbleVariant,
-  BubbleReactionsProps,
 } from "./components/bubble.ts";
-export { Avatar, AvatarGroup, AvatarGroupCount } from "./components/avatar.ts";
+export { Avatar, AvatarGroup } from "./components/avatar.ts";
 export type {
   AvatarProps,
   AvatarGroupProps,
-  AvatarGroupCountProps,
 } from "./components/avatar.ts";
 export { AspectRatio } from "./components/aspect-ratio.ts";
 export type { AspectRatioProps } from "./components/aspect-ratio.ts";
@@ -159,23 +150,13 @@ export type {
 } from "./components/toast.ts";
 
 // Components — trace
-export {
-  Trace,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-  TraceDescription,
-  TraceCollapsible,
-  TraceCollapsibleTrigger,
-  TraceCollapsibleContent,
-} from "./components/trace.ts";
+export { Trace, TraceLine, TraceCollapsible } from "./components/trace.ts";
 export type {
   TraceProps,
+  TraceItem,
   TraceLineProps,
   TraceStatus,
   TraceCollapsibleProps,
-  TraceCollapsibleTriggerProps,
-  TraceCollapsibleContentProps,
 } from "./components/trace.ts";
 
 // Components — data, input & navigation

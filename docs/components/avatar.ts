@@ -1,4 +1,4 @@
-import { Avatar, AvatarGroup, AvatarGroupCount } from "../../src/index.ts";
+import { Avatar } from "../../src/index.ts";
 import { div } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
@@ -6,13 +6,13 @@ import type { ComponentPage } from "../page.ts";
 const avatarProps = (v: Record<string, string>): Record<string, unknown> => ({
   alt: "Ada Lovelace",
   ...(v.size !== "default" ? { size: v.size } : {}),
-  ...(v.fallback === "true" ? { src: "/does-not-exist.jpg" } : {}),
+  ...(v.broken === "true" ? { src: "/does-not-exist.jpg" } : {}),
 });
 
 export const avatarPage: ComponentPage = {
   id: "avatar",
   title: "Avatar",
-  description: "Image with initials fallback and overlapping groups.",
+  description: "Image with automatic initials or custom text fallback.",
   playground: {
     options: [
       {
@@ -21,13 +21,13 @@ export const avatarPage: ComponentPage = {
         values: [{ value: "default" }, { value: "sm" }, { value: "lg" }],
       },
       {
-        id: "fallback",
-        label: "Force fallback",
+        id: "broken",
+        label: "Broken image",
         values: [
           { value: "false", label: "No" },
           { value: "true", label: "Yes" },
         ],
-        hint: "Uses a broken image to show the initials.",
+        hint: "Simulates a failed image to show the text.",
       },
     ],
     render: (v) => Avatar(avatarProps(v)),
@@ -35,19 +35,13 @@ export const avatarPage: ComponentPage = {
   },
   examples: [
     {
-      title: "Avatar group",
-      code: `AvatarGroup({ "aria-label": "Team" },
-  Avatar({ alt: "Ada Lovelace", size: "sm" }),
-  Avatar({ alt: "Alan Turing", size: "sm" }),
-  Avatar({ alt: "Grace Hopper", size: "sm" }),
-  AvatarGroupCount({ size: "sm" }, "+3"))`,
-      element: AvatarGroup(
-        { "aria-label": "Team" },
-        Avatar({ alt: "Ada Lovelace", size: "sm" }),
-        Avatar({ alt: "Alan Turing", size: "sm" }),
-        Avatar({ alt: "Grace Hopper", size: "sm" }),
-        AvatarGroupCount({ size: "sm" }, "+3"),
-      ),
+      title: "Initials and custom text",
+      code: `Avatar({ alt: "Ada Lovelace" })
+Avatar({ alt: "", text: "+3" })`,
+      element: div({ class: "flex items-center gap-2" }, [
+        Avatar({ alt: "Ada Lovelace" }),
+        Avatar({ alt: "", text: "+3" }),
+      ]),
     },
   ],
   options: [
@@ -59,12 +53,13 @@ export const avatarPage: ComponentPage = {
     {
       name: "alt",
       type: "string",
-      description: "Alt text; its initials are the fallback.",
+      description: "Alt text; its initials are shown without an image.",
     },
     {
-      name: "fallback",
+      name: "text",
       type: "string",
-      description: "Custom fallback text.",
+      description:
+        "Text shown without an image (initials, +3, emoji…); defaults to initials from alt.",
     },
     {
       name: "size",

@@ -7,14 +7,46 @@ import { uid } from "../primitives/dom.ts";
 
 export type TraceStatus = "running" | "error" | "pending";
 
+export interface TraceItem {
+  icon?: Child;
+  title: Child;
+  description?: Child;
+  status?: PropValue<TraceStatus>;
+}
+
 export interface TraceProps {
+  /** Rows rendered by the trace list. */
+  items?: TraceItem[];
+  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
-export interface TraceLineProps extends TraceProps {
+export interface TraceLineProps {
   /** The state of the work the line reports. */
   status?: PropValue<TraceStatus>;
+  /** Decorative icon shown before the title. */
+  icon?: Child;
+  /** Primary line text; truncates when it overflows. */
+  title?: Child;
+  /** Secondary text after the title (counts, durations…). */
+  description?: Child;
+  children?: Child | Child[];
+  class?: PropValue<string>;
+  [key: string]: unknown;
+}
+
+export interface TraceCollapsibleProps {
+  open?: PropValue<boolean>;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  icon?: Child;
+  title?: Child;
+  description?: Child;
+  status?: PropValue<TraceStatus>;
+  children?: Child | Child[];
+  class?: PropValue<string>;
+  [key: string]: unknown;
 }
 
 const statusOf = (
@@ -23,6 +55,18 @@ const statusOf = (
   if (status === undefined) return undefined;
   return typeof status === "function" ? status() : status;
 };
+
+const childList = (
+  positional: Child[],
+  fromProps: Child | Child[] | undefined,
+): Child[] =>
+  positional.length > 0
+    ? positional
+    : Array.isArray(fromProps)
+      ? fromProps
+      : fromProps == null
+        ? []
+        : [fromProps];
 
 const CHEVRON = (): Element =>
   h(
@@ -42,20 +86,64 @@ const CHEVRON = (): Element =>
     h("path", { d: "m9 18 6-6-6-6" }),
   );
 
+const traceIcon = (icon: Child): Element =>
+  h(
+    "span",
+    { class: "sp-trace-icon", "aria-hidden": "true" },
+    icon,
+  );
+
+const traceTitle = (content: Child): Element =>
+  h("span", { class: "sp-trace-title" }, content);
+
+const traceDescription = (content: Child): Element =>
+  h("span", { class: "sp-trace-description" }, content);
+
 /**
  * Trace — list of step rows. Use it for reasoning, tool calls, sources and
  * plans; each row shares the same shape (icon, title, description, status).
  */
 export function Trace(props: TraceProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceProps; }
-  const { class: cls, ...rest } = props as TraceProps;
-  return h("div", { ...rest, class: mergeClass("sp-trace", cls) }, children);
+  const { items, children: propChildren, class: cls, ...rest } = props as TraceProps;
+  const body = childList(children, propChildren);
+  const rows = (items ?? []).map((item) =>
+    TraceLine({
+      icon: item.icon,
+      title: item.title,
+      description: item.description,
+      status: item.status,
+    }),
+  );
+  return h(
+    "div",
+    { ...rest, class: mergeClass("sp-trace", cls) },
+    [...rows, ...body],
+  );
 }
 
-/** TraceLine — one row: an icon and a title, plus optional description. */
+/** TraceLine — one row: icon, title, optional description and status. */
 export function TraceLine(props: TraceLineProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceLineProps; }
-  const { status, class: cls, ...rest } = props as TraceLineProps;
+  const {
+    status,
+    icon,
+    title,
+    description,
+    children: propChildren,
+    class: cls,
+    ...rest
+  } = props as TraceLineProps;
+  const body = childList(children, propChildren);
+  const titleContent =
+    title != null
+      ? title
+      : body.length === 0
+        ? null
+        : body.length === 1
+          ? body[0]
+          : body;
+
   return h(
     "span",
     {
@@ -63,149 +151,84 @@ export function TraceLine(props: TraceLineProps | Child = {}, ...children: Child
       class: mergeClass("sp-trace-line", cls),
       "data-status": statusOf(status),
     },
-    children,
+    [
+      icon != null && icon !== false ? traceIcon(icon) : null,
+      titleContent != null && titleContent !== false
+        ? traceTitle(titleContent)
+        : null,
+      description != null && description !== false
+        ? traceDescription(description)
+        : null,
+    ],
   );
 }
 
-/** TraceIcon — decorative icon slot, hidden from assistive tech. */
-export function TraceIcon(props: TraceProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceProps; }
-  const { class: cls, ...rest } = props as TraceProps;
-  return h(
-    "span",
-    { ...rest, class: mergeClass("sp-trace-icon", cls), "aria-hidden": "true" },
-    children,
-  );
-}
-
-/** TraceTitle — one sentence on one line, truncated when it overflows. */
-export function TraceTitle(props: TraceProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceProps; }
-  const { class: cls, ...rest } = props as TraceProps;
-  return h(
-    "span",
-    { ...rest, class: mergeClass("sp-trace-title", cls) },
-    children,
-  );
-}
-
-/** TraceDescription — secondary text after the title (counts, durations...). */
-export function TraceDescription(props: TraceProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceProps; }
-  const { class: cls, ...rest } = props as TraceProps;
-  return h(
-    "span",
-    { ...rest, class: mergeClass("sp-trace-description", cls) },
-    children,
-  );
-}
-
-export interface TraceCollapsibleProps {
-  open?: PropValue<boolean>;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  class?: PropValue<string>;
-  children?: Child | Child[];
-  [key: string]: unknown;
-}
-
-/**
- * TraceCollapsible — a row that expands. Wire its state to the
- * TraceCollapsibleTrigger and TraceCollapsibleContent passed as children.
- */
+/** TraceCollapsible — a row that expands detail content. */
 export function TraceCollapsible(props: TraceCollapsibleProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceCollapsibleProps; }
   const {
     open,
     defaultOpen = false,
     onOpenChange,
-    class: cls,
+    icon,
+    title,
+    description,
+    status,
     children: propChildren,
+    class: cls,
     ...rest
   } = props as TraceCollapsibleProps;
   const state = useStateValue<boolean>(open, defaultOpen, onOpenChange);
   const base = uid("sp-trace");
-  const kids = children.length > 0 ? children : (propChildren ?? null);
+  const detail = childList(children, propChildren);
 
-  const root = h(
+  const trigger = h(
+    "button",
+    {
+      type: "button",
+      class: "sp-trace-collapsible-trigger",
+      id: `${base}-trigger`,
+      "aria-controls": `${base}-content`,
+    },
+    [TraceLine({ icon, title, description, status }), CHEVRON()],
+  ) as HTMLButtonElement;
+
+  trigger.addEventListener("click", () => state.write(!state.read()));
+  effect(() => {
+    const openNow = state.read();
+    trigger.setAttribute("aria-expanded", openNow ? "true" : "false");
+    trigger.setAttribute("data-state", openNow ? "open" : "closed");
+  });
+
+  const content = h(
+    "div",
+    {
+      class: "sp-trace-collapsible-content",
+      id: `${base}-content`,
+      role: "region",
+      "aria-labelledby": `${base}-trigger`,
+    },
+    h(
+      "div",
+      { class: "sp-trace-collapsible-inner" },
+      h("div", { class: "sp-trace-collapsible-box" }, detail),
+    ),
+  ) as HTMLElement;
+
+  effect(() => {
+    const openNow = state.read();
+    content.setAttribute("data-state", openNow ? "open" : "closed");
+    if (openNow) content.removeAttribute("inert");
+    else content.setAttribute("inert", "");
+  });
+
+  return h(
     "div",
     {
       ...rest,
       class: mergeClass("sp-trace-collapsible", cls),
       "data-state": () => (state.read() ? "open" : "closed"),
     },
-    kids,
-  ) as HTMLElement;
-
-  const trigger = root.querySelector<HTMLButtonElement>(
-    ".sp-trace-collapsible-trigger",
-  );
-  if (trigger) {
-    trigger.id = `${base}-trigger`;
-    trigger.type = "button";
-    trigger.setAttribute("aria-controls", `${base}-content`);
-    trigger.addEventListener("click", () => state.write(!state.read()));
-    effect(() => {
-      const openNow = state.read();
-      trigger.setAttribute("aria-expanded", openNow ? "true" : "false");
-      trigger.setAttribute("data-state", openNow ? "open" : "closed");
-    });
-  }
-
-  const content = root.querySelector<HTMLElement>(
-    ".sp-trace-collapsible-content",
-  );
-  if (content) {
-    content.id = `${base}-content`;
-    content.setAttribute("role", "region");
-    content.setAttribute("aria-labelledby", `${base}-trigger`);
-    effect(() => {
-      const openNow = state.read();
-      content.setAttribute("data-state", openNow ? "open" : "closed");
-      if (openNow) content.removeAttribute("inert");
-      else content.setAttribute("inert", "");
-    });
-  }
-
-  return root;
-}
-
-export interface TraceCollapsibleTriggerProps extends TraceProps {}
-
-/** TraceCollapsibleTrigger — button that toggles the row; adds a chevron. */
-export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceCollapsibleTriggerProps; }
-  const { class: cls, ...rest } = props as TraceCollapsibleTriggerProps;
-  return h(
-    "button",
-    {
-      ...rest,
-      type: "button",
-      class: mergeClass("sp-trace-collapsible-trigger", cls),
-    },
-    [children, CHEVRON()],
-  );
-}
-
-export interface TraceCollapsibleContentProps extends TraceProps {
-  /**
-   * Trace keeps the detail mounted for the collapse
-   * animation and marks it inert while closed.
-   */
-  keepMounted?: boolean;
-}
-
-/** TraceCollapsibleContent — the detail of a row that expands. */
-export function TraceCollapsibleContent(props: TraceCollapsibleContentProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceCollapsibleContentProps; }
-  const { class: cls, keepMounted: _keepMounted, ...rest } = props as TraceCollapsibleContentProps;
-  return h(
-    "div",
-    { ...rest, class: mergeClass("sp-trace-collapsible-content", cls) },
-    h(
-      "div",
-      { class: "sp-trace-collapsible-inner" },
-      h("div", { class: "sp-trace-collapsible-box" }, children),
-    ),
+    [trigger, content],
   );
 }

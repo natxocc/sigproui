@@ -1,5 +1,5 @@
-import { Marker, MarkerContent, MarkerIcon, Spinner } from "../../src/index.ts";
-import { div } from "../dom.ts";
+import { Marker, Spinner } from "../../src/index.ts";
+import { div, span } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
@@ -11,7 +11,7 @@ export const markerPage: ComponentPage = {
   id: "marker",
   title: "Marker",
   description:
-    "Inline notes, bordered rows, and labeled separators for conversations.",
+    "Inline notes, bordered rows, and horizontal or vertical separators.",
   playground: {
     options: [
       {
@@ -22,32 +22,57 @@ export const markerPage: ComponentPage = {
           { value: "border" },
           { value: "separator" },
         ],
-        hint: "border adds a bottom line; separator centers with lines on both sides.",
+        hint: "border adds a bottom line; separator draws lines around the label.",
       },
     ],
     render: (v) =>
       div({ class: "w-full max-w-104" }, [
-        Marker(markerProps(v), MarkerContent("Today")),
+        Marker(markerProps(v), "Today"),
       ]),
-    code: (v) => `Marker(${propsCode(markerProps(v))}, MarkerContent("Today"))`,
+    code: (v) => `Marker(${propsCode(markerProps(v))}, "Today")`,
   },
   examples: [
     {
       title: "With icon and status",
-      code: `Marker(MarkerIcon("✓"), MarkerContent("Explored 4 files"))
+      code: `Marker({ icon: "✓" }, "Explored 4 files")
 
-Marker({ role: "status" },
-  MarkerIcon(Spinner({ size: "sm" })),
-  MarkerContent("Compacting conversation"))`,
+Marker({ role: "status", icon: Spinner({ size: "sm" }) },
+  "Compacting conversation")`,
       element: div(
         { class: "flex flex-col gap-4 w-full max-w-120" },
         [
-          Marker(MarkerIcon("✓"), MarkerContent("Explored 4 files")),
+          Marker({ icon: "✓" }, "Explored 4 files"),
           Marker(
-            { role: "status" },
-            MarkerIcon(Spinner({ size: "sm" })),
-            MarkerContent("Compacting conversation"),
+            { role: "status", icon: Spinner({ size: "sm" }) },
+            "Compacting conversation",
           ),
+        ],
+      ),
+    },
+    {
+      title: "Separators",
+      code: `Marker({ variant: "separator" }, "Today")
+Marker({ variant: "separator", decorative: true })
+
+div({ class: "flex items-center gap-4 h-12" }, [
+  span("One"),
+  Marker({ variant: "separator", orientation: "vertical" }),
+  span("Two"),
+])`,
+      element: div(
+        { class: "flex flex-col gap-4 w-full max-w-96" },
+        [
+          Marker({ variant: "separator" }, "Today"),
+          div({ class: "w-full" }, [
+            Marker({ variant: "separator", decorative: true }),
+          ]),
+          div({ class: "flex items-center gap-4 h-12" }, [
+            span("One"),
+            Marker({ variant: "separator", orientation: "vertical" }),
+            span("Two"),
+            Marker({ variant: "separator", orientation: "vertical" }),
+            span("Three"),
+          ]),
         ],
       ),
     },
@@ -57,17 +82,29 @@ Marker({ role: "status" },
       name: "variant",
       type: '"default" | "border" | "separator"',
       default: '"default"',
-      description: "Style of the row.",
+      description: "Note, row with bottom border, or separator.",
     },
     {
-      name: "MarkerIcon",
-      type: "slot",
-      description: "Decorative icon on the left.",
+      name: "icon",
+      type: "Child",
+      description: "Decorative icon shown before the content.",
     },
     {
-      name: "MarkerContent",
-      type: "slot",
-      description: "Note text.",
+      name: "orientation",
+      type: '"horizontal" | "vertical"',
+      default: '"horizontal"',
+      description: "Separator orientation.",
+    },
+    {
+      name: "decorative",
+      type: "boolean",
+      default: "false",
+      description: "Hides the separator from assistive tech.",
+    },
+    {
+      name: "children",
+      type: "Child | Child[]",
+      description: "Marker content or separator label.",
     },
   ],
 };

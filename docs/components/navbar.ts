@@ -48,11 +48,11 @@ NavBar({
       description: "Each slot accepts any components.",
       code: `NavBar({
   start: [span({ class: "font-bold" }, "Acme"), " · docs"],
-  end: Avatar({ fallback: "NC", size: "sm" }),
+  end: Avatar({ text: "NC", size: "sm" }),
 })`,
       element: NavBar({
         start: [span({ class: "font-bold" }, "Acme"), " · docs"],
-        end: Avatar({ fallback: "NC", size: "sm" }),
+        end: Avatar({ text: "NC", size: "sm" }),
       }),
     },
   ],

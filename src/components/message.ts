@@ -2,17 +2,33 @@ import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
+import { Avatar } from "./avatar.ts";
+import type { AvatarProps } from "./avatar.ts";
+import { Bubble } from "./bubble.ts";
+import type { BubbleVariant } from "./bubble.ts";
 
 export type MessageAlign = "start" | "end";
 
 export interface MessageProps {
   /** Side of the conversation. Default "start". */
   align?: PropValue<MessageAlign>;
+  /** Avatar data (`AvatarProps`) or a node shown beside the message. */
+  avatar?: AvatarProps | Child;
+  /** Header text: sender, timestamp, edited info, etc. */
+  header?: Child;
+  /** Visual variant of the message bubble. */
+  variant?: PropValue<BubbleVariant>;
+  /** Reaction chips anchored to the bubble. */
+  reactions?: Child | Child[];
+  /** Footer status or actions below the bubble. */
+  footer?: Child | Child[];
+  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
-export interface MessageSlotProps {
+export interface MessageGroupProps {
+  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -20,23 +36,62 @@ export interface MessageSlotProps {
 const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
   () => (typeof value === "function" ? (value as () => T)() : (value ?? fallback));
 
+const messageAvatar = (children: Child): Element =>
+  h("div", { class: "sp-message-avatar" }, children);
+
+const messageContent = (children: Child[]): Element =>
+  h("div", { class: "sp-message-content" }, children);
+
+const messageHeader = (children: Child): Element =>
+  h("div", { class: "sp-message-header" }, children);
+
+const messageFooter = (children: Child): Element =>
+  h("div", { class: "sp-message-footer" }, children);
+
 /**
- * Message — lays out a single chat message: avatar, header, surface and footer.
- * The visible surface is usually a Bubble:
+ * Message — one chat message.
  *
- *   Message({ align: "end" },
- *     MessageAvatar({}, Avatar({ alt: "Tú" })),
- *     MessageContent({},
- *       MessageHeader({}, "Tú · 10:24"),
- *       Bubble({ variant: "default" }, BubbleContent({}, "Hola")),
- *       MessageFooter({}, "Entregado"),
- *     ),
- *   )
+ *   Message({
+ *     align: "end",
+ *     avatar: { alt: "You", size: "sm" },
+ *     header: "You · 10:25",
+ *     variant: "default",
+ *     reactions: span("👍 2"),
+ *     footer: ["Delivered", Button("Copy")],
+ *   }, "Hola")
  */
 export function Message(props: MessageProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageProps; }
-  const { align = "start", class: cls, ...rest } = props as MessageProps;
+  const {
+    align = "start",
+    avatar,
+    header,
+    variant,
+    reactions,
+    footer,
+    children: propChildren,
+    class: cls,
+    ...rest
+  } = props as MessageProps;
   const side = asValue(align, "start");
+  const body: Child[] =
+    children.length > 0
+      ? children
+      : Array.isArray(propChildren)
+        ? propChildren
+        : propChildren == null
+          ? []
+          : [propChildren];
+
+  const avatarNode =
+    avatar != null && avatar !== false
+      ? messageAvatar(isChildArg(avatar) ? (avatar as Child) : Avatar(avatar as AvatarProps))
+      : null;
+  const headerNode =
+    header != null && header !== false ? messageHeader(header) : null;
+  const bubbleNode = Bubble({ variant, reactions }, body);
+  const footerNode =
+    footer != null && footer !== false ? messageFooter(footer) : null;
 
   return h(
     "div",
@@ -45,61 +100,21 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
       class: mergeClass("sp-message", cls),
       "data-align": side,
     },
-    children,
+    [
+      avatarNode,
+      messageContent([headerNode, bubbleNode, footerNode]),
+    ],
   );
 }
 
 /** MessageGroup — stacks consecutive messages from the same conversation. */
-export function MessageGroup(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
-  const { class: cls, ...rest } = props as MessageSlotProps;
+export function MessageGroup(props: MessageGroupProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageGroupProps; }
+  const { children: propChildren, class: cls, ...rest } = props as MessageGroupProps;
+  const body = children.length > 0 ? children : (propChildren ?? []);
   return h(
     "div",
     { ...rest, class: mergeClass("sp-message-group", cls) },
-    children,
-  );
-}
-
-/** MessageAvatar — avatar slot aligned to the bottom of the message. */
-export function MessageAvatar(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
-  const { class: cls, ...rest } = props as MessageSlotProps;
-  return h(
-    "div",
-    { ...rest, class: mergeClass("sp-message-avatar", cls) },
-    children,
-  );
-}
-
-/** MessageContent — column with the header, bubble and footer. */
-export function MessageContent(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
-  const { class: cls, ...rest } = props as MessageSlotProps;
-  return h(
-    "div",
-    { ...rest, class: mergeClass("sp-message-content", cls) },
-    children,
-  );
-}
-
-/** MessageHeader — sender name and metadata above the bubble. */
-export function MessageHeader(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
-  const { class: cls, ...rest } = props as MessageSlotProps;
-  return h(
-    "div",
-    { ...rest, class: mergeClass("sp-message-header", cls) },
-    children,
-  );
-}
-
-/** MessageFooter — delivery status or message-level actions below the bubble. */
-export function MessageFooter(props: MessageSlotProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageSlotProps; }
-  const { class: cls, ...rest } = props as MessageSlotProps;
-  return h(
-    "div",
-    { ...rest, class: mergeClass("sp-message-footer", cls) },
-    children,
+    body,
   );
 }

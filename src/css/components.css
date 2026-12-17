@@ -451,18 +451,6 @@
 @media (max-width: 40rem) {
   .sp-field-group[data-columns] { grid-template-columns: 1fr; }
 }
-.sp-field-set {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.sp-field-legend { padding: 0; font-size: 0.95rem; font-weight: 600; }
-.sp-field-legend--label { font-size: 0.85rem; font-weight: 500; }
-
 /* ---- Tag (status label) ------------------------------------------------- */
 .sp-tag {
   display: inline-flex;
@@ -520,15 +508,6 @@
 .sp-badge--success { background: var(--success); color: var(--success-foreground); }
 .sp-badge--warning { background: var(--warning); color: var(--warning-foreground); }
 .sp-badge--error { background: var(--error); color: var(--error-foreground); }
-
-/* ---- Separator ---------------------------------------------------------- */
-.sp-separator { flex-shrink: 0; width: 100%; height: 1px; background: var(--border); }
-.sp-separator--vertical { width: 1px; height: auto; align-self: stretch; }
-.sp-separator--labeled { display: flex; align-items: center; gap: 0.75rem; width: 100%; height: auto; background: transparent; }
-.sp-separator--labeled.sp-separator--vertical { flex-direction: column; width: auto; height: 100%; align-self: stretch; }
-.sp-separator-line { flex: 1; height: 1px; background: var(--border); }
-.sp-separator--vertical .sp-separator-line { width: 1px; height: auto; flex: 1; }
-.sp-separator-label { font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; }
 
 /* ---- Skeleton ----------------------------------------------------------- */
 .sp-skeleton { border-radius: calc(var(--radius) * 0.6); background: var(--accent); animation: sp-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
@@ -1016,7 +995,6 @@
 }
 .sp-bubble[data-align="end"],
 .sp-message[data-align="end"] .sp-bubble { align-self: flex-end; border-bottom-left-radius: calc(var(--radius) * 1.1); border-bottom-right-radius: calc(var(--radius) * 0.35); }
-.sp-bubble-content { min-width: 0; }
 .sp-bubble--secondary { background: var(--secondary); color: var(--secondary-foreground); }
 .sp-bubble--muted { background: var(--muted); color: var(--muted-foreground); }
 .sp-bubble--tinted { background: color-mix(in oklch, var(--primary) 12%, var(--card)); color: var(--foreground); }
@@ -1181,6 +1159,10 @@
 .sp-marker--separator { gap: 0.75rem; font-size: 0.72rem; letter-spacing: 0.02em; text-align: center; }
 .sp-marker--separator::before,
 .sp-marker--separator::after { content: ""; flex: 1 1 0; height: 1px; background: var(--border); }
+.sp-marker--separator:not(:has(.sp-marker-content)) { gap: 0; }
+.sp-marker--separator[data-orientation="vertical"] { flex-direction: column; align-self: stretch; width: auto; height: 100%; }
+.sp-marker--separator[data-orientation="vertical"]::before,
+.sp-marker--separator[data-orientation="vertical"]::after { width: 1px; height: auto; }
 .sp-marker-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; color: var(--muted-foreground); }
 .sp-marker-icon > svg { width: 0.9rem; height: 0.9rem; }
 .sp-marker-content { min-width: 0; }
@@ -1207,31 +1189,13 @@
 .sp-avatar--lg { width: 3rem; height: 3rem; font-size: 0.9rem; }
 .sp-avatar-group { --sp-avatar-group-overlap: -0.75rem; display: inline-flex; align-items: center; }
 .sp-avatar-group > * + * { margin-left: var(--sp-avatar-group-overlap); }
-.sp-avatar-group > .sp-avatar,
-.sp-avatar-group > .sp-avatar-group-count { border: 2px solid var(--background); border-radius: 999px; }
+.sp-avatar-group > .sp-avatar { border: 2px solid var(--background); border-radius: 999px; }
 .sp-avatar-group > * {
   transition:
     transform 0.15s ease,
     z-index 0.15s ease;
 }
 .sp-avatar-group > *:hover { z-index: 1; transform: translateY(-2px); }
-.sp-avatar-group-count {
-  position: relative;
-  z-index: 1;
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 999px;
-  background: var(--muted);
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  font-weight: 600;
-  user-select: none;
-}
-.sp-avatar-group-count--sm { width: 2rem; height: 2rem; font-size: 0.65rem; }
-.sp-avatar-group-count--lg { width: 3rem; height: 3rem; font-size: 0.85rem; }
 
 /* ---- AspectRatio --------------------------------------------------------- */
 .sp-aspect-ratio { width: 100%; overflow: hidden; border-radius: calc(var(--radius) * 0.8); }

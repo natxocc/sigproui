@@ -224,30 +224,3 @@ export function FieldGroup(props: FieldGroupProps | Child = {}, ...children: Chi
   );
 }
 
-/** FieldSet — semantic fieldset for grouping related fields. */
-export function FieldSet(props: FieldGroupProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as FieldGroupProps; }
-  const { class: cls, ...rest } = props as FieldGroupProps;
-  return h(
-    "fieldset",
-    { ...rest, class: mergeClass("sp-field-set", cls) },
-    children,
-  );
-}
-
-/** FieldLegend — legend for a FieldSet. */
-export function FieldLegend(props: { variant?: "legend" | "label"; class?: PropValue<string>; [key: string]: unknown } | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as { variant?: "legend" | "label"; class?: PropValue<string>; [key: string]: unknown }; }
-  const { variant = "legend", class: cls, ...rest } = props as { variant?: "legend" | "label"; class?: PropValue<string>; [key: string]: unknown };
-  return h(
-    "legend",
-    {
-      ...rest,
-      class: mergeClass(
-        cn("sp-field-legend", variant === "label" && "sp-field-legend--label"),
-        cls,
-      ),
-    },
-    children,
-  );
-}

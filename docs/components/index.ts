@@ -5,6 +5,7 @@ import { modalPage } from "./modal.ts";
 import { aspectRatioPage } from "./aspect-ratio.ts";
 import { auraPage } from "./aura.ts";
 import { avatarPage } from "./avatar.ts";
+import { avatarGroupPage } from "./avatar-group.ts";
 import { badgePage } from "./badge.ts";
 import { breadcrumbPage } from "./breadcrumb.ts";
 import { bubblePage } from "./bubble.ts";
@@ -26,6 +27,7 @@ import { dockPage } from "./dock.ts";
 import { drawerPage } from "./drawer.ts";
 import { dropdownMenuPage } from "./dropdown-menu.ts";
 import { fieldPage } from "./field.ts";
+import { fieldGroupPage } from "./field-group.ts";
 import { fileUploadPage } from "./file-upload.ts";
 import { formPage } from "./form.ts";
 import { hoverCardPage } from "./hover-card.ts";
@@ -48,7 +50,6 @@ import { ratingPage } from "./rating.ts";
 import { resizablePage } from "./resizable.ts";
 import { colorPickerPage } from "./color-picker.ts";
 import { selectPage } from "./select.ts";
-import { separatorPage } from "./separator.ts";
 import { sidebarPage } from "./sidebar.ts";
 import { skeletonPage } from "./skeleton.ts";
 import { sliderPage } from "./slider.ts";
@@ -75,6 +76,7 @@ export const pages: ComponentPage[] = [
   aspectRatioPage,
   auraPage,
   avatarPage,
+  avatarGroupPage,
   badgePage,
   breadcrumbPage,
   bubblePage,
@@ -97,6 +99,7 @@ export const pages: ComponentPage[] = [
   drawerPage,
   dropdownMenuPage,
   fieldPage,
+  fieldGroupPage,
   fileUploadPage,
   formPage,
   hoverCardPage,
@@ -118,7 +121,6 @@ export const pages: ComponentPage[] = [
   ratingPage,
   resizablePage,
   selectPage,
-  separatorPage,
   sidebarPage,
   skeletonPage,
   sliderPage,

@@ -58,8 +58,12 @@ Component(props?, ...children) → Element
   (omit or `default` for standard; `icon` is square icon-only). Native attrs like `disabled`, `type`, `onclick` pass through `...rest`.
 - `Input({type, value, invalid, size: "sm"|"default"|"lg", ...attrs})`, `Textarea({rows, value, invalid})`,
   `Label({htmlFor})`.
-- `Field({label, description, error, required, float, orientation}, control)` +
-  `FieldGroup({columns: 1|2|3}, …)`, `FieldSet`, `FieldLegend`.
+- `Field({label, description, error, required, float, orientation}, control)` —
+  label, id, aria-describedby/invalid/required and floating label are wired
+  automatically.
+- `FieldGroup({columns: 1|2|3 | (() => 1|2|3), class}, fields…)` — stacks fields
+  vertically or lays them out in 2/3 columns; columns collapse to one below
+  40rem. No FieldSet/FieldLegend: use SigPro `fieldset()`/`legend()` directly.
 - `Form({title, description, actions, onsubmit}, fields…)`.
 - `Checkbox({checked, onCheckedChange, indeterminate, disabled})`,
   `Switch({checked, onCheckedChange})`,
@@ -74,17 +78,17 @@ Component(props?, ...children) → Element
 - `InputOTP({length=6, value, onValueChange, mode: "numeric"|"alpha"|"alphanumeric", separatorAfter})`.
 - `Badge({value, dot, max, variant, position}, child)` — count/dot indicator attached to another element.
 - `Tag({variant}, label)` — status label (variants: `default secondary info success warning error outline`).
-- `Kbd`, `Spinner({size, label})` (size: `sm | default | lg`), `Separator({orientation})`, `Skeleton`,
-  `Marker({variant: "default"|"border"|"separator"}, MarkerIcon(…),
-  MarkerContent(…))`.
+- `Kbd`, `Spinner({size, label})` (size: `sm | default | lg`), `Skeleton`,
+  `Marker({variant: "default"|"border"|"separator", icon, orientation, decorative}, …)` —
+  inline note/status row or separator.
 
 ### Layout & data
 
 - `Card({title, description, footer}, body…)`.
 - `Alert({variant, style: "soft"|"outline", title, description, icon})`.
 - `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper (size: `sm | default | lg`).
-- `Avatar({src, alt, fallback, size})`, `AvatarGroup(…)`,
-  `AvatarGroupCount({size}, "+3")` — size: `sm | default | lg`.
+- `Avatar({src, alt, text, size})`, `AvatarGroup({"aria-label": "Team"}, Avatar(…), Avatar({alt: "", text: "+3"}))` — size: `sm | default | lg`;
+  `text` overrides the visible fallback, otherwise initials from `alt` are used.
 - `AspectRatio({ratio=16/9}, child)`.
 - `Table({columns: [{key, header, cell?, align}], rows, caption, empty})`.
 - `DataTable({columns, rows, mode: "virtual"|"pagination", size: "sm"|"default"|"lg",
@@ -133,11 +137,10 @@ Component(props?, ...children) → Element
   `NavigationMenu({items})`, `Menubar({menus})`.
 - `Dock({items: [{label, icon, href?, onSelect?, disabled?, badge?, color?}], side?, fixed?, offset?, magnify?, baseSize?, maxSize?, range?, onSelect})` — macOS-style launcher with pointer magnification. `side: "bottom"|"top"|"left"|"right"` anchors it; `fixed: true` keeps it visible on scroll (viewport). Without `side` it's inline.
 - `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
-- `Message({align}, MessageAvatar(…), MessageContent(…))`,
-  `Bubble({variant, align}, BubbleContent(…))`, plus `MessageGroup`,
-  `BubbleGroup`, `BubbleReactions`.
-- `Trace`, `TraceLine({status: "running"|"error"|"pending"})`, `TraceIcon`,
-  `TraceTitle`, `TraceDescription`, `TraceCollapsible*` — agent/console logs.
+- `Message({align, avatar, header, variant, reactions, footer}, content)` and
+  `MessageGroup(…)`; `Bubble({variant, align, reactions}, content)` and `BubbleGroup(…)`.
+- `Trace({items: [{icon, title, description, status}]})`, `TraceLine({status: "running"|"error"|"pending", icon, title, description})`,
+  `TraceCollapsible({open, defaultOpen, onOpenChange, icon, title, description, status}, detail)` — agent/console logs.
 
 ### Overlays & feedback
 

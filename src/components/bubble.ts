@@ -19,12 +19,14 @@ export type BubbleVariant =
 export interface BubbleProps {
   variant?: PropValue<BubbleVariant>;
   align?: PropValue<BubbleAlign>;
+  /** Reaction chips anchored to the bubble border. */
+  reactions?: Child | Child[];
   children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
-export interface BubbleSlotProps {
+export interface BubbleGroupProps {
   children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
@@ -46,6 +48,7 @@ export function Bubble(props: BubbleProps | Child = {}, ...children: Child[]): E
   const {
     variant = "default",
     align,
+    reactions,
     children: propChildren,
     class: cls,
     ...rest
@@ -54,6 +57,19 @@ export function Bubble(props: BubbleProps | Child = {}, ...children: Child[]): E
   const side = align === undefined ? undefined : asValue(align, "start");
   const internal = (): string =>
     cn("sp-bubble", kind() !== "default" && `sp-bubble--${kind()}`);
+  const body = contentOf(children, propChildren);
+  const reactionNode =
+    reactions != null
+      ? h(
+          "div",
+          {
+            class: "sp-bubble-reactions",
+            "data-side": "bottom",
+            "data-align": "end",
+          },
+          reactions,
+        )
+      : null;
 
   return h(
     "div",
@@ -63,60 +79,17 @@ export function Bubble(props: BubbleProps | Child = {}, ...children: Child[]): E
       "data-variant": kind,
       "data-align": side,
     },
-    contentOf(children, propChildren),
-  );
-}
-
-/** BubbleContent — inner content of a bubble. */
-export function BubbleContent(props: BubbleSlotProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as BubbleSlotProps; }
-  const { children: propChildren, class: cls, ...rest } = props as BubbleSlotProps;
-  return h(
-    "div",
-    { ...rest, class: mergeClass("sp-bubble-content", cls) },
-    contentOf(children, propChildren),
+    reactionNode ? [body, reactionNode] : body,
   );
 }
 
 /** BubbleGroup — stacks consecutive bubbles from the same sender. */
-export function BubbleGroup(props: BubbleSlotProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as BubbleSlotProps; }
-  const { children: propChildren, class: cls, ...rest } = props as BubbleSlotProps;
+export function BubbleGroup(props: BubbleGroupProps | Child = {}, ...children: Child[]): Element  {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as BubbleGroupProps; }
+  const { children: propChildren, class: cls, ...rest } = props as BubbleGroupProps;
   return h(
     "div",
     { ...rest, class: mergeClass("sp-bubble-group", cls) },
-    contentOf(children, propChildren),
-  );
-}
-
-export interface BubbleReactionsProps extends BubbleSlotProps {
-  side?: PropValue<"top" | "bottom">;
-  align?: PropValue<"start" | "end">;
-}
-
-/** BubbleReactions — reaction chips shown under a bubble. */
-export function BubbleReactions(props: BubbleReactionsProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as BubbleReactionsProps; }
-  const {
-    side = "bottom",
-    align = "end",
-    children: propChildren,
-    class: cls,
-    ...rest
-  } = props as BubbleReactionsProps;
-  const sideValue = (): string =>
-    typeof side === "function" ? side() : side;
-  const alignValue = (): string =>
-    typeof align === "function" ? align() : align;
-
-  return h(
-    "div",
-    {
-      ...rest,
-      class: mergeClass("sp-bubble-reactions", cls),
-      "data-side": sideValue,
-      "data-align": alignValue,
-    },
     contentOf(children, propChildren),
   );
 }

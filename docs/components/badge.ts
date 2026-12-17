@@ -27,7 +27,7 @@ export const badgePage: ComponentPage = {
       return div({ class: "flex items-center gap-8 p-4" }, [
         Badge({ ...common, value }, Button({ variant: "ghost", size: "icon", "aria-label": "Notifications" }, Bell())),
         Badge({ ...common, value }, Button({ variant: "outline", size: "icon", "aria-label": "Notifications" }, Bell())),
-        Badge({ ...common, value }, Avatar({ fallback: "NC" })),
+        Badge({ ...common, value }, Avatar({ text: "NC" })),
         Badge({ ...common, value, max: 99 }, Button({ variant: "outline" }, "Inbox")),
       ]);
     },
