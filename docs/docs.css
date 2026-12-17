@@ -314,3 +314,181 @@ body {
 .dt-demo-row-inactive {
   opacity: 0.55;
 }
+
+/* ---- Live playground ---------------------------------------------------- */
+.live-playground {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.2);
+  background: var(--card);
+  overflow: hidden;
+}
+.live-playground-toolbar {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklch, var(--muted) 45%, transparent);
+}
+.live-playground-main {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 980px) {
+  .live-playground-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .live-playground-pane + .live-playground-pane {
+    border-left: 1px solid var(--border);
+  }
+}
+.live-playground-pane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.live-playground-pane + .live-playground-pane {
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 980px) {
+  .live-playground-pane + .live-playground-pane {
+    border-top: 0;
+  }
+}
+.live-playground-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.live-playground-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  user-select: none;
+}
+/* editor styles defined in overlay block below */
+.live-playground-preview {
+  min-height: 24rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  overflow: auto;
+  background: var(--background);
+}
+.live-playground-error {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--error) 35%, var(--border));
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+  color: var(--error);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* Live playground code highlighting overlay */
+.live-playground-editor-wrap {
+  position: relative;
+  min-height: 24rem;
+  flex: 1;
+  display: flex;
+  background: oklch(0.18 0 0);
+}
+.live-playground-highlight,
+.live-playground-editor {
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  min-height: 24rem;
+}
+.live-playground-highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: oklch(0.92 0 0);
+}
+.live-playground-highlight code {
+  font: inherit;
+  white-space: inherit;
+}
+.live-playground-editor {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  resize: vertical;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: oklch(0.96 0 0);
+  -webkit-text-fill-color: transparent;
+}
+.live-playground-editor::selection {
+  background: color-mix(in oklch, var(--primary) 35%, transparent);
+  -webkit-text-fill-color: transparent;
+}
+.live-playground-editor:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.tok-keyword { color: #c792ea; }
+.tok-string { color: #c3e88d; }
+.tok-number { color: #f78c6c; }
+.tok-comment { color: #7f8c98; font-style: italic; }
+.tok-fn { color: #82aaff; }
+.tok-const { color: #ffcb6b; }
+.tok-punc { color: #89ddff; }
+
+/* Live playground fullscreen */
+.live-playground.is-fullscreen {
+  position: fixed;
+  inset: 1rem;
+  z-index: 200;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+}
+.live-playground.is-fullscreen .live-playground-main {
+  flex: 1;
+  min-height: 0;
+}
+.live-playground.is-fullscreen .live-playground-pane,
+.live-playground.is-fullscreen .live-playground-editor-wrap,
+.live-playground.is-fullscreen .live-playground-preview {
+  min-height: 0;
+  height: 100%;
+}
+.live-playground.is-fullscreen .live-playground-editor-wrap {
+  flex: 1;
+}
+.live-playground.is-fullscreen .live-playground-editor,
+.live-playground.is-fullscreen .live-playground-highlight {
+  min-height: 100%;
+  height: 100%;
+}
+.live-playground.is-fullscreen .live-playground-preview {
+  overflow: auto;
+}
+@media (max-width: 979px) {
+  .live-playground.is-fullscreen {
+    inset: 0.5rem;
+  }
+  .live-playground.is-fullscreen .live-playground-main {
+    overflow: auto;
+  }
+}
+
+.live-playground-example-picker {
+  min-width: 14rem;
+}

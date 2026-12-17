@@ -8,6 +8,7 @@ import { requestPage } from "./request-page.ts";
 import { joinPage } from "./components/join.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
+import { livePlaygroundSection } from "./live-playground.ts";
 
 exposeTags();
 
@@ -153,6 +154,8 @@ const app = (): Element => {
     { id: joinPage.id, title: joinPage.title, element: renderComponentPage(joinPage) },
   ];
 
+  const playgroundEntry = { id: "playground", title: "Playground", element: livePlaygroundSection() };
+
   const navList = (list: { id: string; title: string }[]): Element =>
     ul({}, list.map((entry) =>
       li({}, a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : "") }, entry.title))
@@ -189,11 +192,14 @@ const app = (): Element => {
         navList(helperEntries),
         p({ class: "docs-nav-title" }, "Components"),
         navList(componentEntries),
+        p({ class: "docs-nav-title" }, "Playground"),
+        navList([playgroundEntry]),
       ]),
       main({ class: "docs-main" }, [
         div({ class: () => (route() === "" ? "" : "hidden") }, homePage),
         div({ class: () => (route() === "get-started" ? "" : "hidden") }, getStartedPage),
         ...mainEntries.map((entry) => view(entry)),
+        view(playgroundEntry),
       ]),
     ]),
     CommandDialog({
@@ -206,6 +212,7 @@ const app = (): Element => {
         ...langEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...helperEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...componentEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
+        { value: "#playground", label: "Playground" },
       ],
       onSelect: (v) => { window.location.hash = v; },
     }),
