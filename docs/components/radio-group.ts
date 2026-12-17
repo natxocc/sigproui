@@ -12,6 +12,7 @@ const radioProps = (v: Record<string, string>) => ({
   items,
   value: v.value,
   orientation: v.orientation as "vertical" | "horizontal",
+  size: v.size as "sm" | "default" | "lg",
 });
 
 export const radioGroupPage: ComponentPage = {
@@ -21,6 +22,15 @@ export const radioGroupPage: ComponentPage = {
     "Radio group based on native inputs: keyboard navigation for free.",
   playground: {
     options: [
+      {
+        id: "size",
+        label: "Size",
+        values: [
+          { value: "sm", label: "sm" },
+          { value: "default", label: "default" },
+          { value: "lg", label: "lg" },
+        ],
+      },
       {
         id: "value",
         label: "Selected",
@@ -67,6 +77,12 @@ export const radioGroupPage: ComponentPage = {
       name: "disabled",
       type: "boolean | (() => boolean)",
       description: "Disables all options.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Controls the radio control size.",
     },
   ],
 };

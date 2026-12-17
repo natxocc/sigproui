@@ -4,6 +4,7 @@ import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const checkboxProps = (v: Record<string, string>): Record<string, unknown> => ({
+  size: v.size as "sm" | "default" | "lg",
   ...(v.checked === "true" ? { checked: true } : {}),
   ...(v.indeterminate === "true" ? { indeterminate: true } : {}),
   ...(v.disabled === "true" ? { disabled: true } : {}),
@@ -16,6 +17,15 @@ export const checkboxPage: ComponentPage = {
     "Native checkbox with its own styling; supports controlled, uncontrolled, and indeterminate.",
   playground: {
     options: [
+      {
+        id: "size",
+        label: "Size",
+        values: [
+          { value: "sm", label: "sm" },
+          { value: "default", label: "default" },
+          { value: "lg", label: "lg" },
+        ],
+      },
       {
         id: "checked",
         label: "Checked",
@@ -81,6 +91,12 @@ Checkbox({ checked: true, disabled: true })`,
       name: "disabled",
       type: "boolean | (() => boolean)",
       description: "Disables interaction.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Controls the control size.",
     },
     {
       name: "class",

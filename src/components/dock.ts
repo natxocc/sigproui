@@ -75,6 +75,7 @@ export function Dock(props: DockProps): Element {
     !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   let restCenters: number[] = [];
+  let enteredAt = 0;
 
   function measureRestCenters() {
     const rootRect = root.getBoundingClientRect();
@@ -126,11 +127,18 @@ export function Dock(props: DockProps): Element {
 
   function setPointerFromEvent(e: PointerEvent) {
     const rect = root.getBoundingClientRect();
+    const entering = pointerPos == null;
+    if (entering) {
+      measureRestCenters();
+      enteredAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+    }
     pointerPos = vertical ? e.clientY - rect.top : e.clientX - rect.left;
-    // no transition while tracking for responsiveness
+    // On enter keep the CSS transition so magnification grows smoothly.
+    // After the entry window, disable transitions for responsive tracking.
+    const justEntered = (typeof performance !== "undefined" ? performance.now() : Date.now()) - enteredAt < 140;
     for (const el of itemEls) {
       const wrap = el?.querySelector<HTMLElement>(".sp-dock-icon-wrap");
-      if (wrap) wrap.style.transition = "transform 0s, margin 0s";
+      if (wrap) wrap.style.transition = entering || justEntered ? "" : "transform 0s, margin 0s";
     }
     schedule();
   }

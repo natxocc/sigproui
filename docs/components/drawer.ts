@@ -1,11 +1,13 @@
 import { signal } from "sigpro";
-import { Button, Drawer } from "../../src/index.ts";
+import { Button, Combobox, DatePicker, Drawer, toast } from "../../src/index.ts";
 import type { DrawerProps } from "../../src/index.ts";
-import { p } from "../dom.ts";
+import { div, p } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const open = signal(false);
+const fruit = signal<string | null>(null);
+const date = signal<Date | null>(null);
 
 const drawerProps = (v: Record<string, string>): Record<string, unknown> => ({
   open,
@@ -13,7 +15,28 @@ const drawerProps = (v: Record<string, string>): Record<string, unknown> => ({
   side: v.side,
   title: "Settings",
   description: "Side panel.",
-  children: p("Panel content."),
+  children: div({ class: "flex flex-col gap-3 items-start" }, [
+    p("Panel content."),
+    Combobox({
+      value: fruit,
+      onValueChange: (v: string | null) => fruit(v),
+      placeholder: "Select fruit",
+      items: [
+        { value: "apple", label: "Apple" },
+        { value: "banana", label: "Banana" },
+        { value: "orange", label: "Orange" },
+      ],
+    }),
+    DatePicker({
+      value: date,
+      onValueChange: (v: Date | null) => date(v),
+      placeholder: "Pick a date",
+    }),
+    Button({
+      variant: "secondary",
+      onclick: () => toast({ title: "Toast from drawer", description: "The popup layers should stay above the drawer." }),
+    }, "Show toast"),
+  ]),
 });
 
 export const drawerPage: ComponentPage = {

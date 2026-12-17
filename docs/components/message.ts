@@ -2,6 +2,7 @@ import {
   Avatar,
   Bubble,
   BubbleContent,
+  BubbleReactions,
   Button,
   Message,
   MessageAvatar,
@@ -10,6 +11,7 @@ import {
   MessageGroup,
   MessageHeader,
 } from "../../src/index.ts";
+import { span } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
 export const messagePage: ComponentPage = {
@@ -25,7 +27,10 @@ export const messagePage: ComponentPage = {
     MessageAvatar({}, Avatar({ alt: "Rocío", size: "sm" })),
     MessageContent({},
       MessageHeader({}, "Rocío · 10:24"),
-      Bubble({ variant: "secondary" }, BubbleContent({}, "Have you checked the log?")),
+      Bubble({ variant: "secondary" },
+        BubbleContent({}, "Have you checked the log?"),
+        BubbleReactions({}, span({}, "👍 2")),
+      ),
     ),
   ),
 
@@ -47,9 +52,9 @@ export const messagePage: ComponentPage = {
           MessageContent(
             {},
             MessageHeader({}, "Rocío · 10:24"),
-            Bubble(
-              { variant: "secondary" },
+            Bubble({ variant: "secondary" },
               BubbleContent({}, "Have you checked the log? Yesterday the deploy failed."),
+              BubbleReactions({ "aria-label": "Reactions" }, span({}, "👍 2")),
             ),
           ),
         ),

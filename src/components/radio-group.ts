@@ -11,6 +11,8 @@ export interface RadioItem {
   id?: string;
 }
 
+export type RadioSize = "sm" | "default" | "lg";
+
 export interface RadioGroupProps {
   items: RadioItem[];
   value?: PropValue<string | null>;
@@ -18,6 +20,7 @@ export interface RadioGroupProps {
   name?: string;
   disabled?: PropValue<boolean>;
   orientation?: "vertical" | "horizontal";
+  size?: PropValue<RadioSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -36,6 +39,7 @@ export function RadioGroup(props: RadioGroupProps): Element {
     name,
     disabled,
     orientation = "vertical",
+    size,
     class: cls,
     ...rest
   } = props;
@@ -76,7 +80,10 @@ export function RadioGroup(props: RadioGroupProps): Element {
         [
           h("input", {
             type: "radio",
-            class: "sp-radio-input",
+            class: () => {
+              const s = typeof size === "function" ? (size as () => RadioSize)() : size;
+              return cn("sp-radio-input", s === "sm" && "sp-radio-input--sm", s === "lg" && "sp-radio-input--lg");
+            },
             name: groupName,
             value: item.value,
             id: item.id,

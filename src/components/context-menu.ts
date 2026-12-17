@@ -1,12 +1,13 @@
 import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
 import { createFloating, listen } from "../primitives/floating.ts";
-import { Menu, type MenuEntry } from "./menu.ts";
+import { Menu, type MenuEntry, type MenuSize } from "./menu.ts";
 
 export interface ContextMenuProps {
   /** Element that opens the menu on right click. */
   trigger: Element;
   items: PropValue<MenuEntry[]>;
+  size?: PropValue<MenuSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -16,7 +17,7 @@ export interface ContextMenuProps {
  * the ContextMenu key or Shift+F10 (keyboard accessible).
  */
 export function ContextMenu(props: ContextMenuProps): Element {
-  const { trigger, items, class: cls } = props;
+  const { trigger, items, size, class: cls } = props;
   const open = signal(false);
   const point = { x: 0, y: 0 };
 
@@ -24,6 +25,7 @@ export function ContextMenu(props: ContextMenuProps): Element {
     items,
     class: cls,
     framed: true,
+    size,
     onSelect: () => open(false),
   }) as HTMLElement;
 

@@ -3,7 +3,7 @@ import type { PropValue } from "sigpro";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating, listen } from "../primitives/floating.ts";
 import type { Align, Side } from "../primitives/popper.ts";
-import { Menu, type MenuEntry } from "./menu.ts";
+import { Menu, type MenuEntry, type MenuSize } from "./menu.ts";
 
 export interface DropdownMenuProps {
   trigger: Element;
@@ -11,6 +11,7 @@ export interface DropdownMenuProps {
   side?: Side;
   align?: Align;
   sideOffset?: number;
+  size?: PropValue<MenuSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -29,7 +30,7 @@ export interface DropdownMenuProps {
  *   })
  */
 export function DropdownMenu(props: DropdownMenuProps): Element {
-  const { trigger, items, side = "bottom", align = "start", sideOffset = 6, class: cls } =
+  const { trigger, items, side = "bottom", align = "start", sideOffset = 6, size, class: cls } =
     props;
 
   const open = signal(false);
@@ -39,6 +40,7 @@ export function DropdownMenu(props: DropdownMenuProps): Element {
     items,
     class: cls,
     framed: true,
+    size,
     onSelect: () => open(false),
   }) as HTMLElement;
 

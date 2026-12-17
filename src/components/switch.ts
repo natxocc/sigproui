@@ -1,11 +1,14 @@
 import { h } from "sigpro";
 import type { PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
+import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
+
+export type SwitchSize = "sm" | "default" | "lg";
 
 export interface SwitchProps {
   checked?: PropValue<boolean>;
   onCheckedChange?: (checked: boolean) => void;
+  size?: PropValue<SwitchSize>;
   class?: PropValue<string>;
   disabled?: PropValue<boolean>;
   [key: string]: unknown;
@@ -16,6 +19,7 @@ export function Switch(props: SwitchProps = {}): Element {
   const {
     checked,
     onCheckedChange,
+    size,
     class: cls,
     disabled,
     ...rest
@@ -29,7 +33,13 @@ export function Switch(props: SwitchProps = {}): Element {
       type: "button",
       role: "switch",
       ...rest,
-      class: mergeClass("sp-switch", cls),
+      class: mergeClass(
+        () => {
+          const s = typeof size === "function" ? (size as () => SwitchSize)() : size;
+          return cn("sp-switch", s === "sm" && "sp-switch--sm", s === "lg" && "sp-switch--lg");
+        },
+        cls,
+      ),
       disabled,
       "aria-checked": () => (state.read() ? "true" : "false"),
       onclick: (e: MouseEvent) => {

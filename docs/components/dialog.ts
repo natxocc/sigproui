@@ -1,11 +1,13 @@
 import { signal } from "sigpro";
-import { Button, Dialog } from "../../src/index.ts";
+import { Button, Combobox, DatePicker, Dialog, toast } from "../../src/index.ts";
 import type { DialogProps } from "../../src/index.ts";
-import { p } from "../dom.ts";
+import { div, p } from "../dom.ts";
 import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const open = signal(false);
+const fruit = signal<string | null>(null);
+const date = signal<Date | null>(null);
 
 const dialogProps = (v: Record<string, string>): Record<string, unknown> => ({
   open,
@@ -20,7 +22,28 @@ const dialogProps = (v: Record<string, string>): Record<string, unknown> => ({
     Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
     Button({ onclick: () => open(false) }, "Save"),
   ],
-  children: p("Dialog content…"),
+  children: div({ class: "flex flex-col gap-3 items-start" }, [
+    p("Dialog content…"),
+    Combobox({
+      value: fruit,
+      onValueChange: (v: string | null) => fruit(v),
+      placeholder: "Select fruit",
+      items: [
+        { value: "apple", label: "Apple" },
+        { value: "banana", label: "Banana" },
+        { value: "orange", label: "Orange" },
+      ],
+    }),
+    DatePicker({
+      value: date,
+      onValueChange: (v: Date | null) => date(v),
+      placeholder: "Pick a date",
+    }),
+    Button({
+      variant: "secondary",
+      onclick: () => toast({ title: "Toast from dialog", description: "The popup layers should stay above the dialog." }),
+    }, "Show toast"),
+  ]),
 });
 
 export const dialogPage: ComponentPage = {
@@ -82,7 +105,11 @@ export const dialogPage: ComponentPage = {
         fullscreen: props.fullscreen,
         fullwidth: props.fullwidth,
         footer: "[Button(…), Button(…)]",
-      })}, p("Dialog content…"))`;
+      })}, [
+  Combobox({ value, onValueChange, items }),
+  DatePicker({ value: date, onValueChange: setDate }),
+  Button({ onclick: () => toast({ title: "Toast from dialog" }) }, "Show toast"),
+])`;
     },
   },
   options: [

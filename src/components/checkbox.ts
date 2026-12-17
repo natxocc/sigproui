@@ -1,12 +1,15 @@
 import { effect, h } from "sigpro";
 import type { PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
+import { mergeClass, cn } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
+
+export type CheckboxSize = "sm" | "default" | "lg";
 
 export interface CheckboxProps {
   checked?: PropValue<boolean>;
   onCheckedChange?: (checked: boolean) => void;
   indeterminate?: PropValue<boolean>;
+  size?: PropValue<CheckboxSize>;
   class?: PropValue<string>;
   disabled?: PropValue<boolean>;
   [key: string]: unknown;
@@ -21,6 +24,7 @@ export function Checkbox(props: CheckboxProps = {}): Element {
     checked,
     onCheckedChange,
     indeterminate,
+    size,
     class: cls,
     ...rest
   } = props;
@@ -29,7 +33,13 @@ export function Checkbox(props: CheckboxProps = {}): Element {
   const node = h("input", {
     type: "checkbox",
     ...rest,
-    class: mergeClass("sp-checkbox", cls),
+    class: mergeClass(
+      () => {
+        const s = typeof size === "function" ? (size as () => CheckboxSize)() : size;
+        return cn("sp-checkbox", s === "sm" && "sp-checkbox--sm", s === "lg" && "sp-checkbox--lg");
+      },
+      cls,
+    ),
     checked: state.read,
     onchange: (e: Event) => {
       state.write((e.target as HTMLInputElement).checked);

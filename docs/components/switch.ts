@@ -4,6 +4,7 @@ import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
 const switchProps = (v: Record<string, string>): Record<string, unknown> => ({
+  size: v.size as "sm" | "default" | "lg",
   ...(v.checked === "true" ? { checked: true } : {}),
   ...(v.disabled === "true" ? { disabled: true } : {}),
 });
@@ -14,6 +15,15 @@ export const switchPage: ComponentPage = {
   description: "Two-state switch with role=\"switch\".",
   playground: {
     options: [
+      {
+        id: "size",
+        label: "Size",
+        values: [
+          { value: "sm", label: "sm" },
+          { value: "default", label: "default" },
+          { value: "lg", label: "lg" },
+        ],
+      },
       {
         id: "checked",
         label: "Checked",
@@ -78,6 +88,12 @@ Switch({
       name: "disabled",
       type: "boolean | (() => boolean)",
       description: "Disables interaction.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Controls the switch size.",
     },
     {
       name: "class",

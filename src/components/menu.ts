@@ -188,7 +188,7 @@ function renderEntry(
  *   ] })
  */
 export function Menu(props: MenuProps): Element {
-  const { items, onSelect, framed, class: cls, ...rest } = props;
+  const { items, onSelect, framed, size, class: cls, ...rest } = props;
   const getItems = (): MenuEntry[] =>
     typeof items === "function" ? (items as () => MenuEntry[])() : items;
   const expanded = signal<string[]>(collectExpanded(getItems()));
@@ -207,10 +207,14 @@ export function Menu(props: MenuProps): Element {
     isOpen: (path) => expanded().includes(path),
   };
 
-  const base = cn(
-    "sp-menu",
-    framed ? "sp-menu--panel" : undefined,
-  );
+  const base = () => {
+    const s = typeof size === "function" ? (size as () => MenuSize)() : size;
+    return cn(
+      "sp-menu",
+      framed ? "sp-menu--panel" : undefined,
+      s === "sm" ? "sp-menu--sm" : s === "lg" ? "sp-menu--lg" : undefined,
+    );
+  };
   const root = h(
     "div",
     {

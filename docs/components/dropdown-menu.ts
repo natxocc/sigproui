@@ -18,6 +18,7 @@ const dropdownProps = (v: Record<string, string>): DropdownMenuProps =>
     items: menuItems,
     side: v.side,
     align: v.align,
+    size: v.size as "sm" | "default" | "lg",
   }) as DropdownMenuProps;
 
 export const dropdownMenuPage: ComponentPage = {
@@ -27,6 +28,15 @@ export const dropdownMenuPage: ComponentPage = {
     "Menu with separators, shortcuts, checkable items and keyboard navigation.",
   playground: {
     options: [
+      {
+        id: "size",
+        label: "Size",
+        values: [
+          { value: "sm", label: "sm" },
+          { value: "default", label: "default" },
+          { value: "lg", label: "lg" },
+        ],
+      },
       {
         id: "side",
         label: "Side",
@@ -53,6 +63,12 @@ export const dropdownMenuPage: ComponentPage = {
       type: "MenuEntry[]",
       description:
         'Items with label, shortcut, checked, disabled and onSelect; "-" inserts a separator. Items with children expand inline as headers (see Menu).',
+    },
+    {
+      name: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Controls item density and text size.",
     },
     {
       name: "side / align / sideOffset",

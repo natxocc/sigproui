@@ -48,6 +48,15 @@ export const menuPage: ComponentPage = {
   playground: {
     options: [
       {
+        id: "size",
+        label: "Size",
+        values: [
+          { value: "sm", label: "sm" },
+          { value: "default", label: "default" },
+          { value: "lg", label: "lg" },
+        ],
+      },
+      {
         id: "nested",
         label: "Nested",
         values: [
@@ -59,11 +68,15 @@ export const menuPage: ComponentPage = {
     ],
     render: (v) =>
       div({ class: "w-64" }, [
-        Menu({ items: v.nested === "true" ? nestedItems : flatItems }),
+        Menu({
+          size: v.size as "sm" | "default" | "lg",
+          items: v.nested === "true" ? nestedItems : flatItems,
+        }),
       ]),
     code: (v) =>
       v.nested === "true"
         ? `Menu({
+  size: "${v.size}",
   items: [
     {
       label: "Getting started",
@@ -92,6 +105,7 @@ export const menuPage: ComponentPage = {
   ],
 })`
         : `Menu({
+  size: "${v.size}",
   items: [
     { label: "Home", onSelect: () => toast("Home") },
     { label: "New file", shortcut: "⌘N", onSelect: () => toast("New file") },
@@ -192,6 +206,12 @@ Drawer({
       type: "(item: MenuItem) => void",
       description:
         "Called when a leaf item is selected, after its own onSelect. Headers never trigger it.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Controls item density and text size.",
     },
     {
       name: "framed",
