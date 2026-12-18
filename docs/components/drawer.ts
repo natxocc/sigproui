@@ -1,100 +1,78 @@
-import { signal } from "sigpro";
-import { Button, Combobox, DatePicker, Drawer, toast } from "../../src/index.ts";
-import type { DrawerProps } from "../../src/index.ts";
-import { div, p } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
-
-const open = signal(false);
-const fruit = signal<string | null>(null);
-const date = signal<Date | null>(null);
-
-const drawerProps = (v: Record<string, string>): Record<string, unknown> => ({
-  open,
-  onOpenChange: (next: boolean) => open(next),
-  side: v.side,
-  title: "Settings",
-  description: "Side panel.",
-  children: div({ class: "flex flex-col gap-3 items-start" }, [
-    p("Panel content."),
-    Combobox({
-      value: fruit,
-      onValueChange: (v: string | null) => fruit(v),
-      placeholder: "Select fruit",
-      items: [
-        { value: "apple", label: "Apple" },
-        { value: "banana", label: "Banana" },
-        { value: "orange", label: "Orange" },
-      ],
-    }),
-    DatePicker({
-      value: date,
-      onValueChange: (v: Date | null) => date(v),
-      placeholder: "Pick a date",
-    }),
-    Button({
-      variant: "secondary",
-      onclick: () => toast({ title: "Toast from drawer", description: "The popup layers should stay above the drawer." }),
-    }, "Show toast"),
-  ]),
-});
 
 export const drawerPage: ComponentPage = {
   id: "drawer",
   title: "Drawer",
   description:
-    "Panel that slides in from any edge. The bottom side shows a drag handle.",
-  playground: {
-    options: [
-      {
-        id: "side",
-        label: "Side",
-        values: [
-          { value: "left" },
-          { value: "right" },
-          { value: "top" },
-          { value: "bottom" },
-        ],
-      },
-    ],
-    render: (v) => [
-      Button({ variant: "outline", onclick: () => open(true) }, "Open drawer"),
-      Drawer(drawerProps(v) as unknown as DrawerProps),
-    ],
-    code: (v) => `Drawer(${propsCode({ ...drawerProps(v), open: "isOpen", onOpenChange: "(v) => isOpen(v)" })})`,
-  },
-  options: [
+    "Panel that slides in from any edge (Sheet is an alias defaulting to the right side). The bottom side shows a drag handle.",
+  demos: [
     {
-      name: "open",
-      type: "boolean | (() => boolean)",
-      description: "Open state, usually a signal.",
+      id: "basic",
+      label: "Basic",
+      code: `const open = signal(false);
+
+return div([
+  Button({ variant: "outline", onclick: () => open(true) }, "Open drawer"),
+  Drawer({
+    open,
+    onOpenChange: (v) => open(v),
+    title: "Settings",
+    description: "Side panel.",
+    footer: Button({ variant: "outline", onclick: () => open(false) }, "Close"),
+    children: p("Panel content."),
+  }),
+]);`,
     },
     {
-      name: "onOpenChange",
-      type: "(open: boolean) => void",
-      description: "Called when the drawer opens or closes.",
+      id: "sides",
+      label: "Sides",
+      code: `const open = signal(null);
+
+return div({ class: "flex flex-wrap gap-2" }, [
+  ...["left", "right", "top", "bottom"].map((side) =>
+    Button({ variant: "outline", onclick: () => open(side) }, side),
+  ),
+  ...["left", "right", "top", "bottom"].map((side) =>
+    Drawer({
+      open: () => open() === side,
+      onOpenChange: (v) => { if (!v) open(null); },
+      side,
+      title: side + " drawer",
+      description: "Slides in from the " + side + " edge.",
+      children: p("Panel content."),
+    }),
+  ),
+]);`,
     },
     {
-      name: "side",
-      type: '"left" | "right" | "top" | "bottom"',
-      default: '"left"',
-      description: "Edge from which the panel enters.",
+      id: "fullwidth",
+      label: "Full width",
+      code: `const open = signal(false);
+
+return div([
+  Button({ variant: "outline", onclick: () => open(true) }, "Open wide drawer"),
+  Drawer({
+    open,
+    onOpenChange: (v) => open(v),
+    side: "right",
+    fullwidth: true,
+    title: "Full width drawer",
+    children: p("The panel stretches across the viewport."),
+  }),
+]);`,
     },
-    {
-      name: "title / description",
-      type: "Child",
-      description: "Panel header.",
-    },
-    {
-      name: "children",
-      type: "Child | Child[]",
-      description: "Panel content.",
-    },
-    {
-      name: "dismissible / showClose",
-      type: "boolean",
-      default: "true",
-      description: "Close by clicking outside / close button.",
-    },
+  ],
+  props: [
+    { name: "open", type: "boolean | (() => boolean)", description: "Open state, usually a signal." },
+    { name: "side", type: '"left" | "right" | "top" | "bottom"', default: '"left"', description: "Edge from which the panel enters." },
+    { name: "title / description", type: "Child", description: "Panel header." },
+    { name: "children", type: "Child | Child[]", description: "Panel content." },
+    { name: "footer", type: "Child", description: "Actions at the bottom of the panel." },
+    { name: "dismissible / showClose", type: "boolean", default: "true", description: "Close by clicking outside / close button." },
+    { name: "fullwidth / fullscreen", type: "boolean", default: "false", description: "Stretch the panel or take over the viewport." },
+    { name: "closeLabel", type: "string", description: "Accessible label for the close button." },
+  ],
+  events: [
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the drawer opens or closes." },
   ],
 };

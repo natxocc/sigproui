@@ -1,64 +1,36 @@
-import { Progress } from "../../src/index.ts";
-import { div } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
-
-const progressProps = (v: Record<string, string>): Record<string, unknown> =>
-  v.value === "indeterminate" ? {} : { value: Number(v.value) };
 
 export const progressPage: ComponentPage = {
   id: "progress",
   title: "Progress",
   description: "Determinate or indeterminate progress bar.",
-  playground: {
-    options: [
-      {
-        id: "value",
-        label: "Value",
-        values: [
-          { value: "25" },
-          { value: "50" },
-          { value: "75" },
-          { value: "indeterminate", label: "Indeterminate" },
-        ],
-        hint: "Without a value, the bar is indeterminate.",
-      },
-    ],
-    render: (v) =>
-      div({ class: "w-64" }, [Progress(progressProps(v))]),
-    code: (v) => `Progress(${propsCode(progressProps(v))})`,
-  },
-  examples: [
+  demos: [
     {
-      title: "Full range",
-      code: `Progress({ value: 0 })
-Progress({ value: 40 })
-Progress({ value: 100 })
-Progress()`,
-      element: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
-        Progress({ value: 0 }),
-        Progress({ value: 40 }),
-        Progress({ value: 100 }),
-        Progress(),
-      ]),
+      id: "values",
+      label: "Values",
+      code: `return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
+  Progress({ value: 0 }),
+  Progress({ value: 40 }),
+  Progress({ value: 100 }),
+  Progress(),
+]);`,
+    },
+    {
+      id: "dynamic",
+      label: "Dynamic",
+      code: `const value = signal(35);
+
+return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
+  Progress({ value }),
+  div({ class: "flex gap-2" }, [
+    Button({ variant: "outline", size: "sm", onclick: () => value(Math.max(0, value() - 10)) }, "-10"),
+    Button({ size: "sm", onclick: () => value(Math.min(100, value() + 10)) }, "+10"),
+  ]),
+]);`,
     },
   ],
-  options: [
-    {
-      name: "value",
-      type: "number | null | undefined | (() => …)",
-      description: "Progress between 0 and max. Without a value, it is indeterminate.",
-    },
-    {
-      name: "max",
-      type: "number",
-      default: "100",
-      description: "Maximum value.",
-    },
-    {
-      name: "class",
-      type: "string | (() => string)",
-      description: "Extra classes; combined with the internal ones.",
-    },
+  props: [
+    { name: "value", type: "number | null | undefined | (() => …)", description: "Progress between 0 and max. Without a value, it is indeterminate." },
+    { name: "max", type: "number", default: "100", description: "Maximum value." },
   ],
 };

@@ -1,10 +1,6 @@
-import { Accordion } from "../../src/index.ts";
-import type { AccordionProps, AccordionSize } from "../../src/index.ts";
-import { p } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
-const items = [
+const itemsCode = `const items = [
   {
     value: "q1",
     title: "What is SigPro?",
@@ -21,84 +17,56 @@ const items = [
     content: p("You shouldn't be able to open me."),
     disabled: true,
   },
-];
-
-const accordionProps = (v: Record<string, string>): AccordionProps =>
-  ({
-    type: v.type,
-    collapsible: v.collapsible === "true",
-    ...(v.size ? { size: v.size as AccordionSize } : {}),
-    items,
-  }) as AccordionProps;
+];`;
 
 export const accordionPage: ComponentPage = {
   id: "accordion",
   title: "Accordion",
   description: "Expandable sections, single or multiple.",
-  playground: {
-    options: [
-      {
-        id: "type",
-        label: "Type",
-        values: [{ value: "single" }, { value: "multiple" }],
-        hint: "single opens one section; multiple allows several.",
-      },
-      {
-        id: "collapsible",
-        label: "Collapsible",
-        values: [
-          { value: "true", label: "Yes" },
-          { value: "false", label: "No" },
-        ],
-        hint: "In single mode, allows closing the open section.",
-      },
-      {
-        id: "size",
-        label: "Size",
-        values: [
-          { value: "", label: "standard" },
-          { value: "sm" },
-          { value: "lg" },
-        ],
-        default: "",
-        hint: "Trigger height and typography.",
-      },
-    ],
-    render: (v) => Accordion(accordionProps(v)),
-    code: (v) => `Accordion(${propsCode({ ...accordionProps(v), items: "[…]" })})`,
-  },
-  options: [
+  demos: [
     {
-      name: "items",
-      type: "AccordionItem[]",
-      description: "Value, title, content, and disabled state.",
+      id: "single",
+      label: "Single",
+      code: `${itemsCode}
+
+return Accordion({ value: "q1", items });`,
     },
     {
-      name: "type",
-      type: '"single" | "multiple"',
-      default: '"single"',
-      description: "One or several sections open at a time.",
+      id: "multiple",
+      label: "Multiple",
+      code: `${itemsCode}
+
+return Accordion({ type: "multiple", value: ["q1", "q2"], items });`,
     },
     {
-      name: "collapsible",
-      type: "boolean",
-      default: "true",
-      description: "In single mode, allows closing the open section.",
+      id: "sizes",
+      label: "Sizes",
+      code: `return div({ class: "flex flex-col gap-4" }, [
+  Accordion({
+    size: "sm",
+    value: "a",
+    items: [{ value: "a", title: "Small", content: p("Small trigger and typography.") }],
+  }),
+  Accordion({
+    value: "b",
+    items: [{ value: "b", title: "Default", content: p("Standard trigger and typography.") }],
+  }),
+  Accordion({
+    size: "lg",
+    value: "c",
+    items: [{ value: "c", title: "Large", content: p("Large trigger and typography.") }],
+  }),
+]);`,
     },
-    {
-      name: "size",
-      type: '"sm" | "default" | "lg"',
-      description: "Trigger height and typography. Omit for the standard size.",
-    },
-    {
-      name: "value / onValueChange",
-      type: "string | string[] | null and callback",
-      description: "Controlled state (reactive getter) or initial value.",
-    },
-    {
-      name: "class",
-      type: "string | (() => string)",
-      description: "Extra classes; combined with the internal ones.",
-    },
+  ],
+  props: [
+    { name: "items", type: "AccordionItem[]", description: "Value, title, content, and disabled state." },
+    { name: "type", type: '"single" | "multiple"', default: '"single"', description: "One or several sections open at a time." },
+    { name: "collapsible", type: "boolean", default: "true", description: "In single mode, allows closing the open section." },
+    { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger height and typography. Omit for the standard size." },
+    { name: "value", type: "string | string[] | null | (() => …)", description: "Controlled state (reactive getter) or initial value." },
+  ],
+  events: [
+    { name: "onValueChange", type: "(value: string | string[] | null) => void", description: "Called when the open section(s) change." },
   ],
 };

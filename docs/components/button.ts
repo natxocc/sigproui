@@ -1,9 +1,15 @@
-import { Button } from "../../src/index.ts";
-import { div } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
-const variants = [
+export const buttonPage: ComponentPage = {
+  id: "button",
+  title: "Button",
+  description:
+    "Self-styled button with nine variants and four sizes. Consumers don't write classes.",
+  demos: [
+    {
+      id: "variants",
+      label: "Variants",
+      code: `const variants = [
   "default",
   "secondary",
   "info",
@@ -13,114 +19,73 @@ const variants = [
   "outline",
   "ghost",
   "link",
-] as const;
-const sizes = ["sm", "lg", "icon"] as const;
+];
 
-const buttonProps = (v: Record<string, string>): Record<string, unknown> => ({
-  variant: v.variant,
-  ...(v.size ? { size: v.size } : {}),
-  ...(v.size === "icon" ? { "aria-label": "Favorite" } : {}),
-  ...(v.disabled === "true" ? { disabled: true } : {}),
-});
-
-const buttonLabel = (v: Record<string, string>): string =>
-  v.size === "icon" ? "★" : "Button";
-
-export const buttonPage: ComponentPage = {
-  id: "button",
-  title: "Button",
-  description:
-    "Self-styled button with nine variants and five sizes. Consumers don't write classes.",
-  playground: {
-    options: [
-      {
-        id: "variant",
-        label: "Variant",
-        values: variants.map((value) => ({ value })),
-        hint: "Visual style: background color, border, and text.",
-      },
-      {
-        id: "size",
-        label: "Size",
-        values: [
-          { value: "", label: "standard" },
-          ...sizes.map((value) => ({ value })),
-        ],
-        default: "",
-        hint: "Button height, padding, and typography.",
-      },
-      {
-        id: "disabled",
-        label: "Disabled",
-        values: [
-          { value: "false", label: "No" },
-          { value: "true", label: "Yes" },
-        ],
-      },
-    ],
-    render: (v) => Button(buttonProps(v), buttonLabel(v)),
-    code: (v) =>
-      `Button(${propsCode(buttonProps(v))}, ${JSON.stringify(buttonLabel(v))})`,
-  },
-  examples: [
-    {
-      title: "All variants",
-      code: `Button({ variant: "default" }, "Default")
-Button({ variant: "secondary" }, "Secondary")
-Button({ variant: "info" }, "Info")
-Button({ variant: "success" }, "Success")
-Button({ variant: "warning" }, "Warning")
-Button({ variant: "error" }, "Error")
-Button({ variant: "outline" }, "Outline")
-Button({ variant: "ghost" }, "Ghost")
-Button({ variant: "link" }, "Link")`,
-      element: div(
-        { class: "flex flex-wrap items-center gap-2" },
-        variants.map((variant) => Button({ variant }, variant)),
-      ),
+return div({ class: "flex flex-wrap items-center gap-2" },
+  variants.map((variant) => Button({ variant }, variant)),
+);`,
     },
     {
-      title: "Sizes",
-      code: `Button({ size: "sm" }, "Small")
-Button("Default")
-Button({ size: "lg" }, "Large")
-Button({ size: "icon", "aria-label": "Favorite" }, "★")
-Button({ disabled: true }, "Disabled")`,
-      element: div({ class: "flex flex-wrap items-center gap-2" }, [
-        Button({ size: "sm" }, "Small"),
-        Button("Default"),
-        Button({ size: "lg" }, "Large"),
-        Button({ size: "icon", "aria-label": "Favorite" }, "★"),
-        Button({ disabled: true }, "Disabled"),
-      ]),
+      id: "sizes",
+      label: "Sizes",
+      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+  Button({ size: "sm" }, "Small"),
+  Button("Default"),
+  Button({ size: "lg" }, "Large"),
+  Button({ size: "icon", "aria-label": "Favorite" }, "★"),
+  Button({ disabled: true }, "Disabled"),
+]);`,
+    },
+    {
+      id: "icons",
+      label: "With icons",
+      code: `const Star = () =>
+  h("svg", {
+    viewBox: "0 0 24 24",
+    width: "16",
+    height: "16",
+    fill: "currentColor",
+    "aria-hidden": "true",
+  }, [
+    h("path", { d: "m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2Z" }),
+  ]);
+
+return div({ class: "flex flex-wrap items-center gap-3" }, [
+  Button({}, [Star(), "Favorite"]),
+  Button({ variant: "outline" }, [Star(), "Favorite"]),
+  Button({ variant: "ghost" }, [Star(), "Favorite"]),
+  Button({ variant: "secondary", size: "icon", "aria-label": "Favorite" }, Star()),
+]);`,
+    },
+    {
+      id: "loading",
+      label: "Loading",
+      code: `const loading = signal(false);
+
+return Button({
+  disabled: loading,
+  onclick: () => {
+    loading(true);
+    setTimeout(() => loading(false), 1500);
+  },
+}, () => (loading() ? [Spinner({ size: "sm" }), "Saving…"] : "Save"));`,
+    },
+    {
+      id: "states",
+      label: "States",
+      code: `return div({ class: "flex flex-wrap items-center gap-3" }, [
+  Button("Default"),
+  Button({ disabled: true }, "Disabled"),
+  Button({ variant: "link" }, "Link button"),
+]);`,
     },
   ],
-  options: [
-    {
-      name: "variant",
-      type: '"default" | "secondary" | "info" | "success" | "warning" | "error" | "outline" | "ghost" | "link"',
-      default: '"default"',
-      description: "Visual style of the button.",
-    },
-    {
-      name: "size",
-      type: '"sm" | "default" | "lg" | "icon"',
-      description: "Height, padding, and typography. Omit for the standard size.",
-    },
-    {
-      name: "disabled",
-      type: "boolean | (() => boolean)",
-      description: "Disables interaction and reduces opacity.",
-    },
-    {
-      name: "class",
-      type: "string | (() => string)",
-      description: "Extra classes; combined with the internal ones.",
-    },
-    {
-      name: "onclick, onpointerdown…",
-      type: "Event handlers",
-      description: "Any DOM listener is forwarded to the button.",
-    },
+  props: [
+    { name: "variant", type: '"default" | "secondary" | "info" | "success" | "warning" | "error" | "outline" | "ghost" | "link"', default: '"default"', description: "Visual style of the button." },
+    { name: "size", type: '"sm" | "default" | "lg" | "icon"', description: "Height, padding, and typography. Omit for the standard size." },
+    { name: "disabled", type: "boolean | (() => boolean)", description: "Disables interaction and reduces opacity." },
+  ],
+  events: [
+    { name: "onclick, onpointerdown…", type: "DOM event handlers", description: "Any DOM listener is forwarded to the button via ...rest." },
   ],
 };

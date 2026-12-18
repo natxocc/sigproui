@@ -1,50 +1,52 @@
-import { Breadcrumb } from "../../src/index.ts";
 import type { ComponentPage } from "../page.ts";
-
-const items = [
-  { label: "Home", href: "#" },
-  { label: "Components", href: "#" },
-  { label: "Breadcrumb" },
-];
 
 export const breadcrumbPage: ComponentPage = {
   id: "breadcrumb",
   title: "Breadcrumb",
   description: "Hierarchical navigation path.",
-  examples: [
+  demos: [
     {
-      title: "Path with links",
-      code: `Breadcrumb({
+      id: "basic",
+      label: "Basic",
+      code: `return Breadcrumb({
   items: [
-    { label: "Home", href: "/" },
-    { label: "Components", href: "/components" },
+    { label: "Home", href: "#" },
+    { label: "Components", href: "#" },
     { label: "Breadcrumb" },
   ],
-})`,
-      element: Breadcrumb({ items }),
+});`,
     },
     {
-      title: "Custom separator",
-      code: `Breadcrumb({ items, separator: "›" })`,
-      element: Breadcrumb({ items, separator: "›" }),
+      id: "separators",
+      label: "Separators",
+      code: `const items = [
+  { label: "Home", href: "#" },
+  { label: "Components", href: "#" },
+  { label: "Breadcrumb" },
+];
+
+return div({ class: "flex flex-col gap-4" }, [
+  Breadcrumb({ items }),
+  Breadcrumb({ items, separator: "›" }),
+  Breadcrumb({ items, separator: "/" }),
+]);`,
+    },
+    {
+      id: "deep",
+      label: "Deep path",
+      code: `return Breadcrumb({
+  items: [
+    { label: "Home", href: "#" },
+    { label: "Docs", href: "#" },
+    { label: "Components", href: "#" },
+    { label: "Navigation", href: "#" },
+    { label: "Breadcrumb" },
+  ],
+});`,
     },
   ],
-  options: [
-    {
-      name: "items",
-      type: "BreadcrumbItem[]",
-      description: "Label and href (the last one is marked as the current page).",
-    },
-    {
-      name: "separator",
-      type: "Child",
-      default: "chevron",
-      description: "Separator between items.",
-    },
-    {
-      name: "class",
-      type: "string | (() => string)",
-      description: "Extra classes; combined with the internal ones.",
-    },
+  props: [
+    { name: "items", type: "BreadcrumbItem[]", description: "Label and href (the last one is marked as the current page)." },
+    { name: "separator", type: "Child", default: "chevron", description: "Separator between items." },
   ],
 };

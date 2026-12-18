@@ -1,55 +1,47 @@
-import { AspectRatio } from "../../src/index.ts";
-import { div } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
-
-const ratios: Record<string, number> = {
-  "16:9": 16 / 9,
-  "4:3": 4 / 3,
-  "1:1": 1,
-  "21:9": 21 / 9,
-};
-
-const ratioProps = (v: Record<string, string>): Record<string, unknown> => ({
-  ratio: ratios[v.ratio ?? ""] ?? 16 / 9,
-});
 
 export const aspectRatioPage: ComponentPage = {
   id: "aspect-ratio",
   title: "AspectRatio",
   description: "Container with a fixed aspect ratio.",
-  playground: {
-    options: [
-      {
-        id: "ratio",
-        label: "Ratio",
-        values: Object.keys(ratios).map((value) => ({ value })),
-      },
-    ],
-    render: (v) =>
-      div({ class: "w-56" }, [
-        AspectRatio(
-          ratioProps(v),
-          div({
-            class: "w-full h-full grid place-items-center",
-            style:
-              "background:var(--muted);color:var(--muted-foreground);font-size:.8rem",
-          }, v.ratio),
-        ),
-      ]),
-    code: (v) => `AspectRatio(${propsCode(ratioProps(v))}, content)`,
-  },
-  options: [
+  demos: [
     {
-      name: "ratio",
-      type: "number",
-      default: "16 / 9",
-      description: "Width divided by height.",
+      id: "ratios",
+      label: "Ratios",
+      code: `const ratios = [
+  ["16 / 9", 16 / 9],
+  ["4 / 3", 4 / 3],
+  ["1 / 1", 1],
+  ["21 / 9", 21 / 9],
+];
+
+return div({ class: "flex flex-wrap gap-4" },
+  ratios.map(([label, ratio]) =>
+    div({ style: "width: 12rem" }, [
+      AspectRatio({ ratio },
+        div({
+          style: "width:100%; height:100%; display:grid; place-items:center; background:var(--muted); color:var(--muted-foreground); font-size:.8rem;",
+        }, label),
+      ),
+    ]),
+  ),
+);`,
     },
     {
-      name: "class",
-      type: "string | (() => string)",
-      description: "Extra classes; combined with the internal ones.",
+      id: "image",
+      label: "Image",
+      code: `return div({ style: "width: 20rem" }, [
+  AspectRatio({ ratio: 16 / 9 },
+    img({
+      src: "https://picsum.photos/640/360",
+      alt: "Landscape",
+      style: "width:100%; height:100%; object-fit:cover;",
+    }),
+  ),
+]);`,
     },
+  ],
+  props: [
+    { name: "ratio", type: "number", default: "16 / 9", description: "Width divided by height." },
   ],
 };

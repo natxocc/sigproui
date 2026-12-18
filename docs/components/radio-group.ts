@@ -1,88 +1,76 @@
-import { RadioGroup } from "../../src/index.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
-const items = [
+const itemsCode = `const items = [
   { value: "starter", label: "Starter" },
   { value: "pro", label: "Pro" },
   { value: "enterprise", label: "Enterprise" },
-];
-
-const radioProps = (v: Record<string, string>) => ({
-  items,
-  value: v.value,
-  orientation: v.orientation as "vertical" | "horizontal",
-  size: v.size as "sm" | "default" | "lg",
-});
+];`;
 
 export const radioGroupPage: ComponentPage = {
   id: "radio-group",
   title: "RadioGroup",
   description:
     "Radio group based on native inputs: keyboard navigation for free.",
-  playground: {
-    options: [
-      {
-        id: "size",
-        label: "Size",
-        values: [
-          { value: "sm", label: "sm" },
-          { value: "default", label: "default" },
-          { value: "lg", label: "lg" },
-        ],
-      },
-      {
-        id: "value",
-        label: "Selected",
-        values: items.map((item) => ({ value: item.value })),
-      },
-      {
-        id: "orientation",
-        label: "Orientation",
-        values: [{ value: "vertical" }, { value: "horizontal" }],
-      },
-    ],
-    render: (v) => RadioGroup(radioProps(v)),
-    code: (v) =>
-      `RadioGroup(${propsCode({ items: "[…]", value: v.value, orientation: v.orientation })})`,
-  },
-  options: [
+  demos: [
     {
-      name: "items",
-      type: "RadioItem[]",
-      description: "Values, labels, and disabled state for each option.",
+      id: "basic",
+      label: "Basic",
+      code: `${itemsCode}
+
+const plan = signal("pro");
+
+return div({ class: "flex flex-col gap-2" }, [
+  RadioGroup({
+    items,
+    value: plan,
+    onValueChange: (v) => plan(v),
+  }),
+  p({ class: "demo-desc" }, () => "selected = " + plan()),
+]);`,
     },
     {
-      name: "value",
-      type: "string | null | (() => …)",
-      description: "Controlled or initial selection.",
+      id: "sizes",
+      label: "Sizes",
+      code: `${itemsCode}
+
+return div({ class: "flex flex-col gap-4" }, [
+  RadioGroup({ items, value: "pro", size: "sm", orientation: "horizontal" }),
+  RadioGroup({ items, value: "pro", orientation: "horizontal" }),
+  RadioGroup({ items, value: "pro", size: "lg", orientation: "horizontal" }),
+]);`,
     },
     {
-      name: "onValueChange",
-      type: "(value: string) => void",
-      description: "Called when the selection changes.",
+      id: "states",
+      label: "Orientation & states",
+      code: `${itemsCode}
+
+return div({ class: "flex flex-col gap-4" }, [
+  RadioGroup({
+    items,
+    value: "pro",
+    orientation: "horizontal",
+  }),
+  RadioGroup({
+    items: [...items, { value: "legacy", label: "Legacy", disabled: true }],
+    value: "pro",
+  }),
+  RadioGroup({
+    items,
+    value: "pro",
+    disabled: true,
+  }),
+]);`,
     },
-    {
-      name: "orientation",
-      type: '"vertical" | "horizontal"',
-      default: '"vertical"',
-      description: "Layout of the group.",
-    },
-    {
-      name: "name",
-      type: "string",
-      description: "name attribute shared by the radios.",
-    },
-    {
-      name: "disabled",
-      type: "boolean | (() => boolean)",
-      description: "Disables all options.",
-    },
-    {
-      name: "size",
-      type: '"sm" | "default" | "lg"',
-      default: '"default"',
-      description: "Controls the radio control size.",
-    },
+  ],
+  props: [
+    { name: "items", type: "RadioItem[]", description: "Values, labels, and disabled state for each option." },
+    { name: "value", type: "string | null | (() => …)", description: "Controlled or initial selection." },
+    { name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "Layout of the group." },
+    { name: "name", type: "string", description: "name attribute shared by the radios." },
+    { name: "disabled", type: "boolean | (() => boolean)", description: "Disables all options." },
+    { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Controls the radio control size." },
+  ],
+  events: [
+    { name: "onValueChange", type: "(value: string) => void", description: "Called when the selection changes." },
   ],
 };

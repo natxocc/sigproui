@@ -1,73 +1,64 @@
-import { Button, Input, Label, Popover } from "../../src/index.ts";
-import type { PopoverProps } from "../../src/index.ts";
-import { div, p } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
-
-const popoverProps = (v: Record<string, string>): PopoverProps =>
-  ({
-    trigger: Button({ variant: "outline" }, "Open popover"),
-    autoFocus: v.autoFocus === "true",
-    side: v.side,
-    children: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
-      Label({ htmlFor: "pop-name" }, "Name"),
-      Input({ id: "pop-name", placeholder: "Ada Lovelace" }),
-      p({ class: "demo-state" }, "Content can be interactive."),
-    ]),
-  }) as PopoverProps;
 
 export const popoverPage: ComponentPage = {
   id: "popover",
   title: "Popover",
   description:
     "Floating panel anchored to the trigger, with close on outside click or Escape.",
-  playground: {
-    options: [
-      {
-        id: "autoFocus",
-        label: "Auto focus",
-        values: [
-          { value: "true", label: "Yes" },
-          { value: "false", label: "No" },
-        ],
-        hint: "Focuses the first field when opened.",
-      },
-      {
-        id: "side",
-        label: "Side",
-        values: [{ value: "bottom" }, { value: "top" }],
-      },
-    ],
-    render: (v) => div({ class: "flex flex-wrap items-center gap-2" }, [Popover(popoverProps(v))]),
-    code: (v) =>
-      `Popover(${propsCode({ ...popoverProps(v), trigger: "Button(…)", children: "div(…)" })})`,
-  },
-  options: [
+  demos: [
     {
-      name: "trigger",
-      type: "Element",
-      description: "Anchor element (usually a Button).",
+      id: "basic",
+      label: "Basic",
+      code: `return Popover({
+  trigger: Button({ variant: "outline" }, "Open popover"),
+  autoFocus: true,
+  children: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
+    Label({ htmlFor: "pop-name" }, "Name"),
+    Input({ id: "pop-name", placeholder: "Ada Lovelace" }),
+    p({ class: "demo-desc" }, "Content can be interactive."),
+  ]),
+});`,
     },
     {
-      name: "children",
-      type: "Child | Child[]",
-      description: "Panel content.",
+      id: "sides",
+      label: "Sides",
+      code: `const pop = (side) =>
+  Popover({
+    side,
+    trigger: Button({ variant: "outline" }, side),
+    children: p({ class: "demo-desc" }, "Popover on " + side),
+  });
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
+  pop("top"),
+  pop("bottom"),
+  pop("right"),
+]);`,
     },
     {
-      name: "open / onOpenChange",
-      type: "boolean | (() => boolean) and callback",
-      description: "Optional controlled state.",
+      id: "controlled",
+      label: "Controlled",
+      code: `const open = signal(false);
+
+return div({ class: "flex flex-col gap-2 items-start" }, [
+  Popover({
+    open,
+    onOpenChange: (v) => open(v),
+    trigger: Button({ variant: "outline" }, "Toggle popover"),
+    children: p({ class: "demo-desc" }, "Controlled by a signal."),
+  }),
+  p({ class: "demo-desc" }, () => "open = " + open()),
+]);`,
     },
-    {
-      name: "autoFocus",
-      type: "boolean",
-      default: "false",
-      description: "Focuses the first interactive element when opened.",
-    },
-    {
-      name: "side / align",
-      type: '"top" | "bottom" | "left" | "right" and alignment',
-      description: "Position relative to the trigger.",
-    },
+  ],
+  props: [
+    { name: "trigger", type: "Element", description: "Anchor element (usually a Button)." },
+    { name: "children", type: "Child | Child[]", description: "Panel content." },
+    { name: "open", type: "boolean | (() => boolean)", description: "Controlled open state (reactive getter or value)." },
+    { name: "autoFocus", type: "boolean", default: "false", description: "Focuses the first interactive element when opened." },
+    { name: "side / align", type: '"top" | "bottom" | "left" | "right" and alignment', description: "Position relative to the trigger." },
+  ],
+  events: [
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the panel opens or closes." },
   ],
 };

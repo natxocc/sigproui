@@ -33,6 +33,7 @@ import { formPage } from "./form.ts";
 import { hoverCardPage } from "./hover-card.ts";
 import { inputPage } from "./input.ts";
 import { inputOtpPage } from "./input-otp.ts";
+import { joinPage } from "./join.ts";
 import { kbdPage } from "./kbd.ts";
 import { knobPage } from "./knob.ts";
 import { labelPage } from "./label.ts";
@@ -47,7 +48,9 @@ import { popoverPage } from "./popover.ts";
 import { progressPage } from "./progress.ts";
 import { radioGroupPage } from "./radio-group.ts";
 import { ratingPage } from "./rating.ts";
+import { requestPage } from "./request.ts";
 import { resizablePage } from "./resizable.ts";
+import { scrollTopPage } from "./scroll-top.ts";
 import { colorPickerPage } from "./color-picker.ts";
 import { selectPage } from "./select.ts";
 import { sidebarPage } from "./sidebar.ts";
@@ -105,6 +108,7 @@ export const pages: ComponentPage[] = [
   hoverCardPage,
   inputOtpPage,
   inputPage,
+  joinPage,
   kbdPage,
   knobPage,
   markerPage,
@@ -119,8 +123,10 @@ export const pages: ComponentPage[] = [
   progressPage,
   radioGroupPage,
   ratingPage,
+  requestPage,
   resizablePage,
   selectPage,
+  scrollTopPage,
   sidebarPage,
   skeletonPage,
   sliderPage,

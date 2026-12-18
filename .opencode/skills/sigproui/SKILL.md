@@ -56,14 +56,14 @@ Component(props?, ...children) → Element
 - `Button({variant, size, ...nativeButtonAttrs}, label)` — variant: `default
   secondary info success warning error outline ghost link`; size: `sm | default | lg | icon`
   (omit or `default` for standard; `icon` is square icon-only). Native attrs like `disabled`, `type`, `onclick` pass through `...rest`.
-- `Input({type, value, invalid, size: "sm"|"default"|"lg", ...attrs})`, `Textarea({rows, value, invalid})`,
-  `Label({htmlFor})`.
+- `Input({type, value, invalid, size: "sm"|"default"|"lg", icon?, passwordToggle?, ...attrs})`, `Textarea({rows, value, invalid})`,
+  `Label({htmlFor | for})`.
 - `Field({label, description, error, required, float, orientation}, control)` —
   label, id, aria-describedby/invalid/required and floating label are wired
   automatically.
 - `FieldGroup({columns: 1|2|3 | (() => 1|2|3), class}, fields…)` — stacks fields
   vertically or lays them out in 2/3 columns; columns collapse to one below
-  40rem. No FieldSet/FieldLegend: use SigPro `fieldset()`/`legend()` directly.
+  40rem. For semantic grouping, use SigPro `fieldset()`/`legend()` directly.
 - `Form({title, description, actions, onsubmit}, fields…)`.
 - `Checkbox({checked, onCheckedChange, indeterminate, disabled})`,
   `Switch({checked, onCheckedChange})`,
@@ -76,7 +76,15 @@ Component(props?, ...children) → Element
   `Progress({value: number|null, max})`.
 - `FileUpload({url?, accept, multiple, maxSize, onFilesChange, onUpload})`.
 - `InputOTP({length=6, value, onValueChange, mode: "numeric"|"alpha"|"alphanumeric", separatorAfter})`.
-- `Badge({value, dot, max, variant, position}, child)` — count/dot indicator attached to another element.
+- `Badge({value, dot, max, showZero, variant, position}, child)` — count/dot indicator attached to another element.
+- `Join({...attrs}, controls…)` + `Addon(content)` — joins inputs/buttons/addons into one strip with collapsed borders and radii.
+- `Knob({value, onValueChange, min, max, step, size?, label?, disabled?})` — rotary numeric control (`size` is px).
+- `Rating({value, onValueChange, max=5, clearable=true, size?, icon?, disabled?})` — star/icon rating.
+- `ColorPicker({value, onValueChange, presets?, size?})` / `Color(...)` — color trigger + base panel.
+- `Steps({items: [{label, description?, icon?, color?, disabled?}], value, orientation})` — step progress indicator.
+- `SpeedDial({actions: [{icon, label, onClick?, disabled?}], icon?, open?, onOpenChange?, direction})` — floating quick actions.
+- `ScrollTop({threshold=400})` — back-to-top FAB; appears past the threshold (window or containing scroller) and smooth-scrolls to top on click.
+- `SplitButton({label, onClick?, items, variant, size, disabled?, side?, align?, sideOffset?})` — primary button + dropdown menu.
 - `Tag({variant}, label)` — status label (variants: `default secondary info success warning error outline`).
 - `Kbd`, `Spinner({size, label})` (size: `sm | default | lg`), `Skeleton`,
   `Marker({variant: "default"|"border"|"separator", icon, orientation, decorative}, …)` —
@@ -93,8 +101,8 @@ Component(props?, ...children) → Element
 - `Table({columns: [{key, header, cell?, align}], rows, caption, empty})`.
 - `DataTable({columns, rows, mode: "virtual"|"pagination", size: "sm"|"default"|"lg",
   height=420, pageSize=20, pin: ["name"], autofit=true,
-  select: "single"|"multiple", cellSelection=true, groupBy, rowKey,
-  onSelectionChange, onRowAction})` — virtual scroll (default) or paginated
+  select: "single"|"multiple", cellSelection=true, groupBy, rowKey, empty?, loading?,
+  onSelectionChange, onRowAction, onFilterChange, onSortChange})` (alias `DataGrid`) — virtual scroll (default) or paginated
   leaf rows, fixed row heights, sticky header, Excel-like cell range
   selection (drag, arrows + Shift, Ctrl/Cmd+C, Ctrl/Cmd+Shift+C copies with
   column headers, Ctrl/Cmd+A), optional
@@ -133,14 +141,14 @@ Component(props?, ...children) → Element
 - `Resizable({first, second, direction, defaultSize, min, max})`,
   `Carousel({slides, label, showControls, showDots})`.
 - `Sidebar({items, header, footer, collapsed, onCollapsedChange}, main)`,
-  `NavBar({start, center, end, sticky})` — put any components in each slot.
+  `NavBar({start, center, end, sticky, onScroll: "hide"|"compact"|"line"})` — put any components in each slot; `onScroll` implies sticky and adds scroll behavior (hide on scroll down / compact bar once scrolled / reading-progress line).
   `NavigationMenu({items})`, `Menubar({menus})`.
 - `Dock({items: [{label, icon, href?, onSelect?, disabled?, badge?, color?}], side?, fixed?, offset?, magnify?, baseSize?, maxSize?, range?, onSelect})` — macOS-style launcher with pointer magnification. `side: "bottom"|"top"|"left"|"right"` anchors it; `fixed: true` keeps it visible on scroll (viewport). Without `side` it's inline.
-- `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
+- `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal, points?, colors?, formatY?, formatX?, onSelect?})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
 - `Message({align, avatar, header, variant, reactions, footer}, content)` and
   `MessageGroup(…)`; `Bubble({variant, align, reactions}, content)` and `BubbleGroup(…)`.
-- `Trace({items: [{icon, title, description, status}]})`, `TraceLine({status: "running"|"error"|"pending", icon, title, description})`,
-  `TraceCollapsible({open, defaultOpen, onOpenChange, icon, title, description, status}, detail)` — agent/console logs.
+- `Trace({items: [{icon, title, description, status}]})`,
+  `TraceCollapsible({open, defaultOpen, onOpenChange, icon, title, description, status}, detail)` — agent/console logs; status: `running | error | pending`.
 
 ### Overlays & feedback
 

@@ -1,70 +1,63 @@
-import { Button, Tooltip } from "../../src/index.ts";
-import type { TooltipProps } from "../../src/index.ts";
-import { div } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
-
-const tooltipProps = (v: Record<string, string>): TooltipProps =>
-  ({
-    children: v.content === "long" ? "Delete permanently" : "Save changes",
-    side: v.side,
-    trigger: Button(
-      { size: "icon", "aria-label": "Action" },
-      v.content === "long" ? "🗑" : "💾",
-    ),
-  }) as TooltipProps;
 
 export const tooltipPage: ComponentPage = {
   id: "tooltip",
   title: "Tooltip",
   description: "Short text on hover or focus, connected with aria-describedby.",
-  playground: {
-    options: [
-      {
-        id: "content",
-        label: "Text",
-        values: [
-          { value: "short", label: "Short" },
-          { value: "long", label: "Long" },
-        ],
-      },
-      {
-        id: "side",
-        label: "Side",
-        values: [
-          { value: "top" },
-          { value: "bottom" },
-          { value: "left" },
-          { value: "right" },
-        ],
-      },
-    ],
-    render: (v) => div({ class: "flex flex-wrap items-center gap-2" }, [Tooltip(tooltipProps(v))]),
-    code: (v) =>
-      `Tooltip(${propsCode({ ...tooltipProps(v), trigger: "Button(…)" })})`,
-  },
-  options: [
+  demos: [
     {
-      name: "children",
-      type: "Child",
-      description: "Text shown by the tooltip.",
+      id: "basic",
+      label: "Basic",
+      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+  Tooltip({
+    trigger: Button({ size: "icon", "aria-label": "Save" }, "💾"),
+    children: "Save changes",
+  }),
+  Tooltip({
+    trigger: Button({ variant: "outline" }, "Delete"),
+    children: "Delete permanently",
+    side: "right",
+  }),
+]);`,
     },
     {
-      name: "trigger",
-      type: "Element",
-      description: "Element that triggers the tooltip on hover/focus.",
+      id: "sides",
+      label: "Sides",
+      code: `const tip = (side) =>
+  Tooltip({
+    side,
+    trigger: Button({ variant: "outline" }, side),
+    children: "Tooltip on the " + side,
+  });
+
+return div({ class: "flex flex-wrap items-center gap-2 p-8" }, [
+  tip("top"),
+  tip("bottom"),
+  tip("left"),
+  tip("right"),
+]);`,
     },
     {
-      name: "side",
-      type: '"top" | "bottom" | "left" | "right"',
-      default: '"top"',
-      description: "Position relative to the trigger.",
+      id: "delay",
+      label: "Delay",
+      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+  Tooltip({
+    trigger: Button({ variant: "outline" }, "No delay"),
+    children: "Appears instantly",
+    delay: 0,
+  }),
+  Tooltip({
+    trigger: Button({ variant: "outline" }, "Slow"),
+    children: "Appears after 600ms",
+    delay: 600,
+  }),
+]);`,
     },
-    {
-      name: "delay",
-      type: "number",
-      default: "120",
-      description: "Opening delay in ms.",
-    },
+  ],
+  props: [
+    { name: "children", type: "Child", description: "Text shown by the tooltip." },
+    { name: "trigger", type: "Element", description: "Element that triggers the tooltip on hover/focus." },
+    { name: "side", type: '"top" | "bottom" | "left" | "right"', default: '"top"', description: "Position relative to the trigger." },
+    { name: "delay", type: "number", default: "120", description: "Opening delay in ms." },
   ],
 };

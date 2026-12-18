@@ -1,54 +1,61 @@
-import { h } from "sigpro";
-import { Carousel } from "../../src/index.ts";
-import { div, p } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
-
-const slide = (title: string, text: string): Element =>
-  div([
-    h("h3", { class: "mb-2" }, title),
-    p({ class: "m-0", style: "color:var(--muted-foreground)" }, text),
-  ]);
 
 export const carouselPage: ComponentPage = {
   id: "carousel",
   title: "Carousel",
   description: "Slider with arrows, dots, and keyboard navigation.",
-  examples: [
+  demos: [
     {
-      title: "What's new",
-      code: `Carousel({
+      id: "basic",
+      label: "Basic",
+      code: `const slide = (title, text) =>
+  div([
+    h("h3", { class: "mb-2" }, title),
+    p({ style: "margin:0; color:var(--muted-foreground)" }, text),
+  ]);
+
+return Carousel({
   label: "What's new",
   slides: [
-    p("Slide 1"),
-    p("Slide 2"),
-    p("Slide 3"),
+    slide("Reactive", "Fine-grained reactivity, no Virtual DOM."),
+    slide("Styled", "Self-styled components with design tokens."),
+    slide("Light", "Zero runtime dependencies."),
   ],
-})`,
-      element: Carousel({
-        label: "What's new",
-        slides: [
-          slide("Slide 1", "Fine-grained reactivity, no Virtual DOM."),
-          slide("Slide 2", "Self-styled components with design tokens."),
-          slide("Slide 3", "Zero runtime dependencies."),
-        ],
-      }),
+});`,
+    },
+    {
+      id: "controls",
+      label: "Controls & dots",
+      code: `const slide = (title, text) =>
+  div([
+    h("h3", { class: "mb-2" }, title),
+    p({ style: "margin:0; color:var(--muted-foreground)" }, text),
+  ]);
+
+return div({ class: "flex flex-col gap-4" }, [
+  Carousel({
+    label: "No arrows",
+    showControls: false,
+    slides: [
+      slide("No arrows", "showControls: false"),
+      slide("Dots remain", "Navigate with the dots below."),
+    ],
+  }),
+  Carousel({
+    label: "No dots",
+    showDots: false,
+    slides: [
+      slide("No dots", "showDots: false"),
+      slide("Arrows remain", "Navigate with the arrows."),
+    ],
+  }),
+]);`,
     },
   ],
-  options: [
-    {
-      name: "slides",
-      type: "Child[]",
-      description: "Content of each slide.",
-    },
-    {
-      name: "label",
-      type: "string",
-      description: "Accessible name of the carousel.",
-    },
-    {
-      name: "class",
-      type: "string | (() => string)",
-      description: "Extra classes; combined with the internal ones.",
-    },
+  props: [
+    { name: "slides", type: "Child[]", description: "Content of each slide." },
+    { name: "label", type: "string", description: "Accessible name of the carousel." },
+    { name: "showControls", type: "boolean", default: "true", description: "Show previous/next arrows." },
+    { name: "showDots", type: "boolean", default: "true", description: "Show slide indicator dots." },
   ],
 };

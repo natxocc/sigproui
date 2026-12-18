@@ -1,36 +1,31 @@
-import { Tag } from "../../src/index.ts";
-import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
-
-const variants = ["default", "secondary", "info", "success", "warning", "error", "outline"] as const;
 
 export const tagPage: ComponentPage = {
   id: "tag",
   title: "Tag",
   description: "Small status label.",
-  playground: {
-    options: [
-      { id: "variant", label: "Variant", values: variants.map((v) => ({ value: v })) },
-    ],
-    render: (v) => Tag({ variant: v.variant as any }, v.variant),
-    code: (v) => `Tag({ variant: "${v.variant}" }, "${v.variant}")`,
-  },
-  examples: [
+  demos: [
     {
-      title: "States",
-      code: `Tag({ variant: "secondary" }, "Pending")
-Tag({ variant: "success" }, "Completed")
-Tag({ variant: "outline" }, "Archived")
-Tag({ variant: "error" }, "Error")`,
-      element: div({ class: "flex flex-wrap items-center gap-2" }, [
-        Tag({ variant: "secondary" }, "Pending"),
-        Tag({ variant: "success" }, "Completed"),
-        Tag({ variant: "outline" }, "Archived"),
-        Tag({ variant: "error" }, "Error"),
-      ]),
+      id: "variants",
+      label: "Variants",
+      code: `const variants = ["default", "secondary", "info", "success", "warning", "error", "outline"];
+
+return div({ class: "flex flex-wrap items-center gap-2" },
+  variants.map((variant) => Tag({ variant }, variant)),
+);`,
+    },
+    {
+      id: "states",
+      label: "States",
+      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+  Tag({ variant: "secondary" }, "Pending"),
+  Tag({ variant: "success" }, "Completed"),
+  Tag({ variant: "outline" }, "Archived"),
+  Tag({ variant: "error" }, "Error"),
+]);`,
     },
   ],
-  options: [
+  props: [
     { name: "variant", type: '"default" | "secondary" | "info" | "success" | "warning" | "error" | "outline"', default: '"default"', description: "Visual style." },
   ],
 };

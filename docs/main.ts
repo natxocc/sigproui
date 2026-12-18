@@ -4,11 +4,9 @@ import { Button, CommandDialog, Toaster } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
 import { langPage } from "./lang-page.ts";
-import { requestPage } from "./request-page.ts";
-import { joinPage } from "./components/join.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
-import { livePlaygroundSection } from "./live-playground.ts";
+import { Playground, highlightJs } from "./live-playground.ts";
 
 exposeTags();
 
@@ -38,8 +36,11 @@ const searchOpen = signal(false);
 
 /* -------------------------------------------------------------- helpers -- */
 
-const codeBlock = (src: string): Element =>
-  h("pre", { class: "demo-code" }, h("code", {}, src.trim()));
+const codeBlock = (src: string): Element => {
+  const el = h("code", {});
+  el.innerHTML = highlightJs(src.trim());
+  return h("pre", { class: "demo-code" }, el);
+};
 
 const GITHUB_URL = "https://github.com/natxocc/sigproui";
 
@@ -60,6 +61,9 @@ const homePage = section({ class: "demo hero-page" }, [
     p({ class: "demo-desc", style: "max-width:46rem; margin-top:.5rem;" },
       "Built on SigPro signals, every update is precise. Small bundles, direct code, real speed."
     ),
+    p({ class: "demo-desc", style: "max-width:46rem; margin-top:.5rem;" },
+      "Every example here is real, editable code running live in your browser — no compiler, no bundler, no virtual DOM. Svelte, Vue and Solid can't run their component code without a build step. SigPro just runs."
+    ),
     div({ style: "display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.5rem;" }, [
       h("a", { href: "#get-started", style: "text-decoration:none;" },
         Button({ variant: "default" }, "Get started")
@@ -76,15 +80,26 @@ const homePage = section({ class: "demo hero-page" }, [
     div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "⚡ Pure JS. Real speed."), p({ class: "demo-example-desc" }, "SigPro + sigproui are extremely fast and lightweight. No virtual DOM overhead, just precise reactive updates.")]),
     div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "🧩 Ergonomic by design"), p({ class: "demo-example-desc" }, "Simple APIs, predictable components, and code that reads clean. Build more, fight less.")]),
     div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "🎨 Styled, not locked in"), p({ class: "demo-example-desc" }, "Semantic CSS and theme variables. Customize everything without fighting a utility-class maze.")]),
+    div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "▶ Live by nature"), p({ class: "demo-example-desc" }, "Real code runs in the browser with zero compile step. Edit any example on this site and watch it respond instantly — no REPL sandbox, no build pipeline.")]),
   ]),
   div({ style: "margin-top:1.5rem;" }, [
-    h3({ class: "demo-example-title" }, "Quick look"),
-    codeBlock(`import "sigproui/theme.css";
-import "sigproui/components.css";
-import "sigproui/layout.css";
-import { Button, toast } from "sigproui";
+    h3({ class: "demo-example-title" }, "Quick look — edit it live"),
+    p({ class: "demo-example-desc" }, "Not a recorded preview: this is actual sigproui code evaluated in real time. No compiler in the loop, no virtual DOM, no framework runtime. That's the SigPro difference."),
+    Playground({
+      examples: [
+        {
+          id: "quick-start",
+          label: "Quick start",
+          code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+// import "sigproui/theme.css";
+// import "sigproui/components.css";
+// import "sigproui/layout.css";
+// import { Button, toast } from "sigproui";
 
-Button({ variant: "default", onclick: () => toast("Hello!") }, "Click me")`),
+return Button({ variant: "default", onclick: () => toast("Hello!") }, "Click me");`,
+        },
+      ],
+    }),
   ]),
 ]);
 
@@ -149,12 +164,6 @@ const app = (): Element => {
     .map((page) => ({ id: page.id, title: page.title, element: renderComponentPage(page) }));
   const cssEntries = [{ id: layoutPage.id, title: layoutPage.title, element: renderComponentPage(layoutPage) }];
   const langEntries = [{ id: langPage.id, title: langPage.title, element: renderComponentPage(langPage) }];
-  const helperEntries = [
-    { id: requestPage.id, title: requestPage.title, element: renderComponentPage(requestPage) },
-    { id: joinPage.id, title: joinPage.title, element: renderComponentPage(joinPage) },
-  ];
-
-  const playgroundEntry = { id: "playground", title: "Playground", element: livePlaygroundSection() };
 
   const navList = (list: { id: string; title: string }[]): Element =>
     ul(list.map((entry) =>
@@ -165,7 +174,7 @@ const app = (): Element => {
     div({ class: () => (route() === entry.id ? "" : "hidden") }, entry.element);
 
 
-  const mainEntries = [ ...cssEntries, ...langEntries, ...helperEntries, ...componentEntries ];
+  const mainEntries = [ ...cssEntries, ...langEntries, ...componentEntries ];
 
   return div({ class: "docs" }, [
     header({ class: "docs-header flex items-center justify-between" }, [
@@ -188,18 +197,13 @@ const app = (): Element => {
         navList(cssEntries),
         p({ class: "docs-nav-title" }, "Language"),
         navList(langEntries),
-        p({ class: "docs-nav-title" }, "Helpers"),
-        navList(helperEntries),
         p({ class: "docs-nav-title" }, "Components"),
         navList(componentEntries),
-        p({ class: "docs-nav-title" }, "Playground"),
-        navList([playgroundEntry]),
       ]),
       main({ class: "docs-main" }, [
         div({ class: () => (route() === "" ? "" : "hidden") }, homePage),
         div({ class: () => (route() === "get-started" ? "" : "hidden") }, getStartedPage),
         ...mainEntries.map((entry) => view(entry)),
-        view(playgroundEntry),
       ]),
     ]),
     CommandDialog({
@@ -210,9 +214,7 @@ const app = (): Element => {
         { value: "#get-started", label: "Get started" },
         ...cssEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...langEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
-        ...helperEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...componentEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
-        { value: "#playground", label: "Playground" },
       ],
       onSelect: (v) => { window.location.hash = v; },
     }),

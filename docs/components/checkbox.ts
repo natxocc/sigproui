@@ -1,107 +1,81 @@
-import { Checkbox } from "../../src/index.ts";
-import { div, label } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
-
-const checkboxProps = (v: Record<string, string>): Record<string, unknown> => ({
-  size: v.size as "sm" | "default" | "lg",
-  ...(v.checked === "true" ? { checked: true } : {}),
-  ...(v.indeterminate === "true" ? { indeterminate: true } : {}),
-  ...(v.disabled === "true" ? { disabled: true } : {}),
-});
 
 export const checkboxPage: ComponentPage = {
   id: "checkbox",
   title: "Checkbox",
   description:
     "Native checkbox with its own styling; supports controlled, uncontrolled, and indeterminate.",
-  playground: {
-    options: [
-      {
-        id: "size",
-        label: "Size",
-        values: [
-          { value: "sm", label: "sm" },
-          { value: "default", label: "default" },
-          { value: "lg", label: "lg" },
-        ],
-      },
-      {
-        id: "checked",
-        label: "Checked",
-        values: [
-          { value: "false", label: "No" },
-          { value: "true", label: "Yes" },
-        ],
-      },
-      {
-        id: "indeterminate",
-        label: "Indeterminate",
-        values: [
-          { value: "false", label: "No" },
-          { value: "true", label: "Yes" },
-        ],
-      },
-      {
-        id: "disabled",
-        label: "Disabled",
-        values: [
-          { value: "false", label: "No" },
-          { value: "true", label: "Yes" },
-        ],
-      },
-    ],
-    render: (v) =>
-      label({ class: "inline-flex items-center gap-2 demo-inline" }, [Checkbox(checkboxProps(v)), "I accept the terms"]),
-    code: (v) =>
-      `label({ class: "inline-flex items-center gap-2" }, [\n  Checkbox(${propsCode(checkboxProps(v))}),\n  "I accept the terms",\n])`,
-  },
-  examples: [
+  demos: [
     {
-      title: "States",
-      code: `Checkbox({ checked: true })
-Checkbox({ indeterminate: true })
-Checkbox({ disabled: true })
-Checkbox({ checked: true, disabled: true })`,
-      element: div({ class: "flex flex-wrap items-center gap-2" }, [
-        Checkbox({ checked: true }),
-        Checkbox({ indeterminate: true }),
-        Checkbox({ disabled: true }),
-        Checkbox({ checked: true, disabled: true }),
-      ]),
+      id: "states",
+      label: "States",
+      code: `return div({ class: "flex flex-wrap items-center gap-6" }, [
+  label({ class: "flex items-center gap-2" }, [Checkbox({}), "Unchecked"]),
+  label({ class: "flex items-center gap-2" }, [Checkbox({ checked: true }), "Checked"]),
+  label({ class: "flex items-center gap-2" }, [Checkbox({ indeterminate: true }), "Indeterminate"]),
+  label({ class: "flex items-center gap-2" }, [Checkbox({ disabled: true }), "Disabled"]),
+  label({ class: "flex items-center gap-2" }, [Checkbox({ checked: true, disabled: true }), "Checked disabled"]),
+]);`,
+    },
+    {
+      id: "sizes",
+      label: "Sizes",
+      code: `return div({ class: "flex flex-wrap items-center gap-6" }, [
+  label({ class: "flex items-center gap-2" }, [Checkbox({ size: "sm", checked: true }), "Small"]),
+  label({ class: "flex items-center gap-2" }, [Checkbox({ checked: true }), "Default"]),
+  label({ class: "flex items-center gap-2" }, [Checkbox({ size: "lg", checked: true }), "Large"]),
+]);`,
+    },
+    {
+      id: "controlled",
+      label: "Controlled",
+      code: `const accepted = signal(false);
+
+return div({ class: "flex flex-col gap-2" }, [
+  label({ class: "flex items-center gap-2", style: "cursor:pointer;" }, [
+    Checkbox({ checked: accepted, onCheckedChange: (v) => accepted(v) }),
+    "I accept the terms",
+  ]),
+  p({ class: "demo-desc" }, () => "accepted = " + accepted()),
+]);`,
+    },
+    {
+      id: "select-all",
+      label: "Select all",
+      code: `const options = signal([true, false]);
+
+const all = () => options().every(Boolean);
+const some = () => options().some(Boolean);
+const indeterminate = () => some() && !all();
+
+return div({ class: "flex flex-col gap-2" }, [
+  label({ class: "flex items-center gap-2", style: "cursor:pointer;" }, [
+    Checkbox({
+      checked: all,
+      indeterminate,
+      onCheckedChange: (v) => options([v, v]),
+    }),
+    "Select all",
+  ]),
+  ...options().map((_, i) =>
+    label({ class: "flex items-center gap-2", style: "margin-left:1.5rem; cursor:pointer;" }, [
+      Checkbox({
+        checked: () => options()[i],
+        onCheckedChange: (v) => options(options().map((x, j) => (j === i ? v : x))),
+      }),
+      "Option " + (i + 1),
+    ]),
+  ),
+]);`,
     },
   ],
-  options: [
-    {
-      name: "checked",
-      type: "boolean | (() => boolean)",
-      description: "Controlled state (reactive getter) or initial state.",
-    },
-    {
-      name: "onCheckedChange",
-      type: "(checked: boolean) => void",
-      description: "Called when the state changes.",
-    },
-    {
-      name: "indeterminate",
-      type: "boolean | (() => boolean)",
-      description: "Mixed state (dash instead of a check).",
-    },
-    {
-      name: "disabled",
-      type: "boolean | (() => boolean)",
-      description: "Disables interaction.",
-    },
-    {
-      name: "size",
-      type: '"sm" | "default" | "lg"',
-      default: '"default"',
-      description: "Controls the control size.",
-    },
-    {
-      name: "class",
-      type: "string | (() => string)",
-      description: "Extra classes; combined with the internal ones.",
-    },
+  props: [
+    { name: "checked", type: "boolean | (() => boolean)", description: "Controlled state (reactive getter) or initial state." },
+    { name: "indeterminate", type: "boolean | (() => boolean)", description: "Mixed state (dash instead of a check)." },
+    { name: "disabled", type: "boolean | (() => boolean)", description: "Disables interaction." },
+    { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Controls the control size." },
+  ],
+  events: [
+    { name: "onCheckedChange", type: "(checked: boolean) => void", description: "Called when the state changes." },
   ],
 };

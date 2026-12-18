@@ -1,69 +1,70 @@
-import { ContextMenu, toast } from "../../src/index.ts";
-import type { ContextMenuProps, MenuEntry } from "../../src/index.ts";
-import { div } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
 
-const items: MenuEntry[] = [
-  { label: "Copy", shortcut: "⌘C", onSelect: () => toast("Copied") },
-  { label: "Cut", shortcut: "⌘X", onSelect: () => toast("Cut") },
-  "-",
-  {
-    label: "Delete",
-    onSelect: () => toast({ title: "Deleted", variant: "error" }),
-  },
-];
-
-const contextMenuProps = (v: Record<string, string>): ContextMenuProps =>
-  ({
-    trigger: div({ class: "demo-context", tabindex: "0" }, "Right-click here"),
-    items,
-    size: v.size as "sm" | "default" | "lg",
-  }) as ContextMenuProps;
+const boxStyle =
+  "display:grid; place-items:center; width:14rem; height:6rem; border:1px dashed var(--border); border-radius:var(--radius); color:var(--muted-foreground); font-size:.85rem; user-select:none;";
 
 export const contextMenuPage: ComponentPage = {
   id: "context-menu",
   title: "ContextMenu",
   description:
     "Right-click (or ContextMenu key / Shift+F10) on the test area.",
-  playground: {
-    options: [
-      {
-        id: "size",
-        label: "Size",
-        values: [
-          { value: "sm", label: "sm" },
-          { value: "default", label: "default" },
-          { value: "lg", label: "lg" },
-        ],
-      },
-    ],
-    render: (v) => ContextMenu(contextMenuProps(v)),
-    code: (v) =>
-      `ContextMenu(${propsCode({ ...contextMenuProps(v), trigger: "div(…)", items: "[…]" })})`,
-  },
-  options: [
+  demos: [
     {
-      name: "trigger",
-      type: "Element",
-      description: "Element that opens the menu on right-click.",
+      id: "basic",
+      label: "Basic",
+      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+const items = [
+  { label: "Copy", shortcut: "⌘C", onSelect: () => toast("Copied") },
+  { label: "Cut", shortcut: "⌘X", onSelect: () => toast("Cut") },
+  "-",
+  { label: "Delete", onSelect: () => toast({ title: "Deleted", variant: "error" }) },
+];
+
+return ContextMenu({
+  trigger: div({ tabindex: "0", style: "${boxStyle}" }, "Right-click here"),
+  items,
+});`,
     },
     {
-      name: "items",
-      type: "MenuEntry[]",
-      description:
-        'Items with label, shortcut, checked, disabled, and onSelect; "-" inserts a separator. Items with children expand inline as headers (see Menu).',
+      id: "sizes",
+      label: "Sizes",
+      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+const items = [
+  { label: "Copy", shortcut: "⌘C", onSelect: () => toast("Copied") },
+  { label: "Delete", onSelect: () => toast({ title: "Deleted", variant: "error" }) },
+];
+
+const box = (text) =>
+  div({ tabindex: "0", style: "${boxStyle}" }, text);
+
+return div({ class: "flex flex-wrap gap-4" }, [
+  ContextMenu({ trigger: box("Small — right-click"), items, size: "sm" }),
+  ContextMenu({ trigger: box("Default — right-click"), items }),
+  ContextMenu({ trigger: box("Large — right-click"), items, size: "lg" }),
+]);`,
     },
     {
-      name: "size",
-      type: '"sm" | "default" | "lg"',
-      default: '"default"',
-      description: "Controls item density and text size.",
+      id: "states",
+      label: "Checked & disabled",
+      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+return ContextMenu({
+  trigger: div({ tabindex: "0", style: "${boxStyle}" }, "Right-click here"),
+  items: [
+    { label: "Show grid", checked: true, onSelect: () => toast("Show grid") },
+    { label: "Snap to guides", checked: false, onSelect: () => toast("Snap to guides") },
+    "-",
+    { label: "Reset", disabled: true },
+  ],
+});`,
     },
-    {
-      name: "class",
-      type: "string | (() => string)",
-      description: "Extra classes for the panel.",
-    },
+  ],
+  props: [
+    { name: "trigger", type: "Element", description: "Element that opens the menu on right-click." },
+    { name: "items", type: "MenuEntry[]", description:
+        'Items with label, shortcut, checked, disabled, and onSelect; "-" inserts a separator. Items with children expand inline as headers (see Menu).' },
+    { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Controls item density and text size." },
+  ],
+  events: [
+    { name: "items[].onSelect", type: "() => void", description: "Per-item handler; headers with children never trigger it." },
   ],
 };

@@ -1,15 +1,13 @@
 import { h } from "sigpro";
-import type { Child } from "sigpro";
 import {
   code,
   div,
   h2,
   h3,
+  h4,
   header,
   p,
-  pre,
   section,
-  span,
   table,
   tbody,
   td,
@@ -17,22 +15,21 @@ import {
   thead,
   tr,
 } from "./dom.ts";
-import { Playground } from "./playground.ts";
-import type { PlaygroundSpec } from "./playground.ts";
+import { Playground } from "./live-playground.ts";
+import type { PlaygroundExample } from "./live-playground.ts";
 
-/** A static example: live preview plus its source. */
-export interface ComponentExample {
-  title?: string;
-  description?: string;
-  code: string;
-  element: Child | Child[];
-}
-
-/** One documented prop/option. */
-export interface ComponentOption {
+/** One documented prop. */
+export interface ComponentProp {
   name: string;
   type: string;
   default?: string;
+  description: string;
+}
+
+/** One documented component event/callback. */
+export interface ComponentEvent {
+  name: string;
+  type: string;
   description: string;
 }
 
@@ -41,65 +38,86 @@ export interface ComponentPage {
   id: string;
   title: string;
   description: string;
-  playground?: PlaygroundSpec;
-  examples?: ComponentExample[];
-  options?: ComponentOption[];
+  /** Editable demos rendered in the Playground dropdown. */
+  demos?: PlaygroundExample[];
+  props?: ComponentProp[];
+  events?: ComponentEvent[];
 }
 
-const codeBlock = (src: string): Element =>
-  pre({ class: "demo-code" }, code(src.trim()));
-
-const exampleBlock = (example: ComponentExample): Element =>
-  div({ class: "demo-example" }, [
-    example.title
-      ? h3({ class: "demo-example-title" }, example.title)
-      : null,
-    example.description
-      ? p({ class: "demo-example-desc" }, example.description)
-      : null,
-    div({ class: "demo-preview flex flex-col gap-4 p-6" }, example.element),
-    codeBlock(example.code),
+const propsTable = (props: ComponentProp[]): Element =>
+  table({ class: "options-table" }, [
+    thead([
+      tr([
+        th("Prop"),
+        th("Type"),
+        th("Default"),
+        th("Description"),
+      ]),
+    ]),
+    tbody(
+      {},
+      props.map((prop) =>
+        tr([
+          td(code(prop.name)),
+          td({ class: "options-type" }, prop.type),
+          td({ class: "options-default" }, prop.default ?? "—"),
+          td(prop.description),
+        ]),
+      ),
+    ),
   ]);
 
-const optionsTable = (options: ComponentOption[]): Element =>
+const eventsTable = (events: ComponentEvent[]): Element =>
+  table({ class: "options-table" }, [
+    thead([
+      tr([
+        th("Event"),
+        th("Type"),
+        th("Description"),
+      ]),
+    ]),
+    tbody(
+      {},
+      events.map((event) =>
+        tr([
+          td(code(event.name)),
+          td({ class: "options-type" }, event.type),
+          td(event.description),
+        ]),
+      ),
+    ),
+  ]);
+
+const optionsSection = (props: ComponentProp[], events: ComponentEvent[]): Element =>
   div({ class: "demo-options" }, [
     h3({ class: "demo-options-title" }, "Options"),
-    table({ class: "options-table" }, [
-      thead([
-        tr([
-          th("Prop"),
-          th("Type"),
-          th("Default"),
-          th("Description"),
-        ]),
-      ]),
-      tbody(
-        {},
-        options.map((option) =>
-          tr([
-            td(code(option.name)),
-            td({ class: "options-type" }, option.type),
-            td({ class: "options-default" }, option.default ?? "—"),
-            td(option.description),
-          ]),
-        ),
-      ),
+    div({ class: "demo-options-section" }, [
+      h4({ class: "demo-options-subtitle" }, "Props"),
+      props.length > 0
+        ? propsTable(props)
+        : p({ class: "demo-options-empty" }, "No props."),
+    ]),
+    div({ class: "demo-options-section" }, [
+      h4({ class: "demo-options-subtitle" }, "Events"),
+      events.length > 0
+        ? eventsTable(events)
+        : p(
+            { class: "demo-options-empty" },
+            "No component events; native DOM handlers pass through via ...rest.",
+          ),
     ]),
   ]);
 
-/** Renders a component page: header, playground, examples and options. */
+/** Renders a component page: header, editable demos and options. */
 export function renderComponentPage(doc: ComponentPage): Element {
+  const props = doc.props ?? [];
+  const events = doc.events ?? [];
   return section({ id: doc.id, class: "demo" }, [
     header({ class: "demo-head" }, [
       h2(doc.title),
       p({ class: "demo-desc" }, doc.description),
     ]),
-    doc.playground ? Playground(doc.playground) : null,
-    ...(doc.examples ?? []).map(exampleBlock),
-    doc.options && doc.options.length > 0 ? optionsTable(doc.options) : null,
+    doc.demos ? Playground({ examples: doc.demos }) : null,
+    optionsSection(props, events),
   ]);
 }
-
-/** Small label used by playground/example previews. */
-export const previewLabel = (text: string): Element =>
-  span({ class: "demo-label" }, text);

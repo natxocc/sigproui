@@ -41,6 +41,7 @@ export const li = tag("li");
 export const a = tag("a");
 export const h2 = tag("h2");
 export const h3 = tag("h3");
+export const h4 = tag("h4");
 export const header = tag("header");
 export const aside = tag("aside");
 export const main = tag("main");

@@ -1,76 +1,74 @@
-import { signal } from "sigpro";
-import { Button, Modal } from "../../src/index.ts";
 import type { ComponentPage } from "../page.ts";
-
-const open = signal(false);
 
 export const modalPage: ComponentPage = {
   id: "modal",
   title: "Modal",
   description:
     "Blocking confirmation modal: no close button and Escape/backdrop dismiss disabled.",
-  examples: [
+  demos: [
     {
-      title: "Confirm deletion",
+      id: "confirm",
+      label: "Confirm deletion",
       code: `const open = signal(false);
 
-Button({ variant: "error", onclick: () => open(true) }, "Delete project")
-Modal({
-  open,
-  onOpenChange: (v) => open(v),
-  title: "Delete project?",
-  description: "This action cannot be undone.",
-  footer: [
-    Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
-    Button({ variant: "error", onclick: () => open(false) }, "Delete"),
+return div([
+  Button({ variant: "error", onclick: () => open(true) }, "Delete project"),
+  Modal({
+    open,
+    onOpenChange: (v) => open(v),
+    title: "Delete project?",
+    description: "This action cannot be undone.",
+    footer: [
+      Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
+      Button({ variant: "error", onclick: () => open(false) }, "Delete"),
+    ],
+  }),
+]);`,
+    },
+    {
+      id: "fullwidth",
+      label: "Full width",
+      code: `const open = signal(false);
+
+return div([
+  Button({ variant: "outline", onclick: () => open(true) }, "Open full width modal"),
+  Modal({
+    open,
+    onOpenChange: (v) => open(v),
+    fullwidth: true,
+    title: "Full width",
+    description: "Stretches to the viewport width, keeping margins.",
+    footer: Button({ variant: "outline", onclick: () => open(false) }, "Close"),
+  }),
+]);`,
+    },
+    {
+      id: "fullscreen",
+      label: "Fullscreen",
+      code: `const open = signal(false);
+
+return div([
+  Button({ variant: "outline", onclick: () => open(true) }, "Open fullscreen modal"),
+  Modal({
+    open,
+    onOpenChange: (v) => open(v),
+    fullscreen: true,
+    title: "Fullscreen",
+    description: "Takes over the whole screen.",
+    footer: Button({ onclick: () => open(false) }, "Close"),
+  }),
+]);`,
+    },
   ],
-})`,
-      element: [
-        Button(
-          { variant: "error", onclick: () => open(true) },
-          "Delete project",
-        ),
-        Modal({
-          open,
-          onOpenChange: (v) => open(v),
-          title: "Delete project?",
-          description: "This action cannot be undone.",
-          footer: [
-            Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
-            Button(
-              { variant: "error", onclick: () => open(false) },
-              "Delete",
-            ),
-          ],
-        }),
-      ],
-    },
+  props: [
+    { name: "open", type: "boolean | (() => boolean)", description: "Open state, usually a signal." },
+    { name: "title / description", type: "Child", description: "Accessible dialog header." },
+    { name: "footer", type: "Child", description: "Action buttons." },
+    { name: "children", type: "Child | Child[]", description: "Body content." },
+    { name: "fullwidth", type: "boolean", default: "false", description: "Stretches the modal to the viewport width, keeping margins." },
+    { name: "fullscreen", type: "boolean", default: "false", description: "Takes over the whole screen." },
   ],
-  options: [
-    {
-      name: "open",
-      type: "boolean | (() => boolean)",
-      description: "Open state, usually a signal.",
-    },
-    {
-      name: "onOpenChange",
-      type: "(open: boolean) => void",
-      description: "Called when opening or closing.",
-    },
-    {
-      name: "title / description",
-      type: "Child",
-      description: "Accessible dialog header.",
-    },
-    {
-      name: "footer",
-      type: "Child",
-      description: "Action buttons.",
-    },
-    {
-      name: "children",
-      type: "Child | Child[]",
-      description: "Body content.",
-    },
+  events: [
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when opening or closing." },
   ],
 };

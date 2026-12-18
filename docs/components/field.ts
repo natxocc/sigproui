@@ -1,104 +1,53 @@
-import { Field, Input, Textarea } from "../../src/index.ts";
-import { div } from "../dom.ts";
-import { propsCode } from "../playground.ts";
 import type { ComponentPage } from "../page.ts";
-
-const fieldProps = (v: Record<string, string>): Record<string, unknown> => ({
-  label: "Email",
-  ...(v.description === "true"
-    ? { description: "We don't share your email." }
-    : {}),
-  ...(v.required === "true" ? { required: true } : {}),
-  ...(v.error === "true" ? { error: "That name is already in use." } : {}),
-  ...(v.float === "true" ? { float: true } : {}),
-});
 
 export const fieldPage: ComponentPage = {
   id: "field",
   title: "Field",
   description:
     "Field combines label + control, with description, error, required and float for inputs, selects, comboboxes and textareas.",
-  playground: {
-    options: [
-      {
-        id: "description",
-        label: "Description",
-        values: [
-          { value: "false", label: "No" },
-          { value: "true", label: "Yes" },
-        ],
-      },
-      {
-        id: "required",
-        label: "Required",
-        values: [
-          { value: "false", label: "No" },
-          { value: "true", label: "Yes" },
-        ],
-        hint: "Adds * to the label and the required attribute.",
-      },
-      {
-        id: "error",
-        label: "Error",
-        values: [
-          { value: "false", label: "No" },
-          { value: "true", label: "Yes" },
-        ],
-        hint: "Sets aria-invalid and shows the message.",
-      },
-      {
-        id: "float",
-        label: "Float",
-        values: [
-          { value: "false", label: "No" },
-          { value: "true", label: "Yes" },
-        ],
-        hint: "Label inside the control; moves up on focus or when filled.",
-      },
-    ],
-    render: (v) =>
-      div({ class: "w-full max-w-80" }, [
-        Field(
-          fieldProps(v),
-          v.float === "true"
-            ? Textarea({ placeholder: "Write something…" })
-            : Input({ type: "email", placeholder: "you@email.com" }),
-        ),
-      ]),
-    code: (v) =>
-      `Field(${propsCode(fieldProps(v))},\n  ${v.float === "true" ? "Textarea(…)" : 'Input({ type: "email" })'})`,
-  },
-  options: [
+  demos: [
     {
-      name: "label",
-      type: "Child",
-      description: "Label automatically associated with the control.",
+      id: "states",
+      label: "States",
+      code: `return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
+  Field({
+    label: "Email",
+    description: "We don't share your email.",
+  }, Input({ type: "email", placeholder: "you@email.com" })),
+  Field({
+    label: "Name",
+    required: true,
+  }, Input({ placeholder: "Ada Lovelace" })),
+  Field({
+    label: "Username",
+    error: "That name is already in use.",
+  }, Input({ value: "ada" })),
+]);`,
     },
     {
-      name: "description",
-      type: "Child",
-      description: "Helper text below the label (aria-describedby).",
+      id: "float",
+      label: "Floating label",
+      code: `return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
+  Field({ label: "Email", float: true }, Input({ type: "email" })),
+  Field({ label: "Bio", float: true }, Textarea({ placeholder: "Write something…" })),
+]);`,
     },
     {
-      name: "error",
-      type: "Child",
-      description: "Error message; marks the control as invalid.",
+      id: "horizontal",
+      label: "Horizontal",
+      code: `return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
+  Field({ label: "Name", orientation: "horizontal" }, Input({ placeholder: "Ada Lovelace" })),
+  Field({ label: "Email", orientation: "horizontal" }, Input({ type: "email", placeholder: "you@email.com" })),
+]);`,
     },
-    {
-      name: "required",
-      type: "boolean",
-      description: "Adds * to the label and required to the control.",
-    },
-    {
-      name: "float",
-      type: "boolean",
-      description: "Floating label inside the control.",
-    },
-    {
-      name: "orientation",
-      type: '"vertical" | "horizontal"',
-      default: '"vertical"',
-      description: "Layout of label and control.",
-    },
+  ],
+  props: [
+    { name: "label", type: "Child", description: "Label automatically associated with the control." },
+    { name: "description", type: "Child", description: "Helper text below the label (aria-describedby)." },
+    { name: "error", type: "Child", description: "Error message; marks the control as invalid." },
+    { name: "required", type: "boolean", description: "Adds * to the label and required to the control." },
+    { name: "float", type: "boolean", description: "Floating label inside the control." },
+    { name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "Layout of label and control." },
+    { name: "id / htmlFor", type: "string", description: "Explicit control id / label association; otherwise generated automatically." },
   ],
 };

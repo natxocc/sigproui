@@ -1,337 +1,7 @@
 import { h, mount, signal } from "sigpro";
 import * as sigpro from "sigpro";
 import * as ui from "../src/index.ts";
-import { Button, Combobox } from "../src/index.ts";
-
-type Example = { id: string; label: string; code: string };
-
-const EXAMPLES: Example[] = [
-  {
-    id: "counter",
-    label: "Counter",
-    code: `const count = signal(0);
-
-return div({ class: "flex items-center gap-3" }, [
-  Button({ variant: "outline", onclick: () => count(count() - 1) }, "-"),
-  Tag({ variant: "secondary", style: "min-width:2.5rem; justify-content:center;" }, () => String(count())),
-  Button({ onclick: () => count(count() + 1) }, "+"),
-]);`,
-  },
-  {
-    id: "computed",
-    label: "Computed",
-    code: `const price = signal(10);
-const qty = signal(2);
-const total = computed(() => price() * qty());
-
-return div({ class: "flex flex-col gap-3", style: "max-width:20rem;" }, [
-  div({ class: "flex items-center gap-2" }, [
-    span("Price"),
-    Input({ type: "number", value: () => String(price()), oninput: (e) => price(Number(e.target.value)) }),
-  ]),
-  div({ class: "flex items-center gap-2" }, [
-    span("Qty"),
-    Input({ type: "number", value: () => String(qty()), oninput: (e) => qty(Number(e.target.value)) }),
-  ]),
-  p({ style: "font-weight:600" }, () => \`Total: $\${total()}\`),
-]);`,
-  },
-  {
-    id: "input",
-    label: "Input + signal",
-    code: `const name = signal("");
-
-return div({ class: "flex flex-col gap-3", style: "max-width:22rem; width:100%;" }, [
-  Input({
-    placeholder: "Type your name...",
-    value: name,
-    oninput: (e) => name(e.target.value),
-  }),
-  p({ class: "demo-desc" }, () => name() ? \`Hello, \${name()}!\` : "Hello..."),
-]);`,
-  },
-  {
-    id: "toggle",
-    label: "Toggle / Switch",
-    code: `const enabled = signal(false);
-
-return div({ class: "flex flex-col gap-3" }, [
-  div({ class: "flex items-center gap-3" }, [
-    Switch({ checked: enabled, onCheckedChange: (v) => enabled(v) }),
-    span(() => (enabled() ? "Enabled" : "Disabled")),
-  ]),
-  p({ class: "demo-desc" }, () => enabled() ? "Feature is ON" : "Feature is OFF"),
-]);`,
-  },
-  {
-    id: "checkbox",
-    label: "Checkbox",
-    code: `const done = signal(false);
-
-return label({ class: "flex items-center gap-2", style: "cursor:pointer;" }, [
-  Checkbox({ checked: done, onCheckedChange: (v) => done(v) }),
-  span(() => (done() ? "Done!" : "Mark as done")),
-]);`,
-  },
-  {
-    id: "radio",
-    label: "Radio group",
-    code: `const plan = signal("pro");
-
-return div({ class: "flex flex-col gap-3" }, [
-  RadioGroup({
-    value: plan,
-    onValueChange: (v) => plan(v),
-    items: [
-      { value: "free", label: "Free" },
-      { value: "pro", label: "Pro" },
-      { value: "team", label: "Team" },
-    ],
-  }),
-  p({ class: "demo-desc" }, () => \`Selected: \${plan()}\`),
-]);`,
-  },
-  {
-    id: "select",
-    label: "Select",
-    code: `const fruit = signal(null);
-
-return div({ class: "flex flex-col gap-3", style: "max-width:16rem;" }, [
-  Select({
-    value: fruit,
-    onValueChange: (v) => fruit(v),
-    placeholder: "Pick a fruit",
-    items: [
-      { value: "apple", label: "Apple" },
-      { value: "banana", label: "Banana" },
-      { value: "orange", label: "Orange" },
-    ],
-  }),
-  p({ class: "demo-desc" }, () => fruit() ? \`Fruit: \${fruit()}\` : "No fruit selected"),
-]);`,
-  },
-  {
-    id: "toast",
-    label: "Toast",
-    code: `return div({ class: "flex flex-wrap gap-2" }, [
-  Button({ onclick: () => toast("Saved") }, "Show toast"),
-  Button({
-    variant: "outline",
-    onclick: () => toast({ title: "Done", description: "Your changes were saved.", variant: "success" }),
-  }, "Success"),
-  Button({
-    variant: "secondary",
-    onclick: () => toast({ title: "Warning", description: "Something needs attention.", variant: "warning" }),
-  }, "Warning"),
-  Button({
-    variant: "ghost",
-    onclick: () => toast({ title: "Error", description: "Something went wrong.", variant: "error" }),
-  }, "Error"),
-]);`,
-  },
-  {
-    id: "dialog",
-    label: "Dialog",
-    code: `const open = signal(false);
-
-return div([
-  Button({ onclick: () => open(true) }, "Open dialog"),
-  Dialog({
-    open,
-    onOpenChange: (v) => open(v),
-    title: "Live playground",
-    description: "This dialog is rendered from editable code.",
-    footer: [
-      Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
-      Button({ onclick: () => { open(false); toast("Confirmed"); } }, "Confirm"),
-    ],
-    children: p("Edit the code and see changes instantly."),
-  }),
-]);`,
-  },
-  {
-    id: "tabs",
-    label: "Tabs",
-    code: `return Tabs({
-  defaultValue: "account",
-  items: [
-    { value: "account", label: "Account", content: p("Manage your account settings.") },
-    { value: "password", label: "Password", content: p("Change your password here.") },
-    { value: "team", label: "Team", content: p("Invite and manage team members.") },
-  ],
-});`,
-  },
-  {
-    id: "accordion",
-    label: "Accordion",
-    code: `return Accordion({
-  items: [
-    { value: "a", title: "What is SigPro?", content: p("A tiny reactive UI runtime. No virtual DOM.") },
-    { value: "b", title: "What is sigproui?", content: p("A component library built on top of SigPro.") },
-    { value: "c", title: "Do I need a compiler?", content: p("No. Write JS and run it.") },
-  ],
-});`,
-  },
-  {
-    id: "card",
-    label: "Card",
-    code: `return Card({
-  style: "max-width:24rem;",
-  title: "sigproui",
-  description: "Pure JS UI components for SigPro.",
-  footer: [
-    Button({ variant: "outline" }, "Docs"),
-    Button("Get started"),
-  ],
-}, [
-  p("Fast, lightweight, and easy to customize."),
-]);`,
-  },
-  {
-    id: "tag",
-    label: "Tags",
-    code: `return div({ class: "flex flex-wrap gap-2" }, [
-  Tag("Default"),
-  Tag({ variant: "secondary" }, "Secondary"),
-  Tag({ variant: "outline" }, "Outline"),
-  Tag({ variant: "success" }, "Success"),
-  Tag({ variant: "warning" }, "Warning"),
-  Tag({ variant: "error" }, "Error"),
-  Tag({ variant: "info" }, "Info"),
-]);`,
-  },
-  {
-    id: "badge",
-    label: "Badge",
-    code: `const count = signal(3);
-
-return div({ class: "flex items-center gap-6" }, [
-  Badge({ value: count }, Button({ variant: "outline", size: "icon" }, "🔔")),
-  Badge({ dot: true, variant: "success" }, Button({ variant: "outline" }, "Status")),
-  Button({ variant: "ghost", onclick: () => count(count() + 1) }, "+1"),
-]);`,
-  },
-  {
-    id: "alert",
-    label: "Alert",
-    code: `return div({ class: "flex flex-col gap-3", style: "max-width:32rem;" }, [
-  Alert({ variant: "info", title: "Heads up", description: "You can edit this code live." }),
-  Alert({ variant: "success", title: "Saved", description: "Changes were applied." }),
-  Alert({ variant: "error", title: "Error", description: "Something went wrong." }),
-]);`,
-  },
-  {
-    id: "avatar",
-    label: "Avatar",
-    code: `return div({ class: "flex items-center gap-3" }, [
-  Avatar({ src: "https://i.pravatar.cc/80?img=12", alt: "User" }),
-  Avatar({ src: "https://i.pravatar.cc/80?img=32", alt: "User" }),
-  Avatar({ fallback: "NC" }),
-]);`,
-  },
-  {
-    id: "progress",
-    label: "Progress",
-    code: `const value = signal(35);
-
-return div({ class: "flex flex-col gap-3", style: "max-width:24rem; width:100%;" }, [
-  Progress({ value }),
-  div({ class: "flex gap-2" }, [
-    Button({ variant: "outline", onclick: () => value(Math.max(0, value() - 10)) }, "-10"),
-    Button({ onclick: () => value(Math.min(100, value() + 10)) }, "+10"),
-  ]),
-  p({ class: "demo-desc" }, () => \`Value: \${value()}%\`),
-]);`,
-  },
-  {
-    id: "slider",
-    label: "Slider",
-    code: `const value = signal(50);
-
-return div({ class: "flex flex-col gap-3", style: "max-width:24rem; width:100%;" }, [
-  Slider({ value, onValueChange: (v) => value(v) }),
-  p({ class: "demo-desc" }, () => \`Value: \${value()}\`),
-]);`,
-  },
-  {
-    id: "table",
-    label: "Table",
-    code: `return Table({
-  columns: [
-    { key: "name", header: "Name" },
-    { key: "role", header: "Role" },
-    { key: "status", header: "Status", cell: (row) => Tag({ variant: row.status === "Active" ? "success" : "secondary" }, row.status) },
-  ],
-  rows: [
-    { name: "Ada", role: "Admin", status: "Active" },
-    { name: "Linus", role: "User", status: "Pending" },
-    { name: "Grace", role: "Editor", status: "Active" },
-  ],
-});`,
-  },
-  {
-    id: "list",
-    label: "Reactive list",
-    code: `const items = signal(["SigPro", "sigproui"]);
-const draft = signal("");
-
-const add = () => {
-  const v = draft().trim();
-  if (!v) return;
-  items([...items(), v]);
-  draft("");
-};
-
-return Card({
-  style: "max-width:28rem; width:100%;",
-  title: "Reactive list",
-  description: "Signals update only what changes.",
-}, [
-  div({ class: "flex flex-col gap-3" }, [
-    div({ class: "flex gap-2" }, [
-      Input({
-        placeholder: "Add item...",
-        value: draft,
-        oninput: (e) => draft(e.target.value),
-        onkeydown: (e) => { if (e.key === "Enter") add(); },
-      }),
-      Button({ onclick: add }, "Add"),
-    ]),
-    div({ class: "flex flex-wrap gap-2" },
-      () => items().map((item, i) =>
-        Tag({
-          variant: "secondary",
-          style: "cursor:pointer;",
-          onclick: () => items(items().filter((_, idx) => idx !== i)),
-        }, item + " ×")
-      )
-    ),
-    p({ class: "demo-desc" }, () => \`\${items().length} item(s)\`),
-  ]),
-]);`,
-  },
-  {
-    id: "dropdown",
-    label: "Dropdown menu",
-    code: `return DropdownMenu({
-  trigger: Button({ variant: "outline" }, "Open menu"),
-  items: [
-    { label: "Edit", onSelect: () => toast("Edit") },
-    { label: "Duplicate", onSelect: () => toast("Duplicate") },
-    "-",
-    { label: "Delete", onSelect: () => toast({ title: "Deleted", variant: "error" }) },
-  ],
-});`,
-  },
-  {
-    id: "tooltip",
-    label: "Tooltip",
-    code: `return div({ class: "flex gap-3" }, [
-  Tooltip({ children: "Hello!", trigger: Button({ variant: "outline" }, "Hover me") }),
-  Tooltip({ children: "Another tip", trigger: Button("Or me") }),
-]);`,
-  },
-];
+import { Button, Combobox, Tooltip } from "../src/index.ts";
 
 const SCOPE: Record<string, unknown> = {
   ...sigpro,
@@ -375,10 +45,8 @@ function formatJs(code: string): string {
 
     let dedent = 0;
     if (!inStr && !inBlockComment) {
-      const lead = trimmed.match(/^[\}\]\)]+/)?.[0] ?? "";
-      for (const ch of lead) {
-        if ((ch === "}" || ch === "]" || ch === ")") && indent - dedent > 0) dedent++;
-      }
+      const lead = trimmed.match(/^[}\]]+/)?.[0] ?? "";
+      dedent = Math.min(indent, lead.length);
     }
     out.push("  ".repeat(Math.max(0, indent - dedent)) + trimmed);
 
@@ -400,15 +68,15 @@ function formatJs(code: string): string {
       if (ch === "/" && next === "/") { inLineComment = true; break; }
       if (ch === "/" && next === "*") { inBlockComment = true; i++; continue; }
       if (ch === '"' || ch === "'" || ch === "`") { inStr = ch; continue; }
-      if (ch === "{" || ch === "[" || ch === "(") indent++;
-      if (ch === "}" || ch === "]" || ch === ")") indent = Math.max(0, indent - 1);
+      if (ch === "{" || ch === "[") indent++;
+      if (ch === "}" || ch === "]") indent = Math.max(0, indent - 1);
     }
   }
 
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
-function highlightJs(src: string): string {
+export function highlightJs(src: string): string {
   const out: string[] = [];
   const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(const|let|var|function|return|if|else|for|while|of|in|new|try|catch|finally|throw|async|await|import|from|export|default|switch|case|break|continue|true|false|null|undefined|typeof|instanceof|this)\b|\b(\d+(?:\.\d+)?)\b|\b([A-Z][A-Za-z0-9_]*)\b|\b([a-zA-Z_$][\w$]*)(?=\s*\()|([{}()\[\].,;:+\-*/%<>=!?&|])/g;
   let i = 0;
@@ -430,9 +98,111 @@ function highlightJs(src: string): string {
   return out.join("") + "\n";
 }
 
-export function livePlaygroundSection(): Element {
-  const selected = signal(EXAMPLES[0]!.id);
-  const codeText = signal(EXAMPLES[0]!.code);
+/* ------------------------------------------------------------------ UI -- */
+
+const ICON = (...paths: Element[]): Element =>
+  h(
+    "svg",
+    {
+      viewBox: "0 0 24 24",
+      width: "16",
+      height: "16",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+    },
+    ...paths,
+  );
+
+const ICON_COPY = (): Element =>
+  ICON(
+    h("rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2" }),
+    h("path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }),
+  );
+
+const ICON_FORMAT = (): Element =>
+  ICON(
+    h("path", {
+      d: "m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z",
+    }),
+    h("path", { d: "M5 3v4M3 5h4M19 17v4M17 19h4" }),
+  );
+
+const ICON_RUN = (): Element =>
+  ICON(h("path", { d: "m6 3 14 9-14 9V3Z" }));
+
+const ICON_AUTO_RUN = (): Element =>
+  ICON(h("polygon", { points: "13 2 3 14 12 14 11 22 21 10 12 10 13 2" }));
+
+const ICON_RESET = (): Element =>
+  ICON(
+    h("path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }),
+    h("path", { d: "M3 3v5h5" }),
+  );
+
+const ICON_FULLSCREEN = (): Element =>
+  ICON(
+    h("path", { d: "M8 3H5a2 2 0 0 0-2 2v3" }),
+    h("path", { d: "M21 8V5a2 2 0 0 0-2-2h-3" }),
+    h("path", { d: "M3 16v3a2 2 0 0 0 2 2h3" }),
+    h("path", { d: "M16 21h3a2 2 0 0 0 2-2v-3" }),
+  );
+
+const ICON_EXIT_FULLSCREEN = (): Element =>
+  ICON(
+    h("path", { d: "M8 3v3a2 2 0 0 1-2 2H3" }),
+    h("path", { d: "M21 8h-3a2 2 0 0 1-2-2V3" }),
+    h("path", { d: "M3 16h3a2 2 0 0 1 2 2v3" }),
+    h("path", { d: "M16 21v-3a2 2 0 0 1 2-2h3" }),
+  );
+
+const iconButton = (
+  tooltip: string | (() => string),
+  icon: Element | (() => Element),
+  onclick: () => void,
+  options: { active?: () => boolean } = {},
+): Element =>
+  Tooltip({
+    children: tooltip,
+    trigger: Button(
+      {
+        variant: options.active
+          ? () => (options.active!() ? "secondary" : "ghost")
+          : "ghost",
+        size: "icon",
+        "aria-label": tooltip,
+        onclick,
+        ...(options.active
+          ? { "aria-pressed": () => (options.active!() ? "true" : "false") }
+          : {}),
+      },
+      icon,
+    ),
+  });
+
+export interface PlaygroundExample {
+  id: string;
+  label: string;
+  code: string;
+}
+
+export interface PlaygroundProps {
+  /** Examples available in the picker; the first is selected initially. */
+  examples: PlaygroundExample[];
+}
+
+/**
+ * Playground — editable JS snippet with live preview, example picker,
+ * auto-run toggle and fullscreen. Embeddable in any page.
+ */
+export function Playground(props: PlaygroundProps): Element {
+  const { examples } = props;
+  const first = examples[0]!;
+  const selected = signal(first.id);
+  const codeText = signal(first.code);
   const status = signal<string>("");
   const error = signal<string>("");
   const autoRun = signal(true);
@@ -443,6 +213,7 @@ export function livePlaygroundSection(): Element {
   let previewEl!: HTMLElement;
 
   const run = (): void => {
+    clearTimeout(timer);
     error("");
     try {
       if (disposePreview) {
@@ -468,9 +239,8 @@ export function livePlaygroundSection(): Element {
   };
 
   const pick = (id: string): void => {
-    const ex = EXAMPLES.find((e) => e.id === id);
-    if (!ex) return;
-    selected(id);
+    const ex = examples.find((e) => e.id === id) ?? first;
+    selected(ex.id);
     codeText(ex.code);
   };
 
@@ -494,11 +264,19 @@ export function livePlaygroundSection(): Element {
       await navigator.clipboard.writeText(codeText());
       status("Copied");
       setTimeout(() => {
-        if (status() === "Copied") status("Updated");
+        if (status() === "Copied") status("");
       }, 1200);
     } catch {
       status("Copy failed");
     }
+  };
+
+  const format = (): void => {
+    const formatted = formatJs(codeText());
+    codeText(formatted);
+    syncEditor(formatted);
+    if (autoRun()) run();
+    status("Formatted");
   };
 
   const editor = h("textarea", {
@@ -510,6 +288,11 @@ export function livePlaygroundSection(): Element {
       hlPre.scrollLeft = el.scrollLeft;
     },
     onkeydown: (e: KeyboardEvent) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        run();
+        return;
+      }
       if (e.key !== "Tab") return;
       e.preventDefault();
       const el = e.target as HTMLTextAreaElement;
@@ -544,7 +327,7 @@ export function livePlaygroundSection(): Element {
   previewEl = h("div", { class: "live-playground-preview" }) as HTMLElement;
 
   const examplePicker = Combobox({
-    items: EXAMPLES.map((ex) => ({ value: ex.id, label: ex.label })),
+    items: examples.map((ex) => ({ value: ex.id, label: ex.label })),
     value: selected,
     onValueChange: (v: string) => pickAndSync(v),
     placeholder: "Select example...",
@@ -552,73 +335,65 @@ export function livePlaygroundSection(): Element {
     class: "live-playground-example-picker",
   });
 
-  const root = h("section", { id: "playground", class: "demo" }, [
-    h("header", { class: "demo-head" }, [
-      h("h2", {}, "Playground"),
-      h(
-        "p",
-        { class: "demo-desc" },
-        "Write SigPro + sigproui JS and see the result live. No imports, no build step.",
-      ),
-    ]),
-    h("div", {
-      class: () => `live-playground${fullscreen() ? " is-fullscreen" : ""}`,
-      onkeydown: (e: KeyboardEvent) => {
-        if (e.key === "Escape" && fullscreen()) fullscreen(false);
-      },
-    }, [
-      h("div", { class: "live-playground-toolbar flex flex-wrap items-center gap-2" }, [
-        h("label", { class: "playground-label" }, "Example"),
-        examplePicker,
-        h("div", { style: "margin-left:auto; display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;" }, [
-          h("span", { class: "demo-label" }, () => status()),
-          Button({ variant: "outline", size: "sm", onclick: () => run() }, "Run"),
-          Button({ variant: "outline", size: "sm", onclick: resetAndSync }, "Reset"),
-          Button({ variant: "outline", size: "sm", onclick: () => { void copy(); } }, "Copy"),
-          Button({ variant: "outline", size: "sm", onclick: () => fullscreen(!fullscreen()) }, () => (fullscreen() ? "Exit fullscreen" : "Fullscreen")),
-        ]),
+  const root = h("div", {
+    class: () => `live-playground${fullscreen() ? " is-fullscreen" : ""}`,
+    onkeydown: (e: KeyboardEvent) => {
+      if (e.key === "Escape" && fullscreen()) fullscreen(false);
+    },
+  }, [
+    h("div", { class: "live-playground-toolbar flex flex-wrap items-center gap-2" }, [
+      h("label", { class: "playground-label" }, "Example"),
+      examplePicker,
+      h("div", { class: "live-playground-toolbar-end" }, [
+        h("span", { class: "demo-label" }, () => status()),
+        iconButton(
+          () => (fullscreen() ? "Exit fullscreen" : "Fullscreen"),
+          () => (fullscreen() ? ICON_EXIT_FULLSCREEN() : ICON_FULLSCREEN()),
+          () => fullscreen(!fullscreen()),
+        ),
       ]),
-      h("div", { class: "live-playground-main grid" }, [
-        h("div", { class: "live-playground-pane" }, [
-          h("div", { class: "live-playground-pane-head" }, [
-            h("span", { class: "demo-label" }, "Code (JS)"),
-            h("div", { style: "display:flex; align-items:center; gap:.75rem;" }, [
-              Button({ variant: "ghost", size: "sm", onclick: () => {
-                const formatted = formatJs(codeText());
-                codeText(formatted);
-                syncEditor(formatted);
-                status("Formatted");
-                schedule();
-              } }, "Format"),
-              h("label", { class: "live-playground-toggle" }, [
-                h("input", {
-                  type: "checkbox",
-                  checked: () => autoRun(),
-                  onchange: (e: Event) => autoRun((e.target as HTMLInputElement).checked),
-                }),
-                " Auto-run",
-              ]),
-            ]),
-          ]),
-          editorWrap,
-        ]),
-        h("div", { class: "live-playground-pane" }, [
-          h("div", { class: "live-playground-pane-head" }, [
-            h("span", { class: "demo-label" }, "Preview"),
-          ]),
-          previewEl,
-          () => (error() ? h("pre", { class: "live-playground-error" }, () => error()) : null),
-        ]),
-      ]),
-      h(
-        "p",
-        { class: "demo-desc", style: "margin-top:.75rem;" },
-        "Available in scope: SigPro (signal, computed, effect, h, For, Show...) and all sigproui components (Button, Card, Input, toast...). Return a node/array.",
-      ),
     ]),
-  ]);
+    h("div", { class: "live-playground-main grid" }, [
+      h("div", { class: "live-playground-pane" }, [
+        h("div", { class: "live-playground-pane-head" }, [
+          h("span", { class: "demo-label" }, "Code (JS)"),
+          h("div", { class: "live-playground-actions" }, [
+            iconButton("Copy code", ICON_COPY(), () => { void copy(); }),
+            iconButton("Format code", ICON_FORMAT(), format),
+            iconButton("Run (Ctrl+Enter)", ICON_RUN(), run),
+            iconButton(
+              () => (autoRun() ? "Auto-run: on" : "Auto-run: off"),
+              ICON_AUTO_RUN(),
+              () => autoRun(!autoRun()),
+              { active: autoRun },
+            ),
+            iconButton("Reset example", ICON_RESET(), resetAndSync),
+          ]),
+        ]),
+        editorWrap,
+      ]),
+      h("div", { class: "live-playground-pane" }, [
+        h("div", { class: "live-playground-pane-head" }, [
+          h("span", { class: "demo-label" }, "Preview"),
+        ]),
+        previewEl,
+        () => (error() ? h("pre", { class: "live-playground-error" }, () => error()) : null),
+      ]),
+    ]),
+    h(
+      "p",
+      { class: "live-playground-hint" },
+      "Available in scope: SigPro (signal, computed, effect, h, For, Show...) and all sigproui components (Button, Card, Input, toast...). Return a node/array.",
+    ),
+  ]) as Element;
+
+  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
+    clearTimeout(timer);
+    disposePreview?.();
+    disposePreview = null;
+  });
 
   queueMicrotask(run);
 
-  return root as Element;
+  return root;
 }

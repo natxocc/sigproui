@@ -1,9 +1,15 @@
-import { Menubar, toast } from "../../src/index.ts";
-import type { MenubarMenu } from "../../src/index.ts";
-import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
 
-const menus: MenubarMenu[] = [
+export const menubarPage: ComponentPage = {
+  id: "menubar",
+  title: "Menubar",
+  description: "Application menu bar with submenus and shortcuts.",
+  demos: [
+    {
+      id: "menus",
+      label: "Application menus",
+      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+const menus = [
   {
     label: "File",
     items: [
@@ -29,40 +35,15 @@ const menus: MenubarMenu[] = [
   },
 ];
 
-export const menubarPage: ComponentPage = {
-  id: "menubar",
-  title: "Menubar",
-  description: "Application menu bar with submenus and shortcuts.",
-  examples: [
-    {
-      title: "Application menus",
-      code: `Menubar({
-  menus: [
-    { label: "File", items: [
-      { label: "New", shortcut: "⌘N", onSelect: create },
-      "-",
-      { label: "Exit", onSelect: quit },
-    ]},
-    { label: "Edit", items: [
-      { label: "Undo", shortcut: "⌘Z" },
-      { label: "Redo", shortcut: "⇧⌘Z", disabled: true },
-    ]},
-  ],
-})`,
-      element: div({ class: "flex flex-wrap items-center gap-2" }, [Menubar({ menus })]),
+return Menubar({ menus });`,
     },
   ],
-  options: [
-    {
-      name: "menus",
-      type: "MenubarMenu[]",
-      description:
-        'Each menu with label and items (label, shortcut, checked, disabled, onSelect); "-" separates.',
-    },
-    {
-      name: "class",
-      type: "string | (() => string)",
-      description: "Extra classes; combined with the internal ones.",
-    },
+  props: [
+    { name: "menus", type: "MenubarMenu[]", description:
+        'Each menu with label and items (label, shortcut, checked, disabled, onSelect); "-" separates.' },
+    { name: "MenubarMenu fields", type: "{ label: string; items: MenuEntry[] }", description: "Each menu label and its items (label, shortcut, checked, disabled, onSelect, children…)." },
+  ],
+  events: [
+    { name: "menus[].items[].onSelect", type: "() => void", description: "Per-item handler; headers with children never trigger it." },
   ],
 };

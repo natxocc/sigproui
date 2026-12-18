@@ -31,9 +31,7 @@ body {
 }
 
 .docs-body {
-  grid-template-columns: 220px minmax(0, 1fr);
-  max-width: 1200px;
-  margin: 0 auto;
+  grid-template-columns: minmax(0, 1fr);
   padding: 0 1.5rem;
 }
 
@@ -61,6 +59,9 @@ body {
   background: transparent;
 }
 @media (min-width: 900px) {
+  .docs-body {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
   .docs-nav {
     display: block;
   }
@@ -271,6 +272,22 @@ body {
   margin: 0 0 0.5rem;
   font-size: 1rem;
 }
+.demo-options-section {
+  margin-top: 1.1rem;
+}
+.demo-options-subtitle {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.demo-options-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+}
 .options-table {
   width: 100%;
   border-collapse: collapse;
@@ -357,16 +374,32 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.6rem 1rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--border);
 }
-.live-playground-toggle {
+.live-playground-toolbar-end {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
+  gap: 0.5rem;
+}
+.live-playground-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+.live-playground-actions .sp-btn--icon,
+.live-playground-toolbar-end .sp-btn--icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.live-playground-hint {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
   color: var(--muted-foreground);
-  user-select: none;
 }
 /* editor styles defined in overlay block below */
 .live-playground-preview {

@@ -1,48 +1,64 @@
-import { SplitButton, toast } from "../../src/index.ts";
-import { div } from "../dom.ts";
 import type { ComponentPage } from "../page.ts";
+
+const itemsCode = `const items = [
+  { label: "Save as draft", onSelect: () => toast("Draft") },
+  { label: "Save and publish", onSelect: () => toast("Published") },
+  "-",
+  { label: "Discard", onSelect: () => toast("Discarded") },
+];`;
 
 export const splitButtonPage: ComponentPage = {
   id: "split-button",
   title: "SplitButton",
   description: "Primary action button with a dropdown for secondary actions.",
-  playground: {
-    options: [
-      { id: "variant", label: "Variant", values: [{ value: "default" }, { value: "secondary" }, { value: "outline" }, { value: "success" }, { value: "error" }] },
-      { id: "size", label: "Size", values: [{ value: "default" }, { value: "sm" }, { value: "lg" }] },
-    ],
-    render: (v) =>
-      SplitButton({
-        label: "Save",
-        onClick: () => toast("Saved"),
-        variant: v.variant as any,
-        size: v.size === "default" ? undefined : (v.size as any),
-        items: [
-          { label: "Save as draft", onSelect: () => toast("Draft") },
-          { label: "Save and publish", onSelect: () => toast("Published") },
-          "-",
-          { label: "Discard", onSelect: () => toast("Discarded") },
-        ],
-      }),
-    code: (v) => `SplitButton({
+  demos: [
+    {
+      id: "basic",
+      label: "Basic",
+      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+${itemsCode}
+
+return SplitButton({
   label: "Save",
   onClick: () => toast("Saved"),
-  variant: "${v.variant}",${v.size !== "default" ? `\n  size: "${v.size}",` : ""}
-  items: [
-    { label: "Save as draft", onSelect: () => {} },
-    { label: "Save and publish", onSelect: () => {} },
-    "-",
-    { label: "Discard", onSelect: () => {} },
+  items,
+});`,
+    },
+    {
+      id: "variants",
+      label: "Variants",
+      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+${itemsCode}
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
+  SplitButton({ label: "Default", onClick: () => toast("Saved"), items }),
+  SplitButton({ label: "Outline", variant: "outline", onClick: () => toast("Saved"), items }),
+  SplitButton({ label: "Success", variant: "success", onClick: () => toast("Saved"), items }),
+  SplitButton({ label: "Error", variant: "error", onClick: () => toast("Saved"), items }),
+]);`,
+    },
+    {
+      id: "sizes",
+      label: "Sizes",
+      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+${itemsCode}
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
+  SplitButton({ label: "Small", size: "sm", onClick: () => toast("Saved"), items }),
+  SplitButton({ label: "Default", onClick: () => toast("Saved"), items }),
+  SplitButton({ label: "Large", size: "lg", onClick: () => toast("Saved"), items }),
+]);`,
+    },
   ],
-})`,
-  },
-  examples: [],
-  options: [
+  props: [
     { name: "label", type: "Child", description: "Main action label/content." },
-    { name: "onClick", type: "() => void", description: "Main action handler." },
     { name: "items", type: "MenuEntry[]", description: "Secondary actions shown in the dropdown." },
     { name: "variant", type: '"default" | "secondary" | "outline" | "ghost" | "info" | "success" | "warning" | "error"', default: '"default"', description: "Visual style." },
     { name: "size", type: '"sm" | "default" | "lg" | "icon"', description: "Button size." },
     { name: "disabled", type: "boolean | (() => boolean)", description: "Disables both actions." },
+    { name: "side / align / sideOffset", type: '"top" | "bottom" | "left" | "right" / alignment / number', description: "Dropdown position relative to the trigger." },
+  ],
+  events: [
+    { name: "onClick", type: "() => void", description: "Called when the main action button is pressed." },
   ],
 };
