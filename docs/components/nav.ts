@@ -1,10 +1,10 @@
 import type { ComponentPage } from "../page.ts";
 
-export const navbarPage: ComponentPage = {
-  id: "navbar",
-  title: "NavBar",
+export const navPage: ComponentPage = {
+  id: "nav",
+  title: "Nav",
   description:
-    "Flexible top bar wrapper (also exported as Navbar). Put whatever components you want in start, center and end. Scroll-aware by default: sticky on, compacts once scrolled and shows a reading-progress line along its bottom edge.",
+    "Flexible top bar wrapper. Put whatever components you want in start, center and end. Scroll-aware by default: sticky on, compacts once scrolled and shows a reading-progress line along its bottom edge.",
   demos: [
     {
       id: "basic",
@@ -12,7 +12,7 @@ export const navbarPage: ComponentPage = {
       code: `const page = signal("home");
 
 return div({ class: "flex flex-col gap-3 w-full" }, [
-  NavBar({
+  Nav({
     start: span({ class: "font-bold" }, "sigproui"),
     center: [
       Button({ variant: "ghost", size: "sm", onclick: () => page("home") }, "Home"),
@@ -30,7 +30,7 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "custom",
       label: "Custom content",
-      code: `return NavBar({
+      code: `return Nav({
   start: [span({ class: "font-bold" }, "Acme"), " · docs"],
   end: Avatar({ text: "NC", size: "sm" }),
 });`,
@@ -43,7 +43,7 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
 return div({ class: "flex flex-col gap-3 w-full" }, [
   p({ class: "demo-desc" }, "Scroll inside the dashed box — past ~16px the bar compacts and the line tracks progress."),
   div({ style: "height:18rem; overflow:auto; border:1px dashed var(--border); border-radius:var(--radius);" }, [
-    NavBar({
+    Nav({
       start: span({ class: "font-bold" }, "sigproui"),
       end: Button({ size: "sm" }, "Action"),
     }),
@@ -56,7 +56,7 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
       label: "Page scroll",
       code: `// Same default behavior, but tracking the window scroll instead of an inner scroller.
 return div({ class: "flex flex-col gap-3 w-full" }, [
-  NavBar({
+  Nav({
     start: span({ class: "font-bold" }, "sigproui"),
     end: Button({ size: "sm" }, "Action"),
   }),

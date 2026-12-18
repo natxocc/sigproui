@@ -141,7 +141,7 @@ Component(props?, ...children) → Element
 - `Resizable({first, second, direction, defaultSize, min, max})`,
   `Carousel({slides, label, showControls, showDots})`.
 - `Sidebar({items, header, footer, collapsed, onCollapsedChange}, main)`,
-  `NavBar({start, center, end, sticky?})` — put any components in each slot; scroll-aware by default (sticky on; compacts once scrolled and shows a reading-progress line along the bottom edge).
+  `Nav({start, center, end, sticky?})` — put any components in each slot; scroll-aware by default (sticky on; compacts once scrolled and shows a reading-progress line along the bottom edge).
   `NavigationMenu({items})`, `Menubar({menus})`.
 - `Dock({items: [{label, icon, href?, onSelect?, disabled?, badge?, color?}], side?, fixed?, offset?, magnify?, baseSize?, maxSize?, range?, onSelect})` — macOS-style launcher with pointer magnification. `side: "bottom"|"top"|"left"|"right"` anchors it; `fixed: true` keeps it visible on scroll (viewport). Without `side` it's inline.
 - `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal, points?, colors?, formatY?, formatX?, onSelect?})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).

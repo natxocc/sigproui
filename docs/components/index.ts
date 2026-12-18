@@ -41,7 +41,7 @@ import { markerPage } from "./marker.ts";
 import { menubarPage } from "./menubar.ts";
 import { menuPage } from "./menu.ts";
 import { messagePage } from "./message.ts";
-import { navbarPage } from "./navbar.ts";
+import { navPage } from "./nav.ts";
 import { navigationMenuPage } from "./navigation-menu.ts";
 import { paginationPage } from "./pagination.ts";
 import { popoverPage } from "./popover.ts";
@@ -115,7 +115,7 @@ export const pages: ComponentPage[] = [
   menubarPage,
   menuPage,
   messagePage,
-  navbarPage,
+  navPage,
   navigationMenuPage,
   labelPage,
   paginationPage,

@@ -3,7 +3,7 @@ import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { watchScroll } from "../core/scroller.ts";
 
-export interface NavBarProps {
+export interface NavProps {
   /** Content on the left. */
   start?: Child | Child[];
   /** Content in the middle. */
@@ -20,16 +20,16 @@ export interface NavBarProps {
 const COMPACT_THRESHOLD = 16;
 
 /**
- * NavBar — flexible top bar wrapper, scroll-aware by default: once scrolled it
+ * Nav — flexible top bar wrapper, scroll-aware by default: once scrolled it
  * compacts and a reading-progress line runs along its bottom edge.
  *
- *   NavBar({
+ *   Nav({
  *     start: [Button(...), "Logo"],
  *     center: [NavigationMenu(...)],
  *     end: [Avatar(...), Button(...)],
  *   })
  */
-export function NavBar(props: NavBarProps = {}): Element {
+export function Nav(props: NavProps = {}): Element {
   const { start, center, end, sticky = true, class: cls, ...rest } = props;
 
   const compacted = signal(false);
@@ -39,16 +39,16 @@ export function NavBar(props: NavBarProps = {}): Element {
     "header",
     {
       ...rest,
-      class: mergeClass(() => cn("sp-navbar", sticky && "sp-navbar--sticky", compacted() && "sp-navbar--compact"), cls),
+      class: mergeClass(() => cn("sp-nav", sticky && "sp-nav--sticky", compacted() && "sp-nav--compact"), cls),
     },
     [
-      h("div", { class: "sp-navbar-inner" }, [
-        start != null ? h("div", { class: "sp-navbar-start" }, start) : null,
-        center != null ? h("div", { class: "sp-navbar-center" }, center) : null,
-        end != null ? h("div", { class: "sp-navbar-end" }, end) : null,
+      h("div", { class: "sp-nav-inner" }, [
+        start != null ? h("div", { class: "sp-nav-start" }, start) : null,
+        center != null ? h("div", { class: "sp-nav-center" }, center) : null,
+        end != null ? h("div", { class: "sp-nav-end" }, end) : null,
       ]),
       h("div", {
-        class: "sp-navbar-progress",
+        class: "sp-nav-progress",
         style: () => `width:${(ratio() * 100).toFixed(3)}%`,
       }),
     ],

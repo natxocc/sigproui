@@ -28,7 +28,7 @@
 
   /* Stacking scale. Floating popups portal to <body> and can open from inside
      dialogs/sheets, so they must sit above overlays. */
-  --sp-z-navbar: 40;
+  --sp-z-nav: 40;
   --sp-z-winbox: 45;
   --sp-z-dock: 50;
   --sp-z-fab: 55;
@@ -132,7 +132,6 @@
   .sp-trace-chevron { transition: none !important; }
   .sp-file-upload-dropzone { transition: none !important; }
   .sp-file-upload-spinner { animation: none; opacity: 0.6; }
-  .sp-navbar-mobile { transition: none !important; }
 }
 
 /* ---- Button ------------------------------------------------------------- */
@@ -1825,10 +1824,10 @@
 .sp-resizable--vertical .sp-resizable-handle::after { inset: -4px 0; }
 .sp-resizable-handle:focus-visible { background: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
 
-/* ---- NavBar -------------------------------------------------------------- */
-.sp-navbar {
+/* ---- Nav ---------------------------------------------------------------- */
+.sp-nav {
   position: relative;
-  z-index: var(--sp-z-navbar);
+  z-index: var(--sp-z-nav);
   width: 100%;
   border-bottom: 1px solid var(--border);
   background: color-mix(in oklch, var(--background) 92%, transparent);
@@ -1836,14 +1835,14 @@
   backdrop-filter: blur(8px);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
 }
-.sp-navbar--sticky { position: sticky; top: 0; }
+.sp-nav--sticky { position: sticky; top: 0; }
 /* Scroll-aware compact state: denser bar once scrolled. The positive margin-bottom
    compensates the smaller min-height (3.5rem → 2.75rem) so surrounding content
    never shifts when the state kicks in. */
-.sp-navbar--compact { margin-bottom: 0.5rem; }
-.sp-navbar--compact .sp-navbar-inner { min-height: 2.75rem; }
+.sp-nav--compact { margin-bottom: 0.5rem; }
+.sp-nav--compact .sp-nav-inner { min-height: 2.75rem; }
 /* Reading-progress line along the bottom edge (width tracks scroll). */
-.sp-navbar-progress { position: absolute; bottom: 0; left: 0; width: 0%; height: 3px; background: var(--primary); pointer-events: none; }
+.sp-nav-progress { position: absolute; bottom: 0; left: 0; width: 0%; height: 3px; background: var(--primary); pointer-events: none; }
 
 /* ---- ScrollTop ---------------------------------------------------------- */
 .sp-scroll-top {
@@ -1877,86 +1876,14 @@
   .sp-scroll-top { transition: none; }
 }
 
-/* ---- Menubar / NavigationMenu ------------------------------------------- */
-.sp-navbar-inner { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; padding: 0 1rem; }
-.sp-navbar-start,
-.sp-navbar-center,
-.sp-navbar-end { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
-.sp-navbar-center { flex: 1 1 0; justify-content: center; }
-.sp-navbar-end { margin-left: auto; justify-content: flex-end; }
-.sp-navbar-center + .sp-navbar-end { margin-left: 0; }
-.sp-navbar-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  color: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.sp-navbar-menu { display: flex; align-items: center; gap: 0.125rem; min-width: 0; }
-.sp-navbar-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  height: 2rem;
-  padding: 0 0.65rem;
-  border: none;
-  border-radius: calc(var(--radius) * 0.55);
-  background: transparent;
-  color: var(--muted-foreground);
-  font: inherit;
-  font-size: 0.875rem;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
-}
-.sp-navbar-link:hover { background: var(--accent); color: var(--accent-foreground); }
-.sp-navbar-link[aria-current="page"] { background: var(--accent); color: var(--accent-foreground); font-weight: 500; }
-.sp-navbar-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.sp-navbar-actions { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
-.sp-navbar-toggle {
-  display: none;
-  place-content: center;
-  width: var(--sp-control-height);
-  height: var(--sp-control-height);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--sp-control-radius);
-  background: transparent;
-  color: var(--foreground);
-  cursor: pointer;
-}
-.sp-navbar-toggle:hover { background: var(--accent); color: var(--accent-foreground); }
-.sp-navbar-toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.sp-navbar-mobile { display: none; }
-@media (max-width: 767px) {
-  .sp-navbar-menu { display: none; }
-  .sp-navbar-toggle { display: inline-grid; margin-left: auto; }
-  .sp-navbar-actions { margin-left: 0; }
-  .sp-navbar-mobile {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    display: block;
-    max-height: 0;
-    overflow: hidden;
-    border-bottom: 1px solid var(--border);
-    background: var(--background);
-    box-shadow: 0 12px 28px rgb(0 0 0 / 0.16);
-    transition: max-height var(--sp-anim-duration) var(--sp-anim-ease-out);
-  }
-  .sp-navbar-mobile[data-open="true"] { max-height: 24rem; }
-  .sp-navbar-mobile[data-open="false"] { border-bottom-color: transparent; box-shadow: none; }
-  .sp-navbar-mobile-inner { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.75rem 1rem; }
-  .sp-navbar-link--mobile { justify-content: flex-start; width: 100%; height: var(--sp-control-height); }
-}
+/* ---- Nav slots ---------------------------------------------------------- */
+.sp-nav-inner { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; padding: 0 1rem; }
+.sp-nav-start,
+.sp-nav-center,
+.sp-nav-end { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.sp-nav-center { flex: 1 1 0; justify-content: center; }
+.sp-nav-end { margin-left: auto; justify-content: flex-end; }
+.sp-nav-center + .sp-nav-end { margin-left: 0; }
 
 /* ---- Menubar / NavigationMenu ------------------------------------------- */
 .sp-menubar {
