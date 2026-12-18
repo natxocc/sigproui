@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Clone source
         run: |
-          git clone https://github.com/natxocc/sigproui.git source
+          git clone https://git.natxocc.com/natxocc/sigproui.git source
           cd source
           git checkout main
 
