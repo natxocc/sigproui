@@ -7,7 +7,7 @@ import { createFloating } from "../primitives/floating.ts";
 import { Button } from "./button.ts";
 import { Checkbox } from "./checkbox.ts";
 import { ContextMenu } from "./context-menu.ts";
-import { downloadXlsx } from "./data-table-xls.js";
+import { downloadXlsx } from "./data-table-xls.ts";
 import { DatePickerRange } from "./date-picker.ts";
 import { Input } from "./input.ts";
 import type { MenuEntry } from "./menu.ts";

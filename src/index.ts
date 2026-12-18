@@ -210,7 +210,7 @@ export type {
   SortDir,
   FilterType,
 } from "./components/data-table.ts";
-export { buildXlsx, downloadXlsx } from "./components/data-table-xls.js";
+export { buildXlsx, downloadXlsx } from "./components/data-table-xls.ts";
 export { Sidebar } from "./components/sidebar.ts";
 export type { SidebarProps, SidebarItem } from "./components/sidebar.ts";
 
