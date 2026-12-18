@@ -1834,21 +1834,16 @@
   background: color-mix(in oklch, var(--background) 92%, transparent);
   color: var(--foreground);
   backdrop-filter: blur(8px);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
 }
-.sp-navbar--sticky { position: sticky; top: 0; transition: transform var(--sp-anim-duration) var(--sp-anim-ease-out); }
-/* onScroll: "hide" — slides the bar out of view while scrolling down. */
-.sp-navbar--hidden { transform: translateY(-100%); }
-/* onScroll: "compact" — denser bar once scrolled. The positive margin-bottom
+.sp-navbar--sticky { position: sticky; top: 0; }
+/* Scroll-aware compact state: denser bar once scrolled. The positive margin-bottom
    compensates the smaller min-height (3.5rem → 2.75rem) so surrounding content
-   never shifts when the mode kicks in. */
-.sp-navbar--compact { margin-bottom: 0.5rem; box-shadow: var(--sp-popover-shadow); }
+   never shifts when the state kicks in. */
+.sp-navbar--compact { margin-bottom: 0.5rem; }
 .sp-navbar--compact .sp-navbar-inner { min-height: 2.75rem; }
-/* onScroll: "line" — reading-progress line along the bottom edge. */
+/* Reading-progress line along the bottom edge (width tracks scroll). */
 .sp-navbar-progress { position: absolute; bottom: 0; left: 0; width: 0%; height: 3px; background: var(--primary); pointer-events: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .sp-navbar--sticky { transition: none; }
-}
 
 /* ---- ScrollTop ---------------------------------------------------------- */
 .sp-scroll-top {

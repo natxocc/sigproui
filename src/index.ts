@@ -182,7 +182,7 @@ export type { ResizableProps } from "./components/resizable.ts";
 export { Menubar } from "./components/menubar.ts";
 export type { MenubarProps, MenubarMenu } from "./components/menubar.ts";
 export { NavBar, NavBar as Navbar } from "./components/navbar.ts";
-export type { NavBarProps, NavBarScrollMode } from "./components/navbar.ts";
+export type { NavBarProps } from "./components/navbar.ts";
 export { NavigationMenu } from "./components/navigation-menu.ts";
 export type {
   NavigationMenuProps,
