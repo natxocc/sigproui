@@ -69,6 +69,7 @@ import { toastPage } from "./toast.ts";
 import { togglePage } from "./toggle.ts";
 import { tooltipPage } from "./tooltip.ts";
 import { tracePage } from "./trace.ts";
+import { treePage } from "./tree.ts";
 import { winboxPage } from "./winbox.ts";
 
 /** All documented component pages, rendered alphabetically by title. */
@@ -143,5 +144,6 @@ export const pages: ComponentPage[] = [
   togglePage,
   tooltipPage,
   tracePage,
+  treePage,
   winboxPage,
 ];

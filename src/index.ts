@@ -116,6 +116,8 @@ export { Accordion } from "./components/accordion.ts";
 export type { AccordionProps, AccordionItem, AccordionSize } from "./components/accordion.ts";
 export { Collapsible } from "./components/collapsible.ts";
 export type { CollapsibleProps } from "./components/collapsible.ts";
+export { Tree } from "./components/tree.ts";
+export type { TreeProps, TreeItem } from "./components/tree.ts";
 export { Breadcrumb } from "./components/breadcrumb.ts";
 export type { BreadcrumbProps, BreadcrumbItem } from "./components/breadcrumb.ts";
 export { Pagination } from "./components/pagination.ts";

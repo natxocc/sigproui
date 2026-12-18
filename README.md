@@ -44,16 +44,16 @@ Components are just functions: `Button({ variant: "outline" }, "Cancel")` return
 
 ## Components
 
-56 modules exporting 60+ components, grouped by purpose:
+69 modules exporting 80+ components, grouped by purpose:
 
 - **Forms & basics** — Button, Input, Textarea, FileUpload, Label, Field / FieldGroup, Form, Checkbox, Switch, RadioGroup, Toggle, Slider, Select, Combobox, InputOTP, Progress, Spinner, Kbd, Badge, Marker, Skeleton
 - **Controls & extras** — Knob, Rating, ColorPicker / Color, Steps, SpeedDial, ScrollTop, SplitButton, Join / Addon
 - **Feedback & overlays** — Dialog / Modal, Drawer (Sheet alias), Winbox (non-blocking floating window), Popover, DropdownMenu, ContextMenu, Menu, Menubar, Tooltip, HoverCard, Command / CommandDialog, toast / Toaster
-- **Layout & data** — Card, Alert, Aura, Message / MessageGroup, Bubble / BubbleGroup, Avatar / AvatarGroup, AspectRatio, Table, DataTable (DataGrid alias), Chart, Tabs, Accordion, Collapsible, Breadcrumb, Pagination, Resizable, Sidebar, Nav, NavigationMenu, Carousel, Dock
+- **Layout & data** — Card, Alert, Aura, Message / MessageGroup, Bubble / BubbleGroup, Avatar / AvatarGroup, AspectRatio, Table, DataTable (DataGrid alias), Chart, Tabs, Accordion, Collapsible, Tree, Breadcrumb, Pagination, Resizable, Sidebar, Nav, NavigationMenu, Carousel, Dock
 - **Dates** — Calendar / CalendarRange, DatePicker / DatePickerRange
 - **Trace** — Trace and TraceCollapsible for reasoning/tool steps
 
-Core utilities are exported too (`cn`, `mergeClass`, `cva`, `toISO`) for building your own components with the same conventions. `toISO(date)` serializes a `Date` to a `YYYY-MM-DD` string in the local timezone (unlike `Date#toISOString()`, which is UTC and may shift the day).
+Core utilities are exported too (`cn`, `mergeClass`, `cva`, `toISO`) for building your own components with the same conventions. `toISO(date)` serializes a `Date` to a `YYYY-MM-DD` string in the local timezone (unlike `Date#toISOString()`, which is UTC and may shift the day). Helpers `request` / `db` (fetch wrapper) and i18n (`locale`, `addLang`, `t`) are exported as well.
 
 ## Theming
 

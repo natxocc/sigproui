@@ -47,6 +47,8 @@ export const en = {
   // Others
   toggleSidebar: "Toggle sidebar",
   backToTop: "Back to top",
+  expand: "Expand",
+  collapse: "Collapse",
   closeNotification: "Close notification",
   rating: "Rating",
   star: "{count} star",
@@ -105,6 +107,8 @@ export const es: Record<keyof typeof en, string> = {
   // Others
   toggleSidebar: "Alternar barra lateral",
   backToTop: "Volver arriba",
+  expand: "Expandir",
+  collapse: "Contraer",
   closeNotification: "Cerrar notificación",
   rating: "Valoración",
   star: "{count} estrella",
@@ -163,6 +167,8 @@ export const ca: Record<keyof typeof en, string> = {
   // Others
   toggleSidebar: "Alterna la barra lateral",
   backToTop: "Torna a dalt",
+  expand: "Expandeix",
+  collapse: "Col·lapsa",
   closeNotification: "Tanca la notificació",
   rating: "Valoració",
   star: "{count} estrella",

@@ -136,6 +136,15 @@ Component(props?, ...children) → Element
 - `Accordion({items: [{value, title, content}], type: "single"|"multiple",
   collapsible, size: "sm"|"lg", value, onValueChange})`.
 - `Collapsible({open, onOpenChange, trigger}, content)`.
+- `Tree({items: [{id, label, children?, disabled?}], checkable, checked, onCheckedChange,
+  selected, onSelect, expanded, onExpandedChange, searchable=true,
+  searchPlaceholder, empty})` — nested collapsible tree with optional
+  tri-state checkboxes (parent toggles leaf descendants; `checked` holds leaf
+  ids in tree order), single selection (`selected`/`onSelect`) and a built-in
+  quick search that filters, highlights matches, keeps ancestor paths and
+  auto-expands them. Keyboard: arrows navigate/expand/collapse, Enter/Space
+  select. `expanded` seeds or controls expanded node ids. `empty` defaults to
+  i18n `noResults`.
 - `Breadcrumb({items: [{label, href}], separator})`,
   `Pagination({page, pageCount, onPageChange, siblings, size: "sm"|"lg"})`.
 - `Resizable({first, second, direction, defaultSize, min, max})`,
@@ -176,6 +185,8 @@ Component(props?, ...children) → Element
 
 ## Helpers & i18n
 
+- `cn(...)`, `mergeClass(internal, user)`, `cva(base, {variants})` — class name
+  and variant utilities used by the components, exported for custom ones.
 - `request(url, data?, loading?, abortSignal?)` — fetch helper. GET when `data`
   is null/undefined, POST otherwise. JSON body by default; supports
   `FormData`/`Blob`/`URLSearchParams`. `loading(true/false)` callback around the
@@ -259,6 +270,9 @@ DataTable({
 ## Docs gallery (this repo)
 
 A page is a `ComponentPage` in `docs/components/<id>.ts`
-(`{id, title, description, playground?, examples?, options?}`), registered in
-`docs/components/index.ts`. Build/serve with
-`bun run scripts/serve-docs.ts` → http://localhost:4173 (rebuilds on save).
+(`{id, title, description, demos?, props?, events?}`), registered in
+`docs/components/index.ts`. `demos` is a list of `{id, label, code}` examples
+rendered in a Playground whose scope exposes SigPro (`signal`, `computed`,
+`effect`, `h`, tags) and all sigproui exports; every `code` snippet must
+`return` a node or array. Build/serve with `bun run scripts/serve-docs.ts` →
+http://localhost:4173 (rebuilds on save).

@@ -1,0 +1,161 @@
+import type { ComponentPage } from "../page.ts";
+
+const projectItems = `const items = [
+  {
+    id: "src",
+    label: "src",
+    children: [
+      {
+        id: "components",
+        label: "components",
+        children: [
+          { id: "button", label: "button.ts" },
+          { id: "tree", label: "tree.ts" },
+          { id: "navbar", label: "navbar.ts" },
+        ],
+      },
+      {
+        id: "core",
+        label: "core",
+        children: [
+          { id: "state", label: "state.ts" },
+          { id: "cn", label: "cn.ts" },
+        ],
+      },
+      { id: "index", label: "index.ts" },
+    ],
+  },
+  {
+    id: "docs",
+    label: "docs",
+    children: [
+      { id: "main", label: "main.ts" },
+      { id: "pages", label: "components" },
+    ],
+  },
+  { id: "package", label: "package.json" },
+  { id: "readme", label: "README.md" },
+];`;
+
+export const treePage: ComponentPage = {
+  id: "tree",
+  title: "Tree",
+  description:
+    "Nested, collapsible tree with optional tri-state checkboxes and a built-in quick search that filters and highlights labels.",
+  demos: [
+    {
+      id: "basic",
+      label: "File tree",
+      code: `${projectItems}
+
+const selected = signal("tree");
+
+return div({ class: "flex flex-col gap-2 w-full" }, [
+  Tree({
+    items,
+    selected,
+    onSelect: (id) => selected(id),
+    expanded: ["src", "components"],
+  }),
+  p({ class: "demo-desc" }, () => "selected = " + selected()),
+]);`,
+    },
+    {
+      id: "checkable",
+      label: "Checkboxes",
+      code: `${projectItems}
+
+const checked = signal(["button", "tree"]);
+
+return div({ class: "flex flex-col gap-2 w-full" }, [
+  Tree({
+    items,
+    checkable: true,
+    checked,
+    onCheckedChange: (ids) => checked(ids),
+    expanded: ["src", "components"],
+  }),
+  p({ class: "demo-desc" }, () => "checked = [" + checked().join(", ") + "]"),
+]);`,
+    },
+    {
+      id: "search",
+      label: "Quick search",
+      code: `${projectItems}
+
+// Typical usage: search enabled by default; type "comp" or "ts" to filter.
+return Tree({
+  items,
+  checkable: true,
+  expanded: ["src"],
+});`,
+    },
+    {
+      id: "no-search",
+      label: "Without search",
+      code: `${projectItems}
+
+return Tree({ items, searchable: false, expanded: ["docs"] });`,
+    },
+    {
+      id: "disabled",
+      label: "Disabled node",
+      code: `return Tree({
+  items: [
+    {
+      id: "root",
+      label: "Workspace",
+      children: [
+        { id: "readme", label: "README.md" },
+        { id: "locked", label: "secret.env", disabled: true },
+        {
+          id: "nested",
+          label: "archived",
+          children: [{ id: "old", label: "old-report.pdf" }],
+        },
+      ],
+    },
+  ],
+  checkable: true,
+  expanded: ["root", "nested"],
+});`,
+    },
+    {
+      id: "controlled",
+      label: "Controlled",
+      code: `${projectItems}
+
+const expanded = signal(["src"]);
+const selected = signal("index");
+
+return div({ class: "flex flex-col gap-3 w-full" }, [
+  Tree({
+    items,
+    expanded,
+    onExpandedChange: (ids) => expanded(ids),
+    selected,
+    onSelect: (id) => selected(id),
+  }),
+  div({ class: "flex gap-2" }, [
+    Button({ variant: "outline", size: "sm", onclick: () => expanded(["src", "components", "docs"]) }, "Expand all"),
+    Button({ variant: "outline", size: "sm", onclick: () => expanded([]) }, "Collapse all"),
+  ]),
+]);`,
+    },
+  ],
+  props: [
+    { name: "items", type: "TreeItem[]", description: "Nodes ({ id, label, children?, disabled? }). Nodes with children are expandable." },
+    { name: "checkable", type: "boolean", default: "false", description: "Shows a checkbox per node; parent boxes are tri-state (checked / indeterminate / unchecked) and toggle their leaf descendants." },
+    { name: "checked", type: "string[] | (() => string[])", description: "Checked leaf ids. Controlled when given a reactive getter; a plain array seeds the initial state." },
+    { name: "selected", type: "string | null | (() => string | null)", description: "Selected node id. Controlled when given a reactive getter; a plain value seeds the initial state." },
+    { name: "expanded", type: "string[] | (() => string[])", description: "Expanded node ids. Controlled when given a reactive getter; a plain array seeds the initial state." },
+    { name: "searchable", type: "boolean", default: "true", description: "Shows the quick search input above the tree. Typing filters, highlights matches, keeps ancestor paths and auto-expands them." },
+    { name: "searchPlaceholder", type: "string", default: "i18n `search`", description: "Placeholder and accessible label of the search input." },
+    { name: "empty", type: "string", default: "i18n `noResults`", description: "Message shown when the search has no matches." },
+  ],
+  events: [
+    { name: "onCheckedChange", type: "(checked: string[]) => void", description: "Called with the checked leaf ids in tree order whenever a checkbox changes." },
+    { name: "onSelect", type: "(id: string) => void", description: "Called with the node id when a row is selected." },
+    { name: "onExpandedChange", type: "(expanded: string[]) => void", description: "Called with the expanded node ids whenever a branch is expanded or collapsed." },
+  ],
+};
