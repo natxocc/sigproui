@@ -14,8 +14,10 @@ export interface MessageProps {
   align?: PropValue<MessageAlign>;
   /** Avatar data (`AvatarProps`) or a node shown beside the message. */
   avatar?: AvatarProps | Child;
-  /** Header text: sender, timestamp, edited info, etc. */
+  /** Header text: sender name, edited info, etc. */
   header?: Child;
+  /** Timestamp shown beside the header, styled distinctly from it. */
+  time?: Child;
   /** Visual variant of the message bubble. */
   variant?: PropValue<BubbleVariant>;
   /** Reaction chips anchored to the bubble. */
@@ -54,7 +56,8 @@ const messageFooter = (children: Child): Element =>
  *   Message({
  *     align: "end",
  *     avatar: { alt: "You", size: "sm" },
- *     header: "You · 10:25",
+ *     header: "You",
+ *     time: "10:25",
  *     variant: "default",
  *     reactions: span("👍 2"),
  *     footer: ["Delivered", Button("Copy")],
@@ -66,6 +69,7 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
     align = "start",
     avatar,
     header,
+    time,
     variant,
     reactions,
     footer,
@@ -87,8 +91,13 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
     avatar != null && avatar !== false
       ? messageAvatar(isChildArg(avatar) ? (avatar as Child) : Avatar(avatar as AvatarProps))
       : null;
-  const headerNode =
-    header != null && header !== false ? messageHeader(header) : null;
+  const hasHeader = (header != null && header !== false) || (time != null && time !== false);
+  const headerNode = hasHeader
+    ? messageHeader([
+        header != null && header !== false ? header : null,
+        time != null && time !== false ? h("span", { class: "sp-message-time" }, time) : null,
+      ])
+    : null;
   const bubbleNode = Bubble({ variant, reactions }, body);
   const footerNode =
     footer != null && footer !== false ? messageFooter(footer) : null;

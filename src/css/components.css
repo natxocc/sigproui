@@ -965,6 +965,13 @@
   line-height: 1.2;
   text-align: left;
 }
+/* Timestamp beside the header — lighter and quieter than the sender name. */
+.sp-message-time {
+  margin-left: 0.375rem;
+  color: color-mix(in srgb, var(--muted-foreground) 75%, transparent);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
 .sp-message-footer {
   display: flex;
   flex-wrap: wrap;

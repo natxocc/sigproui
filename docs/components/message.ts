@@ -13,14 +13,16 @@ export const messagePage: ComponentPage = {
   Message({
     align: "start",
     avatar: { alt: "Rocío", size: "sm" },
-    header: "Rocío · 10:24",
+    header: "Rocío",
+    time: "10:24",
     variant: "secondary",
     reactions: span("👍 2"),
   }, "Have you checked the log? Yesterday the deploy failed."),
   Message({
     align: "end",
     avatar: { alt: "You", size: "sm" },
-    header: "You · 10:25",
+    header: "You",
+    time: "10:25",
     variant: "default",
     footer: [
       "Delivered · Read",
@@ -42,7 +44,8 @@ export const messagePage: ComponentPage = {
   props: [
     { name: "align", type: '"start" | "end"', default: '"start"', description: "Side of the conversation." },
     { name: "avatar", type: "AvatarProps | Child", description: "Avatar data or a custom node shown beside the message." },
-    { name: "header", type: "Child", description: "Name, timestamp, edited info, or any header content." },
+    { name: "header", type: "Child", description: "Header content, typically the sender name." },
+    { name: "time", type: "Child", description: "Timestamp shown beside the header with its own quieter style (lighter weight, tabular numerals)." },
     { name: "variant", type: "BubbleVariant", default: '"default"', description: "Visual variant of the message bubble." },
     { name: "reactions", type: "Child | Child[]", description: "Reaction chips anchored to the bubble." },
     { name: "footer", type: "Child | Child[]", description: "Delivery status, actions, or any footer content." },
