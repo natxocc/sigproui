@@ -55,6 +55,25 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
   p({ class: "demo-desc" }, readout),
 ]);`,
     },
+    {
+      id: "time",
+      label: "With hours (time)",
+      code: `const range = signal(null);
+
+const fmt = (d) => (d ? d.toLocaleString() : "…");
+
+return div({ class: "flex flex-col gap-3 items-start" }, [
+  DatePickerRange({
+    value: range,
+    onValueChange: (r) => range(r),
+    time: true,
+  }),
+  p({ class: "demo-desc" }, () => {
+    const r = range();
+    return r && r.from ? fmt(r.from) + " → " + fmt(r.to) : "range = null";
+  }),
+]);`,
+    },
   ],
   props: [
     { name: "value", type: "DateRange | null | (() => …)", description: "Controlled range (reactive getter) or initial value." },
@@ -63,6 +82,7 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     { name: "placeholder", type: "string", description: "Text when there is no range." },
     { name: "locale", type: "string", description: "Locale used to format dates and the calendar." },
     { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger size." },
+    { name: "time", type: "boolean", description: "Show hour sliders below the grid (0–23h, step 1h) — one for the start and one for the end; picked dates carry the hour." },
   ],
   events: [
     { name: "onValueChange", type: "(range: DateRange) => void", description: "Called when the range is completed." },

@@ -1823,6 +1823,11 @@
 .sp-calendar-day.is-in-range { background: var(--accent); color: var(--accent-foreground); }
 .sp-calendar-day.is-in-range:hover { background: var(--accent); color: var(--accent-foreground); }
 .sp-calendar-day:disabled { opacity: 0.3; pointer-events: none; }
+.sp-calendar-time { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.sp-calendar-time + .sp-calendar-time { margin-top: 0.25rem; }
+.sp-calendar-time-label { min-width: 2.75rem; color: var(--muted-foreground); font-size: 0.75rem; }
+.sp-calendar-time .sp-slider { flex: 1; }
+.sp-calendar-time-value { min-width: 4.5rem; color: var(--muted-foreground); font-size: 0.8rem; text-align: right; font-variant-numeric: tabular-nums; }
 
 .sp-datepicker-trigger { display: inline-flex; align-items: center; gap: 0.5rem; height: var(--sp-control-height); padding: 0 0.625rem; cursor: pointer; }
 .sp-datepicker-trigger.sp-datepicker--sm { height: var(--sp-control-height-sm); padding: 0 0.5rem; font-size: 0.75rem; }

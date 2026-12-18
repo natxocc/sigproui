@@ -180,8 +180,10 @@ Component(props?, ...children) → Element
 - `toast({title, description, variant, style: "outline", action, duration,
   persistent}) → id`, `dismissToast(id)`; mount `Toaster({position:
   "bottom-right"})` once.
-- `Calendar({value, onValueChange, min, max, weekStartsOn, locale})`,
-  `CalendarRange`, `DatePicker`, `DatePickerRange({presets})`.
+- `Calendar({value, onValueChange, min, max, weekStartsOn, locale, time})`,
+  `CalendarRange`, `DatePicker`, `DatePickerRange({presets})`. `time: true`
+  adds an hour slider (0–23h, step 1h) below the grid; picked dates carry the
+  hour. CalendarRange/DatePickerRange show one slider per endpoint.
 
 ## Helpers & i18n
 

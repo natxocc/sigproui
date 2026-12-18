@@ -30,8 +30,11 @@ const CALENDAR_SVG = (): Element =>
     ],
   );
 
-const formatDate = (d: Date, locale?: string): string =>
-  new Intl.DateTimeFormat(locale ?? appLocale(), { dateStyle: "medium" }).format(d);
+const formatDate = (d: Date, locale?: string, withTime = false): string =>
+  new Intl.DateTimeFormat(
+    locale ?? appLocale(),
+    withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" },
+  ).format(d);
 
 export type DatePickerSize = "sm" | "default" | "lg";
 
@@ -132,6 +135,8 @@ export interface DatePickerProps {
   /** First day of the week (0 = Sunday … 6 = Saturday). Default 0. */
   weekStartsOn?: WeekStart | (() => WeekStart);
   size?: PropValue<DatePickerSize>;
+  /** Show an hour slider (0–23, step 1h) below the calendar; picked dates carry the hour. */
+  time?: boolean;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -145,6 +150,7 @@ export function DatePicker(props: DatePickerProps = {}): Element {
     locale,
     weekStartsOn,
     size,
+    time,
     class: cls,
     ...rest
   } = props;
@@ -161,7 +167,9 @@ export function DatePicker(props: DatePickerProps = {}): Element {
     size,
     isPlaceholder: () => state.read() === null,
     label: () =>
-      state.read() ? formatDate(state.read() as Date, locale) : (placeholder ?? ""),
+      state.read()
+        ? formatDate(state.read() as Date, locale, time)
+        : (placeholder ?? ""),
     panel: (close) =>
       h(
         "div",
@@ -170,10 +178,13 @@ export function DatePicker(props: DatePickerProps = {}): Element {
           value: () => state.read(),
           onValueChange: (date) => {
             state.write(date);
-            close();
+            // With `time` the hour slider lives in this panel; keep it open so
+            // the user can set the hour, then dismiss via outside-click/Escape.
+            if (!time) close();
           },
           locale,
           weekStartsOn,
+          time,
         }),
       ) as HTMLElement,
   });
@@ -195,6 +206,8 @@ export interface DatePickerRangeProps {
   /** Quick range choices rendered beside the calendar. */
   presets?: DateRangePreset[];
   size?: PropValue<DatePickerSize>;
+  /** Show hour sliders (0–23, step 1h) below the calendar — one per endpoint. */
+  time?: boolean;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -220,6 +233,7 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
     weekStartsOn,
     presets,
     size,
+    time,
     class: cls,
     ...rest
   } = props;
@@ -252,9 +266,9 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
     const range = selected();
     if (!range || (!range.from && !range.to)) return placeholder ?? "";
     if (range.from && range.to) {
-      return `${formatDate(range.from, locale)} – ${formatDate(range.to, locale)}`;
+      return `${formatDate(range.from, locale, time)} – ${formatDate(range.to, locale, time)}`;
     }
-    return `${formatDate((range.from ?? range.to) as Date, locale)} – …`;
+    return `${formatDate((range.from ?? range.to) as Date, locale, time)} – …`;
   };
 
   const hasValue = (): boolean => {
@@ -271,7 +285,9 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
     panel: (close) => {
       const apply = (range: DateRange): void => {
         write(range);
-        if (range.from && range.to) close();
+        // With `time` the hour sliders live in this panel; keep it open until
+        // both endpoints have their hour, then dismiss via outside-click/Escape.
+        if (range.from && range.to && !time) close();
       };
 
       const calendar = CalendarRange({
@@ -279,6 +295,7 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
         onValueChange: apply,
         locale,
         weekStartsOn,
+        time,
         defaultMonth: selected()?.from ?? undefined,
       });
 

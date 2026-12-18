@@ -1,8 +1,9 @@
 import { effect, h, signal } from "sigpro";
 import { locale as appLocale, t } from "../lang/index.ts";
-import type { PropValue } from "sigpro";
+import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
+import { Slider } from "./slider.ts";
 
 export interface DateRange {
   from: Date | null;
@@ -22,6 +23,8 @@ export interface CalendarProps {
   locale?: string;
   min?: Date;
   max?: Date;
+  /** Show an hour slider (0–23, step 1h) below the grid; picked dates carry the hour. */
+  time?: boolean;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -36,12 +39,28 @@ export interface CalendarRangeProps {
   locale?: string;
   min?: Date;
   max?: Date;
+  /** Show hour sliders (0–23, step 1h) below the grid — one for each endpoint. */
+  time?: boolean;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
 const startOfDay = (d: Date): Date =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+/** Copy of `d` with the hour set and minutes/seconds/ms zeroed. */
+const withHour = (d: Date, hour: number): Date => {
+  const copy = new Date(d);
+  copy.setHours(hour, 0, 0, 0);
+  return copy;
+};
+
+/** Locale-aware "09:00"-style label for an hour value. */
+const formatHour = (hour: number, locale?: string): string =>
+  new Intl.DateTimeFormat(locale ?? appLocale(), {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(2000, 0, 1, hour));
 
 const sameDay = (a: Date | null | undefined, b: Date | null | undefined): boolean =>
   !!a &&
@@ -253,6 +272,31 @@ function calendarNav(options: CalendarNavOptions): Element {
   ]);
 }
 
+interface HourSliderOptions {
+  /** Visible row label (reactive getter or string); omit for a bare slider. */
+  label?: Child;
+  value: () => number;
+  onChange: (hour: number) => void;
+  locale?: string;
+}
+
+/** One hour-of-day row: optional label + range input (0–23, step 1h) + readout. */
+function hourSlider(options: HourSliderOptions): Element {
+  const { label, value, onChange, locale } = options;
+  return h("div", { class: "sp-calendar-time" }, [
+    label ? h("span", { class: "sp-calendar-time-label" }, label) : null,
+    Slider({
+      value,
+      onValueChange: onChange,
+      min: 0,
+      max: 23,
+      step: 1,
+      "aria-label": typeof label === "function" ? undefined : label,
+    }),
+    h("span", { class: "sp-calendar-time-value" }, () => formatHour(value(), locale)),
+  ]);
+}
+
 /** Calendar — month grid with single-date selection. */
 export function Calendar(props: CalendarProps = {}): Element {
   const {
@@ -263,6 +307,7 @@ export function Calendar(props: CalendarProps = {}): Element {
     locale,
     min,
     max,
+    time,
     class: cls,
     ...rest
   } = props;
@@ -275,6 +320,15 @@ export function Calendar(props: CalendarProps = {}): Element {
   const base = defaultMonth ?? new Date();
   const view = signal(new Date(base.getFullYear(), base.getMonth(), 1));
 
+  // Hour of day for the picked date; follows external value changes too.
+  const hour = signal(selected.read()?.getHours() ?? 0);
+  if (time) {
+    effect(() => {
+      const v = selected.read();
+      if (v && v.getHours() !== hour()) hour(v.getHours());
+    });
+  }
+
   const weekStart = (): WeekStart =>
     typeof weekStartsOn === "function" ? weekStartsOn() : weekStartsOn;
 
@@ -286,7 +340,8 @@ export function Calendar(props: CalendarProps = {}): Element {
       min,
       max,
       stateFor: (day) => ({ selected: sameDay(day, selected.read()) }),
-      onPick: (day) => selected.write(day),
+      onPick: (day) =>
+        selected.write(time ? withHour(startOfDay(day), hour()) : day),
     });
 
   return h(
@@ -311,6 +366,18 @@ export function Calendar(props: CalendarProps = {}): Element {
           ),
       ),
       h("div", { class: "sp-calendar-body" }, () => renderGrid()),
+      time
+        ? hourSlider({
+            label: t("hour"),
+            value: () => hour(),
+            onChange: (h) => {
+              hour(h);
+              const current = selected.read();
+              if (current) selected.write(withHour(current, h));
+            },
+            locale,
+          })
+        : null,
     ],
   );
 }
@@ -329,6 +396,7 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
     locale,
     min,
     max,
+    time,
     class: cls,
     ...rest
   } = props;
@@ -340,6 +408,20 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
   const base = defaultMonth ?? new Date();
   const view = signal(new Date(base.getFullYear(), base.getMonth(), 1));
   const hovered = signal<Date | null>(null);
+
+  // Hour of day per endpoint; follows external value changes too.
+  const fromHour = signal(selected()?.from?.getHours() ?? 0);
+  const toHour = signal(selected()?.to?.getHours() ?? 0);
+  if (time) {
+    effect(() => {
+      const from = selected()?.from;
+      if (from && from.getHours() !== fromHour()) fromHour(from.getHours());
+    });
+    effect(() => {
+      const to = selected()?.to;
+      if (to && to.getHours() !== toHour()) toHour(to.getHours());
+    });
+  }
 
   if (controlled) {
     // Optimistic mirror: keep the in-progress selection visible even when the
@@ -363,17 +445,32 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
   const weekStart = (): WeekStart =>
     typeof weekStartsOn === "function" ? weekStartsOn() : weekStartsOn;
 
+  // With `time`, each endpoint carries its slider's hour of day.
+  const stamp = (d: Date, h: () => number): Date =>
+    time ? withHour(d, h()) : d;
+
   const pick = (day: Date): void => {
     const current = selected() ?? { from: null, to: null };
     const from = current.from ? startOfDay(current.from) : null;
     const to = current.to ? startOfDay(current.to) : null;
     if (!from || to) {
-      write({ from: day, to: null });
+      write({ from: stamp(day, fromHour), to: null });
     } else if (day < from) {
-      write({ from: day, to: from });
+      write({ from: stamp(day, fromHour), to: stamp(from, toHour) });
     } else {
-      write({ from, to: day });
+      write({ from: stamp(from, fromHour), to: stamp(day, toHour) });
     }
+  };
+
+  // Moving an endpoint slider rewrites that endpoint's hour (when it exists).
+  const setEndpointHour = (which: "from" | "to", h: number): void => {
+    if (which === "from") fromHour(h);
+    else toHour(h);
+    const current = selected();
+    if (!current) return;
+    const endpoint = current[which];
+    if (!endpoint) return;
+    write({ ...current, [which]: withHour(endpoint, h) });
   };
 
   const renderGrid = (): Element =>
@@ -438,6 +535,22 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
           ),
       ),
       h("div", { class: "sp-calendar-body" }, () => renderGrid()),
+      ...(time
+        ? ([
+            hourSlider({
+              label: t("from"),
+              value: () => fromHour(),
+              onChange: (h) => setEndpointHour("from", h),
+              locale,
+            }),
+            hourSlider({
+              label: t("to"),
+              value: () => toHour(),
+              onChange: (h) => setEndpointHour("to", h),
+              locale,
+            }),
+          ] as Element[])
+        : []),
     ],
   );
 }

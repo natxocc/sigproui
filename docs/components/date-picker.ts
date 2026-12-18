@@ -51,6 +51,16 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
   DatePicker({ size: "lg", placeholder: "Large" }),
 ]);`,
     },
+    {
+      id: "time",
+      label: "With hours (time)",
+      code: `const date = signal(null);
+
+return div({ class: "flex flex-col gap-3 items-start" }, [
+  DatePicker({ value: date, onValueChange: (d) => date(d), time: true, placeholder: "Choose a date & hour…" }),
+  p({ class: "demo-desc" }, () => "Selected: " + (date() ? date().toLocaleString() : "none")),
+]);`,
+    },
   ],
   props: [
     { name: "value", type: "Date | null | (() => …)", description: "Controlled date (reactive getter) or initial date." },
@@ -58,6 +68,7 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     { name: "placeholder", type: "string", description: "Text when there is no date." },
     { name: "locale", type: "string", description: "Locale used to format the date and calendar." },
     { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger size." },
+    { name: "time", type: "boolean", description: "Show an hour slider below the calendar (0–23h, step 1h); picked dates carry the hour and the trigger shows it." },
   ],
   events: [
     { name: "onValueChange", type: "(date: Date) => void", description: "Called when a date is chosen." },

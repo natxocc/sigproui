@@ -58,13 +58,38 @@ const max = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7)
 
 return Calendar({ min: today, max });`,
     },
+    {
+      id: "time",
+      label: "With hours (time)",
+      code: `const date = signal(null);
+const range = signal(null);
+
+const fmt = (d) => (d ? d.toLocaleString() : "none");
+
+return div({ class: "flex flex-wrap gap-6 items-start" }, [
+  div({ class: "flex flex-col gap-2" }, [
+    p({ class: "demo-desc" }, "Calendar + hour slider"),
+    Calendar({ value: date, onValueChange: (d) => date(d), time: true }),
+    p({ class: "demo-desc" }, () => "Selected: " + fmt(date())),
+  ]),
+  div({ class: "flex flex-col gap-2" }, [
+    p({ class: "demo-desc" }, "Range + two sliders"),
+    CalendarRange({ value: range, onValueChange: (r) => range(r), time: true }),
+    p({ class: "demo-desc" }, () => {
+      const r = range();
+      return r && r.from ? fmt(r.from) + " → " + (r.to ? fmt(r.to) : "…") : "none";
+    }),
+  ]),
+]);`,
+    },
   ],
   props: [
     { name: "value", type: "Date | null | (() => …)", description: "Controlled or initial date (CalendarRange uses DateRange | null)." },
     { name: "defaultMonth", type: "Date", description: "Month shown initially (defaults to today)." },
     { name: "weekStartsOn", type: "0..6 | (() => …)", default: "0", description: "First day of the week; 0 = Sunday." },
     { name: "locale", type: "string", description: "Locale used for month/weekday labels." },
-    { name: "min / max", type: "Date", description: "Selectable date bounds." },
+    { name: "min / max", type: "Date", description: "Selectable date bounds (day granularity)." },
+    { name: "time", type: "boolean", description: "Show an hour slider below the grid (0–23h, step 1h); picked dates carry the hour. CalendarRange shows one slider per endpoint." },
     { name: "CalendarRange", type: "CalendarRangeProps", description: "Range variant: value is DateRange | null and onValueChange receives DateRange." },
   ],
   events: [

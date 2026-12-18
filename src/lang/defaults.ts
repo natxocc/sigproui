@@ -15,6 +15,9 @@ export const en = {
   previousMonth: "Previous month",
   nextMonth: "Next month",
   nextYear: "Next year",
+  hour: "Hour",
+  from: "From",
+  to: "To",
 
   // Pagination
   pagination: "Pagination",
@@ -75,6 +78,9 @@ export const es: Record<keyof typeof en, string> = {
   previousMonth: "Mes anterior",
   nextMonth: "Mes siguiente",
   nextYear: "Año siguiente",
+  hour: "Hora",
+  from: "Inicio",
+  to: "Fin",
 
   // Pagination
   pagination: "Paginación",
@@ -135,6 +141,9 @@ export const ca: Record<keyof typeof en, string> = {
   previousMonth: "Mes anterior",
   nextMonth: "Mes següent",
   nextYear: "Any següent",
+  hour: "Hora",
+  from: "Inici",
+  to: "Fi",
 
   // Pagination
   pagination: "Paginació",
