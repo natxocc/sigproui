@@ -150,11 +150,10 @@ export type {
 } from "./components/toast.ts";
 
 // Components — trace
-export { Trace, TraceLine, TraceCollapsible } from "./components/trace.ts";
+export { Trace, TraceCollapsible } from "./components/trace.ts";
 export type {
   TraceProps,
   TraceItem,
-  TraceLineProps,
   TraceStatus,
   TraceCollapsibleProps,
 } from "./components/trace.ts";
@@ -183,7 +182,7 @@ export type { ResizableProps } from "./components/resizable.ts";
 export { Menubar } from "./components/menubar.ts";
 export type { MenubarProps, MenubarMenu } from "./components/menubar.ts";
 export { NavBar, NavBar as Navbar } from "./components/navbar.ts";
-export type { NavBarProps } from "./components/navbar.ts";
+export type { NavBarProps, NavBarScrollMode } from "./components/navbar.ts";
 export { NavigationMenu } from "./components/navigation-menu.ts";
 export type {
   NavigationMenuProps,
@@ -221,6 +220,8 @@ export type { ColorProps } from "./components/color.ts";
 
 export { SpeedDial } from "./components/speed-dial.ts";
 export type { SpeedDialProps, SpeedDialAction } from "./components/speed-dial.ts";
+export { ScrollTop } from "./components/scroll-top.ts";
+export type { ScrollTopProps } from "./components/scroll-top.ts";
 export { Dock } from "./components/dock.ts";
 export type { DockProps, DockItem } from "./components/dock.ts";
 

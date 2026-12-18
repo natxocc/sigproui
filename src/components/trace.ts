@@ -22,7 +22,7 @@ export interface TraceProps {
   [key: string]: unknown;
 }
 
-export interface TraceLineProps {
+interface TraceLineProps {
   /** The state of the work the line reports. */
   status?: PropValue<TraceStatus>;
   /** Decorative icon shown before the title. */
@@ -122,8 +122,8 @@ export function Trace(props: TraceProps | Child = {}, ...children: Child[]): Ele
   );
 }
 
-/** TraceLine — one row: icon, title, optional description and status. */
-export function TraceLine(props: TraceLineProps | Child = {}, ...children: Child[]): Element  {
+/** Internal row renderer: icon, title, optional description and status. */
+function TraceLine(props: TraceLineProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceLineProps; }
   const {
     status,
