@@ -6,6 +6,9 @@ import { Avatar } from "./avatar.ts";
 import type { AvatarProps } from "./avatar.ts";
 
 export type MessageAlign = "start" | "end";
+/** WhatsApp-style delivery ticks: one tick (sent), two grey ticks (delivered),
+ * two blue ticks (read). */
+export type MessageStatus = "sent" | "delivered" | "read";
 /** Visual variant of the message surface. */
 export type MessageVariant =
   | "default"
@@ -32,7 +35,9 @@ export interface MessageProps {
   variant?: PropValue<MessageVariant>;
   /** Reaction chips anchored to the bubble. */
   reactions?: Child | Child[];
-  /** Footer status or actions below the bubble. */
+  /** WhatsApp-style delivery ticks shown in the footer row. */
+  status?: PropValue<MessageStatus>;
+  /** Footer status or actions below the bubble, aligned with its edge. */
   footer?: Child | Child[];
   children?: Child | Child[];
   class?: PropValue<string>;
@@ -68,6 +73,39 @@ const messageHeader = (children: Child): Element =>
 
 const messageFooter = (children: Child): Element =>
   h("div", { class: "sp-message-footer" }, children);
+
+/** WhatsApp-style delivery ticks drawn as inline SVG: ✓ sent, ✓✓ delivered
+ * (grey), ✓✓ read (blue). Strokes use currentColor, so the CSS color drives
+ * them and they stay crisp at any size. */
+const CHECK_PATH = "M1.5 7 L5 10.5 L12.5 2";
+const messageStatusTicks = (status: PropValue<MessageStatus> | undefined): Element | null => {
+  if (status == null) return null;
+  const get = typeof status === "function" ? (status as () => MessageStatus) : () => status as MessageStatus;
+  return h(
+    "span",
+    {
+      class: mergeClass(() => cn("sp-message-status", get() === "read" && "sp-message-status--read")),
+      title: get,
+    },
+    () => {
+      const paths = get() === "sent" ? [CHECK_PATH] : [CHECK_PATH, "M6.5 7 L10 10.5 L17.5 2"];
+      return h(
+        "svg",
+        { viewBox: get() === "sent" ? "0 0 14 12" : "0 0 19 12", "aria-hidden": "true" },
+        paths.map((d) =>
+          h("path", {
+            d,
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": 2.2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          }),
+        ),
+      );
+    },
+  );
+};
 
 /** The visible pill surface of a message, with optional reaction chips. */
 const bubbleSurface = (
@@ -116,6 +154,7 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
     time,
     variant,
     reactions,
+    status,
     footer,
     children: propChildren,
     class: cls,
@@ -143,8 +182,13 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
       ])
     : null;
   const bubbleNode = bubbleSurface(variant, reactions, body);
+  const statusNode = messageStatusTicks(status);
+  const footerChildren: Child[] = [
+    ...(statusNode != null ? [statusNode] : []),
+    ...(Array.isArray(footer) ? footer : footer == null || footer === false ? [] : [footer]),
+  ];
   const footerNode =
-    footer != null && footer !== false ? messageFooter(footer) : null;
+    footerChildren.length > 0 ? messageFooter(footerChildren) : null;
 
   return h(
     "div",
@@ -156,11 +200,10 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
     [
       messageContent([
         messageRow(
-          [avatarNode, messageBody([headerNode, bubbleNode])].filter(
+          [avatarNode, messageBody([headerNode, bubbleNode, footerNode])].filter(
             (n): n is Element => n != null,
           ),
         ),
-        footerNode,
       ]),
     ],
   );

@@ -55,7 +55,7 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:30rem;" }, [
       "This reply is long enough to wrap onto several lines, so the bubble grows taller while the avatar stays anchored at its bottom edge — exactly like Telegram does with grouped messages."),
     Message({ align: "start", avatar: { alt: "Rocío López", size: "sm" }, time: "10:26", reactions: span("👍 2 · ❤️ 1") }, "Reactions ride on the bubble border."),
   ]),
-  Message({ align: "end", variant: "tinted", avatar: { text: "YO", size: "sm" }, footer: ["Delivered · Read"] }, "Your own messages can carry an avatar too — or drop it for a cleaner right column."),
+  Message({ align: "end", variant: "tinted", avatar: { text: "YO", size: "sm" }, status: "read" }, "Your own messages can carry an avatar too — or drop it for a cleaner right column."),
 ]);`,
     },
     {
