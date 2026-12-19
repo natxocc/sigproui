@@ -1,4 +1,4 @@
-import { h } from "sigpro";
+import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -7,6 +7,7 @@ import { Avatar } from "./avatar.ts";
 import type { AvatarProps } from "./avatar.ts";
 import { Tag } from "./tag.ts";
 import type { TagVariant } from "./tag.ts";
+import { clearDropMarks, dropPosition, getDragId, markDrop, setDragId } from "../core/dnd.ts";
 
 export interface ListTag {
   label: Child;
@@ -52,6 +53,10 @@ export interface ListProps {
   onSelect?: (id: string, item: ListItem) => void;
   /** Show dividers between rows. Default true. */
   dividers?: boolean;
+  /** Enables drag-and-drop row reordering. */
+  draggable?: boolean;
+  /** Called when a row is dropped at a new position. */
+  onReorder?: (fromIndex: number, toIndex: number) => void;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -97,6 +102,8 @@ export function List(props: ListProps = {}): Element {
     selected,
     onSelect,
     dividers = true,
+    draggable = false,
+    onReorder,
     class: cls,
     ...rest
   } = props;
@@ -108,6 +115,7 @@ export function List(props: ListProps = {}): Element {
 
   const selectable = selected !== undefined || onSelect !== undefined;
   const selectedState = useStateValue<string | null>(selected, null);
+  const dragKey = signal<string | null>(null);
 
   const select = (item: ListItem, key: string): void => {
     selectedState.write(key);
@@ -166,6 +174,7 @@ export function List(props: ListProps = {}): Element {
   const rowNode = (item: ListItem, index: number): Element => {
     const key = keyOf(item, index);
     const interactive = selectable || typeof item.onclick === "function";
+    const canDrag = draggable && !item.disabled;
     const unread = (): boolean =>
       typeof item.unread === "function" ? Boolean((item.unread as () => boolean)()) : Boolean(item.unread);
 
@@ -223,11 +232,13 @@ export function List(props: ListProps = {}): Element {
         : null;
 
     const attrs: Record<string, unknown> = {
-      class: "sp-list-item",
+      class: () => cn("sp-list-item", dragKey() === key && "is-dragging"),
       role: selectable ? "option" : "listitem",
       "data-index": String(index),
+      "data-key": key,
       "data-interactive": String(interactive),
       "data-unread": () => String(unread()),
+      draggable: canDrag ? "true" : undefined,
     };
     if (selectable) {
       attrs["aria-selected"] = () => String(selectedState.read() === key);
@@ -244,6 +255,49 @@ export function List(props: ListProps = {}): Element {
         activate(item, key, e);
       };
       attrs.onkeydown = (e: KeyboardEvent) => rowKeyDown(e, item, index);
+    }
+    if (canDrag) {
+      attrs.ondragstart = (e: DragEvent) => {
+        dragKey(key);
+        setDragId(e, key);
+      };
+      attrs.ondragend = (e: DragEvent) => {
+        dragKey(null);
+        clearDropMarks((e.currentTarget as HTMLElement).closest(".sp-list") ?? document);
+      };
+    }
+    if (draggable) {
+      attrs.ondragover = (e: DragEvent) => {
+        const from = dragKey() || getDragId(e);
+        if (!from || from === key) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        const root = (e.currentTarget as HTMLElement).closest(".sp-list");
+        if (root) clearDropMarks(root);
+        markDrop(e.currentTarget as HTMLElement, dropPosition(e, e.currentTarget as Element, false));
+      };
+      attrs.ondragleave = (e: DragEvent) => {
+        const next = e.relatedTarget as Node | null;
+        if (next && (e.currentTarget as HTMLElement).contains(next)) return;
+        markDrop(e.currentTarget as HTMLElement, null);
+      };
+      attrs.ondrop = (e: DragEvent) => {
+        e.preventDefault();
+        const from = dragKey() || getDragId(e);
+        const root = (e.currentTarget as HTMLElement).closest(".sp-list");
+        if (root) clearDropMarks(root);
+        dragKey(null);
+        if (!from || from === key) return;
+        const list = getItems();
+        const fromIndex = list.findIndex((it, i) => keyOf(it, i) === from);
+        const toBase = list.findIndex((it, i) => keyOf(it, i) === key);
+        if (fromIndex < 0 || toBase < 0) return;
+        const pos = dropPosition(e, e.currentTarget as Element, false);
+        let toIndex = pos === "before" ? toBase : toBase + 1;
+        if (fromIndex < toIndex) toIndex -= 1;
+        if (fromIndex === toIndex) return;
+        onReorder?.(fromIndex, toIndex);
+      };
     }
 
     return h("div", attrs, [avatarNode, h("div", { class: "sp-list-content" }, content), trailingNode].filter(Boolean));

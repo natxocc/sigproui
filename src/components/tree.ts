@@ -5,6 +5,8 @@ import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
 import { Checkbox } from "./checkbox.ts";
 import { t } from "../lang/index.ts";
+import { clearDropMarks, dropPosition, getDragId, isDescendantId, markDrop, setDragId } from "../core/dnd.ts";
+import type { DragMove, DropPosition } from "../core/dnd.ts";
 
 export interface TreeItem {
   id: string;
@@ -33,6 +35,10 @@ export interface TreeProps {
   searchPlaceholder?: string;
   /** Message shown when the search has no matches. */
   empty?: string;
+  /** Enables dragging rows to reorder/move nodes. */
+  draggable?: boolean;
+  /** Called when a dragged node is dropped on another node. */
+  onMove?: (move: DragMove) => void;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -116,6 +122,8 @@ export function Tree(props: TreeProps): Element {
     searchable = true,
     searchPlaceholder,
     empty,
+    draggable = false,
+    onMove,
     class: cls,
     ...rest
   } = props;
@@ -139,6 +147,7 @@ export function Tree(props: TreeProps): Element {
   const query = signal("");
   const listId = uid("sp-tree");
   const order = allLeaves(items);
+  const dragId = signal<string | null>(null);
 
   const checkedSet = (): Set<string> => new Set(checkedState.read());
   const isChecked = (node: TreeItem): boolean => {
@@ -291,6 +300,7 @@ export function Tree(props: TreeProps): Element {
 
   const renderNode = (node: TreeItem): Element => {
     const branch = isBranch(node);
+    const canDrag = draggable && !node.disabled;
     const row = h(
       "div",
       {
@@ -299,10 +309,12 @@ export function Tree(props: TreeProps): Element {
             "sp-tree-row",
             selectedState.read() === node.id && "is-selected",
             node.disabled && "is-disabled",
+            dragId() === node.id && "is-dragging",
           ),
         role: "treeitem",
         tabindex: "0",
         "data-node-id": node.id,
+        draggable: canDrag ? "true" : undefined,
         "aria-selected": () => (selectedState.read() === node.id ? "true" : "false"),
         "aria-expanded": branch
           ? () => (isExpanded(node) ? "true" : "false")
@@ -318,6 +330,51 @@ export function Tree(props: TreeProps): Element {
           if (branch) toggleExpand(node);
         },
         onkeydown: (e: KeyboardEvent) => onRowKeyDown(node, e),
+        ondragstart: canDrag
+          ? (e: DragEvent) => {
+              dragId(node.id);
+              setDragId(e, node.id);
+            }
+          : undefined,
+        ondragend: canDrag
+          ? (e: DragEvent) => {
+              dragId(null);
+              clearDropMarks((e.currentTarget as HTMLElement).closest(".sp-tree") ?? document);
+            }
+          : undefined,
+        ondragover: draggable
+          ? (e: DragEvent) => {
+              const from = dragId() || getDragId(e);
+              if (!from || from === node.id) return;
+              if (isDescendantId(items, from, node.id)) return;
+              e.preventDefault();
+              if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+              const pos = dropPosition(e, e.currentTarget as Element, branch);
+              const root = (e.currentTarget as HTMLElement).closest(".sp-tree");
+              if (root) clearDropMarks(root);
+              markDrop(e.currentTarget as HTMLElement, pos);
+            }
+          : undefined,
+        ondragleave: draggable
+          ? (e: DragEvent) => {
+              const next = e.relatedTarget as Node | null;
+              if (next && (e.currentTarget as HTMLElement).contains(next)) return;
+              markDrop(e.currentTarget as HTMLElement, null);
+            }
+          : undefined,
+        ondrop: draggable
+          ? (e: DragEvent) => {
+              e.preventDefault();
+              const from = dragId() || getDragId(e);
+              const root = (e.currentTarget as HTMLElement).closest(".sp-tree");
+              if (root) clearDropMarks(root);
+              dragId(null);
+              if (!from || from === node.id) return;
+              if (isDescendantId(items, from, node.id)) return;
+              const position = dropPosition(e, e.currentTarget as Element, branch);
+              onMove?.({ fromId: from, toId: node.id, position });
+            }
+          : undefined,
       },
       [
         branch

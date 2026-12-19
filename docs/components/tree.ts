@@ -152,6 +152,56 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
   ]),
 ]);`,
     },
+    {
+      id: "dnd",
+      label: "Drag and drop",
+      code: `const items = signal([
+  { id: "src", label: "src", icon: Icon({ name: "folder", size: 16 }), children: [
+    { id: "app", label: "app.ts", icon: Icon({ name: "file", size: 16 }) },
+    { id: "ui", label: "ui.ts", icon: Icon({ name: "file", size: 16 }) },
+  ]},
+  { id: "docs", label: "docs", icon: Icon({ name: "folder", size: 16 }), children: [
+    { id: "readme", label: "README.md", icon: Icon({ name: "file-text", size: 16 }) },
+  ]},
+  { id: "pkg", label: "package.json", icon: Icon({ name: "file-text", size: 16 }) },
+]);
+
+const removeNode = (nodes, id) => {
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i].id === id) return nodes.splice(i, 1)[0];
+    if (nodes[i].children) {
+      const found = removeNode(nodes[i].children, id);
+      if (found) return found;
+    }
+  }
+  return null;
+};
+
+const insertNode = (nodes, toId, pos, node) => {
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i].id === toId) {
+      if (pos === "inside") {
+        nodes[i].children = [...(nodes[i].children || []), node];
+      } else {
+        nodes.splice(pos === "before" ? i : i + 1, 0, node);
+      }
+      return true;
+    }
+    if (nodes[i].children && insertNode(nodes[i].children, toId, pos, node)) return true;
+  }
+  return false;
+};
+
+const onMove = ({ fromId, toId, position }) => {
+  const next = JSON.parse(JSON.stringify(items()));
+  const node = removeNode(next, fromId);
+  if (!node) return;
+  if (!insertNode(next, toId, position, node)) return;
+  items(next);
+};
+
+return Tree({ items, draggable: true, onMove, expanded: ["src", "docs"] });`,
+    },
   ],
   props: [
     { name: "items", type: "TreeItem[]", description: "One entry per node; nodes with children are expandable.", of: [
@@ -168,10 +218,12 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     { name: "searchable", type: "boolean", default: "true", description: "Shows the quick search input above the tree. Typing filters, highlights matches, keeps ancestor paths and auto-expands them." },
     { name: "searchPlaceholder", type: "string", default: "i18n `search`", description: "Placeholder and accessible label of the search input." },
     { name: "empty", type: "string", default: "i18n `noResults`", description: "Message shown when the search has no matches." },
+    { name: "draggable", type: "boolean", default: "false", description: "Enables native drag and drop on rows." },
   ],
   events: [
     { name: "onCheckedChange", type: "(checked: string[]) => void", description: "Called with the checked leaf ids in tree order whenever a checkbox changes." },
     { name: "onSelect", type: "(id: string, node: TreeItem) => void", description: "Called with the node id and the node itself when a row is selected; check `node.children` to tell a collapsible header from a leaf item." },
     { name: "onExpandedChange", type: "(expanded: string[]) => void", description: "Called with the expanded node ids whenever a branch is expanded or collapsed." },
+    { name: "onMove", type: "(move: { fromId, toId, position }) => void", description: "Called when a dragged node is dropped. position is \"before\", \"after\" or \"inside\" (branches only)." },
   ],
 };

@@ -123,6 +123,28 @@ return div({ class: "w-full", style: "max-width:28rem;" }, [
   List({ items: tracks, selected, onSelect: (id) => selected(id) }),
 ]);`,
     },
+    {
+      id: "reorder",
+      label: "Drag and drop",
+      code: `// Enable draggable rows and reorder the source array on drop.
+const items = signal([
+  { id: "inbox", avatar: { text: "IN" }, title: "Inbox", subtitle: "3 unread messages" },
+  { id: "starred", avatar: { text: "ST" }, title: "Starred", subtitle: "2 conversations" },
+  { id: "sent", avatar: { text: "SE" }, title: "Sent", subtitle: "Last: yesterday" },
+  { id: "archive", avatar: { text: "AR" }, title: "Archive", subtitle: "128 conversations" },
+]);
+
+const onReorder = (from, to) => {
+  const next = items().slice();
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  items(next);
+};
+
+return div({ class: "w-full", style: "max-width:26rem;" }, [
+  List({ items, draggable: true, onReorder }),
+]);`,
+    },
   ],
   props: [
     { name: "items", type: "ListItem[] | (() => ListItem[])", description: "Rows rendered from this array. Replacing or mutating it reactively re-renders the list.", of: [
@@ -143,5 +165,7 @@ return div({ class: "w-full", style: "max-width:28rem;" }, [
     { name: "selected", type: "string | null | (() => string | null)", description: "Selected item id. Getter → controlled, plain value → initial." },
     { name: "onSelect", type: "(id, item) => void", description: "Called when a row is selected by click or keyboard." },
     { name: "dividers", type: "boolean", default: "true", description: "Show divider lines between rows." },
+    { name: "draggable", type: "boolean", default: "false", description: "Enables native drag and drop row reordering." },
+    { name: "onReorder", type: "(fromIndex, toIndex) => void", description: "Called when a row is dropped at a new position." },
   ],
 };

@@ -251,3 +251,6 @@ export type { SplitButtonProps } from "./components/split-button.ts";
 
 export { Chart } from "./components/chart.ts";
 export type { ChartProps, ChartType, ChartSeriesDef, ChartPointEvent, ChartBand, ChartLine, ChartYAxisId } from "./components/chart-types.ts";
+
+export { dropPosition, setDragId, getDragId, clearDropMarks, markDrop, isDescendantId } from "./core/dnd.ts";
+export type { DropPosition, DragMove } from "./core/dnd.ts";

@@ -1516,6 +1516,11 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-tree-row:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .sp-tree-row.is-selected { background: var(--accent); color: var(--accent-foreground); font-weight: 500; }
 .sp-tree-row.is-disabled { opacity: 0.5; cursor: not-allowed; }
+.sp-tree-row[draggable="true"] { cursor: grab; }
+.sp-tree-row.is-dragging { opacity: 0.45; }
+.sp-tree-row[data-drop="before"] { box-shadow: inset 0 2px 0 0 var(--primary); }
+.sp-tree-row[data-drop="after"] { box-shadow: inset 0 -2px 0 0 var(--primary); }
+.sp-tree-row[data-drop="inside"] { background: color-mix(in oklch, var(--primary) 12%, transparent); box-shadow: inset 0 0 0 1px var(--primary); }
 .sp-tree-chevron {
   display: inline-flex;
   align-items: center;
@@ -2935,6 +2940,10 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-list-item:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
 .sp-list-item[aria-disabled="true"] { opacity: 0.5; cursor: default; }
 .sp-list-item[aria-disabled="true"]:hover { background: transparent; }
+.sp-list-item[draggable="true"] { cursor: grab; }
+.sp-list-item.is-dragging { opacity: 0.45; }
+.sp-list-item[data-drop="before"] { box-shadow: inset 0 2px 0 0 var(--primary); }
+.sp-list-item[data-drop="after"] { box-shadow: inset 0 -2px 0 0 var(--primary); }
 .sp-list-avatar { display: inline-flex; flex: 0 0 auto; }
 .sp-list-content { display: flex; flex-direction: column; gap: 0.1rem; flex: 1 1 auto; min-width: 0; }
 .sp-list-header { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
