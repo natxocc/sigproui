@@ -57,11 +57,11 @@ const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
 const messageAvatar = (children: Child): Element =>
   h("div", { class: "sp-message-avatar" }, children);
 
-/** Avatar + the header/bubble column share a row anchored to its bottom edge,
- * so the avatar sits at the bubble's lower tip and the header starts at the
- * bubble's left edge (never pushed by the avatar). */
-const messageRow = (children: Child[]): Element =>
-  h("div", { class: "sp-message-row" }, children);
+/** Grid wrapper: avatar and the header/bubble column share row 1 (bottom-aligned,
+ * so the avatar sits at the bubble's lower tip), while the footer occupies row 2
+ * under the bubble's own column — never beside the avatar. */
+const messageGrid = (children: Child[]): Element =>
+  h("div", { class: "sp-message-grid" }, children);
 
 const messageBody = (children: Child[]): Element =>
   h("div", { class: "sp-message-body" }, children);
@@ -206,8 +206,8 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
     },
     [
       messageContent([
-        messageRow(
-          [avatarNode, messageBody([headerNode, bubbleNode, footerNode])].filter(
+        messageGrid(
+          [avatarNode, messageBody([headerNode, bubbleNode]), footerNode].filter(
             (n): n is Element => n != null,
           ),
         ),

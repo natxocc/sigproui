@@ -964,16 +964,20 @@
 .sp-message-group { display: flex; flex-direction: column; gap: 1rem; }
 .sp-message { display: flex; max-width: 100%; flex-shrink: 0; }
 .sp-message[data-align="end"] { justify-content: flex-end; }
-/* Telegram-style: the avatar anchors to the bottom of the row, level with the
-   bubble's lower edge; the header sits above the bubble inside .sp-message-body,
-   so it starts at the bubble's left edge — never pushed by the avatar. */
-.sp-message-row { display: flex; align-items: flex-end; gap: 0.625rem; }
-.sp-message[data-align="end"] .sp-message-row { flex-direction: row-reverse; }
+/* Telegram-style grid: avatar + bubble share row 1 bottom-aligned (the avatar
+   sits at the bubble's lower tip), while the footer takes row 2 under the
+   bubble's own column — never beside the avatar. */
+.sp-message-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.625rem; align-items: end; }
+.sp-message-grid > .sp-message-body { grid-column: 2; grid-row: 1; }
+.sp-message-grid > .sp-message-footer { grid-column: 2; grid-row: 2; }
+.sp-message[data-align="end"] .sp-message-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.sp-message[data-align="end"] .sp-message-grid > .sp-message-body { grid-column: 1; }
+.sp-message[data-align="end"] .sp-message-grid > .sp-message-footer { grid-column: 1; }
+.sp-message[data-align="end"] .sp-message-grid > .sp-message-avatar { grid-column: 2; }
 /* Reaction chips hang below the bubble (its margin reserves their space); give
    the avatar the same margin so it stays level with the bubble's bottom edge. */
-.sp-message-row:has(.sp-bubble-reactions) .sp-message-avatar { margin-bottom: 1.75rem; }
+.sp-message-grid:has(.sp-bubble-reactions) .sp-message-avatar { margin-bottom: 1.75rem; }
 .sp-message-body { display: flex; flex-direction: column; min-width: 0; }
-.sp-message-avatar { flex: 0 0 auto; }
 /* The 80% cap only makes sense inside a vertical chat column (MessageGroup /
    Chat area), where the parent width is the container's and the percentage
    keeps bubbles from going full-bleed. In row-flex contexts (chips rows) it
