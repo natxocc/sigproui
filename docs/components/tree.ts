@@ -4,37 +4,41 @@ const projectItems = `const items = [
   {
     id: "src",
     label: "src",
+    icon: Icon({ name: "folder", size: 16 }),
     children: [
       {
         id: "components",
         label: "components",
+        icon: Icon({ name: "folder", size: 16 }),
         children: [
-          { id: "button", label: "button.ts" },
-          { id: "tree", label: "tree.ts" },
-          { id: "navbar", label: "navbar.ts" },
+          { id: "button", label: "button.ts", icon: Icon({ name: "file", size: 16 }) },
+          { id: "tree", label: "tree.ts", icon: Icon({ name: "file", size: 16 }) },
+          { id: "navbar", label: "navbar.ts", icon: Icon({ name: "file", size: 16 }) },
         ],
       },
       {
         id: "core",
         label: "core",
+        icon: Icon({ name: "folder", size: 16 }),
         children: [
-          { id: "state", label: "state.ts" },
-          { id: "cn", label: "cn.ts" },
+          { id: "state", label: "state.ts", icon: Icon({ name: "file", size: 16 }) },
+          { id: "cn", label: "cn.ts", icon: Icon({ name: "file", size: 16 }) },
         ],
       },
-      { id: "index", label: "index.ts" },
+      { id: "index", label: "index.ts", icon: Icon({ name: "file", size: 16 }) },
     ],
   },
   {
     id: "docs",
     label: "docs",
+    icon: Icon({ name: "folder", size: 16 }),
     children: [
-      { id: "main", label: "main.ts" },
-      { id: "pages", label: "components" },
+      { id: "main", label: "main.ts", icon: Icon({ name: "file", size: 16 }) },
+      { id: "pages", label: "components", icon: Icon({ name: "folder", size: 16 }) },
     ],
   },
-  { id: "package", label: "package.json" },
-  { id: "readme", label: "README.md" },
+  { id: "package", label: "package.json", icon: Icon({ name: "file-text", size: 16 }) },
+  { id: "readme", label: "README.md", icon: Icon({ name: "file-text", size: 16 }) },
 ];`;
 
 export const treePage: ComponentPage = {
@@ -153,6 +157,7 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     { name: "items", type: "TreeItem[]", description: "One entry per node; nodes with children are expandable.", of: [
         { name: "id", type: "string", description: "Unique key for the node." },
         { name: "label", type: "string", description: "Node text." },
+        { name: "icon", type: "Child", description: "Icon shown before the label (e.g. Icon({ name: \"folder\" }))." },
         { name: "children", type: "TreeItem[]", description: "Nested nodes, recursively (same shape)." },
         { name: "disabled", type: "boolean", default: "false", description: "Non-selectable node." },
       ] },

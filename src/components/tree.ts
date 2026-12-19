@@ -1,5 +1,5 @@
 import { h, signal } from "sigpro";
-import type { PropValue } from "sigpro";
+import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
@@ -9,6 +9,8 @@ import { t } from "../lang/index.ts";
 export interface TreeItem {
   id: string;
   label: string;
+  /** Icon shown before the label (e.g. `Icon({ name: "folder" })`). */
+  icon?: Child;
   children?: TreeItem[];
   disabled?: boolean;
 }
@@ -344,6 +346,9 @@ export function Tree(props: TreeProps): Element {
               onCheckedChange: () => toggleCheck(node),
               onclick: (e: Event) => e.stopPropagation(),
             })
+          : null,
+        node.icon != null && node.icon !== false
+          ? h("span", { class: "sp-tree-icon", "aria-hidden": "true" }, node.icon)
           : null,
         h("span", { class: "sp-tree-label" }, () => renderLabel(node.label)),
       ],
