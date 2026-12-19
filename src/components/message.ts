@@ -7,8 +7,9 @@ import type { AvatarProps } from "./avatar.ts";
 
 export type MessageAlign = "start" | "end";
 /** WhatsApp-style delivery ticks: one tick (sent), two grey ticks (delivered),
- * two blue ticks (read). */
-export type MessageStatus = "sent" | "delivered" | "read";
+ * two blue ticks (read). "partial" is the group-chat state where only some
+ * members have read it: one grey tick plus one blue tick. */
+export type MessageStatus = "sent" | "delivered" | "read" | "partial";
 /** Visual variant of the message surface. */
 export type MessageVariant =
   | "default"
@@ -84,7 +85,13 @@ const messageStatusTicks = (status: PropValue<MessageStatus> | undefined): Eleme
   return h(
     "span",
     {
-      class: mergeClass(() => cn("sp-message-status", get() === "read" && "sp-message-status--read")),
+      class: mergeClass(() =>
+        cn(
+          "sp-message-status",
+          get() === "read" && "sp-message-status--read",
+          get() === "partial" && "sp-message-status--partial",
+        ),
+      ),
       title: get,
     },
     () => {

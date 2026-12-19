@@ -962,7 +962,7 @@
 
 /* ---- Message ----------------------------------------------------------------- */
 .sp-message-group { display: flex; flex-direction: column; gap: 1rem; }
-.sp-message { display: flex; max-width: 100%; }
+.sp-message { display: flex; max-width: 100%; flex-shrink: 0; }
 .sp-message[data-align="end"] { justify-content: flex-end; }
 /* Telegram-style: the avatar anchors to the bottom of the row, level with the
    bubble's lower edge; the header sits above the bubble inside .sp-message-body,
@@ -974,7 +974,14 @@
 .sp-message-row:has(.sp-bubble-reactions) .sp-message-avatar { margin-bottom: 1.75rem; }
 .sp-message-body { display: flex; flex-direction: column; min-width: 0; }
 .sp-message-avatar { flex: 0 0 auto; }
-.sp-message-content { display: flex; flex-direction: column; min-width: 0; max-width: min(80%, 42rem); }
+/* The 80% cap only makes sense inside a vertical chat column (MessageGroup /
+   Chat area), where the parent width is the container's and the percentage
+   keeps bubbles from going full-bleed. In row-flex contexts (chips rows) it
+   would resolve against a content-derived width and squeeze the bubble below
+   its own text, so standalone messages cap at 42rem only. */
+.sp-message-content { display: flex; flex-direction: column; min-width: 0; max-width: 42rem; }
+.sp-message-group .sp-message-content,
+.sp-chat-area .sp-message-content { max-width: min(80%, 42rem); }
 .sp-message[data-align="end"] .sp-message-content { align-items: flex-end; }
 .sp-message-header {
   align-self: stretch;
@@ -1014,6 +1021,9 @@
 }
 .sp-message-status svg { width: 1.3em; height: 0.9em; }
 .sp-message-status--read { color: var(--info); }
+/* Group chats where only some members have read it: first tick grey, second blue. */
+.sp-message-status--partial svg path:first-child { stroke: var(--muted-foreground); }
+.sp-message-status--partial svg path:last-child { stroke: var(--info); }
 
 .sp-bubble {
   position: relative;
@@ -1028,7 +1038,9 @@
   color: var(--primary-foreground);
   font-size: 0.875rem;
   line-height: 1.45;
-  overflow-wrap: anywhere;
+  /* break-word (not anywhere): keeps min-content at the longest word, so flex
+     rows of bubbles never shrink them to a one-character column. */
+  overflow-wrap: break-word;
 }
 .sp-bubble[data-align="end"],
 .sp-message[data-align="end"] .sp-bubble { border-bottom-left-radius: calc(var(--radius) * 1.1); border-bottom-right-radius: calc(var(--radius) * 0.35); }
