@@ -1,6 +1,6 @@
 {
   "name": "sigproui",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "description": "UI component library for SigPro — self-styling reactive components, zero CSS frameworks.",
   "type": "module",
   "license": "MIT",
@@ -12,7 +12,7 @@
   "homepage": "https://sigproui.natxocc.com/#/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/natxocc/sigproui"
+    "url": "https://git.natxocc.com/natxocc/sigproui"
   },
   "module": "./dist/index.js",
   "main": "./dist/index.js",
