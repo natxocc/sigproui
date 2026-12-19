@@ -2027,16 +2027,6 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 /* Reading-progress line along the bottom edge (width tracks scroll). */
 .sp-nav-progress { position: absolute; bottom: 0; left: 0; width: 0%; height: 3px; background: var(--primary); pointer-events: none; }
 
-/* ---- ScrollTop ---------------------------------------------------------- */
-/* Shape, show/hide transition and focus ring come from the shared .sp-fab base;
-   ScrollTop only adds its fixed viewport position. */
-.sp-scroll-top {
-  position: fixed;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: var(--sp-z-fab);
-}
-
 /* ---- Nav slots ---------------------------------------------------------- */
 .sp-nav-inner { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; padding: 0 1rem; }
 .sp-nav-start,
@@ -2846,6 +2836,13 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-fab.is-visible { opacity: 1; visibility: visible; transform: none; }
 .sp-fab:hover { filter: brightness(1.08); }
 .sp-fab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+/* scrollTop mode docks the shared Fab to the viewport corner. */
+.sp-fab--scroll-top {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: var(--sp-z-fab);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .sp-fab { transition: none; }
@@ -2876,19 +2873,81 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-chat-typing[hidden] { display: none; }
 
 /* ---- EmojiPicker ------------------------------------------------------------------ */
-.sp-emoji-picker { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--card-foreground); }
-.sp-emoji-frequent { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: thin; padding-bottom: 0.15rem; border-bottom: 1px solid var(--border); }
-.sp-emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.1rem, 1fr)); gap: 0.1rem; max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; }
+.sp-emoji-picker { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.4rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--card-foreground); }
+.sp-emoji-frequent { display: flex; gap: 0; overflow-x: auto; scrollbar-width: thin; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border); }
+.sp-emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.65rem, 1fr)); gap: 0; max-height: 13rem; overflow-y: auto; overscroll-behavior: contain; }
 .sp-emoji-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   aspect-ratio: 1;
+  padding: 0;
   border: none;
-  border-radius: calc(var(--radius) * 0.5);
+  border-radius: calc(var(--radius) * 0.4);
   background: transparent;
-  font-size: 1.2rem;
+  font-size: 1.12rem;
   line-height: 1;
   cursor: pointer;
 }
+.sp-emoji-frequent .sp-emoji-cell { flex: 0 0 1.75rem; width: 1.75rem; height: 1.75rem; aspect-ratio: auto; }
 .sp-emoji-cell:hover { background: var(--accent); }
+
+/* ---- List ------------------------------------------------------------------------------ */
+.sp-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+  font-family: var(--sp-font-sans);
+}
+.sp-list-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  outline: none;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.sp-list-item + .sp-list-item { border-top: 1px solid var(--border); }
+.sp-list--no-dividers > .sp-list-item + .sp-list-item { border-top-color: transparent; }
+.sp-list-item[data-interactive="true"] { cursor: pointer; }
+.sp-list-item[data-interactive="true"]:hover { background: var(--accent); }
+.sp-list-item[data-selected="true"],
+.sp-list-item[data-interactive="true"][data-selected="true"]:hover {
+  background: color-mix(in oklch, var(--primary) 8%, var(--card));
+}
+.sp-list-item[data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--primary);
+}
+.sp-list-item:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
+.sp-list-item[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.sp-list-item[aria-disabled="true"]:hover { background: transparent; }
+.sp-list-avatar { display: inline-flex; flex: 0 0 auto; }
+.sp-list-content { display: flex; flex-direction: column; gap: 0.1rem; flex: 1 1 auto; min-width: 0; }
+.sp-list-header { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.sp-list-heading { display: inline-flex; align-items: center; gap: 0.35rem; flex: 1 1 auto; min-width: 0; }
+.sp-list-dot { display: none; flex: 0 0 auto; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--primary); }
+.sp-list-item[data-unread="true"] .sp-list-dot { display: inline-block; }
+.sp-list-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; font-weight: 600; line-height: 1.3; }
+.sp-list-item[data-unread="true"] .sp-list-title { color: var(--foreground); font-weight: 700; }
+.sp-list-time { flex: 0 0 auto; margin-left: auto; color: var(--muted-foreground); font-size: 0.7rem; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sp-list-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--card-foreground) 78%, transparent); font-size: 0.8rem; line-height: 1.35; }
+.sp-list-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted-foreground); font-size: 0.76rem; line-height: 1.35; }
+.sp-list-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.18rem; }
+.sp-list-extra { color: var(--muted-foreground); font-size: 0.75rem; }
+.sp-list-trailing { display: inline-flex; align-items: center; align-self: center; flex: 0 0 auto; gap: 0.25rem; color: var(--muted-foreground); }
 
 /* ---- Editor ---------------------------------------------------------------------------- */
 .sp-editor { display: flex; flex-direction: column; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); overflow: hidden; }

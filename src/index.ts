@@ -99,6 +99,8 @@ export type {
 } from "./components/message.ts";
 export { Chat } from "./components/chat.ts";
 export type { ChatProps } from "./components/chat.ts";
+export { List } from "./components/list.ts";
+export type { ListProps, ListItem, ListTag, ListTagInput } from "./components/list.ts";
 export { Fab } from "./components/fab.ts";
 export type { FabProps, FabDirection } from "./components/fab.ts";
 export { EmojiPicker } from "./components/emoji-picker.ts";

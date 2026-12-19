@@ -1,5 +1,5 @@
 /**
- * Scroll watching shared by Nav (progress) and ScrollTop.
+ * Scroll watching shared by Nav (progress) and Fab (scrollTop mode).
  *
  * Scroll events don't bubble, but the capture phase reaches window, so a single
  * capture listener sees every scroll in the document. To avoid false positives

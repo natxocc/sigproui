@@ -5,7 +5,7 @@ export const fabPage: ComponentPage = {
   title: "Fab",
   isNew: true,
   description:
-    "Floating action button — the circular arrow-button primitive. ScrollTop and Chat's jump-to-latest are built on it; use Fab directly for your own floating actions.",
+    "Floating action button — the circular arrow-button primitive. Use it for custom floating actions, Chat's jump-to-latest button, or as a scroll-aware back-to-top button with `scrollTop`.",
   demos: [
     {
       id: "overview",
@@ -32,19 +32,44 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
       id: "positioning",
       label: "Positioning",
       code: `// Position is up to you: absolute inside a container (the pattern Chat uses
-// for its jump button), fixed to the viewport (ScrollTop), or inline.
+// for its jump button), fixed to the viewport (scrollTop mode), or inline.
 return div({ class: "flex flex-col gap-3 w-full" }, [
   div({ style: { position: "relative", height: "8rem", border: "1px dashed var(--border)", borderRadius: "var(--radius)" } }, [
     p({ style: { padding: "0.75rem", margin: "0" } }, "A relative container with an absolutely-positioned Fab inside."),
     Fab({ direction: "down", label: "Inside the box", style: { position: "absolute", right: "0.75rem", bottom: "0.75rem" } }),
   ]),
-  p({ class: "demo-desc" }, "ScrollTop is the same primitive with position: fixed at the viewport corner — see its page for the scroll-aware version."),
+  p({ class: "demo-desc" }, "scrollTop mode docks the same Fab to the viewport corner — see the Back to top demo."),
+]);`,
+    },
+    {
+      id: "scroll-top",
+      label: "Back to top",
+      code: `// scrollTop turns Fab into a scroll-aware back-to-top button:
+// true uses the default 400px threshold, a number sets a custom one.
+// It tracks the window and any scrollable container that holds the Fab,
+// and smooth-scrolls that scroller to top on click.
+return div({ class: "flex flex-col gap-3 w-full" }, [
+  Fab({ scrollTop: 400 }),
+  p({ class: "demo-desc" }, "Scroll the page down past 400px — the button fades in at the bottom-right corner."),
+  ...Array.from({ length: 25 }, (_, i) => p({}, "Filler line " + (i + 1) + " — keep scrolling.")),
+]);`,
+    },
+    {
+      id: "scroll-top-custom",
+      label: "Custom threshold & position",
+      code: `// A numeric scrollTop is the threshold in px; style (or class) overrides
+// the default bottom-right docking.
+return div({ class: "flex flex-col gap-3 w-full" }, [
+  Fab({ scrollTop: 800, style: { right: "5rem", bottom: "3rem" } }),
+  p({ class: "demo-desc" }, "Same button with threshold 800 and a custom position — scroll the page past 800px."),
+  ...Array.from({ length: 25 }, (_, i) => p({}, "Filler line " + (i + 1) + " — keep scrolling.")),
 ]);`,
     },
   ],
   props: [
-    { name: "direction", type: '"up" | "down" | (() => …)', default: '"up"', description: "Arrow direction." },
+    { name: "direction", type: '"up" | "down" | (() => …)', default: '"up"', description: "Arrow direction. Ignored in scrollTop mode (always up)." },
     { name: "visible", type: "boolean | (() => boolean)", default: "true", description: "Show/hide with a fade + slide transition. Hidden fabs are removed from the accessibility tree and tab order." },
-    { name: "label", type: "string | (() => string)", description: "Accessible name (aria-label). Provide one, or text children, for a11y." },
+    { name: "scrollTop", type: "boolean | number", default: "false", description: "Back-to-top mode. true reveals the button after 400px; a number sets a custom threshold in px. Tracks window or containing scroller, docks fixed at the bottom-right, and smooth-scrolls to top on click." },
+    { name: "label", type: "string | (() => string)", description: "Accessible name (aria-label). Defaults to \"Back to top\" in scrollTop mode; provide one or text children for other fabs." },
   ],
 };

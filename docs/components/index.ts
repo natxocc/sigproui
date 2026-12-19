@@ -41,6 +41,7 @@ import { joinPage } from "./join.ts";
 import { kbdPage } from "./kbd.ts";
 import { knobPage } from "./knob.ts";
 import { labelPage } from "./label.ts";
+import { listPage } from "./list.ts";
 import { markerPage } from "./marker.ts";
 import { menubarPage } from "./menubar.ts";
 import { menuPage } from "./menu.ts";
@@ -54,7 +55,6 @@ import { radioGroupPage } from "./radio-group.ts";
 import { ratingPage } from "./rating.ts";
 import { requestPage } from "./request.ts";
 import { resizablePage } from "./resizable.ts";
-import { scrollTopPage } from "./scroll-top.ts";
 import { colorPickerPage } from "./color-picker.ts";
 import { selectPage } from "./select.ts";
 import { sidebarPage } from "./sidebar.ts";
@@ -120,6 +120,7 @@ export const pages: ComponentPage[] = [
   joinPage,
   kbdPage,
   knobPage,
+  listPage,
   markerPage,
   menubarPage,
   menuPage,
@@ -135,7 +136,6 @@ export const pages: ComponentPage[] = [
   requestPage,
   resizablePage,
   selectPage,
-  scrollTopPage,
   sidebarPage,
   skeletonPage,
   sliderPage,
