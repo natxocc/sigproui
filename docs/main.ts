@@ -7,6 +7,7 @@ import { langPage } from "./lang-page.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
 import { Playground, highlightJs } from "./live-playground.ts";
+import pkg from "../package.json";
 
 exposeTags();
 
@@ -178,7 +179,7 @@ const app = (): Element => {
 
   return div({ class: "docs" }, [
     header({ class: "docs-header flex items-center justify-between" }, [
-      a({ class: "docs-title", href: "#" }, [h("strong", {}, "sigproui"), span("· UI for SigPro")]),
+      a({ class: "docs-title", href: "#" }, [h("strong", {}, "sigproui"), span(`v${pkg.version}`), span("· UI for SigPro")]),
       div({ style: "display:flex; gap:.5rem; align-items:center; margin-left:auto;" }, [
         Button({ variant: "outline", size: "sm", onclick: () => searchOpen(true) }, "Search…"),
         h("a", { href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none; display:inline-flex;" },
