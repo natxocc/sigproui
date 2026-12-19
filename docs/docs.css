@@ -330,6 +330,9 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: nowrap;
 }
+/* Master/slave options table: rows nested under a master prop (e.g. the fields
+   of an `items` entry) are indented by their --slave-depth. */
+.options-table td.options-slave { padding-left: calc(0.6rem + var(--slave-depth, 1) * 1.25rem); }
 .demo-code code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre;

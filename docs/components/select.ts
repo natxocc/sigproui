@@ -71,7 +71,11 @@ return div({ class: "flex flex-wrap items-center gap-4 p-12" }, [
     },
   ],
   props: [
-    { name: "items", type: "SelectItem[]", description: "Values, labels, and disabled state for each option." },
+    { name: "items", type: "SelectItem[]", description: "One entry per option.", of: [
+        { name: "value", type: "string", description: "Option value reported on selection." },
+        { name: "label", type: "string", description: "Option text (also used for typeahead)." },
+        { name: "disabled", type: "boolean", default: "false", description: "Non-selectable option." },
+      ] },
     { name: "value", type: "string | string[] | null | (() => …)", description: "Controlled selection (reactive getter) or initial selection." },
     { name: "multiple", type: "boolean", default: "false", description: "Allow selecting multiple values (value/onValueChange use string[])." },
     { name: "placeholder", type: "string", description: "Text when there is no selection." },

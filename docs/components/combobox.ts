@@ -62,7 +62,11 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     },
   ],
   props: [
-    { name: "items", type: "ComboboxItem[]", description: "Values, labels, and disabled state." },
+    { name: "items", type: "ComboboxItem[]", description: "One entry per option.", of: [
+        { name: "value", type: "string", description: "Option value reported on selection." },
+        { name: "label", type: "string", description: "Option text (also what the filter matches)." },
+        { name: "disabled", type: "boolean", default: "false", description: "Non-selectable option." },
+      ] },
     { name: "value", type: "string | null | (() => …)", description: "Controlled selection (getter) or initial selection." },
     { name: "creatable", type: "boolean", description: "Allows creating the typed value." },
     { name: "createLabel", type: "(value: string) => string", description: "Label for the create row (defaults to Crear «value»)." },

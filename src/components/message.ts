@@ -23,7 +23,18 @@ export type MessageVariant =
   | "warning"
   | "error";
 
-export interface MessageProps {
+/** An attachment chip rendered inside the bubble (name + formatted size). */
+export interface MessageFile {
+  name: string;
+  /** Byte count, shown humanized (KB/MB/…). */
+  size?: number;
+  mime?: string;
+  /** When present the chip renders as a download link. */
+  href?: string;
+}
+
+/** One message of the conversation. Every field accepts reactive values. */
+export interface MessageItem {
   /** Side of the conversation. Default "start". */
   align?: PropValue<MessageAlign>;
   /** Avatar data (`AvatarProps`) or a node shown beside the message. */
@@ -40,13 +51,18 @@ export interface MessageProps {
   status?: PropValue<MessageStatus>;
   /** Footer status or actions below the bubble, aligned with its edge. */
   footer?: Child | Child[];
-  children?: Child | Child[];
-  class?: PropValue<string>;
-  [key: string]: unknown;
+  /** Message body: text and/or any nodes rendered inside the bubble. */
+  content?: Child | Child[];
+  /** Rounded media block inside the bubble (photo message). */
+  image?: string | { src: string; alt?: string };
+  /** Attachment chips stacked inside the bubble, above the content. */
+  file?: MessageFile | MessageFile[];
 }
 
-export interface MessageGroupProps {
-  children?: Child | Child[];
+export interface MessageProps {
+  /** The conversation: one item per message. Always a list — a single message
+   * is `items: [ … ]`. Mutating the array (push/splice) re-renders the stack. */
+  items?: PropValue<MessageItem[]>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -114,11 +130,59 @@ const messageStatusTicks = (status: PropValue<MessageStatus> | undefined): Eleme
   );
 };
 
+const formatBytes = (n: number): string => {
+  if (!Number.isFinite(n) || n < 0) return "";
+  const units = ["B", "KB", "MB", "GB"];
+  let v = n;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${i === 0 ? v : v.toFixed(1)} ${units[i]}`;
+};
+
+/** Attachment chips stacked inside the bubble, above the content. */
+const messageFiles = (file: MessageFile | MessageFile[] | undefined): Element | null => {
+  if (file == null) return null;
+  const files = Array.isArray(file) ? file : [file];
+  if (files.length === 0) return null;
+  return h(
+    "div",
+    { class: "sp-message-files" },
+    files.map((f) =>
+      h(
+        f.href != null ? "a" : "span",
+        { class: "sp-message-file", href: f.href, download: f.href != null ? "" : undefined },
+        [
+          h("span", { class: "sp-message-file-name" }, f.name),
+          ...(f.size != null
+            ? [h("span", { class: "sp-message-file-size" }, formatBytes(f.size))]
+            : []),
+        ],
+      ),
+    ),
+  );
+};
+
+/** Rounded media block inside the bubble (photo message). */
+const messageImage = (image: string | { src: string; alt?: string } | undefined): Element | null => {
+  if (image == null) return null;
+  const img = typeof image === "string" ? { src: image, alt: "" } : image;
+  return h("div", { class: "sp-message-media" }, [
+    h("img", { src: img.src, alt: img.alt ?? "", loading: "lazy" }),
+  ]);
+};
+
+const toArray = (value: Child | Child[] | undefined): Child[] =>
+  value == null || value === false ? [] : Array.isArray(value) ? value : [value];
+
 /** The visible pill surface of a message, with optional reaction chips. */
 const bubbleSurface = (
   variant: PropValue<MessageVariant> | undefined,
   reactions: Child | Child[] | undefined,
   body: Child[],
+  photoOnly = false,
 ): Element => {
   const kind = asValue(variant, "default");
   const reactionNode =
@@ -132,78 +196,67 @@ const bubbleSurface = (
   return h(
     "div",
     {
-      class: mergeClass(() => cn("sp-bubble", kind() !== "default" && `sp-bubble--${kind()}`)),
+      class: mergeClass(() =>
+        cn(
+          "sp-bubble",
+          kind() !== "default" && `sp-bubble--${kind()}`,
+          photoOnly && "sp-bubble--photo",
+        ),
+      ),
       "data-variant": kind,
     },
     reactionNode ? [body, reactionNode] : body,
   );
 };
 
-/**
- * Message — one chat message.
- *
- *   Message({
- *     align: "end",
- *     avatar: { alt: "You", size: "sm" },
- *     header: "You",
- *     time: "10:25",
- *     variant: "default",
- *     reactions: span("👍 2"),
- *     footer: ["Delivered", Button("Copy")],
- *   }, "Hola")
- */
-export function Message(props: MessageProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageProps; }
-  const {
-    align = "start",
-    avatar,
-    header,
-    time,
-    variant,
-    reactions,
-    status,
-    footer,
-    children: propChildren,
-    class: cls,
-    ...rest
-  } = props as MessageProps;
-  const side = asValue(align, "start");
-  const body: Child[] =
-    children.length > 0
-      ? children
-      : Array.isArray(propChildren)
-        ? propChildren
-        : propChildren == null
-          ? []
-          : [propChildren];
-
+/** Renders one item of the conversation as a `.sp-message` block. */
+const messageNode = (item: MessageItem): Element => {
+  const side = asValue(item.align, "start");
   const avatarNode =
-    avatar != null && avatar !== false
-      ? messageAvatar(isChildArg(avatar) ? (avatar as Child) : Avatar(avatar as AvatarProps))
+    item.avatar != null && item.avatar !== false
+      ? messageAvatar(isChildArg(item.avatar) ? (item.avatar as Child) : Avatar(item.avatar as AvatarProps))
       : null;
-  const hasHeader = (header != null && header !== false) || (time != null && time !== false);
+  const hasHeader =
+    (item.header != null && item.header !== false) || (item.time != null && item.time !== false);
   const headerNode = hasHeader
     ? messageHeader([
-        header != null && header !== false ? header : null,
-        time != null && time !== false ? h("span", { class: "sp-message-time" }, time) : null,
+        item.header != null && item.header !== false ? item.header : null,
+        item.time != null && item.time !== false
+          ? h("span", { class: "sp-message-time" }, item.time)
+          : null,
       ])
     : null;
-  const bubbleNode = bubbleSurface(variant, reactions, body);
-  const statusNode = messageStatusTicks(status);
+
+  const imageNode = messageImage(item.image);
+  const filesNode = messageFiles(item.file);
+  const contentChildren = toArray(item.content);
+  /* Media/attachments are block-level: when present, stack them above the text
+     in a column. Text-only messages keep the bubble's natural inline flow. */
+  let bodyChildren: Child[];
+  if (imageNode != null || filesNode != null) {
+    bodyChildren = [
+      h(
+        "div",
+        { class: "sp-message-stack" },
+        [...(imageNode != null ? [imageNode] : []), ...(filesNode != null ? [filesNode] : []), ...contentChildren],
+      ),
+    ];
+  } else {
+    bodyChildren = contentChildren;
+  }
+  const photoOnly = imageNode != null && filesNode == null && contentChildren.length === 0;
+  const bubbleNode = bubbleSurface(item.variant, item.reactions, bodyChildren, photoOnly);
+
+  const statusNode = messageStatusTicks(item.status);
   const footerChildren: Child[] = [
     ...(statusNode != null ? [statusNode] : []),
-    ...(Array.isArray(footer) ? footer : footer == null || footer === false ? [] : [footer]),
+    ...toArray(item.footer),
   ];
-  const footerNode =
-    footerChildren.length > 0 ? messageFooter(footerChildren) : null;
+  const footerNode = footerChildren.length > 0 ? messageFooter(footerChildren) : null;
 
   return h(
     "div",
-    {
-      ...rest,
-      class: mergeClass("sp-message", cls),
-      "data-align": side,
-    },
+    { class: "sp-message", "data-align": side },
     [
       messageContent([
         messageGrid(
@@ -214,16 +267,30 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
       ]),
     ],
   );
-}
+};
 
-/** MessageGroup — stacks consecutive messages from the same conversation. */
-export function MessageGroup(props: MessageGroupProps | Child = {}, ...children: Child[]): Element  {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as MessageGroupProps; }
-  const { children: propChildren, class: cls, ...rest } = props as MessageGroupProps;
-  const body = children.length > 0 ? children : (propChildren ?? []);
+/**
+ * Message — a conversation rendered from an items list.
+ *
+ *   Message({
+ *     items: [
+ *       { align: "start", avatar: { alt: "Rocío", size: "sm" }, header: "Rocío", time: "10:24", content: "Hola" },
+ *       { align: "end", status: "read", image: "/cat.png", content: "Look at this" },
+ *     ],
+ *   })
+ *
+ * A single message is just `items` with one entry. Mutating the array (push,
+ * splice, replace) re-renders the stack reactively.
+ */
+export function Message(props: MessageProps = {}): Element {
+  const { items, class: cls, ...rest } = props as MessageProps;
+  const getItems = (): MessageItem[] => {
+    const value = typeof items === "function" ? (items as () => MessageItem[])() : items;
+    return Array.isArray(value) ? value : [];
+  };
   return h(
     "div",
     { ...rest, class: mergeClass("sp-message-group", cls) },
-    body,
+    () => getItems().map(messageNode),
   );
 }

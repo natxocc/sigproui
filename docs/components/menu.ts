@@ -1,4 +1,18 @@
-import type { ComponentPage } from "../page.ts";
+import type { ComponentPage, ComponentProp } from "../page.ts";
+
+/** Shared documentation for MenuItem fields — MenuEntry = MenuItem | "-", where
+ * the string "-" inserts a separator. Reused by every menu-flavored component
+ * (Menu, DropdownMenu, ContextMenu, Menubar, SplitButton, NavigationMenu). */
+export const menuItemFields = (): ComponentProp[] => [
+  { name: "label", type: "Child", description: "Item text." },
+  { name: "onSelect", type: "() => void", description: "Per-item click handler; the component-level onSelect also fires after it (leaf items only)." },
+  { name: "shortcut", type: "string", description: "Right-aligned shortcut hint rendered as a Kbd." },
+  { name: "checked", type: "boolean", description: "Renders a check beside the label (checkbox/radio style items)." },
+  { name: "disabled", type: "boolean", default: "false", description: "Non-interactive row." },
+  { name: "separator", type: "boolean", description: "Render as a separator instead of an item (same effect as the \"-\" entry shorthand)." },
+  { name: "children", type: "MenuEntry[]", description: "Nested entries, recursively. An item with children is a header that only expands/collapses its subtree." },
+  { name: "defaultExpanded", type: "boolean", default: "false", description: "Start with this header expanded." },
+];
 
 const flatItemsCode = `const items = [
   { label: "Home", onSelect: () => toast("Home") },
@@ -105,15 +119,11 @@ return div([
     },
   ],
   props: [
-    { name: "items", type: "MenuEntry[] | (() => MenuEntry[])", description:
-        'Items with label, shortcut, checked, disabled and onSelect; "-" inserts a separator.' },
+    { name: "items", type: 'MenuEntry[] | (() => MenuEntry[])', description:
+        "One entry per row; the string \"-\" inserts a separator.", of: menuItemFields() },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Controls item density and text size." },
     { name: "framed", type: "boolean", default: "false", description:
         "Add the floating menu frame (border, shadow, background). Default false: headless, for use inside a drawer/panel. DropdownMenu and ContextMenu pass framed: true internally." },
-    { name: "children (MenuItem)", type: "MenuEntry[]", description:
-        "Nested entries, recursively. An item with children is a header that only expands/collapses." },
-    { name: "defaultExpanded (MenuItem)", type: "boolean", default: "false", description: "Start with this header expanded." },
-    { name: "label / shortcut / checked / disabled / separator", type: "MenuItem fields", description: "Leaf item content and state; \"-\" inserts a separator." },
   ],
   events: [
     { name: "onSelect", type: "(item: MenuItem) => void", description: "Called when a leaf item is selected, after its own onSelect. Headers never trigger it." },

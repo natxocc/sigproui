@@ -1,4 +1,5 @@
 import type { ComponentPage } from "../page.ts";
+import { menuItemFields } from "./menu.ts";
 
 export const dropdownMenuPage: ComponentPage = {
   id: "dropdown-menu",
@@ -66,8 +67,8 @@ return div({ class: "flex flex-wrap items-center gap-8 p-8" }, [
   ],
   props: [
     { name: "trigger", type: "Element", description: "Element that opens the menu." },
-    { name: "items", type: "MenuEntry[]", description:
-        'Items with label, shortcut, checked, disabled and onSelect; "-" inserts a separator. Items with children expand inline as headers (see Menu).' },
+    { name: "items", type: 'MenuEntry[]', description:
+        'One entry per row; the string "-" inserts a separator.', of: menuItemFields() },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Controls item density and text size." },
     { name: "side / align / sideOffset", type: "position", description: "Where the menu appears relative to the trigger." },
   ],

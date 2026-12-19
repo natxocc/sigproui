@@ -103,12 +103,22 @@ export function Chat(props: ChatProps | Child = {}, ...children: Child[]): Eleme
     area.addEventListener("touchmove", cancelAuto, { passive: true });
 
     // Count elements added while the user is reading history; keep pinned to
-    // the bottom otherwise (rAF-coalesced so bursts stick once).
+    // the bottom otherwise (rAF-coalesced so bursts stick once). Lists are
+    // re-rendered wholesale by the renderer (old nodes removed, all nodes
+    // re-inserted), so count the net element delta per mutation target:
+    // replacing 8 messages with 9 is +1 at the list container, while inner
+    // removals from cleaning detached subtrees are clamped to 0 instead of
+    // subtracting from the count.
     const observer = new MutationObserver((mutations) => {
-      let added = 0;
+      const perTarget = new Map<Node, number>();
       for (const m of mutations) {
-        for (const node of m.addedNodes) if (node.nodeType === 1) added++;
+        let delta = perTarget.get(m.target) ?? 0;
+        for (const node of m.addedNodes) if (node.nodeType === 1) delta++;
+        for (const node of m.removedNodes) if (node.nodeType === 1) delta--;
+        perTarget.set(m.target, delta);
       }
+      let added = 0;
+      for (const delta of perTarget.values()) if (delta > 0) added += delta;
       if (added === 0) return;
       if (!atBottom()) {
         unread(unread() + added);

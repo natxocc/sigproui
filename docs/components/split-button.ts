@@ -1,4 +1,5 @@
 import type { ComponentPage } from "../page.ts";
+import { menuItemFields } from "./menu.ts";
 
 const itemsCode = `const items = [
   { label: "Save as draft", onSelect: () => toast("Draft") },
@@ -52,7 +53,8 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
   ],
   props: [
     { name: "label", type: "Child", description: "Main action label/content." },
-    { name: "items", type: "MenuEntry[]", description: "Secondary actions shown in the dropdown." },
+    { name: "items", type: 'MenuEntry[]', description:
+        'Secondary actions shown in the dropdown; the string "-" inserts a separator.', of: menuItemFields() },
     { name: "variant", type: '"default" | "secondary" | "outline" | "ghost" | "info" | "success" | "warning" | "error"', default: '"default"', description: "Visual style." },
     { name: "size", type: '"sm" | "default" | "lg" | "icon"', description: "Button size." },
     { name: "disabled", type: "boolean | (() => boolean)", description: "Disables both actions." },

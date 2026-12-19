@@ -88,11 +88,13 @@ export { Alert } from "./components/alert.ts";
 export type { AlertProps, AlertStyle, AlertVariant } from "./components/alert.ts";
 export { Aura } from "./components/aura.ts";
 export type { AuraProps, AuraSize, AuraVariant } from "./components/aura.ts";
-export { Message, MessageGroup } from "./components/message.ts";
+export { Message } from "./components/message.ts";
 export type {
   MessageProps,
-  MessageGroupProps,
+  MessageItem,
+  MessageFile,
   MessageAlign,
+  MessageStatus,
   MessageVariant,
 } from "./components/message.ts";
 export { Chat } from "./components/chat.ts";

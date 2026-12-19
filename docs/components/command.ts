@@ -65,7 +65,16 @@ return div({ class: "w-full max-w-104" }, [
     },
   ],
   props: [
-    { name: "items", type: "CommandItem[]", description: "Value, label, group, shortcut, icon, and disabled state." },
+    { name: "items", type: "CommandItem[]", description: "One entry per row; rows sharing a group are headed by it.", of: [
+        { name: "value", type: "string", description: "Value reported by onSelect / the command's onValueChange." },
+        { name: "label", type: "string", description: "Row text (also what the filter matches)." },
+        { name: "group", type: "string", description: "Group heading shown above the row." },
+        { name: "icon", type: "Child", description: "Leading icon content." },
+        { name: "shortcut", type: "string", description: "Right-aligned shortcut hint rendered as a Kbd." },
+        { name: "disabled", type: "boolean", default: "false", description: "Non-selectable row." },
+        { name: "create", type: "boolean", description: "Marks the synthetic row rendered by the onCreate option." },
+        { name: "onSelect", type: "(value: string) => void", description: "Per-row handler; runs before the component-level onSelect." },
+      ] },
     { name: "placeholder", type: "string", description: "Search input text." },
     { name: "empty", type: "string", description: "Message when there are no results." },
     { name: "createLabel", type: "(value: string) => string", description: "Label for the create row (defaults to Crear «value»)." },

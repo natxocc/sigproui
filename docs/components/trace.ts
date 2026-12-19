@@ -54,8 +54,12 @@ return div({ class: "w-full max-w-104" }, [
     },
   ],
   props: [
-    { name: "items", type: "TraceItem[]", description:
-        "Rows ({ icon?, title, description?, status? }) rendered as trace lines." },
+    { name: "items", type: "TraceItem[]", description: "One entry per trace line.", of: [
+        { name: "icon", type: "Child", description: "Leading marker content; defaults to a status dot." },
+        { name: "title", type: "Child", description: "Main line text." },
+        { name: "description", type: "Child", description: "Secondary, quieter line under the title." },
+        { name: "status", type: '"running" | "error" | "pending"', description: "Drives the marker's color and pulse." },
+      ] },
     { name: "children", type: "Child | Child[]", description:
         "Custom rows/trace children (e.g. TraceCollapsible) when not using items." },
     { name: "icon / title / description", type: "Child", description:

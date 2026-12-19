@@ -24,6 +24,9 @@ export interface ComponentProp {
   type: string;
   default?: string;
   description: string;
+  /** Nested fields of this prop — e.g. the shape of each `items` entry.
+   * Rendered indented under the master row (master/slave table). */
+  of?: ComponentProp[];
 }
 
 /** One documented component event/callback. */
@@ -46,6 +49,19 @@ export interface ComponentPage {
   events?: ComponentEvent[];
 }
 
+/** One prop row. Slave rows (nested under a master like `items`) are indented
+ * with a faint ↳ connector, so the table reads as master → fields. */
+const propRow = (prop: ComponentProp, depth: number): Element =>
+  tr(
+    depth > 0 ? { style: `--slave-depth:${depth}` } : {},
+    [
+      td({ class: depth > 0 ? "options-slave" : undefined }, depth > 0 ? code(`↳ ${prop.name}`) : code(prop.name)),
+      td({ class: "options-type" }, prop.type),
+      td({ class: "options-default" }, prop.default ?? "—"),
+      td(prop.description),
+    ],
+  );
+
 const propsTable = (props: ComponentProp[]): Element =>
   table({ class: "options-table" }, [
     thead([
@@ -56,18 +72,11 @@ const propsTable = (props: ComponentProp[]): Element =>
         th("Description"),
       ]),
     ]),
-    tbody(
-      {},
-      props.map((prop) =>
-        tr([
-          td(code(prop.name)),
-          td({ class: "options-type" }, prop.type),
-          td({ class: "options-default" }, prop.default ?? "—"),
-          td(prop.description),
-        ]),
-      ),
-    ),
+    tbody({}, props.flatMap((prop) => [propRow(prop, 0), ...(prop.of ? propRowsOf(prop.of, 1) : [])])),
   ]);
+
+const propRowsOf = (props: ComponentProp[], depth: number): Element[] =>
+  props.flatMap((prop) => [propRow(prop, depth), ...(prop.of ? propRowsOf(prop.of, depth + 1) : [])]);
 
 const eventsTable = (events: ComponentEvent[]): Element =>
   table({ class: "options-table" }, [

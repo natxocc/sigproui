@@ -60,7 +60,12 @@ return Accordion({ type: "multiple", value: ["q1", "q2"], items });`,
     },
   ],
   props: [
-    { name: "items", type: "AccordionItem[]", description: "Value, title, content, and disabled state." },
+    { name: "items", type: "AccordionItem[]", description: "One entry per panel.", of: [
+        { name: "value", type: "string", description: "Unique value identifying the panel (used by the controlled value)." },
+        { name: "title", type: "Child", description: "Header content of the panel." },
+        { name: "content", type: "Child", description: "Panel body, rendered when expanded." },
+        { name: "disabled", type: "boolean", default: "false", description: "Non-expandable row." },
+      ] },
     { name: "type", type: '"single" | "multiple"', default: '"single"', description: "One or several sections open at a time." },
     { name: "collapsible", type: "boolean", default: "true", description: "In single mode, allows closing the open section." },
     { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger height and typography. Omit for the standard size." },

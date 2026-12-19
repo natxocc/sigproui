@@ -1,4 +1,5 @@
 import type { ComponentPage } from "../page.ts";
+import { menuItemFields } from "./menu.ts";
 
 const boxStyle =
   "display:grid; place-items:center; width:14rem; height:6rem; border:1px dashed var(--border); border-radius:var(--radius); color:var(--muted-foreground); font-size:.85rem; user-select:none;";
@@ -60,8 +61,8 @@ return ContextMenu({
   ],
   props: [
     { name: "trigger", type: "Element", description: "Element that opens the menu on right-click." },
-    { name: "items", type: "MenuEntry[]", description:
-        'Items with label, shortcut, checked, disabled, and onSelect; "-" inserts a separator. Items with children expand inline as headers (see Menu).' },
+    { name: "items", type: 'MenuEntry[]', description:
+        'One entry per row; the string "-" inserts a separator.', of: menuItemFields() },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Controls item density and text size." },
   ],
   events: [

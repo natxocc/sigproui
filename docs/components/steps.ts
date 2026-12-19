@@ -55,7 +55,13 @@ return div({ class: "flex flex-col gap-4 w-full" }, [
     },
   ],
   props: [
-    { name: "items", type: "StepsItem[]", description: "Items ({label, description?, icon?, color?, disabled?})." },
+    { name: "items", type: "StepsItem[]", description: "One entry per step.", of: [
+        { name: "label", type: "Child", description: "Step title." },
+        { name: "description", type: "Child", description: "Secondary line under the label." },
+        { name: "icon", type: "Child", description: "Custom marker content; defaults to the step number." },
+        { name: "color", type: "string", description: "Marker accent color (CSS color)." },
+        { name: "disabled", type: "boolean", default: "false", description: "Renders the step dimmed/inactive." },
+      ] },
     { name: "value", type: "number | (() => number)", default: "0", description: "Current step index (0-based)." },
     { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Layout direction." },
   ],

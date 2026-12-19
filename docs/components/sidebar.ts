@@ -48,7 +48,12 @@ return div({ class: "flex flex-col gap-2" }, [
   ],
   props: [
     { name: "header", type: "Child", description: "Brand or top title." },
-    { name: "items", type: "SidebarItem[]", description: "Links with label, icon, and reactive active." },
+    { name: "items", type: "SidebarItem[]", description: "One entry per link.", of: [
+        { name: "label", type: "Child", description: "Link text." },
+        { name: "href", type: "string", description: "Link target; omit for a plain button entry." },
+        { name: "icon", type: "Child", description: "Leading icon content." },
+        { name: "active", type: "boolean", description: "Marks the current section." },
+      ] },
     { name: "footer", type: "Child | Child[]", description: "Actions at the foot of the sidebar." },
     { name: "collapsed", type: "boolean | (() => boolean)", description: "Controlled collapsed state (reactive getter or value)." },
     { name: "children", type: "Child | Child[]", description: "Main content." },

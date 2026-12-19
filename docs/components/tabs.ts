@@ -73,7 +73,13 @@ return div({ class: "flex flex-col gap-2" }, [
   ],
   props: [
     { name: "items", type: "TabItem[] | (() => TabItem[])", description:
-        "Static or reactive list ({ value, label, content, disabled?, closable? }); removed items unmount their trigger and panel." },
+        "Static or reactive list; removed items unmount their trigger and panel.", of: [
+          { name: "value", type: "string", description: "Unique value identifying the tab (used by the controlled value)." },
+          { name: "label", type: "Child", description: "Trigger content." },
+          { name: "content", type: "Child", description: "Panel body, rendered when active." },
+          { name: "disabled", type: "boolean", default: "false", description: "Non-selectable tab." },
+          { name: "closable", type: "boolean", description: "Show a close button on this tab; defaults to TabsProps.closable." },
+        ] },
     { name: "variant", type: '"default" | "line" | "boxed"', default: '"default"', description: "Style of the tab list." },
     { name: "value", type: "string | (() => string)", description: "Controlled or initial active tab." },
     { name: "closable", type: "boolean | (() => boolean)", default: "false", description: "Show a close button on every tab (per-item override available)." },

@@ -961,7 +961,8 @@
 .sp-alert--outline.sp-alert--error { border-color: var(--error); color: var(--error); }
 
 /* ---- Message ----------------------------------------------------------------- */
-.sp-message-group { display: flex; flex-direction: column; gap: 1rem; }
+/* Internal stacking container rendered by Message({ items }). */
+.sp-message-group { display: flex; flex-direction: column; gap: 1rem; flex-shrink: 0; }
 .sp-message { display: flex; max-width: 100%; flex-shrink: 0; }
 .sp-message[data-align="end"] { justify-content: flex-end; }
 /* Telegram-style grid: avatar + bubble share row 1 bottom-aligned (the avatar
@@ -978,13 +979,12 @@
    the avatar the same margin so it stays level with the bubble's bottom edge. */
 .sp-message-grid:has(.sp-bubble-reactions) .sp-message-avatar { margin-bottom: 1.75rem; }
 .sp-message-body { display: flex; flex-direction: column; min-width: 0; }
-/* The 80% cap only makes sense inside a vertical chat column (MessageGroup /
-   Chat area), where the parent width is the container's and the percentage
-   keeps bubbles from going full-bleed. In row-flex contexts (chips rows) it
-   would resolve against a content-derived width and squeeze the bubble below
-   its own text, so standalone messages cap at 42rem only. */
+/* The percentage cap only applies inside the Chat scroll area, where the parent
+   width is definite. A bare Message stack sizes to its content: a percentage
+   max-width there resolves against a shrink-to-fit width and squeezes bubbles
+   below their own text (the variants-row regression). Standalone stacks cap at
+   42rem only; wrap them in Chat for the 80% behavior. */
 .sp-message-content { display: flex; flex-direction: column; min-width: 0; max-width: 42rem; }
-.sp-message-group .sp-message-content,
 .sp-chat-area .sp-message-content { max-width: min(80%, 42rem); }
 .sp-message[data-align="end"] .sp-message-content { align-items: flex-end; }
 .sp-message-header {
@@ -1028,6 +1028,35 @@
 /* Group chats where only some members have read it: first tick grey, second blue. */
 .sp-message-status--partial svg path:first-child { stroke: var(--muted-foreground); }
 .sp-message-status--partial svg path:last-child { stroke: var(--info); }
+/* Column stack inside the bubble when media/attachments are present
+   (image → file chips → text). Text-only bubbles keep inline flow. */
+.sp-message-stack { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+/* Photo message: a media-only bubble collapses its padding so the image fills
+   the pill (Telegram-style); the speech tail is hidden to match. Two-class
+   selectors keep these overrides ahead of the base .sp-bubble rule below. */
+.sp-bubble.sp-bubble--photo { padding: 0; }
+.sp-bubble.sp-bubble--photo::before { display: none; }
+.sp-message-media { overflow: hidden; border-radius: calc(var(--radius) * 1.1); line-height: 0; }
+.sp-message-media img { display: block; max-width: 100%; }
+/* Attachment chips stacked inside the bubble, above the content. They mix with
+   currentColor so they adapt to every bubble variant. */
+.sp-message-files { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.sp-message-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.sp-message-file-name { overflow-wrap: anywhere; }
+.sp-message-file-size { opacity: 0.7; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .sp-bubble {
   position: relative;

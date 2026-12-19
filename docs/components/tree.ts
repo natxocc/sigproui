@@ -150,7 +150,12 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     },
   ],
   props: [
-    { name: "items", type: "TreeItem[]", description: "Nodes ({ id, label, children?, disabled? }). Nodes with children are expandable." },
+    { name: "items", type: "TreeItem[]", description: "One entry per node; nodes with children are expandable.", of: [
+        { name: "id", type: "string", description: "Unique key for the node." },
+        { name: "label", type: "string", description: "Node text." },
+        { name: "children", type: "TreeItem[]", description: "Nested nodes, recursively (same shape)." },
+        { name: "disabled", type: "boolean", default: "false", description: "Non-selectable node." },
+      ] },
     { name: "checkable", type: "boolean", default: "false", description: "Shows a checkbox per node; parent boxes are tri-state (checked / indeterminate / unchecked) and toggle their leaf descendants." },
     { name: "checked", type: "string[] | (() => string[])", description: "Checked leaf ids. Controlled when given a reactive getter; a plain array seeds the initial state." },
     { name: "selected", type: "string | null | (() => string | null)", description: "Selected node id. Controlled when given a reactive getter; a plain value seeds the initial state." },

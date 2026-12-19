@@ -23,15 +23,16 @@ const typing = signal(false);
 
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
   Chat({ style: "height:16rem;", threshold: 48, typing },
-    () => msgs().map((m) => {
+    Message({ items: () => msgs().map((m) => {
       const mine = m.from === "you";
-      return Message({
+      return {
         align: mine ? "end" : "start",
         variant: mine ? undefined : "secondary",
         avatar: { alt: m.from, size: "sm" },
         reactions: !mine && count() % 2 === 0 ? span("👍 1") : null,
-      }, m.text);
-    }),
+        content: m.text,
+      };
+    }) }),
   ),
   div({ class: "flex gap-2" }, [
     Button({ size: "sm", onclick: () => { count(count() + 1); typing(true); setTimeout(() => { msgs([...msgs(), \`Incoming #\${count()}\`]); typing(false); }, 900); } }, "Receive message"),
@@ -46,16 +47,17 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
       label: "Avatars & reactions",
       code: `// Avatars anchor to the bottom of each message (level with the bubble's lower
 // edge), not to the header. A one-liner reads as avatar-height = bubble-height;
-// a multi-line message keeps the avatar at its tip, like Telegram. Consecutive
-// messages from the same sender stack inside a MessageGroup.
+// a multi-line message keeps the avatar at its tip, like Telegram. One Message
+// call renders the whole stack from its items list.
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:30rem;" }, [
-  MessageGroup([
-    Message({ align: "start", avatar: { alt: "Rocío López", size: "sm" }, header: "Rocío", time: "10:24" }, "Short one."),
-    Message({ align: "start", avatar: { alt: "Rocío López", size: "sm" } },
-      "This reply is long enough to wrap onto several lines, so the bubble grows taller while the avatar stays anchored at its bottom edge — exactly like Telegram does with grouped messages."),
-    Message({ align: "start", avatar: { alt: "Rocío López", size: "sm" }, time: "10:26", reactions: span("👍 2 · ❤️ 1") }, "Reactions ride on the bubble border."),
-  ]),
-  Message({ align: "end", variant: "tinted", avatar: { text: "YO", size: "sm" }, status: "read" }, "Your own messages can carry an avatar too — or drop it for a cleaner right column."),
+  Message({
+    items: [
+      { align: "start", avatar: { alt: "Rocío López", size: "sm" }, header: "Rocío", time: "10:24", content: "Short one." },
+      { align: "start", avatar: { alt: "Rocío López", size: "sm" }, content: "This reply is long enough to wrap onto several lines, so the bubble grows taller while the avatar stays anchored at its bottom edge — exactly like Telegram does with grouped messages." },
+      { align: "start", avatar: { alt: "Rocío López", size: "sm" }, time: "10:26", reactions: span("👍 2 · ❤️ 1"), content: "Reactions ride on the bubble border." },
+    ],
+  }),
+  Message({ items: [{ align: "end", variant: "tinted", avatar: { text: "YO", size: "sm" }, status: "read", content: "Your own messages can carry an avatar too — or drop it for a cleaner right column." }] }),
 ]);`,
     },
     {
@@ -63,10 +65,12 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:30rem;" }, [
       label: "Typing row",
       code: `// typing accepts a boolean (dots only) or a string (dots + visible text).
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
-  Chat({ style: "height:10rem;", typing: "Ana is typing…" }, [
-    Message({ align: "start", avatar: { text: "A", size: "sm" } }, "Hey — are you there?"),
-    Message({ align: "end" }, "Yes, writing the reply now."),
-  ]),
+  Chat({ style: "height:10rem;", typing: "Ana is typing…" },
+    Message({ items: [
+      { align: "start", avatar: { text: "A", size: "sm" }, content: "Hey — are you there?" },
+      { align: "end", content: "Yes, writing the reply now." },
+    ] }),
+  ),
 ]);`,
     },
   ],

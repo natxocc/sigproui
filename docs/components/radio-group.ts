@@ -63,7 +63,12 @@ return div({ class: "flex flex-col gap-4" }, [
     },
   ],
   props: [
-    { name: "items", type: "RadioItem[]", description: "Values, labels, and disabled state for each option." },
+    { name: "items", type: "RadioItem[]", description: "One entry per option.", of: [
+        { name: "value", type: "string", description: "Option value reported on selection." },
+        { name: "label", type: "Child", description: "Option text; defaults to the value." },
+        { name: "disabled", type: "boolean", default: "false", description: "Non-selectable option." },
+        { name: "id", type: "string", description: "Input id; defaults to a generated one." },
+      ] },
     { name: "value", type: "string | null | (() => …)", description: "Controlled or initial selection." },
     { name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "Layout of the group." },
     { name: "name", type: "string", description: "name attribute shared by the radios." },

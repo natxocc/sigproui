@@ -46,7 +46,10 @@ return div({ class: "flex flex-col gap-4" }, [
     },
   ],
   props: [
-    { name: "items", type: "BreadcrumbItem[]", description: "Label and href (the last one is marked as the current page)." },
+    { name: "items", type: "BreadcrumbItem[]", description: "One entry per crumb; the last one is marked as the current page.", of: [
+        { name: "label", type: "Child", description: "Crumb content." },
+        { name: "href", type: "string", description: "Link target; omit for the trailing (current) crumb." },
+      ] },
     { name: "separator", type: "Child", default: "chevron", description: "Separator between items." },
   ],
 };
