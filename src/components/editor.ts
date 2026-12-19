@@ -9,6 +9,7 @@ import { Icon } from "./icon.ts";
 import { Menu, type MenuEntry } from "./menu.ts";
 import { Select } from "./select.ts";
 import { Toggle } from "./toggle.ts";
+import { Tooltip } from "./tooltip.ts";
 
 /* ------------------------------------------------------------- sanitize -- */
 
@@ -949,7 +950,10 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
 
   const actions: ToolAction[] = [...stateActions, ...plainActions];
 
-  const makeToolButton = (opts: {
+  const withTooltip = (trigger: Element, label: string): Element =>
+    Tooltip({ trigger, children: label });
+
+  const makeToolButtonEl = (opts: {
     icon: string;
     label: string;
     onclick: (e: MouseEvent) => void;
@@ -960,7 +964,6 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       {
         type: "button",
         class: "sp-editor-tool",
-        title: opts.label,
         "aria-label": opts.label,
         disabled: opts.disabled,
         onmousedown: (e: MouseEvent) => e.preventDefault(),
@@ -969,49 +972,62 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       Icon({ name: opts.icon, size: 16 }),
     ) as HTMLButtonElement;
 
+  const makeToolButton = (opts: {
+    icon: string;
+    label: string;
+    onclick: (e: MouseEvent) => void;
+    disabled?: () => boolean;
+  }): Element => withTooltip(makeToolButtonEl(opts), opts.label);
+
   const makeStateToggle = (action: ToolAction): Element =>
-    Toggle(
-      {
-        size: "sm",
-        class: "sp-editor-tool",
-        title: action.label,
-        "aria-label": action.label,
-        pressed: () => !!(action.state && cmdStates()[action.state]),
-        onPressedChange: () => action.run(),
-        onmousedown: (e: MouseEvent) => e.preventDefault(),
-      },
-      Icon({ name: action.icon, size: 16 }),
+    withTooltip(
+      Toggle(
+        {
+          size: "sm",
+          class: "sp-editor-tool",
+          "aria-label": action.label,
+          pressed: () => !!(action.state && cmdStates()[action.state]),
+          onPressedChange: () => action.run(),
+          onmousedown: (e: MouseEvent) => e.preventDefault(),
+        },
+        Icon({ name: action.icon, size: 16 }),
+      ),
+      action.label,
     );
 
   /* font family / size selects */
 
-  const fontSelect = Select({
-    items: FONT_FAMILIES,
-    value: () => currentFont(),
-    onValueChange: (v) => {
-      const next = String(v);
-      currentFont(next);
-      applyFontFamily(next);
-    },
-    size: "sm",
-    class: "sp-editor-font",
-    title: "Font family",
-    "aria-label": "Font family",
-  });
+  const fontSelect = withTooltip(
+    Select({
+      items: FONT_FAMILIES,
+      value: () => currentFont(),
+      onValueChange: (v) => {
+        const next = String(v);
+        currentFont(next);
+        applyFontFamily(next);
+      },
+      size: "sm",
+      class: "sp-editor-font",
+      "aria-label": "Font family",
+    }),
+    "Font family",
+  );
 
-  const sizeSelect = Select({
-    items: FONT_SIZES,
-    value: () => currentSize(),
-    onValueChange: (v) => {
-      const next = String(v);
-      currentSize(next);
-      applyFontSize(next);
-    },
-    size: "sm",
-    class: "sp-editor-size",
-    title: "Font size",
-    "aria-label": "Font size",
-  });
+  const sizeSelect = withTooltip(
+    Select({
+      items: FONT_SIZES,
+      value: () => currentSize(),
+      onValueChange: (v) => {
+        const next = String(v);
+        currentSize(next);
+        applyFontSize(next);
+      },
+      size: "sm",
+      class: "sp-editor-size",
+      "aria-label": "Font size",
+    }),
+    "Font size",
+  );
 
   /* color pickers (compact triggers: icon + swatch dot) */
 
@@ -1025,7 +1041,6 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     const picker = ColorPicker({
       size: "sm",
       class: "sp-editor-color-trigger",
-      title: label,
       "aria-label": label,
       value: read,
       onValueChange: (hex: string) => {
@@ -1033,10 +1048,11 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
         scheduleColor(kind, hex);
       },
     });
-    return h("span", { class: "sp-editor-color", title: label }, [
+    const group = h("span", { class: "sp-editor-color" }, [
       h("span", { class: "sp-editor-color-icon", "aria-hidden": "true" }, Icon({ name: icon, size: 13 })),
       picker,
     ]);
+    return withTooltip(group, label);
   };
 
   const textColorPicker = makeColorPicker(
@@ -1049,7 +1065,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   /* table picker */
 
   const tableGuard = createDismissGuard();
-  const tableButton = makeToolButton({
+  const tableButtonEl = makeToolButtonEl({
     icon: "table",
     label: "Insert table",
     onclick: () => {
@@ -1057,6 +1073,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       tablePickerOpen(!tablePickerOpen());
     },
   });
+  const tableButton = withTooltip(tableButtonEl, "Insert table");
 
   const tableGridCells: Element[] = [];
   for (let r = 1; r <= TABLE_PICKER_ROWS; r++) {
@@ -1161,7 +1178,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       tablePickerOpen(false);
     },
     content: tablePickerEl as HTMLElement,
-    anchor: tableButton,
+    anchor: tableButtonEl,
     side: "bottom",
     align: "start",
     sideOffset: 6,
