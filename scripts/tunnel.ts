@@ -1,22 +1,17 @@
 /**
- * Starts the docs server and a public localtunnel together, so `bun run tunnel`
- * always has something to forward to (a bare tunnel with no local server on
- * 4173 answers visitors with Bad Gateway). Ctrl+C stops both.
+ * Starts the docs server and a public Cloudflare quick tunnel together, so
+ * `bun run tunnel` always has something to forward to (a bare tunnel with no
+ * local server on 4173 answers visitors with Bad Gateway). Ctrl+C stops both.
  *
- *   bun run tunnel              → random localtunnel subdomain
- *   bun run tunnel sigproui    → stable subdomain, if free
+ * The trycloudflare.com subdomain is random on every start: Cloudflare quick
+ * tunnels cannot be named without an account and a domain/zone of your own.
  */
-const args = process.argv.slice(2).filter((a) => a !== "--");
-const subdomain = args[0];
-
 const docs = Bun.spawn(["bun", "run", "scripts/serve-docs.ts"], {
   stdout: "inherit",
   stderr: "inherit",
 });
 
-const tunnelArgs = ["localtunnel", "--port", "4173"];
-if (subdomain) tunnelArgs.push("--subdomain", subdomain);
-const tunnel = Bun.spawn(["bunx", ...tunnelArgs], {
+const tunnel = Bun.spawn(["bunx", "cloudflared", "tunnel", "--url", "http://localhost:4173"], {
   stdout: "inherit",
   stderr: "inherit",
 });
