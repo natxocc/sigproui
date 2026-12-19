@@ -162,13 +162,16 @@ import "sigproui/layout.css";`),
 const app = (): Element => {
   const componentEntries = [...pages]
     .sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }))
-    .map((page) => ({ id: page.id, title: page.title, element: renderComponentPage(page) }));
+    .map((page) => ({ id: page.id, title: page.title, isNew: page.isNew, element: renderComponentPage(page) }));
   const cssEntries = [{ id: layoutPage.id, title: layoutPage.title, element: renderComponentPage(layoutPage) }];
   const langEntries = [{ id: langPage.id, title: langPage.title, element: renderComponentPage(langPage) }];
 
-  const navList = (list: { id: string; title: string }[]): Element =>
+  const navList = (list: { id: string; title: string; isNew?: boolean }[]): Element =>
     ul(list.map((entry) =>
-      li(a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : "") }, entry.title))
+      li(a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : "") }, [
+        entry.title,
+        entry.isNew ? span({ class: "docs-nav-new" }, "New") : null,
+      ]))
     ));
 
   const view = (entry: { id: string; element: Element }): Element =>

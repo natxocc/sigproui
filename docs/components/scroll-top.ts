@@ -3,6 +3,7 @@ import type { ComponentPage } from "../page.ts";
 export const scrollTopPage: ComponentPage = {
   id: "scroll-top",
   title: "ScrollTop",
+  isNew: true,
   description:
     "Floating back-to-top button. Appears (fade + slide) once the page is scrolled past a threshold and smooth-scrolls to the top on click.",
   demos: [
