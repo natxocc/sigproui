@@ -5,15 +5,15 @@ export const listPage: ComponentPage = {
   title: "List",
   isNew: true,
   description:
-    "Vertical list of rich rows — avatar, header, subtitle, message preview, tags, timestamp, trailing content and keyboard-accessible selection. Built for inboxes and master lists; pair it with your detail pane.",
+    "Vertical list of rich rows — leading avatar, title + time, subtitle + icons, preview, tags, a third actions column and keyboard-accessible selection. Built for inboxes and master lists; pair it with your detail pane.",
   demos: [
     {
       id: "inbox",
       label: "Inbox",
       code: `// Every field is optional: avatar (AvatarProps or custom node), title,
-// subtitle, description preview, time, tags, unread emphasis, trailing
-// content and selection. Click or use ArrowUp/ArrowDown + Enter.
-const selected = signal("ana");
+// subtitle, description preview, time, icons, tags, unread emphasis,
+// trailing actions and selection. Click or use ArrowUp/ArrowDown + Enter.
+const selected = signal("github");
 const emails = [
   {
     id: "ana",
@@ -24,7 +24,10 @@ const emails = [
     time: "10:24",
     unread: true,
     tags: [{ label: "Work", variant: "info" }, { label: "Urgent", variant: "error" }],
-    trailing: Icon({ name: "star", size: 16 }),
+    icons: div({ class: "flex items-center gap-1" }, [
+      Icon({ name: "paperclip", size: 14 }),
+      Icon({ name: "star", size: 14 }),
+    ]),
   },
   {
     id: "github",
@@ -63,7 +66,7 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:34rem;" }, [
     {
       id: "compact",
       label: "Compact without dividers",
-      code: `// dividers: false removes row separators; trailing, tags and custom
+      code: `// dividers: false removes row separators; icons, tags and custom
 // children compose any row layout.
 const selected = signal("notifications");
 
@@ -80,6 +83,46 @@ return div({ class: "w-full", style: "max-width:26rem;" }, [
   }),
 ]);`,
     },
+    {
+      id: "playlist",
+      label: "Playlist actions",
+      code: `// The third column (trailing) holds actions. Here a play button per row:
+// buttons inside a row never trigger selection.
+const selected = signal("night");
+const tracks = [
+  {
+    id: "night",
+    avatar: { text: "ND" },
+    title: "Night Drive",
+    subtitle: "The Midnight",
+    time: "4:32",
+    tags: [{ label: "Synthwave", variant: "info" }],
+    trailing: Button({ variant: "ghost", size: "icon", "aria-label": "Play Night Drive" }, "▶"),
+  },
+  {
+    id: "sunset",
+    avatar: { text: "SR" },
+    title: "Sunset Runner",
+    subtitle: "Neon Coast",
+    time: "3:18",
+    tags: [{ label: "Chill", variant: "success" }],
+    trailing: Button({ variant: "ghost", size: "icon", "aria-label": "Play Sunset Runner" }, "▶"),
+  },
+  {
+    id: "gravity",
+    avatar: { text: "GV" },
+    title: "Gravity",
+    subtitle: "Low Orbit",
+    time: "5:07",
+    tags: [{ label: "Ambient", variant: "secondary" }],
+    trailing: Button({ variant: "ghost", size: "icon", "aria-label": "Play Gravity" }, "▶"),
+  },
+];
+
+return div({ class: "w-full", style: "max-width:28rem;" }, [
+  List({ items: tracks, selected, onSelect: (id) => selected(id) }),
+]);`,
+    },
   ],
   props: [
     { name: "items", type: "ListItem[] | (() => ListItem[])", description: "Rows rendered from this array. Replacing or mutating it reactively re-renders the list.", of: [
@@ -89,9 +132,10 @@ return div({ class: "w-full", style: "max-width:26rem;" }, [
       { name: "subtitle", type: "Child", description: "Secondary line (subject, address…)." },
       { name: "description", type: "Child", description: "Muted preview text, clamped to two lines." },
       { name: "tags", type: "Array<string | { label, variant? }>", description: "Small labels rendered as Tag components." },
-      { name: "time", type: "Child", description: "Timestamp shown at the top-right of the row." },
-      { name: "unread", type: "boolean | (() => boolean)", default: "false", description: "Emphasizes the row with a bold title and a dot." },
-      { name: "trailing", type: "Child", description: "Extra trailing content (status icon, action…). Buttons inside don't trigger row selection." },
+      { name: "time", type: "Child", description: "Timestamp shown at the right of the title line." },
+      { name: "icons", type: "Child", description: "Icons shown at the right of the subtitle line (attachment, favorite, flag…)." },
+      { name: "unread", type: "boolean | (() => boolean)", default: "false", description: "Emphasizes the row with a left accent bar and bold title/subtitle." },
+      { name: "trailing", type: "Child", description: "Third column for actions (play button…), centered vertically. Buttons inside don't trigger row selection." },
       { name: "children", type: "Child", description: "Extra content under the preview." },
       { name: "disabled", type: "boolean", description: "Disables selection and dims the row." },
       { name: "onclick", type: "(e: Event) => void", description: "Extra click handler; runs after selection." },

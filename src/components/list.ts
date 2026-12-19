@@ -29,11 +29,13 @@ export interface ListItem {
   description?: Child;
   /** Small labels rendered as `Tag`s. */
   tags?: ListTagInput[];
-  /** Timestamp shown at the top-right of the row. */
+  /** Timestamp shown at the right of the title line. */
   time?: Child;
-  /** Emphasizes the row (bold title + dot). */
+  /** Icons shown at the right of the subtitle line (attachment, favorite…). */
+  icons?: Child;
+  /** Emphasizes the row with a left accent bar and bold title/subtitle. */
   unread?: PropValue<boolean>;
-  /** Extra trailing content (status icon, action…). */
+  /** Third column for actions (play button…), centered vertically. */
   trailing?: Child;
   /** Extra content under the preview. */
   children?: Child;
@@ -183,18 +185,27 @@ export function List(props: ListProps = {}): Element {
     if (hasHeader) {
       content.push(
         h("div", { class: "sp-list-header" }, [
-          h("div", { class: "sp-list-heading" }, [
-            h("span", { class: "sp-list-dot", "aria-hidden": "true" }),
-            h("span", { class: "sp-list-title" }, item.title ?? ""),
-          ]),
+          h("span", { class: "sp-list-title" }, item.title ?? ""),
           item.time != null && item.time !== false
             ? h("span", { class: "sp-list-time" }, item.time)
             : null,
         ]),
       );
     }
-    if (item.subtitle != null && item.subtitle !== false) {
-      content.push(h("div", { class: "sp-list-subtitle" }, item.subtitle));
+    const hasSubheader =
+      (item.subtitle != null && item.subtitle !== false) ||
+      (item.icons != null && item.icons !== false);
+    if (hasSubheader) {
+      content.push(
+        h("div", { class: "sp-list-subheader" }, [
+          item.subtitle != null && item.subtitle !== false
+            ? h("span", { class: "sp-list-subtitle" }, item.subtitle)
+            : null,
+          item.icons != null && item.icons !== false
+            ? h("span", { class: "sp-list-icons" }, item.icons)
+            : null,
+        ]),
+      );
     }
     if (item.description != null && item.description !== false) {
       content.push(h("div", { class: "sp-list-description" }, item.description));
@@ -208,7 +219,7 @@ export function List(props: ListProps = {}): Element {
 
     const trailingNode =
       item.trailing != null && item.trailing !== false
-        ? h("div", { class: "sp-list-trailing" }, item.trailing)
+        ? h("div", { class: "sp-list-actions" }, item.trailing)
         : null;
 
     const attrs: Record<string, unknown> = {

@@ -2923,7 +2923,7 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-list-item[data-interactive="true"][data-selected="true"]:hover {
   background: color-mix(in oklch, var(--primary) 8%, var(--card));
 }
-.sp-list-item[data-selected="true"]::before {
+.sp-list-item[data-unread="true"]::before {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -2937,17 +2937,17 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-list-avatar { display: inline-flex; flex: 0 0 auto; }
 .sp-list-content { display: flex; flex-direction: column; gap: 0.1rem; flex: 1 1 auto; min-width: 0; }
 .sp-list-header { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
-.sp-list-heading { display: inline-flex; align-items: center; gap: 0.35rem; flex: 1 1 auto; min-width: 0; }
-.sp-list-dot { display: none; flex: 0 0 auto; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--primary); }
-.sp-list-item[data-unread="true"] .sp-list-dot { display: inline-block; }
-.sp-list-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; font-weight: 600; line-height: 1.3; }
+.sp-list-subheader { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.sp-list-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; font-size: 0.84rem; font-weight: 600; line-height: 1.3; }
 .sp-list-item[data-unread="true"] .sp-list-title { color: var(--foreground); font-weight: 700; }
 .sp-list-time { flex: 0 0 auto; margin-left: auto; color: var(--muted-foreground); font-size: 0.7rem; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sp-list-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--card-foreground) 78%, transparent); font-size: 0.8rem; line-height: 1.35; }
+.sp-list-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; min-width: 0; color: color-mix(in srgb, var(--card-foreground) 78%, transparent); font-size: 0.8rem; line-height: 1.35; }
+.sp-list-item[data-unread="true"] .sp-list-subtitle { color: var(--card-foreground); font-weight: 600; }
+.sp-list-icons { display: inline-flex; align-items: center; flex: 0 0 auto; margin-left: auto; gap: 0.25rem; color: var(--muted-foreground); }
 .sp-list-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted-foreground); font-size: 0.76rem; line-height: 1.35; }
 .sp-list-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.18rem; }
 .sp-list-extra { color: var(--muted-foreground); font-size: 0.75rem; }
-.sp-list-trailing { display: inline-flex; align-items: center; align-self: center; flex: 0 0 auto; gap: 0.25rem; color: var(--muted-foreground); }
+.sp-list-actions { display: inline-flex; align-items: center; align-self: center; flex: 0 0 auto; gap: 0.25rem; color: var(--muted-foreground); }
 
 /* ---- Editor ---------------------------------------------------------------------------- */
 .sp-editor { display: flex; flex-direction: column; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); overflow: hidden; }
