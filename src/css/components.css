@@ -963,12 +963,16 @@
 /* ---- Message ----------------------------------------------------------------- */
 .sp-message-group { display: flex; flex-direction: column; gap: 1rem; }
 .sp-message { display: flex; max-width: 100%; }
-/* Telegram-style: avatar + bubble share a row anchored to its bottom, so the
-   avatar sits at the bubble's lower edge regardless of header/footer. For a
-   one-liner it reads as avatar-height = bubble-height; for multi-line text it
-   stays at the bubble's tip. */
+.sp-message[data-align="end"] { justify-content: flex-end; }
+/* Telegram-style: the avatar anchors to the bottom of the row, level with the
+   bubble's lower edge; the header sits above the bubble inside .sp-message-body,
+   so it starts at the bubble's left edge — never pushed by the avatar. */
 .sp-message-row { display: flex; align-items: flex-end; gap: 0.625rem; }
 .sp-message[data-align="end"] .sp-message-row { flex-direction: row-reverse; }
+/* Reaction chips hang below the bubble (its margin reserves their space); give
+   the avatar the same margin so it stays level with the bubble's bottom edge. */
+.sp-message-row:has(.sp-bubble-reactions) .sp-message-avatar { margin-bottom: 1.75rem; }
+.sp-message-body { display: flex; flex-direction: column; min-width: 0; }
 .sp-message-avatar { flex: 0 0 auto; }
 .sp-message-content { display: flex; flex-direction: column; min-width: 0; max-width: min(80%, 42rem); }
 .sp-message[data-align="end"] .sp-message-content { align-items: flex-end; }
