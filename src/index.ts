@@ -254,3 +254,5 @@ export type { ChartProps, ChartType, ChartSeriesDef, ChartPointEvent, ChartBand,
 
 export { dropPosition, setDragId, getDragId, clearDropMarks, markDrop, isDescendantId } from "./core/dnd.ts";
 export type { DropPosition, DragMove } from "./core/dnd.ts";
+export { Drag } from "./components/drag.ts";
+export type { DragProps } from "./components/drag.ts";

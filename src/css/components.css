@@ -2944,6 +2944,11 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-list-item.is-dragging { opacity: 0.45; }
 .sp-list-item[data-drop="before"] { box-shadow: inset 0 2px 0 0 var(--primary); }
 .sp-list-item[data-drop="after"] { box-shadow: inset 0 -2px 0 0 var(--primary); }
+.sp-drag[draggable="true"] { cursor: grab; }
+.sp-drag.is-dragging { opacity: 0.45; }
+.sp-drag[data-drop="before"] { box-shadow: inset 0 2px 0 0 var(--primary); }
+.sp-drag[data-drop="after"] { box-shadow: inset 0 -2px 0 0 var(--primary); }
+.sp-drag[data-drop="inside"] { background: color-mix(in oklch, var(--primary) 12%, transparent); box-shadow: inset 0 0 0 1px var(--primary); }
 .sp-list-avatar { display: inline-flex; flex: 0 0 auto; }
 .sp-list-content { display: flex; flex-direction: column; gap: 0.1rem; flex: 1 1 auto; min-width: 0; }
 .sp-list-header { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }

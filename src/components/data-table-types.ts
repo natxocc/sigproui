@@ -125,6 +125,10 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   rowStyle?: (row: Row) => DataTableRowStyle | undefined;
   /** Extra CSS class for the <tr>, e.g. your own stylesheet hooks. UI only. */
   rowClass?: (row: Row) => string | undefined;
+  /** Enables native drag-and-drop row reordering on flat rows. */
+  rowDraggable?: boolean;
+  /** Called when a row is dropped at a new position (source row indexes). */
+  onRowReorder?: (fromIndex: number, toIndex: number) => void;
   rowKey?: (row: Row, index: number) => string | number;
   size?: DataTableSize;
   mode?: DataTableMode;
