@@ -4,7 +4,7 @@ export const messagePage: ComponentPage = {
   id: "message",
   title: "Message",
   description:
-    "Messages with avatar, name, status, and actions. MessageGroup stacks them and Bubble is the visible surface.",
+    "The versatile conversation block: avatar, header, timestamp, semantic variants, reactions and footer — a Message without avatar/header is just a bubble. MessageGroup stacks them; Chat wraps the whole scrolling behavior.",
   demos: [
     {
       id: "conversation",
@@ -32,6 +32,26 @@ export const messagePage: ComponentPage = {
 );`,
     },
     {
+      id: "variants",
+      label: "Variants",
+      code: `const variants = [
+  "default",
+  "secondary",
+  "muted",
+  "tinted",
+  "outline",
+  "ghost",
+  "info",
+  "success",
+  "warning",
+  "error",
+];
+
+return div({ class: "flex flex-wrap items-center gap-2" },
+  variants.map((variant) => Message({ variant }, variant)),
+);`,
+    },
+    {
       id: "metadata",
       label: "Header metadata",
       code: `return Message({
@@ -46,7 +66,7 @@ export const messagePage: ComponentPage = {
     { name: "avatar", type: "AvatarProps | Child", description: "Avatar data or a custom node shown beside the message." },
     { name: "header", type: "Child", description: "Header content, typically the sender name." },
     { name: "time", type: "Child", description: "Timestamp shown beside the header with its own quieter style (lighter weight, tabular numerals)." },
-    { name: "variant", type: "BubbleVariant", default: '"default"', description: "Visual variant of the message bubble." },
+    { name: "variant", type: "MessageVariant", default: '"default"', description: "Visual variant of the message surface." },
     { name: "reactions", type: "Child | Child[]", description: "Reaction chips anchored to the bubble." },
     { name: "footer", type: "Child | Child[]", description: "Delivery status, actions, or any footer content." },
     { name: "children", type: "Child | Child[]", description: "Message content rendered inside the bubble." },

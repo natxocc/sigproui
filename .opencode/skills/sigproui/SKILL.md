@@ -158,9 +158,10 @@ Component(props?, ...children) → Element
 - `Dock({items: [{label, icon, href?, onSelect?, disabled?, badge?, color?}], side?, fixed?, offset?, magnify?, baseSize?, maxSize?, range?, onSelect})` — macOS-style launcher with pointer magnification. `side: "bottom"|"top"|"left"|"right"` anchors it; `fixed: true` keeps it visible on scroll (viewport). Without `side` it's inline.
 - `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal, points?, colors?, formatY?, formatX?, onSelect?})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
 - `Message({align, avatar, header, time, variant, reactions, footer}, content)` and
-  `MessageGroup(…)`; `Bubble({variant, align, reactions}, content)` and `BubbleGroup(…)`.
-- `ChatScroll({threshold=64}, messages…)` — scroll area that sticks to the bottom as new content arrives; when scrolled up it counts what was added and shows a jump-to-latest button with an unread badge. Pass the message list as a reactive function child.
-- `TypingIndicator(label?)` — three bouncing dots + optional text ("Ana is typing…"), `role="status"`.
+  `MessageGroup(…)`. A Message without avatar/header is a bubble.
+- `Chat({typing?, threshold?}, messages…)` — the full conversation kit: scroll area that sticks to the bottom as new content arrives; when scrolled up it counts what was added and shows a jump-to-latest Fab with an unread badge. Pass the message list as a reactive function child; put your composer outside, below.
+- `Spinner({variant: "typing"})` — three bouncing dots for chat typing rows (`role="status"`); `label` is aria-only in every variant.
+- `Fab({direction?, visible?, label?}, children?)` — circular floating arrow button primitive (ScrollTop and Chat's jump button are built on it). No position of its own; place it via class/styles.
 - `Trace({items: [{icon, title, description, status}]})`,
   `TraceCollapsible({open, defaultOpen, onOpenChange, icon, title, description, status}, detail)` — agent/console logs; status: `running | error | pending`.
 

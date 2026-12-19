@@ -1,8 +1,9 @@
-import { h, signal } from "sigpro";
+import { signal } from "sigpro";
 import type { PropValue } from "sigpro";
-import { cn, mergeClass } from "../core/cn.ts";
+import { mergeClass } from "../core/cn.ts";
 import { watchScroll } from "../core/scroller.ts";
 import { t } from "../lang/index.ts";
+import { Fab } from "./fab.ts";
 
 export interface ScrollTopProps {
   /** Scroll position (px) at which the button appears. Default: 400. */
@@ -11,25 +12,8 @@ export interface ScrollTopProps {
   [key: string]: unknown;
 }
 
-const ARROW_UP = () =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "20",
-      height: "20",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [h("path", { d: "M12 19V5" }), h("path", { d: "m5 12 7-7 7 7" })],
-  );
-
 /**
- * ScrollTop — floating back-to-top button.
+ * ScrollTop — floating back-to-top button (a `Fab` with scroll awareness).
  *
  * Appears (fade + slide) once the page is scrolled past `threshold` px and
  * smooth-scrolls to the top on click. Position it with the `class` prop or
@@ -44,24 +28,21 @@ export function ScrollTop(props: ScrollTopProps = {}): Element {
   // button returns *that* scroller to the top.
   let activeScroller: Element | null = null;
 
-  const el = h(
-    "button",
-    {
-      type: "button",
-      ...rest,
-      class: mergeClass(() => cn("sp-scroll-top", visible() && "is-visible"), cls),
-      "aria-label": t("backToTop"),
-      onclick: () => {
-        const reduce =
-          typeof matchMedia !== "undefined" &&
-          matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
-        if (activeScroller) activeScroller.scrollTo({ top: 0, behavior });
-        else window.scrollTo({ top: 0, behavior });
-      },
+  const el = Fab({
+    direction: "up",
+    visible,
+    label: t("backToTop"),
+    class: mergeClass("sp-scroll-top", cls),
+    ...rest,
+    onclick: () => {
+      const reduce =
+        typeof matchMedia !== "undefined" &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+      if (activeScroller) activeScroller.scrollTo({ top: 0, behavior });
+      else window.scrollTo({ top: 0, behavior });
     },
-    ARROW_UP(),
-  );
+  });
 
   if (typeof window !== "undefined") {
     if (window.scrollY > threshold) visible(true); // history restoration

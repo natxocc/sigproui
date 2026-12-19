@@ -3,40 +3,32 @@ import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { t } from "../lang/index.ts";
+import { Fab } from "./fab.ts";
+import { Spinner } from "./spinner.ts";
 
-export interface ChatScrollProps {
+export interface ChatProps {
+  /** Typing row under the message list: `true` shows the bouncing dots, a
+   * string shows dots + that text ("Ana is typing…"). */
+  typing?: PropValue<boolean | string>;
   /** Distance (px) from the bottom that still counts as "pinned". Default: 64. */
   threshold?: PropValue<number>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
-const ARROW_DOWN = () =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "18",
-      height: "18",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [h("path", { d: "M12 5v14" }), h("path", { d: "m19 12-7 7-7-7" })],
-  );
-
 /**
- * ChatScroll — scroll container that sticks to the bottom while new content
- * arrives, unless the user has scrolled up. When unpinned it counts added
- * elements and offers a jump-to-latest button with the unread badge.
+ * Chat — the complete conversation kit in one component: a scroll area that
+ * sticks to the bottom while new messages arrive (unless the user scrolled up
+ * to read history), a jump-to-latest button with an unread counter, and an
+ * optional typing row. Compose the message list yourself with Message; put
+ * your composer (Input/Editor) outside, below the chat.
  *
- *   ChatScroll({ class: "h-96" }, () => messages().map(Message))
+ *   Chat({ typing: "Ana is typing…" }, () => msgs().map(Message))
  */
-export function ChatScroll(props: ChatScrollProps = {}, ...children: Child[]): Element {
-  const { threshold = 64, class: cls, ...rest } = props as ChatScrollProps;
+export function Chat(props: ChatProps | Child = {}, ...children: Child[]): Element {
+  if (isChildArg(props)) { children.unshift(props as Child); props = {} as ChatProps; }
+  const { typing, threshold = 64, class: cls, ...rest } = props as ChatProps;
+
   const atBottom = signal(true);
   const unread = signal(0);
 
@@ -48,21 +40,22 @@ export function ChatScroll(props: ChatScrollProps = {}, ...children: Child[]): E
   const thresholdOf = (): number =>
     typeof threshold === "function" ? (threshold as () => number)() : threshold;
 
-  const area = h("div", { class: "sp-chat-scroll-area" }, children);
+  const typingValue = (): boolean | string | undefined =>
+    typeof typing === "function" ? (typing as () => boolean | string | undefined)() : typing;
 
-  const badge = h(
+  const area = h("div", { class: "sp-chat-area" }, children);
+
+  const count = h(
     "span",
-    { class: "sp-chat-scroll-count", hidden: () => unread() === 0 },
+    { class: "sp-chat-count", hidden: () => unread() === 0 },
     () => String(unread()),
   );
 
-  const jump = h(
-    "button",
+  const jump = Fab(
     {
-      type: "button",
-      class: "sp-chat-scroll-jump",
-      hidden: () => atBottom(),
-      "aria-label": t("scrollToLatest"),
+      direction: "down",
+      visible: () => !atBottom(),
+      label: t("scrollToLatest"),
       onclick: () => {
         autoScrolling = true;
         unread(0);
@@ -73,13 +66,24 @@ export function ChatScroll(props: ChatScrollProps = {}, ...children: Child[]): E
         setTimeout(() => { autoScrolling = false; }, 1200);
       },
     },
-    [ARROW_DOWN(), badge],
+    count,
+  );
+
+  const view = h("div", { class: "sp-chat-view" }, [area, jump]);
+
+  const typingRow = h(
+    "span",
+    { class: "sp-chat-typing", hidden: () => !typingValue() },
+    [
+      Spinner({ variant: "typing", label: () => (typeof typingValue() === "string" ? (typingValue() as string) : t("typing")()) }),
+      () => (typeof typingValue() === "string" ? h("span", {}, typingValue() as string) : null),
+    ],
   );
 
   const el = h(
     "div",
-    { ...rest, class: mergeClass("sp-chat-scroll", cls) },
-    [area, jump],
+    { ...rest, class: mergeClass("sp-chat", cls) },
+    [view, typingRow],
   );
 
   if (typeof window !== "undefined") {

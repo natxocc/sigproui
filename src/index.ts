@@ -57,7 +57,7 @@ export type { SkeletonProps } from "./components/misc.ts";
 export { Checkbox } from "./components/checkbox.ts";
 export type { CheckboxProps } from "./components/checkbox.ts";
 export { Spinner } from "./components/spinner.ts";
-export type { SpinnerProps, SpinnerSize } from "./components/spinner.ts";
+export type { SpinnerProps, SpinnerSize, SpinnerVariant } from "./components/spinner.ts";
 export { Switch } from "./components/switch.ts";
 export type { SwitchProps } from "./components/switch.ts";
 export { RadioGroup } from "./components/radio-group.ts";
@@ -93,18 +93,12 @@ export type {
   MessageProps,
   MessageGroupProps,
   MessageAlign,
+  MessageVariant,
 } from "./components/message.ts";
-export { Bubble, BubbleGroup } from "./components/bubble.ts";
-export type {
-  BubbleProps,
-  BubbleGroupProps,
-  BubbleAlign,
-  BubbleVariant,
-} from "./components/bubble.ts";
-export { TypingIndicator } from "./components/typing-indicator.ts";
-export type { TypingIndicatorProps } from "./components/typing-indicator.ts";
-export { ChatScroll } from "./components/chat-scroll.ts";
-export type { ChatScrollProps } from "./components/chat-scroll.ts";
+export { Chat } from "./components/chat.ts";
+export type { ChatProps } from "./components/chat.ts";
+export { Fab } from "./components/fab.ts";
+export type { FabProps, FabDirection } from "./components/fab.ts";
 export { EmojiPicker } from "./components/emoji-picker.ts";
 export type { EmojiPickerProps } from "./components/emoji-picker.ts";
 export { emojiData, emojiCategoryOrder } from "./components/emoji-data.ts";

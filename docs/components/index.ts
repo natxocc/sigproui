@@ -8,7 +8,6 @@ import { avatarPage } from "./avatar.ts";
 import { avatarGroupPage } from "./avatar-group.ts";
 import { badgePage } from "./badge.ts";
 import { breadcrumbPage } from "./breadcrumb.ts";
-import { bubblePage } from "./bubble.ts";
 import { buttonPage } from "./button.ts";
 import { chatPage } from "./chat.ts";
 import { calendarPage } from "./calendar.ts";
@@ -29,6 +28,7 @@ import { drawerPage } from "./drawer.ts";
 import { dropdownMenuPage } from "./dropdown-menu.ts";
 import { editorPage } from "./editor.ts";
 import { emojiPickerPage } from "./emoji-picker.ts";
+import { fabPage } from "./fab.ts";
 import { fieldPage } from "./field.ts";
 import { fieldGroupPage } from "./field-group.ts";
 import { fileUploadPage } from "./file-upload.ts";
@@ -87,7 +87,6 @@ export const pages: ComponentPage[] = [
   avatarGroupPage,
   badgePage,
   breadcrumbPage,
-  bubblePage,
   buttonPage,
   calendarPage,
   chatPage,
@@ -109,6 +108,7 @@ export const pages: ComponentPage[] = [
   dropdownMenuPage,
   editorPage,
   emojiPickerPage,
+  fabPage,
   fieldPage,
   fieldGroupPage,
   fileUploadPage,

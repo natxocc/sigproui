@@ -1,13 +1,23 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
+import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { Avatar } from "./avatar.ts";
 import type { AvatarProps } from "./avatar.ts";
-import { Bubble } from "./bubble.ts";
-import type { BubbleVariant } from "./bubble.ts";
 
 export type MessageAlign = "start" | "end";
+/** Visual variant of the message surface. */
+export type MessageVariant =
+  | "default"
+  | "secondary"
+  | "muted"
+  | "tinted"
+  | "outline"
+  | "ghost"
+  | "info"
+  | "success"
+  | "warning"
+  | "error";
 
 export interface MessageProps {
   /** Side of the conversation. Default "start". */
@@ -18,8 +28,8 @@ export interface MessageProps {
   header?: Child;
   /** Timestamp shown beside the header, styled distinctly from it. */
   time?: Child;
-  /** Visual variant of the message bubble. */
-  variant?: PropValue<BubbleVariant>;
+  /** Visual variant of the message surface. */
+  variant?: PropValue<MessageVariant>;
   /** Reaction chips anchored to the bubble. */
   reactions?: Child | Child[];
   /** Footer status or actions below the bubble. */
@@ -49,6 +59,31 @@ const messageHeader = (children: Child): Element =>
 
 const messageFooter = (children: Child): Element =>
   h("div", { class: "sp-message-footer" }, children);
+
+/** The visible pill surface of a message, with optional reaction chips. */
+const bubbleSurface = (
+  variant: PropValue<MessageVariant> | undefined,
+  reactions: Child | Child[] | undefined,
+  body: Child[],
+): Element => {
+  const kind = asValue(variant, "default");
+  const reactionNode =
+    reactions != null
+      ? h(
+          "div",
+          { class: "sp-bubble-reactions", "data-side": "bottom", "data-align": "end" },
+          reactions,
+        )
+      : null;
+  return h(
+    "div",
+    {
+      class: mergeClass(() => cn("sp-bubble", kind() !== "default" && `sp-bubble--${kind()}`)),
+      "data-variant": kind,
+    },
+    reactionNode ? [body, reactionNode] : body,
+  );
+};
 
 /**
  * Message — one chat message.
@@ -98,7 +133,7 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
         time != null && time !== false ? h("span", { class: "sp-message-time" }, time) : null,
       ])
     : null;
-  const bubbleNode = Bubble({ variant, reactions }, body);
+  const bubbleNode = bubbleSurface(variant, reactions, body);
   const footerNode =
     footer != null && footer !== false ? messageFooter(footer) : null;
 
