@@ -10,6 +10,7 @@ import { badgePage } from "./badge.ts";
 import { breadcrumbPage } from "./breadcrumb.ts";
 import { bubblePage } from "./bubble.ts";
 import { buttonPage } from "./button.ts";
+import { chatPage } from "./chat.ts";
 import { calendarPage } from "./calendar.ts";
 import { cardPage } from "./card.ts";
 import { carouselPage } from "./carousel.ts";
@@ -26,12 +27,15 @@ import { dialogPage } from "./dialog.ts";
 import { dockPage } from "./dock.ts";
 import { drawerPage } from "./drawer.ts";
 import { dropdownMenuPage } from "./dropdown-menu.ts";
+import { editorPage } from "./editor.ts";
+import { emojiPickerPage } from "./emoji-picker.ts";
 import { fieldPage } from "./field.ts";
 import { fieldGroupPage } from "./field-group.ts";
 import { fileUploadPage } from "./file-upload.ts";
 import { formPage } from "./form.ts";
 import { hoverCardPage } from "./hover-card.ts";
 import { inputPage } from "./input.ts";
+import { iconPage } from "./icon.ts";
 import { inputOtpPage } from "./input-otp.ts";
 import { joinPage } from "./join.ts";
 import { kbdPage } from "./kbd.ts";
@@ -86,6 +90,7 @@ export const pages: ComponentPage[] = [
   bubblePage,
   buttonPage,
   calendarPage,
+  chatPage,
   cardPage,
   carouselPage,
   chartPage,
@@ -102,11 +107,14 @@ export const pages: ComponentPage[] = [
   dockPage,
   drawerPage,
   dropdownMenuPage,
+  editorPage,
+  emojiPickerPage,
   fieldPage,
   fieldGroupPage,
   fileUploadPage,
   formPage,
   hoverCardPage,
+  iconPage,
   inputOtpPage,
   inputPage,
   joinPage,

@@ -50,6 +50,7 @@ export const en = {
   // Others
   toggleSidebar: "Toggle sidebar",
   backToTop: "Back to top",
+  scrollToLatest: "Scroll to latest messages",
   expand: "Expand",
   collapse: "Collapse",
   closeNotification: "Close notification",
@@ -113,6 +114,7 @@ export const es: Record<keyof typeof en, string> = {
   // Others
   toggleSidebar: "Alternar barra lateral",
   backToTop: "Volver arriba",
+  scrollToLatest: "Ir a los últimos mensajes",
   expand: "Expandir",
   collapse: "Contraer",
   closeNotification: "Cerrar notificación",
@@ -176,6 +178,7 @@ export const ca: Record<keyof typeof en, string> = {
   // Others
   toggleSidebar: "Alterna la barra lateral",
   backToTop: "Torna a dalt",
+  scrollToLatest: "Vés als darrers missatges",
   expand: "Expandeix",
   collapse: "Col·lapsa",
   closeNotification: "Tanca la notificació",

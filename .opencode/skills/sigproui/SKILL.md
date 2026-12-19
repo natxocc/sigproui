@@ -86,6 +86,9 @@ Component(props?, ...children) → Element
 - `ScrollTop({threshold=400})` — back-to-top FAB; appears past the threshold (window or containing scroller) and smooth-scrolls to top on click.
 - `SplitButton({label, onClick?, items, variant, size, disabled?, side?, align?, sideOffset?})` — primary button + dropdown menu.
 - `Tag({variant}, label)` — status label (variants: `default secondary info success warning error outline`).
+- `Icon({name, size?, strokeWidth?})` — inline SVG inheriting currentColor. Built-in set adapted from Lucide (ISC); `registerIcon(name, innerSvgMarkup, {fill?, viewBox?})` adds any other library's icons (Tabler, Phosphor, Heroicons, Material…), `iconNames()` lists them all (reactive). Size: px number or `"sm"|"default"|"lg"` (16/24/32).
+- `Editor({value?, placeholder?, toolbar=true, sanitize=true, onValueChange, onInsertFile})` — lightweight rich-text surface (contenteditable + execCommand toolbar: bold/italic/underline/strike/lists/quote/code/link/image/clear). Paste and drag & drop are sanitized through a tag allowlist (`sanitizeHtml(html)` is exported for your own use); image files embed as data URIs unless `onInsertFile(file) => src` returns an upload URL. `value` seeds the surface (external getter changes apply while unfocused).
+- `EmojiPicker({onPick, categories?})` — searchable, categorized grid over a curated ~680-entry dataset (`emojiData`, `emojiCategoryOrder` exported). Standalone panel: place inline or inside Popover/Dialog.
 - `Kbd`, `Spinner({size, label})` (size: `sm | default | lg`), `Skeleton`,
   `Marker({variant: "default"|"border"|"separator", icon, orientation, decorative}, …)` —
   inline note/status row or separator.
@@ -156,6 +159,8 @@ Component(props?, ...children) → Element
 - `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal, points?, colors?, formatY?, formatX?, onSelect?})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
 - `Message({align, avatar, header, time, variant, reactions, footer}, content)` and
   `MessageGroup(…)`; `Bubble({variant, align, reactions}, content)` and `BubbleGroup(…)`.
+- `ChatScroll({threshold=64}, messages…)` — scroll area that sticks to the bottom as new content arrives; when scrolled up it counts what was added and shows a jump-to-latest button with an unread badge. Pass the message list as a reactive function child.
+- `TypingIndicator(label?)` — three bouncing dots + optional text ("Ana is typing…"), `role="status"`.
 - `Trace({items: [{icon, title, description, status}]})`,
   `TraceCollapsible({open, defaultOpen, onOpenChange, icon, title, description, status}, detail)` — agent/console logs; status: `running | error | pending`.
 

@@ -37,6 +37,8 @@ export interface ComponentEvent {
 export interface ComponentPage {
   id: string;
   title: string;
+  /** Marks the component as new since the last release — shows a "New" badge in the sidebar. */
+  isNew?: boolean;
   description: string;
   /** Editable demos rendered in the Playground dropdown. */
   demos?: PlaygroundExample[];

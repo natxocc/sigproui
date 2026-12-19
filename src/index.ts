@@ -101,6 +101,18 @@ export type {
   BubbleAlign,
   BubbleVariant,
 } from "./components/bubble.ts";
+export { TypingIndicator } from "./components/typing-indicator.ts";
+export type { TypingIndicatorProps } from "./components/typing-indicator.ts";
+export { ChatScroll } from "./components/chat-scroll.ts";
+export type { ChatScrollProps } from "./components/chat-scroll.ts";
+export { EmojiPicker } from "./components/emoji-picker.ts";
+export type { EmojiPickerProps } from "./components/emoji-picker.ts";
+export { emojiData, emojiCategoryOrder } from "./components/emoji-data.ts";
+export type { EmojiEntry, EmojiCategory } from "./components/emoji-data.ts";
+export { Icon, registerIcon, iconNames } from "./components/icon.ts";
+export type { IconProps, IconName, RegisterIconOptions } from "./components/icon.ts";
+export { Editor, sanitizeHtml } from "./components/editor.ts";
+export type { EditorProps } from "./components/editor.ts";
 export { Avatar, AvatarGroup } from "./components/avatar.ts";
 export type {
   AvatarProps,
