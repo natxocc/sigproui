@@ -50,15 +50,20 @@ export const treePage: ComponentPage = {
       code: `${projectItems}
 
 const selected = signal("tree");
+const kind = signal("");
 
 return div({ class: "flex flex-col gap-2 w-full" }, [
   Tree({
     items,
     selected,
-    onSelect: (id) => selected(id),
+    onSelect: (id, node) => {
+      selected(id);
+      // node.children tells a collapsible header from a leaf item.
+      kind(node.children ? "collapsible header" : "leaf item");
+    },
     expanded: ["src", "components"],
   }),
-  p({ class: "demo-desc" }, () => "selected = " + selected()),
+  p({ class: "demo-desc" }, () => "selected = " + selected() + (kind() ? " (" + kind() + ")" : "")),
 ]);`,
     },
     {
@@ -156,7 +161,7 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
   ],
   events: [
     { name: "onCheckedChange", type: "(checked: string[]) => void", description: "Called with the checked leaf ids in tree order whenever a checkbox changes." },
-    { name: "onSelect", type: "(id: string) => void", description: "Called with the node id when a row is selected." },
+    { name: "onSelect", type: "(id: string, node: TreeItem) => void", description: "Called with the node id and the node itself when a row is selected; check `node.children` to tell a collapsible header from a leaf item." },
     { name: "onExpandedChange", type: "(expanded: string[]) => void", description: "Called with the expanded node ids whenever a branch is expanded or collapsed." },
   ],
 };

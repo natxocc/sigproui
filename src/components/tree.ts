@@ -22,7 +22,7 @@ export interface TreeProps {
   onCheckedChange?: (checked: string[]) => void;
   /** Selected node id. Getter → controlled, plain value → initial. */
   selected?: PropValue<string | null>;
-  onSelect?: (id: string) => void;
+  onSelect?: (id: string, node: TreeItem) => void;
   /** Expanded node ids. Getter → controlled, plain value → initial. */
   expanded?: PropValue<string[]>;
   onExpandedChange?: (expanded: string[]) => void;
@@ -120,10 +120,19 @@ export function Tree(props: TreeProps): Element {
 
   const checkedState = useStateValue<string[]>(checked, [], onCheckedChange);
   const expandedState = useStateValue<string[]>(expanded, [], onExpandedChange);
+
+  // id → node index so onSelect can hand back the picked node itself.
+  const nodeById = new Map<string, TreeItem>();
+  const indexNode = (n: TreeItem): void => {
+    nodeById.set(n.id, n);
+    n.children?.forEach(indexNode);
+  };
+  items.forEach(indexNode);
+
   const selectedState = useStateValue<string | null>(
     selected,
     null,
-    onSelect ? (v) => v != null && onSelect(v) : undefined,
+    onSelect ? (v) => v != null && onSelect(v, nodeById.get(v)!) : undefined,
   );
   const query = signal("");
   const listId = uid("sp-tree");

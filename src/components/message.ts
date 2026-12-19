@@ -51,6 +51,11 @@ const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
 const messageAvatar = (children: Child): Element =>
   h("div", { class: "sp-message-avatar" }, children);
 
+/** Avatar + bubble share a row, so the avatar always anchors to the bubble's
+ * lower edge — headers above and footers below never move it. */
+const messageRow = (children: Child[]): Element =>
+  h("div", { class: "sp-message-row" }, children);
+
 const messageContent = (children: Child[]): Element =>
   h("div", { class: "sp-message-content" }, children);
 
@@ -145,8 +150,11 @@ export function Message(props: MessageProps | Child = {}, ...children: Child[]):
       "data-align": side,
     },
     [
-      avatarNode,
-      messageContent([headerNode, bubbleNode, footerNode]),
+      messageContent([
+        headerNode,
+        messageRow([avatarNode, bubbleNode].filter((n): n is Element => n != null)),
+        footerNode,
+      ]),
     ],
   );
 }
