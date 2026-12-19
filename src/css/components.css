@@ -1023,6 +1023,26 @@
 }
 .sp-bubble[data-align="end"],
 .sp-message[data-align="end"] .sp-bubble { border-bottom-left-radius: calc(var(--radius) * 1.1); border-bottom-right-radius: calc(var(--radius) * 0.35); }
+/* Speech-bubble tail: a small tip on the sender's side edge, pointing outward
+   toward the avatar (or the margin when there is none). It inherits the
+   bubble background, so transparent variants (outline/ghost) simply have no
+   visible tail. */
+.sp-bubble::before {
+  content: "";
+  position: absolute;
+  left: -0.5rem;
+  bottom: 0.2rem;
+  width: 0.5625rem;
+  height: 0.8125rem;
+  background: inherit;
+  clip-path: polygon(100% 0, 100% 100%, 0 55%);
+}
+.sp-bubble[data-align="end"]::before,
+.sp-message[data-align="end"] .sp-bubble::before {
+  left: auto;
+  right: -0.5rem;
+  clip-path: polygon(0 0, 0 100%, 100% 55%);
+}
 .sp-bubble--secondary { background: var(--secondary); color: var(--secondary-foreground); }
 .sp-bubble--muted { background: var(--muted); color: var(--muted-foreground); }
 .sp-bubble--tinted { background: color-mix(in oklch, var(--primary) 12%, var(--card)); color: var(--foreground); }
