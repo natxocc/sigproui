@@ -2007,7 +2007,7 @@ export function DataTable<Row = Record<string, unknown>>(
         variant: "ghost",
         size: "icon",
         class: opts.danger ? "sp-dt-action-danger" : undefined,
-        style: opts.danger ? "color: var(--destructive);" : undefined,
+        style: opts.danger ? "color: var(--error);" : undefined,
         onclick: opts.onClick,
         "aria-label": opts.label,
       },
