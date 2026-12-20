@@ -314,7 +314,7 @@ export function Tree(props: TreeProps): Element {
           id: node.id,
           canDrag,
           canDrop: true,
-          acceptInside: branch,
+          acceptInside: Array.isArray(node.children),
           onDragChange: (v) => dragId(v ? node.id : null),
           canAccept: (fromId, toId) => !isDescendantId(getItems(), fromId, toId),
           onDrop: (move) => onMove?.(move),
