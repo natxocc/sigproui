@@ -4,6 +4,7 @@ import type { Child } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
+import { createDnd } from "../core/dnd.ts";
 import { Button } from "./button.ts";
 import { Checkbox } from "./checkbox.ts";
 import { ContextMenu } from "./context-menu.ts";
@@ -181,6 +182,7 @@ export function DataTable<Row = Record<string, unknown>>(
   const dragging = signal(false);
   const ctx = signal<CtxTarget>(null);
   const dragCol = signal<string | null>(null);
+  const rowDragId = signal<string | null>(null);
   let viewportEl: HTMLElement | null = null;
 
   const isLoading = () =>
@@ -1191,21 +1193,21 @@ export function DataTable<Row = Record<string, unknown>>(
     const c = ctx();
     if (!c)
       return [
-        { label: "Copy selection", onSelect: () => void copySelection() },
+        { label: () => t("copySelection")(), onSelect: () => void copySelection() },
         {
-          label: "Copy with headers",
+          label: () => t("copyWithHeaders")(),
           shortcut: "Ctrl+Shift+C",
           onSelect: () => void copySelection(true),
         },
-        { label: "Export CSV", onSelect: () => exportCsv("all") },
-        { label: "Export XLSX", onSelect: () => exportXls("all") },
+        { label: () => t("exportCsv")(), onSelect: () => exportCsv("all") },
+        { label: () => t("exportXlsx")(), onSelect: () => exportXls("all") },
       ];
     if (c.kind === "header") {
       const key = c.colKey;
       const col = allCols().find((x) => x.key === key);
       const items: MenuEntry[] = [
         {
-          label: "Sort ascending",
+          label: () => t("sortAsc")(),
           onSelect: () => {
             sorts([{ key, dir: "asc" }]);
             page(1);
@@ -1213,7 +1215,7 @@ export function DataTable<Row = Record<string, unknown>>(
           },
         },
         {
-          label: "Sort descending",
+          label: () => t("sortDesc")(),
           onSelect: () => {
             sorts([{ key, dir: "desc" }]);
             page(1);
@@ -1229,31 +1231,31 @@ export function DataTable<Row = Record<string, unknown>>(
         },
         "-",
         {
-          label: "Pin left",
+          label: () => t("pinLeft")(),
           checked: col?.pinned === "left",
           onSelect: () => pinColumn(key, "left"),
         },
         {
-          label: "Pin right",
+          label: () => t("pinRight")(),
           checked: col?.pinned === "right",
           onSelect: () => pinColumn(key, "right"),
         },
-        { label: "Unpin", onSelect: () => pinColumn(key, false) },
+        { label: () => t("unpin")(), onSelect: () => pinColumn(key, false) },
         "-",
-        { label: "Auto size", onSelect: () => autoSizeColumn(key) },
+        { label: () => t("autoSize")(), onSelect: () => autoSizeColumn(key) },
         {
-          label: "Auto fit",
+          label: () => t("autoFit")(),
           checked: autofitState(),
           onSelect: () => autofitState(!autofitState()),
         },
-        { label: "Hide column", onSelect: () => toggleColumn(key) },
-        { label: "Move left", onSelect: () => moveColumn(key, -1) },
-        { label: "Move right", onSelect: () => moveColumn(key, 1) },
+        { label: () => t("hideColumn")(), onSelect: () => toggleColumn(key) },
+        { label: () => t("moveLeft")(), onSelect: () => moveColumn(key, -1) },
+        { label: () => t("moveRight")(), onSelect: () => moveColumn(key, 1) },
       ];
       const hidden = allCols().filter((x) => x.visible === false);
       if (hidden.length) {
         items.push("-", {
-          label: "Show columns",
+          label: () => t("showColumns")(),
           children: hidden.map((hc) => ({
             label: toStr(hc.header ?? hc.key),
             onSelect: () => toggleColumn(hc.key),
@@ -1265,8 +1267,8 @@ export function DataTable<Row = Record<string, unknown>>(
       items.push(
         "-",
         isGrouped
-          ? { label: "Ungroup column", onSelect: () => { groupKeys(gk.filter((k) => k !== key)); collapsed(new Set()); } }
-          : { label: "Group by column", onSelect: () => { groupKeys([...gk, key]); collapsed(new Set()); } },
+          ? { label: () => t("ungroupBy")(), onSelect: () => { groupKeys(gk.filter((k) => k !== key)); collapsed(new Set()); } }
+          : { label: () => t("groupBy")(), onSelect: () => { groupKeys([...gk, key]); collapsed(new Set()); } },
         { label: () => t("clearGrouping")(), disabled: gk.length === 0, onSelect: () => { groupKeys([]); collapsed(new Set()); } },
         "-",
         { label: () => t("clearFilters")(), onSelect: clearFilters },
@@ -1274,20 +1276,20 @@ export function DataTable<Row = Record<string, unknown>>(
       return items;
     }
     const items: MenuEntry[] = [
-      { label: "Copy", shortcut: "Ctrl+C", onSelect: () => void copySelection() },
+      { label: () => t("copy")(), shortcut: "Ctrl+C", onSelect: () => void copySelection() },
       {
-        label: "Copy with headers",
+        label: () => t("copyWithHeaders")(),
         shortcut: "Ctrl+Shift+C",
         onSelect: () => void copySelection(true),
       },
-      { label: "Export CSV", onSelect: () => exportCsv("all") },
-      { label: "Export XLSX", onSelect: () => exportXls("all") },
-      { label: "Export selection", onSelect: () => exportCsv("selection") },
+      { label: () => t("exportCsv")(), onSelect: () => exportCsv("all") },
+      { label: () => t("exportXlsx")(), onSelect: () => exportXls("all") },
+      { label: () => t("exportSelection")(), onSelect: () => exportCsv("selection") },
     ];
     const leaf = leafRows()[c.leafIndex];
     if (leaf && onRowAction) {
       items.push("-", {
-        label: "Row action…",
+        label: () => t("rowAction")(),
         onSelect: () => onRowAction(leaf.row),
       });
     }
@@ -1492,7 +1494,7 @@ export function DataTable<Row = Record<string, unknown>>(
         ft ? getFilterPop(col, ft) : null,
         h("span", {
           class: "sp-dt-resize",
-          title: "Drag to resize",
+          title: t("dragToResize"),
           onpointerdown: (e: PointerEvent) => startResize(e, col.key),
           onclick: (e: MouseEvent) => e.stopPropagation(),
           ondblclick: (e: MouseEvent) => {
@@ -1519,7 +1521,7 @@ export function DataTable<Row = Record<string, unknown>>(
       controls.push(
         Select({
           size: controlSize,
-          items: [{ value: "", label: "All" }, ...opts],
+          items: [{ value: "", label: t("all")() }, ...opts],
           value: () => cur()?.value ?? "",
           onValueChange: (v: string) =>
             setFilter(key, { value: v }, "select"),
@@ -1531,7 +1533,7 @@ export function DataTable<Row = Record<string, unknown>>(
       controls.push(
         h("div", { class: "sp-dt-filter-row" }, [
           h("label", { class: "sp-dt-filter-field" }, [
-            h("span", { class: "sp-dt-filter-label" }, "Min"),
+            h("span", { class: "sp-dt-filter-label" }, t("min")),
             Input({
               size: controlSize,
               class: "sp-dt-filter-control",
@@ -1547,7 +1549,7 @@ export function DataTable<Row = Record<string, unknown>>(
             } as any),
           ]),
           h("label", { class: "sp-dt-filter-field" }, [
-            h("span", { class: "sp-dt-filter-label" }, "Max"),
+            h("span", { class: "sp-dt-filter-label" }, t("max")),
             Input({
               size: controlSize,
               class: "sp-dt-filter-control",
@@ -1567,7 +1569,7 @@ export function DataTable<Row = Record<string, unknown>>(
     } else if (ft === "date") {
       controls.push(
         h("label", { class: "sp-dt-filter-field" }, [
-          h("span", { class: "sp-dt-filter-label" }, "Range"),
+          h("span", { class: "sp-dt-filter-label" }, t("range")),
           DatePickerRange({
             size: controlSize,
             class: "sp-dt-filter-control",
@@ -1807,14 +1809,41 @@ export function DataTable<Row = Record<string, unknown>>(
       if (cw.skipAfter > 0) cells.push(spacerCell(cw.skipAfter));
       cw.right.forEach(appendCol);
 
+      const canRowDrag = !!props.rowDraggable && !props.groupBy?.length;
+      const rowDnd = canRowDrag
+        ? createDnd({
+            id: String(rowId),
+            canDrag: true,
+            canDrop: true,
+            onDragChange: (v) => rowDragId(v ? String(rowId) : null),
+            onDrop: (move) => {
+              if (!props.onRowReorder) return;
+              const list = props.rows;
+              const fromIndex = list.findIndex((r, i) => String(keyOf(r, i)) === move.fromId);
+              const toBase = list.findIndex((r, i) => String(keyOf(r, i)) === move.toId);
+              if (fromIndex < 0 || toBase < 0) return;
+              let toIndex = move.position === "before" ? toBase : toBase + 1;
+              if (fromIndex < toIndex) toIndex -= 1;
+              if (fromIndex !== toIndex) props.onRowReorder(fromIndex, toIndex);
+            },
+          })
+        : undefined;
+
       out.push(
         h(
           "tr",
           {
             class: () =>
-              cn("sp-dt-row", rowSelected() && "is-row-selected", props.rowClass?.(row)),
+              cn(
+                "sp-dt-row",
+                rowSelected() && "is-row-selected",
+                rowDragId() === String(rowId) && "is-dragging",
+                props.rowClass?.(row),
+              ),
             "aria-selected": () => (rowSelected() ? "true" : undefined),
             "data-leaf-index": String(leafIndex),
+            "data-row-index": String(node.rowIndex),
+            ...(rowDnd ?? {}),
           },
           cells,
         ),
