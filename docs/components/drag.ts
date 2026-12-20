@@ -5,7 +5,7 @@ export const dragPage: ComponentPage = {
   title: "Drag",
   isNew: true,
   description:
-    "Small drag-and-drop wrapper built on the shared DnD helpers. Use it for custom reorderable blocks; Tree, List and DataTable also use the same base.",
+    "Small drag-and-drop wrapper built on the shared native DnD base. Use reorderById()/moveTreeItem() for one-line updates; Tree and List use the same createDnd() base internally.",
   demos: [
     {
       id: "reorder",

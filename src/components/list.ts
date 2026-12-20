@@ -7,7 +7,7 @@ import { Avatar } from "./avatar.ts";
 import type { AvatarProps } from "./avatar.ts";
 import { Tag } from "./tag.ts";
 import type { TagVariant } from "./tag.ts";
-import { clearDropMarks, dropPosition, getDragId, markDrop, setDragId } from "../core/dnd.ts";
+import { createDnd, reorderById } from "../core/dnd.ts";
 
 export interface ListTag {
   label: Child;
@@ -231,6 +231,25 @@ export function List(props: ListProps = {}): Element {
         ? h("div", { class: "sp-list-actions" }, item.trailing)
         : null;
 
+    const dnd = draggable
+      ? createDnd({
+          id: key,
+          canDrag,
+          canDrop: true,
+          onDragChange: (v) => dragKey(v ? key : null),
+          onDrop: (move) => {
+            if (!onReorder) return;
+            const list = getItems();
+            const fromIndex = list.findIndex((it, i) => keyOf(it, i) === move.fromId);
+            const toBase = list.findIndex((it, i) => keyOf(it, i) === move.toId);
+            if (fromIndex < 0 || toBase < 0) return;
+            let toIndex = move.position === "before" ? toBase : toBase + 1;
+            if (fromIndex < toIndex) toIndex -= 1;
+            if (fromIndex !== toIndex) onReorder(fromIndex, toIndex);
+          },
+        })
+      : undefined;
+
     const attrs: Record<string, unknown> = {
       class: () => cn("sp-list-item", dragKey() === key && "is-dragging"),
       role: selectable ? "option" : "listitem",
@@ -238,7 +257,7 @@ export function List(props: ListProps = {}): Element {
       "data-key": key,
       "data-interactive": String(interactive),
       "data-unread": () => String(unread()),
-      draggable: canDrag ? "true" : undefined,
+      ...(dnd ?? {}),
     };
     if (selectable) {
       attrs["aria-selected"] = () => String(selectedState.read() === key);
@@ -255,49 +274,6 @@ export function List(props: ListProps = {}): Element {
         activate(item, key, e);
       };
       attrs.onkeydown = (e: KeyboardEvent) => rowKeyDown(e, item, index);
-    }
-    if (canDrag) {
-      attrs.ondragstart = (e: DragEvent) => {
-        dragKey(key);
-        setDragId(e, key);
-      };
-      attrs.ondragend = (e: DragEvent) => {
-        dragKey(null);
-        clearDropMarks((e.currentTarget as HTMLElement).closest(".sp-list") ?? document);
-      };
-    }
-    if (draggable) {
-      attrs.ondragover = (e: DragEvent) => {
-        const from = dragKey() || getDragId(e);
-        if (!from || from === key) return;
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-        const root = (e.currentTarget as HTMLElement).closest(".sp-list");
-        if (root) clearDropMarks(root);
-        markDrop(e.currentTarget as HTMLElement, dropPosition(e, e.currentTarget as Element, false));
-      };
-      attrs.ondragleave = (e: DragEvent) => {
-        const next = e.relatedTarget as Node | null;
-        if (next && (e.currentTarget as HTMLElement).contains(next)) return;
-        markDrop(e.currentTarget as HTMLElement, null);
-      };
-      attrs.ondrop = (e: DragEvent) => {
-        e.preventDefault();
-        const from = dragKey() || getDragId(e);
-        const root = (e.currentTarget as HTMLElement).closest(".sp-list");
-        if (root) clearDropMarks(root);
-        dragKey(null);
-        if (!from || from === key) return;
-        const list = getItems();
-        const fromIndex = list.findIndex((it, i) => keyOf(it, i) === from);
-        const toBase = list.findIndex((it, i) => keyOf(it, i) === key);
-        if (fromIndex < 0 || toBase < 0) return;
-        const pos = dropPosition(e, e.currentTarget as Element, false);
-        let toIndex = pos === "before" ? toBase : toBase + 1;
-        if (fromIndex < toIndex) toIndex -= 1;
-        if (fromIndex === toIndex) return;
-        onReorder?.(fromIndex, toIndex);
-      };
     }
 
     return h("div", attrs, [avatarNode, h("div", { class: "sp-list-content" }, content), trailingNode].filter(Boolean));

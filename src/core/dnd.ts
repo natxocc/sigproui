@@ -1,7 +1,6 @@
 /**
- * Small drag-and-drop helpers shared by Tree, List and other reorderable
- * components. Uses native HTML5 DnD (desktop) with explicit position
- * calculation so rows/nodes can show before/after/inside targets.
+ * Small native HTML5 drag-and-drop helpers shared by Drag, Tree, List.
+ * Desktop-native (no pointer listeners/timers). Lightweight by design.
  */
 
 export type DropPosition = "before" | "after" | "inside";
@@ -15,25 +14,18 @@ export interface DragMove {
   position: DropPosition;
 }
 
-/** Compute drop position from pointer Y within an element. */
-export function dropPosition(
-  e: DragEvent,
-  el: Element,
-  allowInside = false,
-): DropPosition {
-  const r = el.getBoundingClientRect();
-  const y = e.clientY - r.top;
-  const h = Math.max(r.height, 1);
-  if (allowInside) {
-    if (y < h * 0.25) return "before";
-    if (y > h * 0.75) return "after";
-    return "inside";
-  }
-  return y < h / 2 ? "before" : "after";
+export interface TreeNodeLike {
+  id: string;
+  children?: TreeNodeLike[];
 }
 
 const MIME = "text/x-sigproui-id";
 let currentDragId: string | null = null;
+let lastMarked: HTMLElement | null = null;
+
+export function getCurrentDragId(): string | null {
+  return currentDragId;
+}
 
 export function setDragId(e: DragEvent, id: string): void {
   currentDragId = id;
@@ -54,15 +46,37 @@ export function clearDragId(): void {
   currentDragId = null;
 }
 
-export function clearDropMarks(root: ParentNode): void {
-  root.querySelectorAll<HTMLElement>("[data-drop]").forEach((el) => {
-    el.removeAttribute("data-drop");
-  });
+export function markDrop(el: HTMLElement | null, position: DropPosition | null): void {
+  if (lastMarked && lastMarked !== el) lastMarked.removeAttribute("data-drop");
+  lastMarked = position && el ? el : null;
+  if (el) {
+    if (position) el.dataset.drop = position;
+    else el.removeAttribute("data-drop");
+  }
 }
 
-export function markDrop(el: HTMLElement, position: DropPosition | null): void {
-  if (position) el.dataset.drop = position;
-  else el.removeAttribute("data-drop");
+export function clearDropMarks(_root?: ParentNode): void {
+  if (lastMarked) {
+    lastMarked.removeAttribute("data-drop");
+    lastMarked = null;
+  }
+}
+
+/** Compute drop position from pointer Y within an element. */
+export function dropPosition(
+  e: DragEvent,
+  el: Element,
+  allowInside = false,
+): DropPosition {
+  const r = el.getBoundingClientRect();
+  const y = e.clientY - r.top;
+  const h = Math.max(r.height, 1);
+  if (allowInside) {
+    if (y < h * 0.25) return "before";
+    if (y > h * 0.75) return "after";
+    return "inside";
+  }
+  return y < h / 2 ? "before" : "after";
 }
 
 export function isDescendantId(
@@ -70,15 +84,6 @@ export function isDescendantId(
   parentId: string,
   maybeDescendantId: string,
 ): boolean {
-  const walk = (nodes: Array<{ id: string; children?: any[] }>, inside: boolean): boolean => {
-    for (const n of nodes) {
-      const hit = inside || n.id === parentId;
-      if (hit && n.id === maybeDescendantId) return true;
-      if (n.children?.length && walk(n.children, hit)) return true;
-    }
-    return false;
-  };
-  // find parent, then see if maybeDescendantId is within it
   const find = (nodes: Array<{ id: string; children?: any[] }>): any | null => {
     for (const n of nodes) {
       if (n.id === parentId) return n;
@@ -87,12 +92,10 @@ export function isDescendantId(
     }
     return null;
   };
+  const contains = (n: any): boolean =>
+    n.id === maybeDescendantId || (n.children ?? []).some(contains);
   const parent = find(items);
   if (!parent) return false;
-  const contains = (n: any): boolean => {
-    if (n.id === maybeDescendantId) return true;
-    return (n.children ?? []).some(contains);
-  };
   return (parent.children ?? []).some(contains);
 }
 
@@ -106,9 +109,14 @@ export function reorder<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-export interface TreeNodeLike {
-  id: string;
-  children?: TreeNodeLike[];
+/** Reorder a flat list by ids using a DragMove (before/after). */
+export function reorderById<T extends { id: string }>(list: T[], move: DragMove): T[] {
+  const from = list.findIndex((x) => x.id === move.fromId);
+  const toBase = list.findIndex((x) => x.id === move.toId);
+  if (from < 0 || toBase < 0 || from === toBase) return list;
+  let to = move.position === "before" ? toBase : toBase + 1;
+  if (from < to) to -= 1;
+  return reorder(list, from, to);
 }
 
 const cloneTreeNodes = <T extends TreeNodeLike>(nodes: T[]): T[] =>
@@ -154,12 +162,87 @@ export function moveTreeItem<T extends TreeNodeLike>(items: T[], move: DragMove)
   return next;
 }
 
-/** Reorder a flat list by ids using a DragMove (before/after). */
-export function reorderById<T extends { id: string }>(list: T[], move: DragMove): T[] {
-  const from = list.findIndex((x) => x.id === move.fromId);
-  const toBase = list.findIndex((x) => x.id === move.toId);
-  if (from < 0 || toBase < 0 || from === toBase) return list;
-  let to = move.position === "before" ? toBase : toBase + 1;
-  if (from < to) to -= 1;
-  return reorder(list, from, to);
+export interface DndHandlers {
+  draggable: "true";
+  ondragstart: (e: DragEvent) => void;
+  ondragend: (e: DragEvent) => void;
+  ondragover: (e: DragEvent) => void;
+  ondragleave: (e: DragEvent) => void;
+  ondrop: (e: DragEvent) => void;
+}
+
+export interface DndOptions {
+  /** Id of this item. */
+  id: string;
+  /** Whether this item can be dragged. */
+  canDrag?: boolean;
+  /** Whether this item accepts drops. */
+  canDrop?: boolean;
+  /** Allow inside drop position. */
+  acceptInside?: boolean;
+  /** Called when drag starts/ends (for visual state). */
+  onDragChange?: (dragging: boolean) => void;
+  /** Validate drop (e.g. block descendant). Return false to reject. */
+  canAccept?: (fromId: string, toId: string) => boolean;
+  /** Called on valid drop. */
+  onDrop?: (move: DragMove) => void;
+}
+
+/** Create DOM DnD handlers for one item. Reuse this in any component. */
+export function createDnd(opts: DndOptions): Partial<DndHandlers> {
+  const {
+    id,
+    canDrag = true,
+    canDrop = true,
+    acceptInside = false,
+    onDragChange,
+    canAccept,
+    onDrop,
+  } = opts;
+
+  const handlers: Partial<DndHandlers> = {};
+
+  if (canDrag) {
+    handlers.draggable = "true";
+    handlers.ondragstart = (e: DragEvent) => {
+      setDragId(e, id);
+      onDragChange?.(true);
+    };
+    handlers.ondragend = () => {
+      clearDragId();
+      clearDropMarks();
+      onDragChange?.(false);
+    };
+  }
+
+  if (canDrop) {
+    handlers.ondragover = (e: DragEvent) => {
+      const from = getDragId(e);
+      if (!from || from === id) return;
+      if (canAccept && !canAccept(from, id)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      markDrop(e.currentTarget as HTMLElement, dropPosition(e, e.currentTarget as Element, acceptInside));
+    };
+    handlers.ondragleave = (e: DragEvent) => {
+      const next = e.relatedTarget as Node | null;
+      const el = e.currentTarget as HTMLElement;
+      if (next && el.contains(next)) return;
+      if (lastMarked === el) markDrop(null, null);
+    };
+    handlers.ondrop = (e: DragEvent) => {
+      e.preventDefault();
+      const from = getDragId(e);
+      const el = e.currentTarget as HTMLElement;
+      const pos = dropPosition(e, el, acceptInside);
+      clearDropMarks();
+      clearDragId();
+      onDragChange?.(false);
+      if (!from || from === id) return;
+      if (canAccept && !canAccept(from, id)) return;
+      onDrop?.({ fromId: from, toId: id, position: pos });
+    };
+  }
+
+  return handlers;
 }
