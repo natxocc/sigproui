@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const iconPage: ComponentPage = {
   id: "icon",
   title: "Icon",
-  isNew: true,
   description:
     "Inline SVG icons that inherit the text color. The built-in set is adapted from Lucide (ISC); registerIcon() accepts the inner markup of any other library (Tabler, Phosphor, Heroicons, Material…).",
   demos: [

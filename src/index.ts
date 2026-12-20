@@ -185,6 +185,12 @@ export type {
   DatePickerSize,
   DateRangePreset,
 } from "./components/date-picker.ts";
+export { Scheduler } from "./components/scheduler.ts";
+export type {
+  SchedulerProps,
+  SchedulerView,
+  CalendarEvent,
+} from "./components/scheduler.ts";
 export { Combobox } from "./components/combobox.ts";
 export type {
   ComboboxProps,

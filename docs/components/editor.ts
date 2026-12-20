@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const editorPage: ComponentPage = {
   id: "editor",
   title: "Editor",
-  isNew: true,
   description:
     "Rich-text surface for composing mail/chat bodies: contenteditable + toolbar (font, size, text/background color, bold/italic/underline/strike, lists, quote, code, link, image, tables with cell context menu, undo/redo, print, clear), sanitized paste (text, HTML, images) and file drag & drop. Not a ProseMirror clone — no collaboration or mentions.",
   demos: [

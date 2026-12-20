@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const requestPage: ComponentPage = {
   id: "request",
   title: "Request",
-  isNew: true,
   description:
     "Fetch helper for common GET/POST JSON requests, with loading state and abort support.",
   demos: [

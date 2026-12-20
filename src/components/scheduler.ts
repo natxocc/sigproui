@@ -1,0 +1,788 @@
+import { h, signal } from "sigpro";
+import type { Child, PropValue } from "sigpro";
+import { cn, mergeClass } from "../core/cn.ts";
+import { useStateValue } from "../core/state.ts";
+import { locale as appLocale, t } from "../lang/index.ts";
+import { Button } from "./button.ts";
+import { Dialog } from "./dialog.ts";
+import { Winbox } from "./winbox.ts";
+import { Input, Textarea } from "./input.ts";
+import { DatePickerRange } from "./date-picker.ts";
+import { ColorPicker } from "./color-picker.ts";
+import { Checkbox } from "./checkbox.ts";
+import { Tag } from "./tag.ts";
+import { Icon } from "./icon.ts";
+
+
+export type SchedulerView = "month" | "week" | "day" | "year" | "agenda";
+
+export interface CalendarEventTag {
+  label: string;
+  variant?: "default" | "secondary" | "info" | "success" | "warning" | "error" | "outline";
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: Child;
+  description?: Child;
+  start: Date | string;
+  end?: Date | string;
+  allDay?: boolean;
+  color?: string;
+  tags?: CalendarEventTag[];
+  data?: unknown;
+}
+
+export interface SchedulerProps {
+  view?: PropValue<SchedulerView>;
+  onViewChange?: (view: SchedulerView) => void;
+  date?: PropValue<Date>;
+  onDateChange?: (date: Date) => void;
+  events?: PropValue<CalendarEvent[]>;
+  /** 0 = Sunday … 6 = Saturday. */
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  locale?: string;
+  /** Hour range for week/day view. */
+  startHour?: number;
+  endHour?: number;
+  /** Number of days to show in agenda view. */
+  agendaDays?: number;
+  /** Enables editing UI (toggle + create/move/resize/edit/delete). */
+  editable?: PropValue<boolean>;
+  onEventClick?: (event: CalendarEvent) => void;
+  onSlotClick?: (start: Date, end: Date) => void;
+  /** Called when an event is created or edited. */
+  onEventSave?: (event: CalendarEvent) => void;
+  /** Called when an event is deleted. */
+  onEventDelete?: (event: CalendarEvent) => void;
+  class?: PropValue<string>;
+  [key: string]: unknown;
+}
+
+type NormEvent = CalendarEvent & { _start: Date; _end: Date; _title: string; _description: string };
+
+const asDate = (v: Date | string): Date => (v instanceof Date ? new Date(v) : new Date(v));
+const startOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d: Date, n: number): Date => { const x = startOfDay(d); x.setDate(x.getDate() + n); return x; };
+const addMonths = (d: Date, n: number): Date => new Date(d.getFullYear(), d.getMonth() + n, 1);
+const addYears = (d: Date, n: number): Date => new Date(d.getFullYear() + n, d.getMonth(), 1);
+const sameDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const startOfWeek = (d: Date, weekStartsOn: number): Date => { const day = startOfDay(d); return addDays(day, -((day.getDay() - weekStartsOn + 7) % 7)); };
+const endOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+const clamp = (n: number, min: number, max: number): number => Math.max(min, Math.min(max, n));
+const snap = (mins: number, step: number): number => Math.round(mins / step) * step;
+const toTitle = (v: Child): string => typeof v === "string" || typeof v === "number" ? String(v) : "";
+
+const monthLabel = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { month: "long", year: "numeric" }).format(d);
+const monthShort = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { month: "long" }).format(d);
+const dayLabel = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { weekday: "short" }).format(d);
+const dayNum = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { day: "numeric" }).format(d);
+const fullDateLabel = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
+const timeLabel = (hr: number): string => `${String(hr).padStart(2, "0")}:00`;
+const fmtTime = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { hour: "2-digit", minute: "2-digit" }).format(d);
+const fmtDateTime = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+
+const normalizeEvents = (events: CalendarEvent[]): NormEvent[] =>
+  events.map((ev) => {
+    const _start = asDate(ev.start);
+    const _end = ev.end ? asDate(ev.end) : (ev.allDay ? endOfDay(_start) : new Date(_start.getTime() + 60 * 60 * 1000));
+    return { ...ev, _start, _end: _end >= _start ? _end : _start, _title: toTitle(ev.title), _description: toTitle(ev.description) };
+  });
+
+const overlapsDay = (ev: NormEvent, day: Date): boolean => {
+  const s = startOfDay(day).getTime();
+  const e = endOfDay(day).getTime();
+  return ev._start.getTime() <= e && ev._end.getTime() >= s;
+};
+
+function getMonthCells(date: Date, weekStartsOn: number): Date[] {
+  const first = new Date(date.getFullYear(), date.getMonth(), 1);
+  const start = startOfWeek(first, weekStartsOn);
+  return Array.from({ length: 42 }, (_, i) => addDays(start, i));
+}
+function getWeekDays(date: Date, weekStartsOn: number): Date[] {
+  const start = startOfWeek(date, weekStartsOn);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+}
+function withHM(day: Date, totalMinutes: number): Date {
+  const m = clamp(totalMinutes, 0, 24 * 60);
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(m / 60), m % 60, 0, 0);
+}
+
+/**
+ * Scheduler — calendar for agendas and events (month/week/day/year/agenda).
+ */
+export function Scheduler(props: SchedulerProps = {}): Element {
+  const {
+    view,
+    onViewChange,
+    date,
+    onDateChange,
+    events,
+    weekStartsOn = 1,
+    locale,
+    startHour = 7,
+    endHour = 20,
+    agendaDays = 30,
+    editable,
+    onEventClick,
+    onSlotClick,
+    onEventSave,
+    onEventDelete,
+    class: cls,
+    ...rest
+  } = props;
+
+  const viewState = useStateValue<SchedulerView>(view, "month", onViewChange);
+  const dateState = useStateValue<Date>(date, startOfDay(new Date()), onDateChange);
+  const editMode = useStateValue<boolean>(editable, true);
+
+  // dialogs / editor state
+  const selected = signal<NormEvent | null>(null);
+  const detailOpen = signal(false);
+  const editorOpen = signal(false);
+  const editing = signal<CalendarEvent | null>(null);
+  const draftTitle = signal("");
+  const draftDescription = signal("");
+  const draftColor = signal("#3b82f6");
+  const draftAllDay = signal(false);
+  const draftRange = signal<{ from: Date | null; to: Date | null }>({ from: null, to: null });
+  const draftTags = signal<string[]>([]);
+  const draftTagInput = signal("");
+  const confirmMove = signal<{ ev: NormEvent; start: Date; end: Date } | null>(null);
+  let suppressClickUntil = 0;
+  const dragGhost = signal<{ evId: string; dayKey: string; startMin: number; endMin: number } | null>(null);
+  const rangeSel = signal<{ dayKey: string; startMin: number; endMin: number } | null>(null);
+  const monthRange = signal<{ start: string; end: string } | null>(null);
+  const monthDrag = signal<{ evId: string; dayKey: string } | null>(null);
+
+  const getEvents = (): NormEvent[] => {
+    const raw = typeof events === "function" ? (events as () => CalendarEvent[])() : (events ?? []);
+    return normalizeEvents(raw);
+  };
+  const current = (): Date => dateState.read();
+  const v = (): SchedulerView => viewState.read();
+  const canEdit = (): boolean => !!editMode.read();
+
+  const goToday = () => dateState.write(startOfDay(new Date()));
+  const goPrev = () => { const d = current(); const n = v(); dateState.write(n === "month" ? addMonths(d, -1) : n === "week" ? addDays(d, -7) : n === "day" ? addDays(d, -1) : n === "year" ? addYears(d, -1) : addDays(d, -Math.max(1, agendaDays))); };
+  const goNext = () => { const d = current(); const n = v(); dateState.write(n === "month" ? addMonths(d, 1) : n === "week" ? addDays(d, 7) : n === "day" ? addDays(d, 1) : n === "year" ? addYears(d, 1) : addDays(d, Math.max(1, agendaDays))); };
+
+  const headerTitle = (): string => {
+    const d = current();
+    const viewName = v();
+    if (viewName === "day") return fullDateLabel(d, locale);
+    if (viewName === "year") return String(d.getFullYear());
+    if (viewName === "week") {
+      const days = getWeekDays(d, weekStartsOn); const a = days[0]!; const b = days[6]!;
+      const sameMonth = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+      const fmt = (x: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale ?? appLocale(), opts).format(x);
+      return sameMonth ? `${fmt(a, { day: "numeric" })} – ${fmt(b, { day: "numeric", month: "long", year: "numeric" })}` : `${fmt(a, { day: "numeric", month: "short" })} – ${fmt(b, { day: "numeric", month: "short", year: "numeric" })}`;
+    }
+    if (viewName === "agenda") {
+      const end = addDays(d, Math.max(1, agendaDays) - 1);
+      const fmt = (x: Date) => new Intl.DateTimeFormat(locale ?? appLocale(), { day: "numeric", month: "short", year: "numeric" }).format(x);
+      return `${fmt(d)} – ${fmt(end)}`;
+    }
+    return monthLabel(d, locale);
+  };
+
+  const openEditor = (base: Partial<CalendarEvent> & { start: Date; end: Date; fromMonth?: boolean }) => {
+    editing(base.id ? (base as CalendarEvent) : null);
+    draftTitle(toTitle(base.title) || "");
+    draftDescription(toTitle(base.description) || "");
+    draftColor(base.color || "#3b82f6");
+    draftAllDay(base.allDay ?? !!base.fromMonth);
+    draftRange({ from: new Date(base.start), to: new Date(base.end) });
+    draftTags((base.tags || []).map((tg) => tg.label));
+    draftTagInput("");
+    detailOpen(false);
+    editorOpen(true);
+  };
+
+  const closeEditor = () => { editorOpen(false); rangeSel(null); monthRange(null); };
+
+  const saveEditor = () => {
+    const r = draftRange();
+    if (!r.from) return;
+    const title = draftTitle().trim();
+    if (!title) return;
+    const from = r.from;
+    const to = r.to || (draftAllDay() ? endOfDay(from) : new Date(from.getTime() + 60 * 60 * 1000));
+    const prev = editing();
+    const tags = draftTags().map((label) => ({ label, variant: "secondary" as const }));
+    const ev: CalendarEvent = {
+      id: prev?.id || `ev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      title,
+      description: draftDescription().trim() || undefined,
+      start: draftAllDay() ? startOfDay(from) : from,
+      end: draftAllDay() ? endOfDay(startOfDay(to)) : to,
+      allDay: draftAllDay(),
+      color: draftColor(),
+      tags,
+      data: prev?.data,
+    };
+    closeEditor();
+    onEventSave?.(ev);
+  };
+
+  const askMove = (ev: NormEvent, newStart: Date) => {
+    const duration = Math.max(30 * 60 * 1000, ev._end.getTime() - ev._start.getTime());
+    const newEnd = ev.allDay ? endOfDay(newStart) : new Date(newStart.getTime() + duration);
+    confirmMove({ ev, start: newStart, end: newEnd });
+  };
+
+  const applyMove = () => {
+    const m = confirmMove();
+    if (!m) return;
+    confirmMove(null);
+    onEventSave?.({ id: m.ev.id, title: m.ev.title, start: m.start, end: m.end, allDay: m.ev.allDay, color: m.ev.color, tags: m.ev.tags, data: m.ev.data });
+  };
+
+  const moveEventToDay = (ev: NormEvent, day: Date) => {
+    const s = new Date(day.getFullYear(), day.getMonth(), day.getDate(), ev._start.getHours(), ev._start.getMinutes(), 0, 0);
+    askMove(ev, ev.allDay ? startOfDay(day) : s);
+  };
+
+  const eventColorStyle = (ev: { color?: string }): string => ev.color ? `--sp-event-color:${ev.color};` : "";
+  const tagsRow = (ev: { tags?: CalendarEventTag[] }): Element | null =>
+    ev.tags && ev.tags.length ? h("div", { class: "sp-scheduler-tags" }, ev.tags.map((tg) => Tag({ variant: tg.variant || "secondary" }, tg.label))) : null;
+
+  const openEventDetail = (ev: NormEvent) => {
+    selected(ev);
+    detailOpen(true);
+    onEventClick?.(ev);
+  };
+
+  const eventChip = (ev: NormEvent, compact = false): Element => {
+    const startMonthDrag = (e: PointerEvent) => {
+      if (!canEdit() || e.button !== 0) return;
+      e.stopPropagation();
+      const startX = e.clientX; const startY = e.clientY;
+      let moved = false;
+      const onMove = (me: PointerEvent) => {
+        if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 4) return;
+        moved = true;
+        const cell = (document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null)?.closest?.("[data-day]") as HTMLElement | null;
+        const iso = cell?.getAttribute("data-day");
+        if (iso) monthDrag({ evId: ev.id, dayKey: iso });
+      };
+      const onUp = (me: PointerEvent) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        const g = monthDrag();
+        monthDrag(null);
+        if (!moved || !g) return;
+        suppressClickUntil = Date.now() + 400;
+        const cell = (document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null)?.closest?.("[data-day]") as HTMLElement | null;
+        const iso = cell?.getAttribute("data-day");
+        if (iso) moveEventToDay(ev, new Date(iso));
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    };
+    return h("button", {
+      type: "button",
+      class: cn("sp-scheduler-event", compact && "is-compact", ev.allDay && "is-allday"),
+      style: eventColorStyle(ev),
+      onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
+      onpointerdown: startMonthDrag,
+      title: ev._title || undefined,
+    }, [
+      !ev.allDay && !compact ? h("span", { class: "sp-scheduler-event-time" }, fmtTime(ev._start, locale)) : null,
+      h("span", { class: "sp-scheduler-event-title" }, ev.title),
+    ].filter(Boolean) as Child[]);
+  };
+
+  const renderMonth = (): Element => {
+    const days = getWeekDays(current(), weekStartsOn);
+    return h("div", { class: "sp-scheduler-month" }, [
+      h("div", { class: "sp-scheduler-month-head" }, days.map((d) => h("div", { class: "sp-scheduler-weekday" }, dayLabel(d, locale)))),
+      h("div", { class: "sp-scheduler-month-weeks" }, () => {
+        const d = current();
+        const cells = getMonthCells(d, weekStartsOn);
+        const all = getEvents();
+        const today = startOfDay(new Date());
+        const mdrag = monthDrag();
+        const mrange = monthRange();
+        const weeks: Date[][] = [];
+        for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+
+        const isMultiDay = (ev: NormEvent) => startOfDay(ev._start).getTime() !== startOfDay(ev._end).getTime();
+
+        return weeks.map((week) => {
+          const weekStart = startOfDay(week[0]!);
+          const weekEnd = startOfDay(week[6]!);
+
+          // spanning events for this week
+          const spans = all.filter((ev) => isMultiDay(ev) && startOfDay(ev._start) <= weekEnd && startOfDay(ev._end) >= weekStart && !(mdrag && mdrag.evId === ev.id));
+          // assign lanes
+          const lanes: NormEvent[][] = [];
+          const laneOf = new Map<string, number>();
+          spans.sort((a,b) => a._start.getTime() - b._start.getTime() || (b._end.getTime()-b._start.getTime()) - (a._end.getTime()-a._start.getTime()));
+          for (const ev of spans) {
+            const evStart = Math.max(0, Math.round((startOfDay(ev._start).getTime() - weekStart.getTime()) / 86400000));
+            const evEnd = Math.min(6, Math.round((startOfDay(ev._end).getTime() - weekStart.getTime()) / 86400000));
+            let lane = 0;
+            while (true) {
+              const used = (lanes[lane] || []).some((other) => {
+                const oS = Math.max(0, Math.round((startOfDay(other._start).getTime() - weekStart.getTime()) / 86400000));
+                const oE = Math.min(6, Math.round((startOfDay(other._end).getTime() - weekStart.getTime()) / 86400000));
+                return !(evEnd < oS || evStart > oE);
+              });
+              if (!used) break;
+              lane++;
+            }
+            (lanes[lane] ||= []).push(ev);
+            laneOf.set(ev.id, lane);
+          }
+          const laneCount = Math.min(lanes.length, 3);
+
+          const dayCells = week.map((day) => {
+            const dayKey = startOfDay(day).toISOString();
+            const inMonth = day.getMonth() === d.getMonth();
+            const dayEvents = all.filter((ev) => !isMultiDay(ev) && overlapsDay(ev, day) && !(mdrag && mdrag.evId === ev.id));
+            const visible = dayEvents.slice(0, Math.max(0, 3 - laneCount));
+            const more = dayEvents.length - visible.length;
+            const inRange = !!(mrange && dayKey >= mrange.start && dayKey <= mrange.end);
+            const isDropTarget = !!(mdrag && mdrag.dayKey === dayKey);
+            const ghostEv = mdrag && mdrag.dayKey === dayKey ? all.find((ev) => ev.id === mdrag.evId) : null;
+            return h("div", {
+              class: cn("sp-scheduler-cell", !inMonth && "is-outside", sameDay(day, today) && "is-today", inRange && "is-selected", isDropTarget && "is-drop-target"),
+              "data-day": dayKey,
+              onpointerdown: (e: PointerEvent) => {
+                if (!canEdit() || e.button !== 0) return;
+                const target = e.target as HTMLElement;
+                if (target.closest(".sp-scheduler-event") || target.closest(".sp-scheduler-daynum")) return;
+                const startKey = dayKey;
+                monthRange({ start: startKey, end: startKey });
+                const onMove = (me: PointerEvent) => {
+                  const cell = (document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null)?.closest?.("[data-day]") as HTMLElement | null;
+                  const iso = cell?.getAttribute("data-day");
+                  if (!iso) return;
+                  const a = startKey < iso ? startKey : iso;
+                  const b = startKey < iso ? iso : startKey;
+                  monthRange({ start: a, end: b });
+                };
+                const onUp = () => {
+                  window.removeEventListener("pointermove", onMove);
+                  window.removeEventListener("pointerup", onUp);
+                  const r = monthRange();
+                  if (!r) return;
+                  openEditor({ start: startOfDay(new Date(r.start)), end: endOfDay(new Date(r.end)), allDay: true, fromMonth: true });
+                };
+                window.addEventListener("pointermove", onMove);
+                window.addEventListener("pointerup", onUp);
+              },
+              onclick: () => {
+                if (canEdit()) return;
+                const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9, 0, 0, 0);
+                const end = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 10, 0, 0, 0);
+                onSlotClick?.(start, end);
+              },
+            }, [
+              h("div", { class: "sp-scheduler-cell-top" }, [
+                h("button", { type: "button", class: "sp-scheduler-daynum", onclick: (e: Event) => { e.stopPropagation(); dateState.write(day); viewState.write("day"); } }, dayNum(day, locale)),
+              ]),
+              h("div", { class: "sp-scheduler-cell-events", style: `padding-top:${laneCount * 1.55}rem;` }, [
+                ...visible.map((ev) => eventChip(ev, true)),
+                ghostEv ? h("div", { class: "sp-scheduler-event is-compact is-ghost", style: eventColorStyle(ghostEv) }, [h("span", { class: "sp-scheduler-event-title" }, ghostEv.title)]) : null,
+                more > 0 ? h("div", { class: "sp-scheduler-more" }, `+${more}`) : null,
+              ].filter(Boolean) as Child[]),
+            ]);
+          });
+
+          const bars = spans.slice(0, lanes.flat().length).map((ev) => {
+            const evStart = Math.max(0, Math.round((startOfDay(ev._start).getTime() - weekStart.getTime()) / 86400000));
+            const evEnd = Math.min(6, Math.round((startOfDay(ev._end).getTime() - weekStart.getTime()) / 86400000));
+            const lane = laneOf.get(ev.id) ?? 0;
+            if (lane >= 3) return null;
+            const left = (evStart / 7) * 100;
+            const width = ((evEnd - evStart + 1) / 7) * 100;
+            const startMonthDragBar = (e: PointerEvent) => {
+              if (!canEdit() || e.button !== 0) return;
+              e.stopPropagation();
+              const startX = e.clientX; const startY = e.clientY;
+              let moved = false;
+              const onMove = (me: PointerEvent) => {
+                if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 4) return;
+                moved = true;
+                const cell = (document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null)?.closest?.("[data-day]") as HTMLElement | null;
+                const iso = cell?.getAttribute("data-day");
+                if (iso) monthDrag({ evId: ev.id, dayKey: iso });
+              };
+              const onUp = (me: PointerEvent) => {
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+                const g = monthDrag();
+                monthDrag(null);
+                if (!moved || !g) return;
+                suppressClickUntil = Date.now() + 400;
+                const cell = (document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null)?.closest?.("[data-day]") as HTMLElement | null;
+                const iso = cell?.getAttribute("data-day");
+                if (iso) moveEventToDay(ev, new Date(iso));
+              };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+            };
+            return h("button", {
+              type: "button",
+              class: "sp-scheduler-event sp-scheduler-event--span",
+              style: `left:calc(${left}% + 2px);width:calc(${width}% - 4px);top:${2.1 + lane * 1.55}rem;${eventColorStyle(ev)}`,
+              onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
+              onpointerdown: startMonthDragBar,
+              title: ev._title || undefined,
+            }, [h("span", { class: "sp-scheduler-event-title" }, ev.title)]);
+          }).filter(Boolean) as Child[];
+
+          return h("div", { class: "sp-scheduler-week-row" }, [
+            h("div", { class: "sp-scheduler-week-cells" }, dayCells),
+            ...bars,
+          ]);
+        });
+      }),
+    ]);
+  };
+
+  const minutesFromPointer = (el: HTMLElement, clientY: number): number => {
+    const rect = el.getBoundingClientRect();
+    const ratio = clamp((clientY - rect.top) / Math.max(1, rect.height), 0, 1);
+    const total = (endHour + 1 - startHour) * 60;
+    return startHour * 60 + snap(ratio * total, 30);
+  };
+
+  const renderTimeGrid = (days: Date[]): Element => {
+    const hours = Array.from({ length: endHour - startHour + 1 }, (_, i) => startHour + i);
+    const today = startOfDay(new Date());
+
+    const onColPointerDown = (e: PointerEvent, day: Date) => {
+      if (!canEdit() || e.button !== 0) return;
+      const target = e.target as HTMLElement;
+      if (target.closest(".sp-scheduler-event") || target.closest(".sp-scheduler-resize-handle")) return;
+      const col = e.currentTarget as HTMLElement;
+      const startMin = clamp(minutesFromPointer(col, e.clientY), startHour * 60, endHour * 60);
+      const dayKey = startOfDay(day).toISOString();
+      rangeSel({ dayKey, startMin, endMin: startMin + 30 });
+      const onMove = (ev: PointerEvent) => {
+        const cur = clamp(minutesFromPointer(col, ev.clientY), startHour * 60, (endHour + 1) * 60);
+        const a = Math.min(startMin, cur);
+        const b = Math.max(startMin + 30, snap(cur, 30));
+        rangeSel({ dayKey, startMin: snap(a, 30), endMin: Math.max(snap(a, 30) + 30, b) });
+      };
+      const onUp = (ev: PointerEvent) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        const rs = rangeSel();
+        if (!rs) return;
+        const endMin = Math.max(rs.startMin + 30, clamp(snap(minutesFromPointer(col, ev.clientY), 30), rs.startMin + 30, (endHour + 1) * 60));
+        openEditor({ start: withHM(day, rs.startMin), end: withHM(day, endMin), allDay: false });
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    };
+
+    const startMoveEvent = (e: PointerEvent, ev: NormEvent, day: Date, col: HTMLElement) => {
+      if (!canEdit() || e.button !== 0) return;
+      e.stopPropagation();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const total = (endHour + 1 - startHour) * 60;
+      const startMin0 = ev._start.getHours() * 60 + ev._start.getMinutes();
+      const endMin0 = sameDay(ev._end, day) ? (ev._end.getHours() * 60 + ev._end.getMinutes()) : (endHour + 1) * 60;
+      const duration = Math.max(30, endMin0 - startMin0);
+      const rect0 = col.getBoundingClientRect();
+      const grabOffset = (clamp((e.clientY - rect0.top) / Math.max(1, rect0.height), 0, 1) * total + startHour * 60) - startMin0;
+      let moved = false;
+      const resolveDayCol = (clientX: number, clientY: number): { day: Date; col: HTMLElement } => {
+        const el = document.elementFromPoint(clientX, clientY)?.closest?.(".sp-scheduler-daycol[data-day]") as HTMLElement | null;
+        if (el?.dataset.day) return { day: new Date(el.dataset.day), col: el };
+        return { day, col };
+      };
+      const onMove = (me: PointerEvent) => {
+        if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 4) return;
+        moved = true;
+        const target = resolveDayCol(me.clientX, me.clientY);
+        const mins = clamp(minutesFromPointer(target.col, me.clientY) - grabOffset, startHour * 60, (endHour + 1) * 60 - duration);
+        const s = snap(mins, 30);
+        dragGhost({ evId: ev.id, dayKey: startOfDay(target.day).toISOString(), startMin: s, endMin: s + duration });
+      };
+      const onUp = (me: PointerEvent) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        const g = dragGhost();
+        dragGhost(null);
+        if (!moved || !g) return; // click => let onclick open popover
+        suppressClickUntil = Date.now() + 400;
+        const target = resolveDayCol(me.clientX, me.clientY);
+        askMove(ev, withHM(startOfDay(target.day), g.startMin));
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    };
+
+    const startResizeEvent = (e: PointerEvent, ev: NormEvent, day: Date, col: HTMLElement) => {
+      if (!canEdit() || e.button !== 0) return;
+      e.stopPropagation(); e.preventDefault();
+      const startMin = ev._start < startOfDay(day) ? startHour * 60 : ev._start.getHours() * 60 + ev._start.getMinutes();
+      const onMove = (me: PointerEvent) => {
+        const cur = clamp(minutesFromPointer(col, me.clientY), startMin + 30, (endHour + 1) * 60);
+        dragGhost({ evId: ev.id, dayKey: startOfDay(day).toISOString(), startMin, endMin: snap(cur, 30) });
+      };
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        const g = dragGhost();
+        dragGhost(null);
+        if (!g) return;
+        suppressClickUntil = Date.now() + 400;
+        const newEnd = withHM(day, Math.max(g.startMin + 30, g.endMin));
+        onEventSave?.({ id: ev.id, title: ev.title, start: ev._start, end: newEnd, allDay: ev.allDay, color: ev.color, tags: ev.tags, data: ev.data });
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    };
+
+    return h("div", { class: "sp-scheduler-timegrid", style: `--sp-scheduler-days:${days.length};` }, [
+      h("div", { class: "sp-scheduler-timegrid-head" }, [
+        h("div", { class: "sp-scheduler-gutter sp-scheduler-gutter-head" }),
+        ...days.map((day) => h("div", { class: cn("sp-scheduler-dayhead", sameDay(day, today) && "is-today") }, [
+          h("div", { class: "sp-scheduler-dayhead-name" }, dayLabel(day, locale)),
+          h("button", { type: "button", class: "sp-scheduler-dayhead-num", onclick: () => { dateState.write(day); viewState.write("day"); } }, dayNum(day, locale)),
+        ])),
+      ]),
+      h("div", { class: "sp-scheduler-allday-row" }, [
+        h("div", { class: "sp-scheduler-gutter sp-scheduler-allday-label" }, t("sp.allDay")),
+        ...days.map((day) => h("div", { class: "sp-scheduler-allday-cell", "data-day": startOfDay(day).toISOString() }, () => {
+          const all = getEvents().filter((ev) => ev.allDay && overlapsDay(ev, day));
+          return all.map((ev) => eventChip(ev, true));
+        })),
+      ]),
+      h("div", { class: "sp-scheduler-timegrid-body" }, [
+        h("div", { class: "sp-scheduler-hours" }, hours.map((hr) => h("div", { class: "sp-scheduler-hour" }, timeLabel(hr)))),
+        ...days.map((day) => {
+          const dayKey = startOfDay(day).toISOString();
+          return h("div", { class: "sp-scheduler-daycol", "data-day": dayKey, onpointerdown: (e: PointerEvent) => onColPointerDown(e, day) }, () => {
+            const allBase = getEvents().filter((ev) => !ev.allDay && overlapsDay(ev, day));
+            const ghost = dragGhost();
+            const ghostEv = ghost && ghost.dayKey === dayKey ? getEvents().find((ev) => ev.id === ghost.evId && !ev.allDay) : null;
+            const all = ghostEv && !allBase.some((ev) => ev.id === ghostEv.id) ? [...allBase, ghostEv] : allBase;
+            const rs = rangeSel();
+            return [
+              ...hours.map((hr) => h("div", { class: "sp-scheduler-slot", "data-hour": String(hr), onclick: () => {
+                if (canEdit()) return;
+                const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hr, 0, 0, 0);
+                const end = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hr + 1, 0, 0, 0);
+                onSlotClick?.(start, end);
+              } })),
+              rs && rs.dayKey === dayKey ? (() => {
+                const total = (endHour + 1 - startHour) * 60;
+                const top = ((rs.startMin - startHour * 60) / total) * 100;
+                const height = ((rs.endMin - rs.startMin) / total) * 100;
+                return h("div", { class: "sp-scheduler-selection", style: `top:${top}%;height:${height}%;` });
+              })() : null,
+              ...all.map((ev) => {
+                const dayStart = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, 0, 0, 0);
+                const startMin = ev._start < dayStart ? 0 : ev._start.getHours() * 60 + ev._start.getMinutes();
+                const endMinRaw = sameDay(ev._end, day) ? ev._end.getHours() * 60 + ev._end.getMinutes() : 24 * 60;
+                const minMin = startHour * 60;
+                const maxMin = (endHour + 1) * 60;
+                const isDraggingThis = ghost && ghost.evId === ev.id;
+                if (isDraggingThis && ghost.dayKey !== dayKey) return null; // hide original while dragging to another day
+                const g = isDraggingThis && ghost.dayKey === dayKey ? ghost : null;
+                const topMin = clamp(g ? g.startMin : startMin, minMin, maxMin);
+                const botMin = clamp(g ? g.endMin : endMinRaw, minMin, maxMin);
+                if (botMin <= topMin) return null;
+                const total = (endHour + 1 - startHour) * 60;
+                const top = ((topMin - minMin) / total) * 100;
+                const height = Math.max(((botMin - topMin) / total) * 100, 2.5);
+                return h("div", { class: cn("sp-scheduler-event is-placed", g && "is-ghost"), style: `top:${top}%;height:${height}%;${eventColorStyle(ev)}`,
+                  onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
+                  onpointerdown: (e: PointerEvent) => { if (canEdit()) startMoveEvent(e, ev, day, (e.currentTarget as HTMLElement).parentElement as HTMLElement); },
+                  title: ev._title || undefined,
+                }, [
+                  h("span", { class: "sp-scheduler-event-time" }, fmtTime(ev._start, locale)),
+                  h("span", { class: "sp-scheduler-event-title" }, ev.title),
+                  canEdit() ? h("span", { class: "sp-scheduler-resize-handle", onpointerdown: (e: PointerEvent) => startResizeEvent(e, ev, day, (e.currentTarget as HTMLElement).closest(".sp-scheduler-daycol") as HTMLElement) }) : null,
+                ].filter(Boolean) as Child[]);
+              }).filter(Boolean) as Child[],
+            ];
+          });
+        }),
+      ]),
+    ]);
+  };
+
+  const renderWeek = (): Element => renderTimeGrid(getWeekDays(current(), weekStartsOn));
+  const renderDayView = (): Element => renderTimeGrid([startOfDay(current())]);
+
+  const renderYear = (): Element => {
+    const year = current().getFullYear();
+    const today = startOfDay(new Date());
+    const months = Array.from({ length: 12 }, (_, i) => new Date(year, i, 1));
+    return h("div", { class: "sp-scheduler-year" }, () => {
+      const all = getEvents();
+      return months.map((monthDate) => {
+        const cells = getMonthCells(monthDate, weekStartsOn);
+        const weekHead = getWeekDays(monthDate, weekStartsOn);
+        return h("div", { class: "sp-scheduler-year-month" }, [
+          h("button", { type: "button", class: "sp-scheduler-year-month-title", onclick: () => { dateState.write(monthDate); viewState.write("month"); } }, monthShort(monthDate, locale)),
+          h("div", { class: "sp-scheduler-year-weekdays" }, weekHead.map((d) => h("span", { class: "sp-scheduler-year-weekday" }, dayLabel(d, locale).slice(0, 2)))),
+          h("div", { class: "sp-scheduler-year-grid" }, cells.map((day) => {
+            const inMonth = day.getMonth() === monthDate.getMonth();
+            const hasEvents = inMonth && all.some((ev) => overlapsDay(ev, day));
+            const isToday = sameDay(day, today);
+            const isCurrent = sameDay(day, current());
+            return h("button", { type: "button", class: cn("sp-scheduler-year-day", !inMonth && "is-outside", isToday && "is-today", isCurrent && "is-current", hasEvents && "has-events"), onclick: () => { dateState.write(day); viewState.write("day"); } }, [
+              h("span", { class: "sp-scheduler-year-daynum" }, String(day.getDate())),
+              hasEvents ? h("span", { class: "sp-scheduler-year-dot" }) : null,
+            ].filter(Boolean) as Child[]);
+          })),
+        ]);
+      });
+    });
+  };
+
+  const renderAgenda = (): Element => {
+    const start = startOfDay(current());
+    const days = Array.from({ length: Math.max(1, agendaDays) }, (_, i) => addDays(start, i));
+    const today = startOfDay(new Date());
+    return h("div", { class: "sp-scheduler-agenda" }, () => {
+      const all = getEvents().slice().sort((a, b) => a._start.getTime() - b._start.getTime() || a._end.getTime() - b._end.getTime());
+      const groups = days.map((day) => ({ day, items: all.filter((ev) => overlapsDay(ev, day)) })).filter((g) => g.items.length > 0);
+      if (groups.length === 0) return h("div", { class: "sp-scheduler-agenda-empty" }, t("sp.noEvents"));
+      return groups.map(({ day, items }) => h("div", { class: cn("sp-scheduler-agenda-group", sameDay(day, today) && "is-today") }, [
+        h("div", { class: "sp-scheduler-agenda-date" }, [
+          h("button", { type: "button", class: "sp-scheduler-agenda-date-btn", onclick: () => { dateState.write(day); viewState.write("day"); } }, [
+            h("span", { class: "sp-scheduler-agenda-weekday" }, dayLabel(day, locale)),
+            h("span", { class: "sp-scheduler-agenda-daynum" }, dayNum(day, locale)),
+            h("span", { class: "sp-scheduler-agenda-month" }, new Intl.DateTimeFormat(locale ?? appLocale(), { month: "long", year: "numeric" }).format(day)),
+          ]),
+        ]),
+        h("div", { class: "sp-scheduler-agenda-items" }, items.map((ev) => h("button", { type: "button", class: cn("sp-scheduler-agenda-item", ev.allDay && "is-allday"), style: eventColorStyle(ev), onclick: () => openEventDetail(ev) }, [
+          h("span", { class: "sp-scheduler-agenda-time" }, ev.allDay ? t("sp.allDay") : `${fmtTime(ev._start, locale)}${ev.end ? ` – ${fmtTime(ev._end, locale)}` : ""}`),
+          h("span", { class: "sp-scheduler-agenda-title" }, ev.title),
+          tagsRow(ev),
+        ].filter(Boolean) as Child[]))),
+      ]));
+    });
+  };
+
+  const views: SchedulerView[] = ["month", "week", "day", "year", "agenda"];
+  const viewLabel = (name: SchedulerView): (() => string) => t(name === "month" ? "sp.month" : name === "week" ? "sp.week" : name === "day" ? "sp.day" : name === "year" ? "sp.year" : "sp.agenda");
+
+  const detailWinbox = Winbox({
+    open: () => detailOpen(),
+    onOpenChange: (o) => { detailOpen(o); if (!o) selected(null); },
+    title: () => selected()?._title || t("sp.newEvent")(),
+    defaultSize: { width: 360, height: 280 },
+    children: () => {
+      const ev = selected();
+      if (!ev) return null;
+      return h("div", { class: "sp-scheduler-event-detail" }, [
+        h("div", { class: "sp-scheduler-event-detail-head" }, [
+          h("span", { class: "sp-scheduler-event-dot", style: ev.color ? `background:${ev.color};` : "" }),
+          h("div", { class: "sp-scheduler-event-detail-title" }, ev.title),
+        ]),
+        h("div", { class: "sp-scheduler-event-detail-meta" }, ev.allDay ? t("sp.allDay")() : `${fmtDateTime(ev._start, locale)} – ${fmtDateTime(ev._end, locale)}`),
+        ev._description ? h("div", { class: "sp-scheduler-event-detail-desc" }, ev.description) : null,
+        tagsRow(ev),
+        canEdit() ? h("div", { class: "sp-scheduler-event-detail-actions" }, [
+          Button({ size: "sm", variant: "outline", onclick: () => openEditor({ id: ev.id, title: ev._title, description: ev._description, start: ev._start, end: ev._end, allDay: ev.allDay, color: ev.color, tags: ev.tags, data: ev.data }) }, t("sp.editEvent")),
+          Button({ size: "sm", variant: "ghost", onclick: () => { const cur = selected(); detailOpen(false); if (cur) onEventDelete?.(cur); } }, t("sp.delete")),
+        ]) : null,
+      ].filter(Boolean) as Child[]);
+    },
+  });
+
+  const confirmDialog = Dialog({
+    open: () => !!confirmMove(),
+    onOpenChange: (o) => { if (!o) confirmMove(null); },
+    title: t("sp.moveEvent"),
+    description: () => { const m = confirmMove(); return m ? t("sp.moveEventConfirm", { title: m.ev._title || t("sp.newEvent")(), date: fmtDateTime(m.start, locale) })() : ""; },
+    footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
+      Button({ variant: "outline", onclick: () => confirmMove(null) }, t("sp.cancel")),
+      Button({ onclick: applyMove }, t("sp.confirm")),
+    ]),
+  });
+
+  const addTagFromInput = () => {
+    const v = draftTagInput().trim();
+    if (!v) return;
+    if (!draftTags().includes(v)) draftTags([...draftTags(), v]);
+    draftTagInput("");
+  };
+
+  const editorWinbox = Winbox({
+    open: () => editorOpen(),
+    onOpenChange: (o) => { if (!o) closeEditor(); else editorOpen(true); },
+    title: () => (editing() ? t("sp.editEvent")() : t("sp.newEvent")()),
+    defaultSize: { width: 460, height: 560 },
+    children: () => h("div", { class: "sp-scheduler-form" }, [
+      h("label", { class: "sp-scheduler-field" }, [
+        h("span", { class: "sp-scheduler-label" }, [t("sp.eventTitle"), " *"]),
+        Input({ value: () => draftTitle(), oninput: (e: any) => draftTitle((e.target as HTMLInputElement).value), placeholder: t("sp.newEvent")(), required: true }),
+      ]),
+      h("label", { class: "sp-scheduler-field" }, [
+        h("span", { class: "sp-scheduler-label" }, "Description"),
+        Textarea({ value: () => draftDescription(), oninput: (e: any) => draftDescription((e.target as HTMLTextAreaElement).value), placeholder: "Description (optional)", rows: 3 }),
+      ]),
+      h("div", { class: "sp-scheduler-field" }, [
+        h("div", { class: "sp-scheduler-field-row sp-scheduler-field-row--between" }, [
+          h("span", { class: "sp-scheduler-label" }, "Date / time"),
+          h("label", { class: "sp-scheduler-check" }, [Checkbox({ checked: () => draftAllDay(), onCheckedChange: (v: boolean) => draftAllDay(v) }), h("span", {}, t("sp.allDay"))]),
+        ]),
+        draftAllDay()
+          ? DatePickerRange({ value: () => draftRange(), onValueChange: (r: any) => draftRange(r) })
+          : DatePickerRange({ value: () => draftRange(), onValueChange: (r: any) => draftRange(r), time: true }),
+      ]),
+      h("div", { class: "sp-scheduler-field-row" }, [
+        h("label", { class: "sp-scheduler-field sp-scheduler-field--grow" }, [h("span", { class: "sp-scheduler-label" }, "Color"), ColorPicker({ value: () => draftColor(), onValueChange: (c: string) => draftColor(c) })]),
+      ]),
+      h("div", { class: "sp-scheduler-field" }, [
+        h("span", { class: "sp-scheduler-label" }, t("sp.tags")),
+        h("div", { class: "sp-scheduler-tags" }, () => draftTags().map((tag) =>
+          h("span", { class: "sp-scheduler-tag-chip" }, [
+            Tag({ variant: "secondary" }, tag),
+            h("button", { type: "button", class: "sp-scheduler-tag-x", "aria-label": "Remove tag", onclick: () => draftTags(draftTags().filter((x) => x !== tag)) }, "×"),
+          ])
+        )),
+        h("div", { class: "sp-scheduler-field-row" }, [
+          Input({ value: () => draftTagInput(), oninput: (e: any) => draftTagInput((e.target as HTMLInputElement).value), placeholder: t("sp.addTag")(), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); addTagFromInput(); } } }),
+          Button({ variant: "outline", size: "sm", onclick: addTagFromInput }, t("sp.add")),
+        ]),
+        h("div", { class: "sp-scheduler-tags sp-scheduler-tags--presets" }, ["Meeting", "Personal", "Work", "Important"].map((p) =>
+          h("button", { type: "button", class: "sp-scheduler-tag-preset", onclick: () => { if (!draftTags().includes(p)) draftTags([...draftTags(), p]); } }, Tag({ variant: "outline" }, p))
+        )),
+      ]),
+    ]),
+    footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
+      Button({ variant: "outline", onclick: closeEditor }, t("sp.cancel")),
+      Button({ onclick: saveEditor, disabled: () => !draftTitle().trim() }, t("sp.save")),
+    ]),
+  });
+
+  return h("div", { ...rest, class: mergeClass("sp-scheduler", cls) }, [
+    h("div", { class: "sp-scheduler-toolbar" }, [
+      h("div", { class: "sp-scheduler-nav" }, [
+        Button({ variant: "outline", size: "sm", onclick: goToday }, t("sp.today")),
+        Button({ variant: "ghost", size: "icon", onclick: goPrev, "aria-label": t("sp.previous")() }, "‹"),
+        Button({ variant: "ghost", size: "icon", onclick: goNext, "aria-label": t("sp.next")() }, "›"),
+        h("div", { class: "sp-scheduler-title" }, headerTitle),
+      ]),
+      h("div", { class: "sp-scheduler-views" }, [
+        ...views.map((name) => Button({ variant: () => (viewState.read() === name ? "default" : "outline"), size: "sm", onclick: () => viewState.write(name) }, viewLabel(name))),
+      ]),
+    ]),
+    h("div", { class: "sp-scheduler-body" }, () => {
+      const viewName = v();
+      if (viewName === "day") return renderDayView();
+      if (viewName === "week") return renderWeek();
+      if (viewName === "year") return renderYear();
+      if (viewName === "agenda") return renderAgenda();
+      return renderMonth();
+    }),
+    detailWinbox,
+    confirmDialog,
+    editorWinbox,
+  ]);
+}

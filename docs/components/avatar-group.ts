@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const avatarGroupPage: ComponentPage = {
   id: "avatar-group",
   title: "AvatarGroup",
-  isNew: true,
   description:
     "Overlapping avatars for teams and participants, with optional text/count avatar at the end.",
   demos: [

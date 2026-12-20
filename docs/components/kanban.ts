@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const kanbanPage: ComponentPage = {
   id: "kanban",
   title: "Kanban",
-  isNew: true,
   description:
     "Horizontal board of columns with draggable cards. Built on the shared native DnD base (createDnd) used by Drag, List and Tree: drop a card on another to place it before/after, or on empty column space to append. moveKanbanCard() applies moves in one line. With editable: true the board header gains an add-group button and a bulk-rename toggle (all titles become inputs at once), each column gets a delete button and a soft-palette color picker, and columns can be reordered by dragging their headers.",
   demos: [

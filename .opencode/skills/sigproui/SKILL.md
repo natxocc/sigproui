@@ -203,6 +203,10 @@ Component(props?, ...children) → Element
   `CalendarRange`, `DatePicker`, `DatePickerRange({presets})`. `time: true`
   adds an hour slider (0–23h, step 1h) below the grid; picked dates carry the
   hour. CalendarRange/DatePickerRange show one slider per endpoint.
+- `Scheduler({view, date, events, weekStartsOn, startHour, endHour, agendaDays, editable, onEventSave, onEventDelete, onEventClick, onSlotClick})`
+  — full calendar (month/week/day/year/agenda). `events`: `{id,title,description?,start,end?,allDay?,color?,tags?}`.
+  Editable by default (drag with confirm, resize in week/day, range create); wire `onEventSave`/`onEventDelete` to persist.
+  Multi-day events render as a single spanning bar in month view. `weekStartsOn` defaults to 1 (Monday).
 
 ## Helpers & i18n
 

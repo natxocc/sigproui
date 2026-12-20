@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const fabPage: ComponentPage = {
   id: "fab",
   title: "Fab",
-  isNew: true,
   description:
     "Floating action button — the circular arrow-button primitive. Use it for custom floating actions, Chat's jump-to-latest button, or as a scroll-aware back-to-top button with `scrollTop`.",
   demos: [

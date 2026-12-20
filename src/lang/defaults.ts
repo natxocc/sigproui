@@ -19,6 +19,25 @@ export const en = {
   "sp.from": "From",
   "sp.to": "To",
 
+  // Scheduler
+  "sp.today": "Today",
+  "sp.month": "Month",
+  "sp.week": "Week",
+  "sp.day": "Day",
+  "sp.year": "Year",
+  "sp.agenda": "Agenda",
+  "sp.allDay": "All day",
+  "sp.noEvents": "No events",
+  "sp.newEvent": "New event",
+  "sp.editEvent": "Edit event",
+  "sp.eventTitle": "Title",
+  "sp.confirm": "Confirm",
+  "sp.moveEvent": "Move event",
+  "sp.moveEventConfirm": "Move \"{title}\" to {date}?",
+  "sp.editMode": "Edit mode",
+  "sp.tags": "Tags",
+  "sp.addTag": "Add tag",
+
   // Pagination
   "sp.pagination": "Pagination",
   "sp.previousPage": "Previous page",
@@ -171,6 +190,25 @@ export const es: Record<keyof typeof en, string> = {
   "sp.from": "Inicio",
   "sp.to": "Fin",
 
+  // Scheduler
+  "sp.today": "Hoy",
+  "sp.month": "Mes",
+  "sp.week": "Semana",
+  "sp.day": "Día",
+  "sp.year": "Año",
+  "sp.agenda": "Agenda",
+  "sp.allDay": "Todo el día",
+  "sp.noEvents": "Sin eventos",
+  "sp.newEvent": "Nuevo evento",
+  "sp.editEvent": "Editar evento",
+  "sp.eventTitle": "Título",
+  "sp.confirm": "Confirmar",
+  "sp.moveEvent": "Mover evento",
+  "sp.moveEventConfirm": "¿Mover \"{title}\" a {date}?",
+  "sp.editMode": "Modo edición",
+  "sp.tags": "Etiquetas",
+  "sp.addTag": "Añadir etiqueta",
+
   // Pagination
   "sp.pagination": "Paginación",
   "sp.previousPage": "Página anterior",
@@ -322,6 +360,25 @@ export const ca: Record<keyof typeof en, string> = {
   "sp.hour": "Hora",
   "sp.from": "Inici",
   "sp.to": "Fi",
+
+  // Scheduler
+  "sp.today": "Avui",
+  "sp.month": "Mes",
+  "sp.week": "Setmana",
+  "sp.day": "Dia",
+  "sp.year": "Any",
+  "sp.agenda": "Agenda",
+  "sp.allDay": "Tot el dia",
+  "sp.noEvents": "Sense esdeveniments",
+  "sp.newEvent": "Nou esdeveniment",
+  "sp.editEvent": "Edita l'esdeveniment",
+  "sp.eventTitle": "Títol",
+  "sp.confirm": "Confirma",
+  "sp.moveEvent": "Mou l'esdeveniment",
+  "sp.moveEventConfirm": "Vols moure \"{title}\" a {date}?",
+  "sp.editMode": "Mode edició",
+  "sp.tags": "Etiquetes",
+  "sp.addTag": "Afegeix etiqueta",
 
   // Pagination
   "sp.pagination": "Paginació",

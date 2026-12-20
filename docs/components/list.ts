@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const listPage: ComponentPage = {
   id: "list",
   title: "List",
-  isNew: true,
   description:
     "Vertical list of rich rows — leading avatar, title + time, subtitle + icons, preview, tags, a third actions column and keyboard-accessible selection. Built for inboxes and master lists; pair it with your detail pane.",
   demos: [

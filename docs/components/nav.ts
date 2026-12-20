@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const navPage: ComponentPage = {
   id: "nav",
   title: "Nav",
-  isNew: true,
   description:
     "Flexible top bar wrapper. Put whatever components you want in start, center and end. Scroll-aware by default: sticky on, compacts once scrolled and shows a reading-progress line along its bottom edge.",
   demos: [

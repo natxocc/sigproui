@@ -30,6 +30,8 @@ export type TagVariant =
 
 export interface TagProps {
   variant?: PropValue<TagVariant>;
+  /** Custom CSS color (overrides variant colors). */
+  color?: string;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -37,10 +39,14 @@ export interface TagProps {
 /** Tag — small status label. */
 export function Tag(props: TagProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as TagProps; }
-  const { variant = "default", class: cls, ...rest } = props as TagProps;
+  const { variant = "default", color, class: cls, style, ...rest } = props as TagProps & { style?: any };
+  const colorStyle = color
+    ? `background: color-mix(in oklch, ${color} 18%, transparent); color: ${color}; border: 1px solid color-mix(in oklch, ${color} 35%, transparent);`
+    : undefined;
+  const mergedStyle = [colorStyle, typeof style === "string" ? style : undefined].filter(Boolean).join(" ") || undefined;
   return h(
     "span",
-    { ...rest, class: mergeClass(tagStyles({ variant }), cls) },
+    { ...rest, style: mergedStyle, class: mergeClass(color ? "sp-tag sp-tag--custom" : tagStyles({ variant }), cls) },
     children,
   );
 }

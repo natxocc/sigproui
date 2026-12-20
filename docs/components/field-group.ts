@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const fieldGroupPage: ComponentPage = {
   id: "field-group",
   title: "FieldGroup",
-  isNew: true,
   description:
     "Layout wrapper for fields: stacks them vertically or lays them out in 1–3 responsive columns.",
   demos: [

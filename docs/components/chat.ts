@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const chatPage: ComponentPage = {
   id: "chat",
   title: "Chat",
-  isNew: true,
   description:
     "The complete conversation kit in one component: a scroll area that sticks to the bottom as new messages arrive (and counts what you missed while reading history), a jump-to-latest button with an unread counter, and an optional typing row. Compose the message list yourself with Message; put your composer (Input/Editor) outside, below.",
   demos: [

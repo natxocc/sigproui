@@ -3,7 +3,6 @@ import type { ComponentPage } from "../page.ts";
 export const emojiPickerPage: ComponentPage = {
   id: "emoji-picker",
   title: "EmojiPicker",
-  isNew: true,
   description:
     "Plain emoji grid over a curated dataset (~680 entries) with a fixed top row of the most frequently used emojis (usage persisted per browser in localStorage). Standalone panel: place it inline, inside a Popover or a Dialog.",
   demos: [

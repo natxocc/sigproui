@@ -22,14 +22,16 @@ export function ColorPicker(props: ColorPickerProps): Element {
   const open = signal(false);
   const guard = createDismissGuard();
 
-  const current = () => normalizeHex(state.read()) ?? "#000000";
+  const raw = () => state.read() || DEFAULT_COLOR;
+  const hex = () => normalizeHex(raw());
+  const display = () => hex() ?? raw();
 
   const panel = h(
     "div",
     { class: "sp-color-picker-panel", role: "dialog", tabindex: "-1" },
     Color({
-      value: () => state.read(),
-      onValueChange: (hex: string) => state.write(hex),
+      value: () => hex() ?? DEFAULT_COLOR,
+      onValueChange: (v: string) => state.write(v),
       presets: presets as string[] | undefined,
       mode,
       size,
@@ -53,8 +55,8 @@ export function ColorPicker(props: ColorPickerProps): Element {
       ...rest,
     },
     [
-      h("span", { class: "sp-color-picker-dot", style: () => `background:${current()};` }),
-      h("span", { class: "sp-color-picker-value" }, () => current()),
+      h("span", { class: "sp-color-picker-dot", style: () => `background:${raw()};` }),
+      h("span", { class: "sp-color-picker-value" }, () => display()),
     ],
   ) as HTMLButtonElement;
 
