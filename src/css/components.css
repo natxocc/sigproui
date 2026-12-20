@@ -1718,6 +1718,7 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-command-item[data-disabled] { opacity: 0.45; pointer-events: none; }
 .sp-command-icon { display: inline-flex; color: var(--muted-foreground); }
 .sp-command-label { flex: 1; }
+.sp-command-check { display: inline-flex; flex-shrink: 0; color: var(--primary); }
 .sp-command-shortcut { margin-left: 1rem; color: var(--muted-foreground); font-size: 0.75rem; letter-spacing: 0.04em; }
 .sp-command-empty { padding: 2rem 1rem; text-align: center; color: var(--muted-foreground); font-size: 0.875rem; }
 .sp-overlay[data-variant="dialog"] .sp-overlay-panel.sp-command-dialog { max-width: 36rem; padding: 0; overflow: hidden; }
@@ -2253,6 +2254,15 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-dt-filter-row { display: flex; gap: 0.4rem; }
 .sp-dt-filter-row .sp-dt-filter-field { flex: 1 1 0; }
 .sp-dt-filter-control { width: 100%; }
+.sp-dt-filter-pre { font-size: 0.75rem; line-height: 1; color: var(--muted-foreground); }
+.sp-dt-filter-control.sp-combobox-trigger { max-width: 100%; }
+.sp-dt-editor { width: 100%; max-width: 100%; }
+.sp-dt-table .sp-dt-td.sp-dt-editing { padding: 0.1rem 0.25rem; overflow: visible; user-select: text; }
+.sp-dt-editing .sp-dt-editor.sp-input,
+.sp-dt-editing .sp-dt-editor.sp-combobox-trigger,
+.sp-dt-editing .sp-dt-editor.sp-select-trigger { max-width: 100%; }
+.sp-dt-row.is-editing .sp-dt-td { background: color-mix(in oklab, var(--primary) 5%, var(--card)); }
+.sp-dt-row.is-draft .sp-dt-td { background: color-mix(in oklab, var(--primary) 3%, var(--card)); }
 .sp-dt-filter-actions { display: flex; justify-content: flex-end; padding-top: 0.15rem; border-top: 1px solid var(--border); }
 .sp-dt-table .sp-dt-td {
   height: var(--sp-dt-row-h);

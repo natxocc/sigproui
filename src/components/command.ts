@@ -1,6 +1,7 @@
 import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { fold } from "../core/text.ts";
 import { uid } from "../primitives/dom.ts";
 import { Dialog } from "./dialog.ts";
 import { t } from "../lang/index.ts";
@@ -12,20 +13,29 @@ export interface CommandItem {
   icon?: Child;
   shortcut?: string;
   disabled?: boolean;
+  /** Marks the row as selected (check indicator); used by Combobox multiple. */
+  checked?: boolean;
   /** Synthetic row rendered by the `onCreate` option. */
   create?: boolean;
   onSelect?: (value: string) => void;
 }
 
 export interface CommandProps {
-  items: CommandItem[];
+  items: PropValue<CommandItem[]>;
   placeholder?: string;
-  empty?: string;
+  empty?: PropValue<string>;
   onSelect?: (value: string) => void;
   /** Adds a row for the typed value when no item matches it. */
   onCreate?: (value: string) => void;
   /** Label for that row. Defaults to `Crear «value»`. */
   createLabel?: (value: string) => string;
+  /** Notified of every query change (raw text, before any debounce). */
+  onQueryChange?: (query: string) => void;
+  /** Set false when filtering is done externally (e.g. remote search). */
+  filter?: boolean;
+  /** Defaults true: selecting an item clears the query (and notifies "").
+   * Set false to keep the typed text across selections (multiple mode). */
+  clearQueryOnSelect?: boolean;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -65,6 +75,23 @@ const PLUS_SVG = (): Element =>
     [h("path", { d: "M12 5v14" }), h("path", { d: "M5 12h14" })],
   );
 
+const CHECK_SVG = (): Element =>
+  h(
+    "svg",
+    {
+      viewBox: "0 0 24 24",
+      width: "16",
+      height: "16",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+    },
+    h("path", { d: "M20 6 9 17l-5-5" }),
+  );
+
 /**
  * Command — searchable command palette. Plain inline component; wrap it with
  * CommandDialog for a modal palette.
@@ -77,6 +104,9 @@ export function Command(props: CommandProps): Element {
     onSelect,
     onCreate,
     createLabel,
+    onQueryChange,
+    filter = true,
+    clearQueryOnSelect = true,
     class: cls,
     ...rest
   } = props;
@@ -85,21 +115,27 @@ export function Command(props: CommandProps): Element {
   const active = signal(0);
   const listId = uid("sp-command");
 
+  // `items` may be a getter (remote search replaces the list on every query).
+  const currentItems = (): CommandItem[] =>
+    typeof items === "function" ? (items as () => CommandItem[])() : items;
+
   const filtered = (): CommandItem[] => {
+    const all = currentItems();
     const raw = query().trim();
-    const q = raw.toLowerCase();
-    const list = q
-      ? items.filter(
-          (item) =>
-            item.label.toLowerCase().includes(q) ||
-            item.value.toLowerCase().includes(q),
-        )
-      : items;
+    const q = fold(raw);
+    // Accent- and case-insensitive match on label and value: typing "garcia"
+    // finds "García" and vice versa. Skipped when filtering is external.
+    const list =
+      filter && q
+        ? all.filter(
+            (item) =>
+              fold(item.label).includes(q) || fold(item.value).includes(q),
+          )
+        : all;
 
     if (!onCreate || !raw) return list;
-    const exists = items.some(
-      (item) =>
-        item.label.toLowerCase() === q || item.value.toLowerCase() === q,
+    const exists = all.some(
+      (item) => fold(item.label) === q || fold(item.value) === q,
     );
     if (exists) return list;
 
@@ -118,8 +154,11 @@ export function Command(props: CommandProps): Element {
     if (!item || item.disabled) return;
     item.onSelect?.(item.value);
     onSelect?.(item.value);
-    query("");
-    active(0);
+    if (clearQueryOnSelect && query()) {
+      query("");
+      active(0);
+      onQueryChange?.("");
+    }
   };
 
   const scrollActive = (): void => {
@@ -178,7 +217,8 @@ export function Command(props: CommandProps): Element {
   const renderList = (): Element => {
     const visible = filtered();
     if (visible.length === 0) {
-      return h("div", { class: "sp-command-empty" }, empty ?? t("sp.noResults"));
+      const msg = typeof empty === "function" ? (empty as () => string)() : empty;
+      return h("div", { class: "sp-command-empty" }, msg ?? t("sp.noResults"));
     }
 
     const nodes: Element[] = [];
@@ -201,6 +241,7 @@ export function Command(props: CommandProps): Element {
               ),
             "data-command-item": item.value,
             "data-disabled": item.disabled ? "" : undefined,
+            "data-checked": item.checked ? "" : undefined,
             "aria-selected": () => (active() === index ? "true" : "false"),
             "aria-disabled": item.disabled ? "true" : undefined,
             onmousemove: () => {
@@ -215,6 +256,9 @@ export function Command(props: CommandProps): Element {
                 ? h("span", { class: "sp-command-icon" }, item.icon)
                 : null,
             h("span", { class: "sp-command-label" }, item.label),
+            item.checked
+              ? h("span", { class: "sp-command-check" }, CHECK_SVG())
+              : null,
             item.shortcut
               ? h("span", { class: "sp-command-shortcut" }, item.shortcut)
               : null,
@@ -239,8 +283,10 @@ export function Command(props: CommandProps): Element {
     "aria-autocomplete": "list",
     "data-autofocus": "",
     oninput: (e: Event) => {
-      query((e.target as HTMLInputElement).value);
+      const raw = (e.target as HTMLInputElement).value;
+      query(raw);
       active(0);
+      onQueryChange?.(raw);
     },
     onkeydown: onKeyDown,
   });
