@@ -2002,22 +2002,25 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const actionsBar = h("div", { class: "sp-dt-actions" }, [
     h("div", { class: "sp-dt-actions-left" }, [
-      props.onAdd
-        ? Button({ variant: "ghost", size: "icon", onclick: () => props.onAdd?.(), title: "Add", "aria-label": "Add" }, Icon({ name: "plus", size: 16 }))
-        : null,
+      () => {
+        const rowsSel = selectedRowEntries();
+        return props.onAdd && rowsSel.length === 0
+          ? Button({ variant: "ghost", size: "icon", onclick: () => props.onAdd?.(), title: t("sp.add"), "aria-label": t("sp.add") }, Icon({ name: "plus", size: 16 }))
+          : null;
+      },
       () => {
         const rowsSel = selectedRowEntries();
         return rowsSel.length === 1 && props.onEdit
-          ? Button({ variant: "ghost", size: "icon", onclick: () => props.onEdit?.(rowsSel[0]!.row, rowsSel[0]!.rowIndex), title: "Edit", "aria-label": "Edit" }, Icon({ name: "pencil", size: 16 }))
+          ? Button({ variant: "ghost", size: "icon", onclick: () => props.onEdit?.(rowsSel[0]!.row, rowsSel[0]!.rowIndex), title: t("sp.edit"), "aria-label": t("sp.edit") }, Icon({ name: "pencil", size: 16 }))
           : null;
       },
       () => singleSelectedCell() && props.onDuplicate
-        ? Button({ variant: "ghost", size: "icon", onclick: copySelectedCell, title: "Copy", "aria-label": "Copy" }, Icon({ name: "copy", size: 16 }))
+        ? Button({ variant: "ghost", size: "icon", onclick: copySelectedCell, title: t("sp.copy"), "aria-label": t("sp.copy") }, Icon({ name: "copy", size: 16 }))
         : null,
       () => {
         const rowsSel = selectedRowEntries();
         return rowsSel.length >= 1 && props.onDelete
-          ? Button({ variant: "ghost", size: "icon", class: "sp-dt-action-danger", onclick: () => props.onDelete?.(rowsSel.map(r => r.row), rowsSel.map(r => r.rowIndex)), title: "Delete", "aria-label": "Delete" }, Icon({ name: "trash-2", size: 16 }))
+          ? Button({ variant: "ghost", size: "icon", class: "sp-dt-action-danger", onclick: () => props.onDelete?.(rowsSel.map(r => r.row), rowsSel.map(r => r.rowIndex)), title: t("sp.delete"), "aria-label": t("sp.delete") }, Icon({ name: "trash-2", size: 16 }))
           : null;
       },
     ]),
