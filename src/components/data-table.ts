@@ -6,6 +6,7 @@ import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { createDnd } from "../core/dnd.ts";
 import { Icon } from "./icon.ts";
+import { Tooltip } from "./tooltip.ts";
 import { Button } from "./button.ts";
 import { Checkbox } from "./checkbox.ts";
 import { ContextMenu } from "./context-menu.ts";
@@ -2000,27 +2001,42 @@ export function DataTable<Row = Record<string, unknown>>(
     props.onDuplicate?.(cell.value, cell.row, cell.colKey);
   };
 
+  const iconBtn = (opts: { name: string; label: () => string; onClick: () => void; danger?: boolean }) => {
+    const btn = Button(
+      {
+        variant: "ghost",
+        size: "icon",
+        class: opts.danger ? "sp-dt-action-danger" : undefined,
+        style: opts.danger ? "color: var(--destructive);" : undefined,
+        onclick: opts.onClick,
+        "aria-label": opts.label,
+      },
+      Icon({ name: opts.name, size: 16 }),
+    );
+    return Tooltip({ trigger: btn, children: opts.label, side: "bottom" });
+  };
+
   const actionsBar = h("div", { class: "sp-dt-actions" }, [
     h("div", { class: "sp-dt-actions-left" }, [
       () => {
         const rowsSel = selectedRowEntries();
         return props.onAdd && rowsSel.length === 0
-          ? Button({ variant: "ghost", size: "icon", onclick: () => props.onAdd?.(), title: t("sp.add"), "aria-label": t("sp.add") }, Icon({ name: "plus", size: 16 }))
+          ? iconBtn({ name: "plus", label: t("sp.add"), onClick: () => props.onAdd?.() })
           : null;
       },
       () => {
         const rowsSel = selectedRowEntries();
         return rowsSel.length === 1 && props.onEdit
-          ? Button({ variant: "ghost", size: "icon", onclick: () => props.onEdit?.(rowsSel[0]!.row, rowsSel[0]!.rowIndex), title: t("sp.edit"), "aria-label": t("sp.edit") }, Icon({ name: "pencil", size: 16 }))
+          ? iconBtn({ name: "pencil", label: t("sp.edit"), onClick: () => props.onEdit?.(rowsSel[0]!.row, rowsSel[0]!.rowIndex) })
           : null;
       },
       () => singleSelectedCell() && props.onDuplicate
-        ? Button({ variant: "ghost", size: "icon", onclick: copySelectedCell, title: t("sp.copy"), "aria-label": t("sp.copy") }, Icon({ name: "copy", size: 16 }))
+        ? iconBtn({ name: "copy", label: t("sp.copy"), onClick: copySelectedCell })
         : null,
       () => {
         const rowsSel = selectedRowEntries();
         return rowsSel.length >= 1 && props.onDelete
-          ? Button({ variant: "ghost", size: "icon", class: "sp-dt-action-danger", onclick: () => props.onDelete?.(rowsSel.map(r => r.row), rowsSel.map(r => r.rowIndex)), title: t("sp.delete"), "aria-label": t("sp.delete") }, Icon({ name: "trash-2", size: 16 }))
+          ? iconBtn({ name: "trash-2", label: t("sp.delete"), onClick: () => props.onDelete?.(rowsSel.map(r => r.row), rowsSel.map(r => r.rowIndex)), danger: true })
           : null;
       },
     ]),
@@ -2162,7 +2178,7 @@ export function DataTable<Row = Record<string, unknown>>(
   const root = h(
     "div",
     { ...rest, class: mergeClass("sp-data-table sp-dt", cls) },
-    [actionsBar, shell, footerBar],
+    [shell, footerBar],
   ) as HTMLElement;
 
   if (typeof window !== "undefined") {
