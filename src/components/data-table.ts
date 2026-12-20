@@ -2178,7 +2178,7 @@ export function DataTable<Row = Record<string, unknown>>(
   const root = h(
     "div",
     { ...rest, class: mergeClass("sp-data-table sp-dt", cls) },
-    [shell, footerBar],
+    [actionsBar, shell, footerBar],
   ) as HTMLElement;
 
   if (typeof window !== "undefined") {
