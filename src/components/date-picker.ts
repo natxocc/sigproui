@@ -306,7 +306,7 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
               {
                 class: "sp-range-presets",
                 role: "group",
-                "aria-label": t("quickRanges"),
+                "aria-label": t("sp.quickRanges"),
               },
               presets.map((preset) =>
                 h(

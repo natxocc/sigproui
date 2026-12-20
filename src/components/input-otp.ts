@@ -65,7 +65,7 @@ export function InputOTP(props: InputOTPProps = {}): Element {
       inputmode: inputMode,
       autocomplete: "one-time-code",
       maxlength: "1",
-      "aria-label": () => t("otpChar", { index: i + 1, total: length })(),
+      "aria-label": () => t("sp.otpChar", { index: i + 1, total: length })(),
       disabled,
       value: () => state.read()[i] ?? "",
       oninput: (e: Event) => {

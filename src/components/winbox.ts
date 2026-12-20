@@ -540,7 +540,7 @@ export function Winbox(props: WinboxProps, ...children: Child[]): Element {
             )
           : null,
         closable
-          ? actionButton("close", t("close"), close, [CLOSE_ICON()])
+          ? actionButton("close", t("sp.close"), close, [CLOSE_ICON()])
           : null,
       ]),
     ],

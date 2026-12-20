@@ -77,7 +77,7 @@ export function Input(props: InputProps = {}): Element {
       ? h("button", {
           type: "button",
           class: "sp-input-toggle",
-          "aria-label": () => (show() ? t("hidePassword")() : t("showPassword")()),
+          "aria-label": () => (show() ? t("sp.hidePassword")() : t("sp.showPassword")()),
           onclick: () => show(!show()),
         }, () => (show() ? EYE_OFF() : EYE()))
       : null,

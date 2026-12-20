@@ -55,7 +55,7 @@ export function Chat(props: ChatProps | Child = {}, ...children: Child[]): Eleme
     {
       direction: "down",
       visible: () => !atBottom(),
-      label: t("scrollToLatest"),
+      label: t("sp.scrollToLatest"),
       onclick: () => {
         autoScrolling = true;
         unread(0);
@@ -75,7 +75,7 @@ export function Chat(props: ChatProps | Child = {}, ...children: Child[]): Eleme
     "span",
     { class: "sp-chat-typing", hidden: () => !typingValue() },
     [
-      Spinner({ variant: "typing", label: () => (typeof typingValue() === "string" ? (typingValue() as string) : t("typing")()) }),
+      Spinner({ variant: "typing", label: () => (typeof typingValue() === "string" ? (typingValue() as string) : t("sp.typing")()) }),
       () => (typeof typingValue() === "string" ? h("span", {}, typingValue() as string) : null),
     ],
   );

@@ -178,7 +178,7 @@ export function Command(props: CommandProps): Element {
   const renderList = (): Element => {
     const visible = filtered();
     if (visible.length === 0) {
-      return h("div", { class: "sp-command-empty" }, empty ?? t("noResults"));
+      return h("div", { class: "sp-command-empty" }, empty ?? t("sp.noResults"));
     }
 
     const nodes: Element[] = [];

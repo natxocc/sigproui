@@ -61,7 +61,7 @@ export function Carousel(props: CarouselProps): Element {
     {
       type: "button",
       class: "sp-carousel-arrow sp-carousel-arrow--prev",
-      "aria-label": t("previousSlide"),
+      "aria-label": t("sp.previousSlide"),
       disabled: () => index() === 0,
       onclick: () => go(index() - 1),
     },
@@ -73,7 +73,7 @@ export function Carousel(props: CarouselProps): Element {
     {
       type: "button",
       class: "sp-carousel-arrow sp-carousel-arrow--next",
-      "aria-label": t("nextSlide"),
+      "aria-label": t("sp.nextSlide"),
       disabled: () => index() === slides.length - 1,
       onclick: () => go(index() + 1),
     },
@@ -86,8 +86,8 @@ export function Carousel(props: CarouselProps): Element {
       ...rest,
       class: mergeClass("sp-carousel", cls),
       role: "region",
-      "aria-roledescription": t("carousel"),
-      "aria-label": () => label ?? t("carousel")(),
+      "aria-roledescription": t("sp.carousel"),
+      "aria-label": () => label ?? t("sp.carousel")(),
       tabindex: "0",
       onkeydown: (e: KeyboardEvent) => {
         if (e.key === "ArrowLeft") {

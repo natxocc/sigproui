@@ -86,7 +86,7 @@ export function createOverlay(options: OverlayOptions): Element {
           {
             type: "button",
             class: "sp-overlay-close",
-            "aria-label": () => options.closeLabel ?? t("close")(),
+            "aria-label": () => options.closeLabel ?? t("sp.close")(),
             onclick: close,
           },
           CLOSE_SVG(),

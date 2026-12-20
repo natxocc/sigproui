@@ -227,7 +227,7 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": t("previousYear"),
+          "aria-label": t("sp.previousYear"),
           onclick: () => setView(addYears(getView(), -1)),
         },
         CHEVRONS("left", true),
@@ -237,7 +237,7 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": t("previousMonth"),
+          "aria-label": t("sp.previousMonth"),
           onclick: () => setView(addMonths(getView(), -1)),
         },
         CHEVRONS("left"),
@@ -253,7 +253,7 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": t("nextMonth"),
+          "aria-label": t("sp.nextMonth"),
           onclick: () => setView(addMonths(getView(), 1)),
         },
         CHEVRONS("right"),
@@ -263,7 +263,7 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": t("nextYear"),
+          "aria-label": t("sp.nextYear"),
           onclick: () => setView(addYears(getView(), 1)),
         },
         CHEVRONS("right", true),
@@ -368,7 +368,7 @@ export function Calendar(props: CalendarProps = {}): Element {
       h("div", { class: "sp-calendar-body" }, () => renderGrid()),
       time
         ? hourSlider({
-            label: t("hour"),
+            label: t("sp.hour"),
             value: () => hour(),
             onChange: (h) => {
               hour(h);
@@ -538,13 +538,13 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
       ...(time
         ? ([
             hourSlider({
-              label: t("from"),
+              label: t("sp.from"),
               value: () => fromHour(),
               onChange: (h) => setEndpointHour("from", h),
               locale,
             }),
             hourSlider({
-              label: t("to"),
+              label: t("sp.to"),
               value: () => toHour(),
               onChange: (h) => setEndpointHour("to", h),
               locale,

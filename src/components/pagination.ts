@@ -97,7 +97,7 @@ export function Pagination(props: PaginationProps): Element {
   return h(
     "nav",
     {
-      "aria-label": t("pagination"),
+      "aria-label": t("sp.pagination"),
       ...rest,
       // Expose the digit count of the largest page number so every numbered
       // button can share one fixed width (see .sp-pagination-num in CSS).
@@ -113,7 +113,7 @@ export function Pagination(props: PaginationProps): Element {
           {
             type: "button",
             class: "sp-pagination-btn",
-            "aria-label": t("previousPage"),
+            "aria-label": t("sp.previousPage"),
             disabled: () => read() <= 1,
             onclick: () => go(read() - 1),
           },
@@ -146,7 +146,7 @@ export function Pagination(props: PaginationProps): Element {
           {
             type: "button",
             class: "sp-pagination-btn",
-            "aria-label": t("nextPage"),
+            "aria-label": t("sp.nextPage"),
             disabled: () => read() >= count(),
             onclick: () => go(read() + 1),
           },

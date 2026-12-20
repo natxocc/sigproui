@@ -1201,21 +1201,21 @@ export function DataTable<Row = Record<string, unknown>>(
     const c = ctx();
     if (!c)
       return [
-        { label: () => t("copySelection")(), onSelect: () => void copySelection() },
+        { label: () => t("sp.copySelection")(), onSelect: () => void copySelection() },
         {
-          label: () => t("copyWithHeaders")(),
+          label: () => t("sp.copyWithHeaders")(),
           shortcut: "Ctrl+Shift+C",
           onSelect: () => void copySelection(true),
         },
-        { label: () => t("exportCsv")(), onSelect: () => exportCsv("all") },
-        { label: () => t("exportXlsx")(), onSelect: () => exportXls("all") },
+        { label: () => t("sp.exportCsv")(), onSelect: () => exportCsv("all") },
+        { label: () => t("sp.exportXlsx")(), onSelect: () => exportXls("all") },
       ];
     if (c.kind === "header") {
       const key = c.colKey;
       const col = allCols().find((x) => x.key === key);
       const items: MenuEntry[] = [
         {
-          label: () => t("sortAsc")(),
+          label: () => t("sp.sortAsc")(),
           onSelect: () => {
             sorts([{ key, dir: "asc" }]);
             page(1);
@@ -1223,7 +1223,7 @@ export function DataTable<Row = Record<string, unknown>>(
           },
         },
         {
-          label: () => t("sortDesc")(),
+          label: () => t("sp.sortDesc")(),
           onSelect: () => {
             sorts([{ key, dir: "desc" }]);
             page(1);
@@ -1231,7 +1231,7 @@ export function DataTable<Row = Record<string, unknown>>(
           },
         },
         {
-          label: () => t("clearSort")(),
+          label: () => t("sp.clearSort")(),
           onSelect: () => {
             sorts(sorts().filter((s) => s.key !== key));
             fireSortChange();
@@ -1239,31 +1239,31 @@ export function DataTable<Row = Record<string, unknown>>(
         },
         "-",
         {
-          label: () => t("pinLeft")(),
+          label: () => t("sp.pinLeft")(),
           checked: col?.pinned === "left",
           onSelect: () => pinColumn(key, "left"),
         },
         {
-          label: () => t("pinRight")(),
+          label: () => t("sp.pinRight")(),
           checked: col?.pinned === "right",
           onSelect: () => pinColumn(key, "right"),
         },
-        { label: () => t("unpin")(), onSelect: () => pinColumn(key, false) },
+        { label: () => t("sp.unpin")(), onSelect: () => pinColumn(key, false) },
         "-",
-        { label: () => t("autoSize")(), onSelect: () => autoSizeColumn(key) },
+        { label: () => t("sp.autoSize")(), onSelect: () => autoSizeColumn(key) },
         {
-          label: () => t("autoFit")(),
+          label: () => t("sp.autoFit")(),
           checked: autofitState(),
           onSelect: () => autofitState(!autofitState()),
         },
-        { label: () => t("hideColumn")(), onSelect: () => toggleColumn(key) },
-        { label: () => t("moveLeft")(), onSelect: () => moveColumn(key, -1) },
-        { label: () => t("moveRight")(), onSelect: () => moveColumn(key, 1) },
+        { label: () => t("sp.hideColumn")(), onSelect: () => toggleColumn(key) },
+        { label: () => t("sp.moveLeft")(), onSelect: () => moveColumn(key, -1) },
+        { label: () => t("sp.moveRight")(), onSelect: () => moveColumn(key, 1) },
       ];
       const hidden = allCols().filter((x) => x.visible === false);
       if (hidden.length) {
         items.push("-", {
-          label: () => t("showColumns")(),
+          label: () => t("sp.showColumns")(),
           children: hidden.map((hc) => ({
             label: toStr(hc.header ?? hc.key),
             onSelect: () => toggleColumn(hc.key),
@@ -1275,29 +1275,29 @@ export function DataTable<Row = Record<string, unknown>>(
       items.push(
         "-",
         isGrouped
-          ? { label: () => t("ungroupBy")(), onSelect: () => { groupKeys(gk.filter((k) => k !== key)); collapsed(new Set()); } }
-          : { label: () => t("groupBy")(), onSelect: () => { groupKeys([...gk, key]); collapsed(new Set()); } },
-        { label: () => t("clearGrouping")(), disabled: gk.length === 0, onSelect: () => { groupKeys([]); collapsed(new Set()); } },
+          ? { label: () => t("sp.ungroupBy")(), onSelect: () => { groupKeys(gk.filter((k) => k !== key)); collapsed(new Set()); } }
+          : { label: () => t("sp.groupBy")(), onSelect: () => { groupKeys([...gk, key]); collapsed(new Set()); } },
+        { label: () => t("sp.clearGrouping")(), disabled: gk.length === 0, onSelect: () => { groupKeys([]); collapsed(new Set()); } },
         "-",
-        { label: () => t("clearFilters")(), onSelect: clearFilters },
+        { label: () => t("sp.clearFilters")(), onSelect: clearFilters },
       );
       return items;
     }
     const items: MenuEntry[] = [
-      { label: () => t("copy")(), shortcut: "Ctrl+C", onSelect: () => void copySelection() },
+      { label: () => t("sp.copy")(), shortcut: "Ctrl+C", onSelect: () => void copySelection() },
       {
-        label: () => t("copyWithHeaders")(),
+        label: () => t("sp.copyWithHeaders")(),
         shortcut: "Ctrl+Shift+C",
         onSelect: () => void copySelection(true),
       },
-      { label: () => t("exportCsv")(), onSelect: () => exportCsv("all") },
-      { label: () => t("exportXlsx")(), onSelect: () => exportXls("all") },
-      { label: () => t("exportSelection")(), onSelect: () => exportCsv("selection") },
+      { label: () => t("sp.exportCsv")(), onSelect: () => exportCsv("all") },
+      { label: () => t("sp.exportXlsx")(), onSelect: () => exportXls("all") },
+      { label: () => t("sp.exportSelection")(), onSelect: () => exportCsv("selection") },
     ];
     const leaf = leafRows()[c.leafIndex];
     if (leaf && onRowAction) {
       items.push("-", {
-        label: () => t("rowAction")(),
+        label: () => t("sp.rowAction")(),
         onSelect: () => onRowAction(leaf.row),
       });
     }
@@ -1321,7 +1321,7 @@ export function DataTable<Row = Record<string, unknown>>(
         {
           type: "button",
           class: () => cn("sp-dt-filter-btn", isFiltered() && "is-active"),
-          title: t("filter"),
+          title: t("sp.filter"),
           "aria-label": `Filter ${toStr(col.header ?? col.key)}`,
           ondblclick: (e: Event) => e.stopPropagation(),
         },
@@ -1502,7 +1502,7 @@ export function DataTable<Row = Record<string, unknown>>(
         ft ? getFilterPop(col, ft) : null,
         h("span", {
           class: "sp-dt-resize",
-          title: t("dragToResize"),
+          title: t("sp.dragToResize"),
           onpointerdown: (e: PointerEvent) => startResize(e, col.key),
           onclick: (e: MouseEvent) => e.stopPropagation(),
           ondblclick: (e: MouseEvent) => {
@@ -1529,11 +1529,11 @@ export function DataTable<Row = Record<string, unknown>>(
       controls.push(
         Select({
           size: controlSize,
-          items: [{ value: "", label: t("all")() }, ...opts],
+          items: [{ value: "", label: t("sp.all")() }, ...opts],
           value: () => cur()?.value ?? "",
           onValueChange: (v: string) =>
             setFilter(key, { value: v }, "select"),
-          placeholder: () => t("all")(),
+          placeholder: () => t("sp.all")(),
           class: "sp-dt-filter-control",
         } as any),
       );
@@ -1541,12 +1541,12 @@ export function DataTable<Row = Record<string, unknown>>(
       controls.push(
         h("div", { class: "sp-dt-filter-row" }, [
           h("label", { class: "sp-dt-filter-field" }, [
-            h("span", { class: "sp-dt-filter-label" }, t("min")),
+            h("span", { class: "sp-dt-filter-label" }, t("sp.min")),
             Input({
               size: controlSize,
               class: "sp-dt-filter-control",
               type: "number",
-              placeholder: () => t("min")(),
+              placeholder: () => t("sp.min")(),
               value: () => cur()?.value ?? "",
               oninput: (e: Event) =>
                 setFilter(
@@ -1557,12 +1557,12 @@ export function DataTable<Row = Record<string, unknown>>(
             } as any),
           ]),
           h("label", { class: "sp-dt-filter-field" }, [
-            h("span", { class: "sp-dt-filter-label" }, t("max")),
+            h("span", { class: "sp-dt-filter-label" }, t("sp.max")),
             Input({
               size: controlSize,
               class: "sp-dt-filter-control",
               type: "number",
-              placeholder: () => t("max")(),
+              placeholder: () => t("sp.max")(),
               value: () => cur()?.value2 ?? "",
               oninput: (e: Event) =>
                 setFilter(
@@ -1577,11 +1577,11 @@ export function DataTable<Row = Record<string, unknown>>(
     } else if (ft === "date") {
       controls.push(
         h("label", { class: "sp-dt-filter-field" }, [
-          h("span", { class: "sp-dt-filter-label" }, t("range")),
+          h("span", { class: "sp-dt-filter-label" }, t("sp.range")),
           DatePickerRange({
             size: controlSize,
             class: "sp-dt-filter-control",
-            placeholder: () => t("selectRange")(),
+            placeholder: () => t("sp.selectRange")(),
             value: () => {
               const c = cur();
               const from = parseIso(c?.value);
@@ -1606,7 +1606,7 @@ export function DataTable<Row = Record<string, unknown>>(
           size: controlSize,
           class: "sp-dt-filter-control",
           type: "text",
-          placeholder: () => t("contains")(),
+          placeholder: () => t("sp.contains")(),
           value: () => cur()?.value ?? "",
           oninput: (e: Event) =>
             setFilter(
@@ -1627,7 +1627,7 @@ export function DataTable<Row = Record<string, unknown>>(
             variant: "ghost",
             onclick: () => clearFilter(key),
           },
-          t("clear"),
+          t("sp.clear"),
         ),
       ),
     );
@@ -1643,8 +1643,8 @@ export function DataTable<Row = Record<string, unknown>>(
           {
             type: "button",
             class: "sp-dt-filter-close",
-            "aria-label": t("closeFilter"),
-            title: t("close"),
+            "aria-label": t("sp.closeFilter"),
+            title: t("sp.close"),
             onclick: close,
           },
           "×",
@@ -1790,7 +1790,7 @@ export function DataTable<Row = Record<string, unknown>>(
             Checkbox({
               checked: rowSelected,
               onCheckedChange: (v: boolean) => toggleRow(rowId, v),
-              "aria-label": t("selectRow"),
+              "aria-label": t("sp.selectRow"),
             } as any),
           ),
         );
@@ -1920,7 +1920,7 @@ export function DataTable<Row = Record<string, unknown>>(
               class: "sp-table-empty sp-dt-empty",
               colspan: String(Math.max(1, colCount)),
             },
-            isLoading() ? t("loading")() : ((empty as any) ?? t("noResults")()),
+            isLoading() ? t("sp.loading")() : ((empty as any) ?? t("sp.noResults")()),
           ),
         ),
       );
@@ -1956,7 +1956,7 @@ export function DataTable<Row = Record<string, unknown>>(
                 checked: allRowsSelected,
                 indeterminate: someRowsSelected,
                 onCheckedChange: (v: boolean) => selectAllRows(v),
-                "aria-label": t("selectAllRows"),
+                "aria-label": t("sp.selectAllRows"),
               } as any)
             : null,
         ),
@@ -1976,7 +1976,7 @@ export function DataTable<Row = Record<string, unknown>>(
         class: "sp-dt-global-filter",
         type: "text",
         size: size === "default" ? undefined : size,
-        placeholder: () => filterPlaceholder ?? t("search")(),
+        placeholder: () => filterPlaceholder ?? t("sp.search")(),
         value: () => globalQuery(),
         oninput: (e: Event) => {
           globalQuery((e.target as HTMLInputElement).value);

@@ -53,7 +53,7 @@ export function Sidebar(props: SidebarProps): Element {
             {
               type: "button",
               class: "sp-sidebar-toggle",
-              "aria-label": t("toggleSidebar"),
+              "aria-label": t("sp.toggleSidebar"),
               "aria-expanded": () => (state.read() ? "false" : "true"),
               onclick: () => state.write(!state.read()),
             },

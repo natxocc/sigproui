@@ -151,13 +151,13 @@ export function Color(props: ColorProps): Element {
           if (n) { state.write(n); }
         },
         onblur: () => { hexDraft(null); },
-        "aria-label": t("hexColor"),
+        "aria-label": t("sp.hexColor"),
       }),
       h("button", {
         type: "button",
         class: "sp-color-eyedropper",
-        title: t("pickColorFromScreen"),
-        "aria-label": t("pickColorFromScreen"),
+        title: t("sp.pickColorFromScreen"),
+        "aria-label": t("sp.pickColorFromScreen"),
         onclick: pickEyedropper,
       }, h("svg", { viewBox:"0 0 24 24", width:"16", height:"16", fill:"none", stroke:"currentColor", "stroke-width":"2", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" }, [
         h("path", { d:"m2 22 1-1h3l9-9" }),

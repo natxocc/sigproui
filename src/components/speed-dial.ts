@@ -51,7 +51,7 @@ export function SpeedDial(props: SpeedDialProps): Element {
       type: "button",
       class: "sp-speed-dial-trigger",
       "aria-expanded": () => state.read() ? "true" : "false",
-      "aria-label": t("speedDial"),
+      "aria-label": t("sp.speedDial"),
       onclick: toggle,
     }, h("span", { class: () => cn("sp-speed-dial-trigger-icon", state.read() && "is-open") }, icon ?? PLUS())),
   ]);

@@ -174,14 +174,14 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     for (const file of incoming) {
       if (maxSize !== undefined && file.size > maxSize) {
         const error = new Error(
-          t("fileTooLarge", { name: file.name, max: formatSize(maxSize) })(),
+          t("sp.fileTooLarge", { name: file.name, max: formatSize(maxSize) })(),
         );
         onError?.(error, file);
         continue;
       }
       if (!matchesAccept(file, accept)) {
         const error = new Error(
-          t("fileInvalidType", { name: file.name })(),
+          t("sp.fileInvalidType", { name: file.name })(),
         );
         onError?.(error, file);
         continue;
@@ -292,14 +292,14 @@ export function FileUpload(props: FileUploadProps = {}): Element {
           ? h("span", {
               class: "sp-file-upload-spinner",
               role: "status",
-              "aria-label": t("uploading"),
+              "aria-label": t("sp.uploading"),
             })
           : entry.status === "done"
             ? h(
                 "span",
                 {
                   class: "sp-file-upload-status is-done",
-                  "aria-label": t("uploaded"),
+                  "aria-label": t("sp.uploaded"),
                 },
                 CHECK_ICON(),
               )
@@ -308,7 +308,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
                   "span",
                   {
                     class: "sp-file-upload-status is-error",
-                    "aria-label": t("uploadError"),
+                    "aria-label": t("sp.uploadError"),
                   },
                   ALERT_ICON(),
                 )

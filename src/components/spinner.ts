@@ -23,7 +23,7 @@ export interface SpinnerProps {
  * bouncing dots; compose your own visible text next to it if you want one.
  */
 export function Spinner(props: SpinnerProps = {}): Element {
-  const { size, variant, label = t("loading"), class: cls, ...rest } = props;
+  const { size, variant, label = t("sp.loading"), class: cls, ...rest } = props;
 
   const kind = (): SpinnerVariant =>
     typeof variant === "function" ? (variant as () => SpinnerVariant)() : (variant ?? "default");

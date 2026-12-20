@@ -80,7 +80,7 @@ export function Fab(props: FabProps = {}, ...children: Child[]): Element {
   const aria = label != null
     ? { "aria-label": label }
     : scrollMode
-      ? { "aria-label": t("backToTop") }
+      ? { "aria-label": t("sp.backToTop") }
       : {};
 
   const el = h(

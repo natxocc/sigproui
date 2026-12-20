@@ -1072,7 +1072,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     const dot = h("button", {
       type: "button",
       class: "sp-chart-legend-dot-btn",
-      "aria-label": t("changeColor"),
+      "aria-label": t("sp.changeColor"),
       style: () => `background:${getColor()};`,
       onclick: (e: MouseEvent) => { e.stopPropagation(); if (guard.recent()) return; open(!open()); },
     }) as HTMLButtonElement;
@@ -1141,13 +1141,13 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     ...Object.fromEntries(Object.entries(props).filter(([k]) => !["type","data","x","y","name","value","height","stacked","horizontal","smooth","tooltip","legend","grid","animate","zoom","colors","formatY","formatX","band","line","aria-label","class","onSelect"].includes(k))),
     class: mergeClass("sp-chart", p.class as PropValue<string>),
     role: "img",
-    "aria-label": p["aria-label"] ?? t("chart"),
+    "aria-label": p["aria-label"] ?? t("sp.chart"),
   }, [
     h("div", { class: "sp-chart-top" }, [
       h("div", { class: "sp-chart-top-main" }, [untrack(() => legend())]),
       h("div", { class: "sp-chart-top-actions" }, [
         () => (zoom() || Object.keys(yDomain()).length)
-          ? h("button", { type: "button", class: "sp-chart-reset", onclick: () => { zoom(null); yDomain({}); animateDraw(); } }, t("resetZoom"))
+          ? h("button", { type: "button", class: "sp-chart-reset", onclick: () => { zoom(null); yDomain({}); animateDraw(); } }, t("sp.resetZoom"))
           : null,
       ]),
     ]),

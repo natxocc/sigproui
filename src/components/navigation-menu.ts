@@ -24,7 +24,7 @@ export function NavigationMenu(props: NavigationMenuProps): Element {
   const { items, class: cls, ...rest } = props;
   return h(
     "nav",
-    { "aria-label": t("mainNavigation"), ...rest, class: mergeClass("sp-navmenu", cls) },
+    { "aria-label": t("sp.mainNavigation"), ...rest, class: mergeClass("sp-navmenu", cls) },
     h(
       "ul",
       { class: "sp-navmenu-list" },

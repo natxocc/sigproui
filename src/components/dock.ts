@@ -199,7 +199,7 @@ export function Dock(props: DockProps): Element {
     {
       ...rest,
       role: "toolbar",
-      "aria-label": (rest as any)["aria-label"] ?? t("dock"),
+      "aria-label": (rest as any)["aria-label"] ?? t("sp.dock"),
       "aria-orientation": vertical ? "vertical" : "horizontal",
       class: mergeClass(
         [

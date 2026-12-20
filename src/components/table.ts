@@ -72,7 +72,7 @@ export function Table<Row = Record<string, unknown>>(
               h(
                 "td",
                 { class: "sp-table-empty", colspan: String(columns.length) },
-                empty ?? t("noResults"),
+                empty ?? t("sp.noResults"),
               ),
             )
           : rows.map((row) =>

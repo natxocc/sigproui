@@ -78,7 +78,7 @@ export function Knob(props: KnobProps): Element {
       style: `width:${size}px;height:${size}px;`,
       role: "slider",
       tabindex: () => (typeof disabled === "function" ? disabled() : disabled) ? "-1" : "0",
-      "aria-label": () => label ?? t("knob")(),
+      "aria-label": () => label ?? t("sp.knob")(),
       "aria-valuemin": String(min),
       "aria-valuemax": String(max),
       "aria-valuenow": () => String(cur()),

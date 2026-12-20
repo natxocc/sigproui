@@ -360,7 +360,7 @@ export function Tree(props: TreeProps): Element {
                 class: "sp-tree-chevron",
                 tabindex: "-1",
                 "aria-label": () =>
-                  isExpanded(node) ? t("collapse")() : t("expand")(),
+                  isExpanded(node) ? t("sp.collapse")() : t("sp.expand")(),
                 onclick: (e: Event) => {
                   e.stopPropagation();
                   if (!searching()) toggleExpand(node);
@@ -411,8 +411,8 @@ export function Tree(props: TreeProps): Element {
         h("input", {
           type: "search",
           class: "sp-tree-input",
-          placeholder: () => searchPlaceholder ?? t("search")(),
-          "aria-label": () => searchPlaceholder ?? t("search")(),
+          placeholder: () => searchPlaceholder ?? t("sp.search")(),
+          "aria-label": () => searchPlaceholder ?? t("sp.search")(),
           "aria-controls": listId,
           value: () => query(),
           oninput: (e: Event) => query((e.target as HTMLInputElement).value),
@@ -434,7 +434,7 @@ export function Tree(props: TreeProps): Element {
   const emptyEl = h(
     "div",
     { class: () => cn("sp-tree-empty", !noMatches() && "is-hidden") },
-    empty ?? t("noResults"),
+    empty ?? t("sp.noResults"),
   );
 
   return h("div", { ...rest, class: mergeClass("sp-tree", cls) }, [

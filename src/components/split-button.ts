@@ -62,7 +62,7 @@ export function SplitButton(props: SplitButtonProps): Element {
     disabled,
     "aria-haspopup": "menu",
     "aria-expanded": () => (open() ? "true" : "false"),
-    "aria-label": t("moreOptions"),
+    "aria-label": t("sp.moreOptions"),
   }, CARET()) as HTMLButtonElement;
 
   const menu = Menu({

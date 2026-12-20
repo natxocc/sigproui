@@ -138,8 +138,8 @@ export function Tabs(props: TabsProps): Element {
                   tabindex: "-1",
                   "aria-label":
                     typeof item.label === "string"
-                      ? t("closeTabNamed", { name: item.label })
-                      : t("closeTab"),
+                      ? t("sp.closeTabNamed", { name: item.label })
+                      : t("sp.closeTab"),
                   onclick: (e: MouseEvent) => {
                     e.stopPropagation();
                     if (!item.disabled) onClose?.(item.value);
