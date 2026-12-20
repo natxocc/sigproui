@@ -115,7 +115,7 @@ export function DataTable<Row = Record<string, unknown>>(
 ): Element {
   const {
     columns: initialColumns,
-    rows,
+    rows: rowsProp,
     rowKey,
     size = "default",
     mode: modeProp,
@@ -187,6 +187,8 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const isLoading = () =>
     typeof loading === "function" ? loading() : !!loading;
+  const getRows = (): Row[] =>
+    typeof (rowsProp as any) === "function" ? (rowsProp as any)() : (rowsProp as Row[]);
   const keyOf = (row: Row, index: number): string | number =>
     rowKey ? rowKey(row, index) : index;
   const getFilter = (c: DataTableColumn<Row>): FilterType | null =>
@@ -202,19 +204,20 @@ export function DataTable<Row = Record<string, unknown>>(
   // Memoization caches for the derived pipeline. Each level is cached by the
   // identity of its signal inputs; recomputation happens only when an input changes.
   let _filteredCache: { row: Row; rowIndex: number }[] | null = null;
-  let _filteredKey: [string, Record<string, DataTableFilter>, ReturnType<typeof allCols>] | null = null;
+  let _filteredKey: [string, Record<string, DataTableFilter>, ReturnType<typeof allCols>, Row[]] | null = null;
 
   const filtered = (): { row: Row; rowIndex: number }[] => {
     const gq = globalQuery().trim().toLowerCase();
     const f = colFilters();
     const colsAll = allCols();
+    const rowsArr = getRows();
     // Check cache by input identity.
     if (_filteredCache && _filteredKey) {
-      const [prevGQ, prevF, prevCols] = _filteredKey;
-      if (gq === prevGQ && f === prevF && colsAll === prevCols) return _filteredCache;
+      const [prevGQ, prevF, prevCols, prevRows] = _filteredKey;
+      if (gq === prevGQ && f === prevF && colsAll === prevCols && rowsArr === prevRows) return _filteredCache;
     }
     const out: { row: Row; rowIndex: number }[] = [];
-    rows.forEach((row, rowIndex) => {
+    rowsArr.forEach((row, rowIndex) => {
       if (gq) {
         if (filterKey) {
           if (!toStr(getVal(row, filterKey)).toLowerCase().includes(gq))
@@ -266,7 +269,7 @@ export function DataTable<Row = Record<string, unknown>>(
       if (ok) out.push({ row, rowIndex });
     });
     _filteredCache = out;
-    _filteredKey = [gq, f, colsAll];
+    _filteredKey = [gq, f, colsAll, rowsArr];
     return out;
   };
 
@@ -1818,7 +1821,7 @@ export function DataTable<Row = Record<string, unknown>>(
             onDragChange: (v) => rowDragId(v ? String(rowId) : null),
             onDrop: (move) => {
               if (!props.onRowReorder) return;
-              const list = props.rows;
+              const list = getRows();
               const fromIndex = list.findIndex((r, i) => String(keyOf(r, i)) === move.fromId);
               const toBase = list.findIndex((r, i) => String(keyOf(r, i)) === move.toId);
               if (fromIndex < 0 || toBase < 0) return;
@@ -1947,9 +1950,10 @@ export function DataTable<Row = Record<string, unknown>>(
       } as any),
       h("span", { class: "sp-dt-count" }, () => {
         const shown = sortedRows().length;
-        return shown === rows.length
-          ? `${rows.length} rows`
-          : `${shown} / ${rows.length} rows`;
+        const total = getRows().length;
+        return shown === total
+          ? `${total} rows`
+          : `${shown} / ${total} rows`;
       }),
     ]),
     h("div", { class: "sp-dt-toolbar-right" }, [

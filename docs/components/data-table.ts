@@ -214,22 +214,19 @@ const columns = [
   { key: "team", label: "Team" },
 ];
 
-const onRowReorder = (from, to) => {
-  const next = rows().slice();
-  const [moved] = next.splice(from, 1);
-  next.splice(to, 0, moved);
-  rows(next);
-};
-
-// rows() is read here so the table remounts when order changes.
-return div({}, () => DataTable({
+return DataTable({
   columns,
-  rows: rows(),
+  rows,
   rowKey: (row) => row.id,
   rowDraggable: true,
-  onRowReorder,
   pagination: false,
-}));`,
+  onRowReorder: (from, to) => {
+    const next = rows().slice();
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    rows(next);
+  },
+});`,
     },
   ],
   props: [

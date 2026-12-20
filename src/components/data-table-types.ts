@@ -119,7 +119,7 @@ export interface DataTableSelection<Row = Record<string, unknown>> {
 
 export interface DataTableProps<Row = Record<string, unknown>> {
   columns: DataTableColumn<Row>[];
-  rows: Row[];
+  rows: Row[] | (() => Row[]);
   /** Per-row semantic style, applied to every cell of the row. Evaluated per
    * rendered row; `cellStyle` wins on conflicts. UI only (not exported). */
   rowStyle?: (row: Row) => DataTableRowStyle | undefined;
