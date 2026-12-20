@@ -264,3 +264,5 @@ export { createDnd, dropPosition, reorder, reorderById, moveTreeItem, isDescenda
 export type { DropPosition, DragMove, TreeNodeLike, DndOptions, DndHandlers } from "./core/dnd.ts";
 export { Drag } from "./components/drag.ts";
 export type { DragProps } from "./components/drag.ts";
+export { Kanban, moveKanbanCard } from "./components/kanban.ts";
+export type { KanbanProps, KanbanColumn, KanbanCard, KanbanMove } from "./components/kanban.ts";

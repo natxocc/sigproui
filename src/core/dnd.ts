@@ -62,13 +62,19 @@ export function clearDropMarks(_root?: ParentNode): void {
   }
 }
 
-/** Compute drop position from pointer Y within an element. */
+/** Compute drop position from the pointer within an element. Axis "y" (default)
+ * uses vertical halves; axis "x" splits horizontally (row/board reordering). */
 export function dropPosition(
   e: DragEvent,
   el: Element,
   allowInside = false,
+  axis: "x" | "y" = "y",
 ): DropPosition {
   const r = el.getBoundingClientRect();
+  if (axis === "x") {
+    const x = e.clientX - r.left;
+    return x < Math.max(r.width, 1) / 2 ? "before" : "after";
+  }
   const y = e.clientY - r.top;
   const h = Math.max(r.height, 1);
   if (allowInside) {
@@ -180,6 +186,8 @@ export interface DndOptions {
   canDrop?: boolean;
   /** Allow inside drop position. */
   acceptInside?: boolean;
+  /** Axis used to compute before/after on drop targets (default "y"). */
+  axis?: "x" | "y";
   /** Called when drag starts/ends (for visual state). */
   onDragChange?: (dragging: boolean) => void;
   /** Validate drop (e.g. block descendant). Return false to reject. */
@@ -195,6 +203,7 @@ export function createDnd(opts: DndOptions): Partial<DndHandlers> {
     canDrag = true,
     canDrop = true,
     acceptInside = false,
+    axis = "y",
     onDragChange,
     canAccept,
     onDrop,
@@ -222,7 +231,7 @@ export function createDnd(opts: DndOptions): Partial<DndHandlers> {
       if (canAccept && !canAccept(from, id)) return;
       e.preventDefault();
       if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-      markDrop(e.currentTarget as HTMLElement, dropPosition(e, e.currentTarget as Element, acceptInside));
+      markDrop(e.currentTarget as HTMLElement, dropPosition(e, e.currentTarget as Element, acceptInside, axis));
     };
     handlers.ondragleave = (e: DragEvent) => {
       const next = e.relatedTarget as Node | null;
@@ -234,7 +243,7 @@ export function createDnd(opts: DndOptions): Partial<DndHandlers> {
       e.preventDefault();
       const from = getDragId(e);
       const el = e.currentTarget as HTMLElement;
-      const pos = dropPosition(e, el, acceptInside);
+      const pos = dropPosition(e, el, acceptInside, axis);
       clearDropMarks();
       clearDragId();
       onDragChange?.(false);

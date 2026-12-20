@@ -49,7 +49,7 @@ Components are just functions: `Button({ variant: "outline" }, "Cancel")` return
 - **Forms & basics** — Button, Input, Textarea, FileUpload, Label, Field / FieldGroup, Form, Checkbox, Switch, RadioGroup, Toggle, Slider, Select, Combobox, InputOTP, Progress, Spinner, Kbd, Badge, Marker, Skeleton
 - **Controls & extras** — Knob, Rating, ColorPicker / Color, Steps, SpeedDial, Fab (with scroll-aware back-to-top mode), SplitButton, Join / Addon
 - **Feedback & overlays** — Dialog / Modal, Drawer (Sheet alias), Winbox (non-blocking floating window), Popover, DropdownMenu, ContextMenu, Menu, Menubar, Tooltip, HoverCard, Command / CommandDialog, toast / Toaster
-- **Layout & data** — Card, Alert, Aura, Message, Chat, List, Avatar / AvatarGroup, AspectRatio, Table, DataTable (DataGrid alias), Chart, Tabs, Accordion, Collapsible, Tree, Breadcrumb, Pagination, Resizable, Sidebar, Nav, NavigationMenu, Carousel, Dock
+- **Layout & data** — Card, Alert, Aura, Message, Chat, List, Kanban, Avatar / AvatarGroup, AspectRatio, Table, DataTable (DataGrid alias), Chart, Tabs, Accordion, Collapsible, Tree, Breadcrumb, Pagination, Resizable, Sidebar, Nav, NavigationMenu, Carousel, Dock
 - **Dates** — Calendar / CalendarRange, DatePicker / DatePickerRange
 - **Trace** — Trace and TraceCollapsible for reasoning/tool steps
 

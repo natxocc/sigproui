@@ -3030,6 +3030,40 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-list-extra { color: var(--muted-foreground); font-size: 0.75rem; }
 .sp-list-actions { display: inline-flex; align-items: center; align-self: center; flex: 0 0 auto; gap: 0.25rem; color: var(--muted-foreground); }
 
+/* ---- Kanban ---------------------------------------------------------------------------- */
+.sp-kanban { display: flex; flex-direction: column; gap: 0.6rem; font-family: var(--sp-font-sans); }
+.sp-kanban-board-header { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0 0.15rem; }
+.sp-kanban-board-title { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; font-weight: 700; color: var(--foreground); }
+.sp-kanban-board-actions { display: inline-flex; align-items: center; gap: 0.25rem; flex: 0 0 auto; }
+.sp-kanban-tracks { display: flex; align-items: stretch; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.25rem; }
+.sp-kanban-col { display: flex; flex-direction: column; gap: 0.5rem; flex: 1 1 0; min-width: 14rem; max-width: 22rem; padding: 0.6rem; border-radius: var(--radius); background: color-mix(in srgb, var(--muted) 55%, transparent); transition: opacity 0.15s, box-shadow 0.15s; }
+.sp-kanban-col.is-dragging { opacity: 0.45; }
+.sp-kanban-col[data-drop="before"] { box-shadow: inset 2px 0 0 0 var(--primary); }
+.sp-kanban-col[data-drop="after"] { box-shadow: inset -2px 0 0 0 var(--primary); }
+.sp-kanban-col-header { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.3rem 0.4rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.75); background: var(--card); }
+.sp-kanban-col-header[draggable="true"] { cursor: grab; }
+.sp-kanban-col-title { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 600; color: var(--muted-foreground); }
+.sp-kanban-rename { flex: 1 1 auto; min-width: 4rem; padding: 0.15rem 0.4rem; font-size: 0.8rem; font-weight: 600; }
+.sp-kanban-col-count { flex: 0 0 auto; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--accent); color: var(--muted-foreground); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+.sp-kanban-col-body { display: flex; flex-direction: column; gap: 0.5rem; flex: 1 1 auto; min-height: 3rem; border-radius: calc(var(--radius) * 0.75); transition: background-color 0.15s, box-shadow 0.15s; }
+.sp-kanban-col-body[data-drop] { background: color-mix(in oklch, var(--primary) 12%, transparent); box-shadow: inset 0 0 0 1px var(--primary); }
+.sp-kanban-card { position: relative; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.75); background: var(--card); color: var(--card-foreground); transition: opacity 0.15s, box-shadow 0.15s; }
+.sp-kanban-card[draggable="true"] { cursor: grab; }
+.sp-kanban-card.is-dragging { opacity: 0.45; }
+.sp-kanban-card[data-drop="before"] { box-shadow: inset 0 2px 0 0 var(--primary); }
+.sp-kanban-card[data-drop="after"] { box-shadow: inset 0 -2px 0 0 var(--primary); }
+.sp-kanban-card[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.sp-kanban-card-head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.sp-kanban-card-avatar { display: inline-flex; flex: 0 0 auto; }
+.sp-kanban-card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; font-weight: 600; line-height: 1.3; }
+.sp-kanban-card-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--muted-foreground); font-size: 0.76rem; line-height: 1.35; }
+.sp-kanban-card-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.sp-kanban-card-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: var(--muted-foreground); font-size: 0.75rem; }
+/* Column colour control: the ColorPicker trigger is compacted to a ghost dot button. */
+.sp-kanban-col-color { width: auto; height: auto; padding: 0.3rem; border: none; background: transparent; }
+.sp-kanban-col-color:hover:not(:disabled) { background: var(--accent); }
+.sp-kanban-col-color .sp-color-picker-value { display: none; }
+
 /* ---- Editor ---------------------------------------------------------------------------- */
 .sp-editor { display: flex; flex-direction: column; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); overflow: hidden; }
 .sp-editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--border); background: var(--muted); }

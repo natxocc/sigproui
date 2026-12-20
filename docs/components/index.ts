@@ -39,6 +39,7 @@ import { inputPage } from "./input.ts";
 import { iconPage } from "./icon.ts";
 import { inputOtpPage } from "./input-otp.ts";
 import { joinPage } from "./join.ts";
+import { kanbanPage } from "./kanban.ts";
 import { kbdPage } from "./kbd.ts";
 import { knobPage } from "./knob.ts";
 import { labelPage } from "./label.ts";
@@ -120,6 +121,7 @@ export const pages: ComponentPage[] = [
   inputOtpPage,
   inputPage,
   joinPage,
+  kanbanPage,
   kbdPage,
   knobPage,
   listPage,
