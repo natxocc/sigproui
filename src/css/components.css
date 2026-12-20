@@ -2263,6 +2263,10 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 }
 .sp-dt-row:hover .sp-dt-td { background: var(--sp-dt-hover); }
 .sp-dt-row.is-row-selected .sp-dt-td { background: var(--sp-dt-row-selected); }
+.sp-dt-row[draggable="true"] { cursor: grab; }
+.sp-dt-row.is-dragging .sp-dt-td { opacity: 0.45; }
+.sp-dt-row[data-drop="before"] .sp-dt-td { box-shadow: inset 0 2px 0 0 var(--primary); }
+.sp-dt-row[data-drop="after"] .sp-dt-td { box-shadow: inset 0 -2px 0 0 var(--primary); }
 .sp-dt-row .sp-dt-td.is-cell-selected,
 .sp-dt-row.is-row-selected .sp-dt-td.is-cell-selected { background: var(--sp-dt-cell-selected); }
 .sp-dt-row .sp-dt-td.is-focused-cell,
@@ -3054,3 +3058,49 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-editor-surface td,
 .sp-editor-surface th { min-width: 2rem; padding: 0.3rem 0.5rem; border: 1px solid var(--border); vertical-align: top; text-align: left; }
 .sp-editor-surface th { background: var(--muted); font-weight: 600; }
+
+/* ---- Scheduler ----------------------------------------------------------------------- */
+.sp-scheduler { display: flex; flex-direction: column; gap: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--card-foreground); overflow: hidden; }
+.sp-scheduler-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.sp-scheduler-nav { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+.sp-scheduler-title { font-size: 0.95rem; font-weight: 700; margin-left: 0.25rem; }
+.sp-scheduler-views { display: flex; align-items: center; gap: 0.35rem; }
+.sp-scheduler-body { padding: 0; }
+.sp-scheduler-month { display: flex; flex-direction: column; }
+.sp-scheduler-month-head, .sp-scheduler-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.sp-scheduler-month-head { border-bottom: 1px solid var(--border); background: var(--muted); }
+.sp-scheduler-weekday { padding: 0.5rem; font-size: 0.72rem; font-weight: 600; color: var(--muted-foreground); text-align: center; text-transform: uppercase; }
+.sp-scheduler-cell { min-height: 7rem; padding: 0.35rem; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--card); cursor: pointer; }
+.sp-scheduler-cell:nth-child(7n) { border-right: 0; }
+.sp-scheduler-cell.is-outside { background: color-mix(in oklch, var(--muted) 45%, var(--card)); color: var(--muted-foreground); }
+.sp-scheduler-cell.is-today .sp-scheduler-daynum { background: var(--primary); color: var(--primary-foreground); }
+.sp-scheduler-cell-top { display: flex; justify-content: flex-end; margin-bottom: 0.25rem; }
+.sp-scheduler-daynum { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
+.sp-scheduler-daynum:hover { background: var(--accent); }
+.sp-scheduler-cell-events { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.sp-scheduler-more { font-size: 0.68rem; color: var(--muted-foreground); padding: 0 0.2rem; }
+.sp-scheduler-event { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-width: 0; padding: 0.15rem 0.35rem; border: 0; border-left: 3px solid var(--sp-event-color, var(--primary)); border-radius: calc(var(--radius) * 0.35); background: color-mix(in oklch, var(--sp-event-color, var(--primary)) 14%, transparent); color: var(--foreground); font: inherit; font-size: 0.72rem; line-height: 1.2; text-align: left; cursor: pointer; overflow: hidden; }
+.sp-scheduler-event:hover { background: color-mix(in oklch, var(--sp-event-color, var(--primary)) 22%, transparent); }
+.sp-scheduler-event-time { flex: 0 0 auto; color: var(--muted-foreground); font-size: 0.67rem; }
+.sp-scheduler-event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-scheduler-event.is-placed { position: absolute; left: 0.2rem; right: 0.2rem; width: auto; flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0.2rem 0.35rem; z-index: 1; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.sp-scheduler-event.is-placed .sp-scheduler-event-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.sp-scheduler-timegrid { display: flex; flex-direction: column; min-width: 0; }
+.sp-scheduler-timegrid-head { display: grid; grid-template-columns: 4rem repeat(var(--sp-scheduler-days, 7), minmax(0, 1fr)); border-bottom: 1px solid var(--border); background: var(--muted); }
+.sp-scheduler-timegrid-head:has(+ .sp-scheduler-allday-row) { --sp-scheduler-days: 7; }
+.sp-scheduler-timegrid { --sp-scheduler-days: 7; }
+.sp-scheduler-timegrid .sp-scheduler-timegrid-head { grid-template-columns: 4rem repeat(var(--sp-scheduler-days), minmax(0, 1fr)); }
+.sp-scheduler-gutter { padding: 0.5rem; font-size: 0.68rem; color: var(--muted-foreground); }
+.sp-scheduler-dayhead { padding: 0.5rem; text-align: center; border-left: 1px solid var(--border); }
+.sp-scheduler-dayhead.is-today .sp-scheduler-dayhead-num { background: var(--primary); color: var(--primary-foreground); }
+.sp-scheduler-dayhead-name { font-size: 0.68rem; color: var(--muted-foreground); text-transform: uppercase; }
+.sp-scheduler-dayhead-num { margin-top: 0.15rem; display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.sp-scheduler-allday-row { display: grid; grid-template-columns: 4rem repeat(var(--sp-scheduler-days), minmax(0, 1fr)); border-bottom: 1px solid var(--border); min-height: 2.2rem; }
+.sp-scheduler-allday-label { display: flex; align-items: flex-start; justify-content: flex-end; padding-right: 0.5rem; font-size: 0.65rem; }
+.sp-scheduler-allday-cell { padding: 0.2rem; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.2rem; }
+.sp-scheduler-timegrid-body { display: grid; grid-template-columns: 4rem repeat(var(--sp-scheduler-days), minmax(0, 1fr)); overflow: auto; max-height: 34rem; }
+.sp-scheduler-hours { display: flex; flex-direction: column; }
+.sp-scheduler-hour { height: 3rem; padding: 0.15rem 0.4rem 0 0; text-align: right; font-size: 0.67rem; color: var(--muted-foreground); border-bottom: 1px solid var(--border); box-sizing: border-box; }
+.sp-scheduler-daycol { position: relative; border-left: 1px solid var(--border); min-width: 0; }
+.sp-scheduler-slot { height: 3rem; border-bottom: 1px solid var(--border); box-sizing: border-box; cursor: pointer; }
+.sp-scheduler-slot:hover { background: color-mix(in oklch, var(--accent) 40%, transparent); }

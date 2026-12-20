@@ -198,6 +198,38 @@ return div({ class: "grid gap-3" }, [
   }),
 ]);`,
     },
+    {
+      id: "row-dnd",
+      label: "Drag rows",
+      code: `const rows = signal([
+  { id: 1, name: "Ana", role: "Admin", team: "Platform" },
+  { id: 2, name: "Luis", role: "Editor", team: "Design" },
+  { id: 3, name: "Marta", role: "Viewer", team: "Ops" },
+  { id: 4, name: "Tom", role: "Editor", team: "Platform" },
+]);
+
+const columns = [
+  { key: "name", label: "Name" },
+  { key: "role", label: "Role" },
+  { key: "team", label: "Team" },
+];
+
+const onRowReorder = (from, to) => {
+  const next = rows().slice();
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  rows(next);
+};
+
+return DataTable({
+  columns,
+  rows,
+  rowKey: (row) => row.id,
+  rowDraggable: true,
+  onRowReorder,
+  pagination: false,
+});`,
+    },
   ],
   props: [
     { name: "rows / columns", type: "Row[] / DataTableColumn<Row>[]", description: "Data and column definitions (cell, align, width, minWidth, sortable, sortValue, filter, pinned, visible)." },
@@ -205,6 +237,8 @@ return div({ class: "grid gap-3" }, [
     { name: "column.cellClass", type: "(row, value) => string | undefined", description: "Plain CSS class added to the <td>. UI only — classes are not readable by the XLSX exporter." },
     { name: "rowStyle", type: "(row) => DataTableRowStyle | undefined", description: "Semantic style applied to every cell of a row ({background?, color?, bold?, italic?}). UI only; `cellStyle` wins on conflicts." },
     { name: "rowClass", type: "(row) => string | undefined", description: "CSS class added to the <tr>. UI only — style its cells from your own stylesheet, e.g. `.my-row .sp-dt-td { … }`." },
+    { name: "rowDraggable", type: "boolean", default: "false", description: "Enables native drag-and-drop row reordering on flat rows." },
+    { name: "onRowReorder", type: "(fromIndex, toIndex) => void", description: "Called when a row is dropped at a new position (source row indexes)." },
     { name: "mode", type: '"virtual" | "pagination"', default: '"virtual"', description: "Virtual scroll or paginated leaf rows." },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Fixed row height (32 / 40 / 48px)." },
     { name: "height", type: "number | string", default: "420 (virtual)", description: "Viewport height. Applies to virtual mode by default; set it in pagination mode to keep a stable height." },

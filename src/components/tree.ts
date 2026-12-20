@@ -18,7 +18,7 @@ export interface TreeItem {
 }
 
 export interface TreeProps {
-  items: TreeItem[];
+  items: PropValue<TreeItem[]>;
   /** Shows a checkbox on every node; parent boxes are tri-state. */
   checkable?: boolean;
   /** Checked leaf ids. Getter → controlled, plain value → initial. */
@@ -131,22 +131,30 @@ export function Tree(props: TreeProps): Element {
   const checkedState = useStateValue<string[]>(checked, [], onCheckedChange);
   const expandedState = useStateValue<string[]>(expanded, [], onExpandedChange);
 
-  // id → node index so onSelect can hand back the picked node itself.
-  const nodeById = new Map<string, TreeItem>();
-  const indexNode = (n: TreeItem): void => {
-    nodeById.set(n.id, n);
-    n.children?.forEach(indexNode);
+  const getItems = (): TreeItem[] => {
+    const v = typeof items === "function" ? (items as () => TreeItem[])() : items;
+    return Array.isArray(v) ? v : [];
   };
-  items.forEach(indexNode);
+
+  // id → node index so onSelect can hand back the picked node itself.
+  const nodeById = (): Map<string, TreeItem> => {
+    const map = new Map<string, TreeItem>();
+    const indexNode = (n: TreeItem): void => {
+      map.set(n.id, n);
+      n.children?.forEach(indexNode);
+    };
+    getItems().forEach(indexNode);
+    return map;
+  };
 
   const selectedState = useStateValue<string | null>(
     selected,
     null,
-    onSelect ? (v) => v != null && onSelect(v, nodeById.get(v)!) : undefined,
+    onSelect ? (v) => { if (v != null) { const n = nodeById().get(v); if (n) onSelect(v, n); } } : undefined,
   );
   const query = signal("");
   const listId = uid("sp-tree");
-  const order = allLeaves(items);
+  const order = (): string[] => allLeaves(getItems());
   const dragId = signal<string | null>(null);
 
   const checkedSet = (): Set<string> => new Set(checkedState.read());
@@ -172,7 +180,7 @@ export function Tree(props: TreeProps): Element {
       if (all) set.delete(leaf);
       else set.add(leaf);
     }
-    checkedState.write(order.filter((id) => set.has(id)));
+    checkedState.write(order().filter((id) => set.has(id)));
   };
 
   const toggleExpand = (node: TreeItem): void => {
@@ -219,7 +227,7 @@ export function Tree(props: TreeProps): Element {
       }
       return false;
     };
-    items.forEach(walk);
+    getItems().forEach(walk);
     cachedVisible = visible;
     return visible;
   };
@@ -346,7 +354,7 @@ export function Tree(props: TreeProps): Element {
           ? (e: DragEvent) => {
               const from = dragId() || getDragId(e);
               if (!from || from === node.id) return;
-              if (isDescendantId(items, from, node.id)) return;
+              if (isDescendantId(getItems(), from, node.id)) return;
               e.preventDefault();
               if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
               const pos = dropPosition(e, e.currentTarget as Element, branch);
@@ -370,7 +378,7 @@ export function Tree(props: TreeProps): Element {
               if (root) clearDropMarks(root);
               dragId(null);
               if (!from || from === node.id) return;
-              if (isDescendantId(items, from, node.id)) return;
+              if (isDescendantId(getItems(), from, node.id)) return;
               const position = dropPosition(e, e.currentTarget as Element, branch);
               onMove?.({ fromId: from, toId: node.id, position });
             }
@@ -467,7 +475,7 @@ export function Tree(props: TreeProps): Element {
     h(
       "div",
       { class: "sp-tree-list", role: "tree", id: listId },
-      items.map(renderNode),
+      () => getItems().map(renderNode),
     ),
     emptyEl,
   ]);
