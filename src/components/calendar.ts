@@ -213,9 +213,9 @@ const NAV_BTN = "sp-calendar-nav-btn";
 function calendarNav(options: CalendarNavOptions): Element {
   const { getView, setView, locale } = options;
   const monthName = (): string => {
-    const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(
-      getView(),
-    );
+    const month = new Intl.DateTimeFormat(locale ?? appLocale(), {
+      month: "long",
+    }).format(getView());
     return month.charAt(0).toUpperCase() + month.slice(1);
   };
   const yearLabel = (): string => String(getView().getFullYear());

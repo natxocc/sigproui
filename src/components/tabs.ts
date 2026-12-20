@@ -3,6 +3,7 @@ import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
+import { t } from "../lang/index.ts";
 
 export type TabsVariant = "default" | "line" | "boxed";
 
@@ -137,8 +138,8 @@ export function Tabs(props: TabsProps): Element {
                   tabindex: "-1",
                   "aria-label":
                     typeof item.label === "string"
-                      ? `Close ${item.label}`
-                      : "Close tab",
+                      ? t("closeTabNamed", { name: item.label })
+                      : t("closeTab"),
                   onclick: (e: MouseEvent) => {
                     e.stopPropagation();
                     if (!item.disabled) onClose?.(item.value);

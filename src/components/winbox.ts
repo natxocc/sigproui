@@ -3,6 +3,7 @@ import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { animateIn } from "../primitives/animation.ts";
 import { uid } from "../primitives/dom.ts";
+import { t } from "../lang/index.ts";
 
 export interface WinboxSize {
   width: number;
@@ -539,7 +540,7 @@ export function Winbox(props: WinboxProps, ...children: Child[]): Element {
             )
           : null,
         closable
-          ? actionButton("close", () => "Close", close, [CLOSE_ICON()])
+          ? actionButton("close", t("close"), close, [CLOSE_ICON()])
           : null,
       ]),
     ],

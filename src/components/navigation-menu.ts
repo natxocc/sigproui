@@ -3,6 +3,7 @@ import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { DropdownMenu } from "./dropdown-menu.ts";
 import type { MenuEntry } from "./menu.ts";
+import { t } from "../lang/index.ts";
 
 export interface NavigationItem {
   label: string;
@@ -23,7 +24,7 @@ export function NavigationMenu(props: NavigationMenuProps): Element {
   const { items, class: cls, ...rest } = props;
   return h(
     "nav",
-    { "aria-label": "Navegación principal", ...rest, class: mergeClass("sp-navmenu", cls) },
+    { "aria-label": t("mainNavigation"), ...rest, class: mergeClass("sp-navmenu", cls) },
     h(
       "ul",
       { class: "sp-navmenu-list" },

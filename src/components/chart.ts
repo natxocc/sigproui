@@ -6,6 +6,7 @@ import { PALETTE, arcPath, catLabel, clamp, formatNum, lerp, niceMax, normalizeS
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { Color } from "./color.ts";
+import { t } from "../lang/index.ts";
 
 type AnyProps = ChartProps<ChartDatum>;
 
@@ -1071,7 +1072,7 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     const dot = h("button", {
       type: "button",
       class: "sp-chart-legend-dot-btn",
-      "aria-label": "Change color",
+      "aria-label": t("changeColor"),
       style: () => `background:${getColor()};`,
       onclick: (e: MouseEvent) => { e.stopPropagation(); if (guard.recent()) return; open(!open()); },
     }) as HTMLButtonElement;
@@ -1140,13 +1141,13 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     ...Object.fromEntries(Object.entries(props).filter(([k]) => !["type","data","x","y","name","value","height","stacked","horizontal","smooth","tooltip","legend","grid","animate","zoom","colors","formatY","formatX","band","line","aria-label","class","onSelect"].includes(k))),
     class: mergeClass("sp-chart", p.class as PropValue<string>),
     role: "img",
-    "aria-label": p["aria-label"] ?? "Chart",
+    "aria-label": p["aria-label"] ?? t("chart"),
   }, [
     h("div", { class: "sp-chart-top" }, [
       h("div", { class: "sp-chart-top-main" }, [untrack(() => legend())]),
       h("div", { class: "sp-chart-top-actions" }, [
         () => (zoom() || Object.keys(yDomain()).length)
-          ? h("button", { type: "button", class: "sp-chart-reset", onclick: () => { zoom(null); yDomain({}); animateDraw(); } }, "Reset zoom")
+          ? h("button", { type: "button", class: "sp-chart-reset", onclick: () => { zoom(null); yDomain({}); animateDraw(); } }, t("resetZoom"))
           : null,
       ]),
     ]),

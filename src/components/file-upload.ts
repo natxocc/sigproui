@@ -292,14 +292,14 @@ export function FileUpload(props: FileUploadProps = {}): Element {
           ? h("span", {
               class: "sp-file-upload-spinner",
               role: "status",
-              "aria-label": "Subiendo",
+              "aria-label": t("uploading"),
             })
           : entry.status === "done"
             ? h(
                 "span",
                 {
                   class: "sp-file-upload-status is-done",
-                  "aria-label": "Subido",
+                  "aria-label": t("uploaded"),
                 },
                 CHECK_ICON(),
               )
@@ -308,7 +308,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
                   "span",
                   {
                     class: "sp-file-upload-status is-error",
-                    "aria-label": "Error",
+                    "aria-label": t("uploadError"),
                   },
                   ALERT_ICON(),
                 )

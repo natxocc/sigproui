@@ -6,6 +6,7 @@ import { createFloating, listen } from "../primitives/floating.ts";
 import type { Align, Side } from "../primitives/popper.ts";
 import { buttonStyles, type ButtonSize, type ButtonVariant } from "./button.ts";
 import { Menu, type MenuEntry } from "./menu.ts";
+import { t } from "../lang/index.ts";
 
 export interface SplitButtonProps {
   /** Main action label/content. */
@@ -61,7 +62,7 @@ export function SplitButton(props: SplitButtonProps): Element {
     disabled,
     "aria-haspopup": "menu",
     "aria-expanded": () => (open() ? "true" : "false"),
-    "aria-label": "More options",
+    "aria-label": t("moreOptions"),
   }, CARET()) as HTMLButtonElement;
 
   const menu = Menu({

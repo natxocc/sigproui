@@ -2,6 +2,7 @@ import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
+import { t } from "../lang/index.ts";
 
 export interface ColorProps {
   value?: PropValue<string>;
@@ -150,13 +151,13 @@ export function Color(props: ColorProps): Element {
           if (n) { state.write(n); }
         },
         onblur: () => { hexDraft(null); },
-        "aria-label": "Hex color",
+        "aria-label": t("hexColor"),
       }),
       h("button", {
         type: "button",
         class: "sp-color-eyedropper",
-        title: "Pick color from screen",
-        "aria-label": "Pick color from screen",
+        title: t("pickColorFromScreen"),
+        "aria-label": t("pickColorFromScreen"),
         onclick: pickEyedropper,
       }, h("svg", { viewBox:"0 0 24 24", width:"16", height:"16", fill:"none", stroke:"currentColor", "stroke-width":"2", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" }, [
         h("path", { d:"m2 22 1-1h3l9-9" }),

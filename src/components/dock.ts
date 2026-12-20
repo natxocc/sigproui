@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { t } from "../lang/index.ts";
 
 export interface DockItem {
   label: string;
@@ -198,7 +199,7 @@ export function Dock(props: DockProps): Element {
     {
       ...rest,
       role: "toolbar",
-      "aria-label": (rest as any)["aria-label"] ?? "Dock",
+      "aria-label": (rest as any)["aria-label"] ?? t("dock"),
       "aria-orientation": vertical ? "vertical" : "horizontal",
       class: mergeClass(
         [

@@ -10,6 +10,7 @@ import { Menu, type MenuEntry } from "./menu.ts";
 import { Select } from "./select.ts";
 import { Toggle } from "./toggle.ts";
 import { Tooltip } from "./tooltip.ts";
+import { t } from "../lang/index.ts";
 
 /* ------------------------------------------------------------- sanitize -- */
 
@@ -172,7 +173,7 @@ const escapeHtml = (s: string): string =>
 interface ToolAction {
   id: string;
   icon: string;
-  label: string;
+  label: PropValue<string>;
   /** execCommand name whose state lights the button up (if any). */
   state?: string;
   run: () => void;
@@ -756,15 +757,15 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     if (!(table instanceof HTMLTableElement)) return [];
     const row = cell.parentElement instanceof HTMLTableRowElement ? cell.parentElement : null;
     return [
-      { label: "Insert row above", onSelect: () => tableAction(cell, "row-above") },
-      { label: "Insert row below", onSelect: () => tableAction(cell, "row-below") },
-      { label: "Delete row", disabled: table.rows.length <= 1, onSelect: () => tableAction(cell, "row-delete") },
+      { label: t("insertRowAbove"), onSelect: () => tableAction(cell, "row-above") },
+      { label: t("insertRowBelow"), onSelect: () => tableAction(cell, "row-below") },
+      { label: t("deleteRow"), disabled: table.rows.length <= 1, onSelect: () => tableAction(cell, "row-delete") },
       "-",
-      { label: "Insert column left", onSelect: () => tableAction(cell, "col-left") },
-      { label: "Insert column right", onSelect: () => tableAction(cell, "col-right") },
-      { label: "Delete column", disabled: (row?.cells.length ?? 1) <= 1, onSelect: () => tableAction(cell, "col-delete") },
+      { label: t("insertColumnLeft"), onSelect: () => tableAction(cell, "col-left") },
+      { label: t("insertColumnRight"), onSelect: () => tableAction(cell, "col-right") },
+      { label: t("deleteColumn"), disabled: (row?.cells.length ?? 1) <= 1, onSelect: () => tableAction(cell, "col-delete") },
       "-",
-      { label: "Delete table", onSelect: () => tableAction(cell, "table-delete") },
+      { label: t("deleteTable"), onSelect: () => tableAction(cell, "table-delete") },
     ];
   }
 
@@ -912,20 +913,20 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   }) as HTMLInputElement;
 
   const stateActions: ToolAction[] = [
-    { id: "bold", icon: "bold", label: "Bold", state: "bold", run: () => exec("bold") },
-    { id: "italic", icon: "italic", label: "Italic", state: "italic", run: () => exec("italic") },
-    { id: "underline", icon: "underline", label: "Underline", state: "underline", run: () => exec("underline") },
-    { id: "strike", icon: "strikethrough", label: "Strikethrough", state: "strikeThrough", run: () => exec("strikeThrough") },
-    { id: "ul", icon: "list", label: "Bullet list", state: "insertUnorderedList", run: () => exec("insertUnorderedList") },
-    { id: "ol", icon: "list-ordered", label: "Numbered list", state: "insertOrderedList", run: () => exec("insertOrderedList") },
+    { id: "bold", icon: "bold", label: t("bold"), state: "bold", run: () => exec("bold") },
+    { id: "italic", icon: "italic", label: t("italic"), state: "italic", run: () => exec("italic") },
+    { id: "underline", icon: "underline", label: t("underline"), state: "underline", run: () => exec("underline") },
+    { id: "strike", icon: "strikethrough", label: t("strikeThrough"), state: "strikeThrough", run: () => exec("strikeThrough") },
+    { id: "ul", icon: "list", label: t("bulletList"), state: "insertUnorderedList", run: () => exec("insertUnorderedList") },
+    { id: "ol", icon: "list-ordered", label: t("numberedList"), state: "insertOrderedList", run: () => exec("insertOrderedList") },
   ];
 
   const plainActions: ToolAction[] = [
-    { id: "quote", icon: "text-quote", label: "Quote", run: () => exec("formatBlock", "blockquote") },
+    { id: "quote", icon: "text-quote", label: t("quote"), run: () => exec("formatBlock", "blockquote") },
     {
       id: "code",
       icon: "code",
-      label: "Inline code",
+      label: t("inlineCode"),
       run: () => {
         const sel = window.getSelection();
         const text = sel && !sel.isCollapsed ? sel.toString() : "";
@@ -935,27 +936,27 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     {
       id: "link",
       icon: "link",
-      label: "Link",
+      label: t("link"),
       run: () => {
-        const url = window.prompt("Link URL");
+        const url = window.prompt(t("linkPrompt")());
         if (!url) return;
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed) exec("createLink", url);
         else insertHtml(`<a href="${escapeHtml(url)}">${escapeHtml(url)}</a>`);
       },
     },
-    { id: "image", icon: "image", label: "Image", run: () => fileInput.click() },
-    { id: "clear", icon: "eraser", label: "Clear formatting", run: () => exec("removeFormat") },
+    { id: "image", icon: "image", label: t("image"), run: () => fileInput.click() },
+    { id: "clear", icon: "eraser", label: t("clearFormatting"), run: () => exec("removeFormat") },
   ];
 
   const actions: ToolAction[] = [...stateActions, ...plainActions];
 
-  const withTooltip = (trigger: Element, label: string): Element =>
+  const withTooltip = (trigger: Element, label: PropValue<string>): Element =>
     Tooltip({ trigger, children: label });
 
   const makeToolButtonEl = (opts: {
     icon: string;
-    label: string;
+    label: PropValue<string>;
     onclick: (e: MouseEvent) => void;
     disabled?: () => boolean;
   }): HTMLButtonElement =>
@@ -974,7 +975,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
 
   const makeToolButton = (opts: {
     icon: string;
-    label: string;
+    label: PropValue<string>;
     onclick: (e: MouseEvent) => void;
     disabled?: () => boolean;
   }): Element => withTooltip(makeToolButtonEl(opts), opts.label);
@@ -1008,9 +1009,9 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       },
       size: "sm",
       class: "sp-editor-font",
-      "aria-label": "Font family",
+      "aria-label": t("fontFamily"),
     }),
-    "Font family",
+    t("fontFamily"),
   );
 
   const sizeSelect = withTooltip(
@@ -1024,9 +1025,9 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       },
       size: "sm",
       class: "sp-editor-size",
-      "aria-label": "Font size",
+      "aria-label": t("fontSize"),
     }),
-    "Font size",
+    t("fontSize"),
   );
 
   /* color pickers (compact triggers: icon + swatch dot) */
@@ -1034,7 +1035,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   const makeColorPicker = (
     kind: "color" | "background-color",
     icon: string,
-    label: string,
+    label: PropValue<string>,
     read: () => string,
     write: (hex: string) => void,
   ): Element => {
@@ -1056,10 +1057,10 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   };
 
   const textColorPicker = makeColorPicker(
-    "color", "baseline", "Text color", () => currentColor(), (hex) => currentColor(hex),
+    "color", "baseline", t("textColor"), () => currentColor(), (hex) => currentColor(hex),
   );
   const backgroundPicker = makeColorPicker(
-    "background-color", "paint-bucket", "Background color", () => currentBackground(), (hex) => currentBackground(hex),
+    "background-color", "paint-bucket", t("backgroundColor"), () => currentBackground(), (hex) => currentBackground(hex),
   );
 
   /* table picker */
@@ -1067,13 +1068,13 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   const tableGuard = createDismissGuard();
   const tableButtonEl = makeToolButtonEl({
     icon: "table",
-    label: "Insert table",
+    label: t("insertTable"),
     onclick: () => {
       if (tableGuard.recent()) return;
       tablePickerOpen(!tablePickerOpen());
     },
   });
-  const tableButton = withTooltip(tableButtonEl, "Insert table");
+  const tableButton = withTooltip(tableButtonEl, t("insertTable"));
 
   const tableGridCells: Element[] = [];
   for (let r = 1; r <= TABLE_PICKER_ROWS; r++) {
@@ -1088,7 +1089,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
           "data-r": r,
           "data-c": c,
           tabindex: "-1",
-          "aria-label": `${r} rows by ${c} columns`,
+          "aria-label": t("rowsByCols", { rows: r, cols: c }),
         }),
       );
     }
@@ -1113,7 +1114,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     {
       class: "sp-editor-table-picker",
       role: "dialog",
-      "aria-label": "Insert table",
+      "aria-label": t("insertTable"),
       tabindex: "-1",
       onkeydown: (e: KeyboardEvent) => {
         const cur = tablePickerHover();
@@ -1248,9 +1249,9 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     window.setTimeout(go, 900);
   }
 
-  const undoButton = makeToolButton({ icon: "undo-2", label: "Undo (Ctrl+Z)", onclick: () => undo(), disabled: () => !canUndo() });
-  const redoButton = makeToolButton({ icon: "redo-2", label: "Redo (Ctrl+Shift+Z)", onclick: () => redo(), disabled: () => !canRedo() });
-  const printButton = makeToolButton({ icon: "printer", label: "Print", onclick: () => printDocument() });
+  const undoButton = makeToolButton({ icon: "undo-2", label: t("undo"), onclick: () => undo(), disabled: () => !canUndo() });
+  const redoButton = makeToolButton({ icon: "redo-2", label: t("redo"), onclick: () => redo(), disabled: () => !canRedo() });
+  const printButton = makeToolButton({ icon: "printer", label: t("print"), onclick: () => printDocument() });
 
   const sep = (): Element => h("span", { class: "sp-editor-sep", "aria-hidden": "true" });
 
@@ -1259,7 +1260,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     {
       class: "sp-editor-toolbar",
       role: "toolbar",
-      "aria-label": "Formatting",
+      "aria-label": t("formatting"),
       // Keep the selection in the editable surface when using toolbar controls.
       onmousedown: (e: MouseEvent) => e.preventDefault(),
     },

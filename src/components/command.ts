@@ -3,6 +3,7 @@ import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { uid } from "../primitives/dom.ts";
 import { Dialog } from "./dialog.ts";
+import { t } from "../lang/index.ts";
 
 export interface CommandItem {
   value: string;
@@ -72,7 +73,7 @@ export function Command(props: CommandProps): Element {
   const {
     items,
     placeholder,
-    empty = "Sin resultados.",
+    empty,
     onSelect,
     onCreate,
     createLabel,
@@ -177,7 +178,7 @@ export function Command(props: CommandProps): Element {
   const renderList = (): Element => {
     const visible = filtered();
     if (visible.length === 0) {
-      return h("div", { class: "sp-command-empty" }, empty);
+      return h("div", { class: "sp-command-empty" }, empty ?? t("noResults"));
     }
 
     const nodes: Element[] = [];

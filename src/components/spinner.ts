@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { t } from "../lang/index.ts";
 
 export type SpinnerSize = "sm" | "default" | "lg";
 export type SpinnerVariant = "default" | "typing";
@@ -10,7 +11,7 @@ export interface SpinnerProps {
   /** Visual variant: "default" draws the spinning arc, "typing" the three
    * bouncing dots (chat "someone is typing…"). */
   variant?: PropValue<SpinnerVariant>;
-  /** Accessible name announced to assistive tech. Default "Loading". */
+  /** Accessible name announced to assistive tech. Defaults to the translated "loading" string. */
   label?: PropValue<string>;
   class?: PropValue<string>;
   [key: string]: unknown;
@@ -22,7 +23,7 @@ export interface SpinnerProps {
  * bouncing dots; compose your own visible text next to it if you want one.
  */
 export function Spinner(props: SpinnerProps = {}): Element {
-  const { size, variant, label = "Loading", class: cls, ...rest } = props;
+  const { size, variant, label = t("loading"), class: cls, ...rest } = props;
 
   const kind = (): SpinnerVariant =>
     typeof variant === "function" ? (variant as () => SpinnerVariant)() : (variant ?? "default");

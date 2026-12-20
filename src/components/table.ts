@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { t } from "../lang/index.ts";
 
 export interface TableColumn<Row = Record<string, unknown>> {
   /** Property of the row used by default, also used as React-like key. */
@@ -30,7 +31,7 @@ export function Table<Row = Record<string, unknown>>(
     columns,
     rows,
     caption,
-    empty = "Sin resultados.",
+    empty,
     class: cls,
     ...rest
   } = props;
@@ -71,7 +72,7 @@ export function Table<Row = Record<string, unknown>>(
               h(
                 "td",
                 { class: "sp-table-empty", colspan: String(columns.length) },
-                empty,
+                empty ?? t("noResults"),
               ),
             )
           : rows.map((row) =>

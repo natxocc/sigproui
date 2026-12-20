@@ -70,7 +70,7 @@ export function Combobox(props: ComboboxProps): Element {
     createLabel,
     placeholder,
     searchPlaceholder,
-    empty = "Sin resultados.",
+    empty,
     size,
     class: cls,
     ...rest
