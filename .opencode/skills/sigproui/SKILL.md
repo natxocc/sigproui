@@ -104,7 +104,8 @@ Component(props?, ...children) → Element
 - `Table({columns: [{key, header, cell?, align}], rows, caption, empty})`.
 - `DataTable({columns, rows, mode: "virtual"|"pagination", size: "sm"|"default"|"lg",
   height=420, pageSize=20, pin: ["name"], autofit=true,
-  select: "single"|"multiple", cellSelection=true, groupBy, rowKey, empty?, loading?,
+  select: "single"|"multiple", cellSelection=true, groupBy, rowKey, title, empty?, loading?,
+  expandable=false, canExpand?, expandedContent?, expandMultiple=false,
   onSelectionChange, onRowAction, onFilterChange, onSortChange})` (alias `DataGrid`) — virtual scroll (default) or paginated
   leaf rows, fixed row heights, sticky header, Excel-like cell range
   selection (drag, arrows + Shift, Ctrl/Cmd+C, Ctrl/Cmd+Shift+C copies with
@@ -114,6 +115,12 @@ Component(props?, ...children) → Element
   width, hide, move) and CSV/XLSX export. Status bar
   shows rows/range and numeric stats (Min/Max/Avg/Sum/Count) for selected
   ranges. Toolbar/filter/pagination controls follow table `size`.
+  `title` renders centered in the actions bar. Master-detail:
+  `expandable` adds a chevron column and renders `expandedContent(row)` below
+  an expanded row (lazy, kept mounted while expanded); `canExpand(row)` gates
+  per row, `expandMultiple` allows several open rows (default accordion).
+  The detail is any `Child` — typically another `DataTable` with its own
+  columns/selection/editing, so nesting is unlimited (master → detail → …).
   `columns` take `header, cell, align, width, minWidth, sortable,
   sortValue, filter: "text"|"number"|"date"|"select", filterOptions,
   pinned: "left"|"right", visible`. Per-cell styling hooks:
@@ -134,6 +141,7 @@ Component(props?, ...children) → Element
   (dependency-free OOXML writer); `downloadXlsx(filename, opts)` triggers the
   browser download. Rows can be objects (keyed by column key) or value arrays;
   numbers/booleans/Dates become typed cells.
+- `Kanban({title?, columns: [{id, title?, cards?: [{id, title?, description?, tags?, avatar?, footer?, disabled?}], color?, class?}], draggable?, editable?, onMove?, onColumnsChange?})` — horizontal board of columns; cards drag on the shared native DnD base (same `createDnd` semantics as List/Tree): drop a card on another to place it before/after, or on empty column space to append. `onMove` resolves `{fromId, toColumnId, toIndex}` — apply with the exported `moveKanbanCard(columns, move)`. `column.color` (any CSS color) renders as a 15% tint of the track. `editable: true`: the board header (`title`) gains an add-group button and a bulk-rename toggle (all column titles become inputs at once — Enter commits them in one change, Escape cancels); each column gets a delete button and a soft-palette `ColorPicker` (first swatch clears the tint); columns reorder by dragging their headers. Plain array prop → board owns state; getter prop → controlled via `onColumnsChange`.
 - `Tabs({items: [{value, label, content, disabled?, closable?}], variant:
   "default"|"line"|"boxed", value, onValueChange, closable, onClose})`.
 - `Accordion({items: [{value, title, content}], type: "single"|"multiple",
