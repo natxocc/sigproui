@@ -195,6 +195,6 @@ return Tree({
     { name: "onCheckedChange", type: "(checked: string[]) => void", description: "Called with the checked leaf ids in tree order whenever a checkbox changes." },
     { name: "onSelect", type: "(id: string, node: TreeItem) => void", description: "Called with the node id and the node itself when a row is selected; check `node.children` to tell a collapsible header from a leaf item." },
     { name: "onExpandedChange", type: "(expanded: string[]) => void", description: "Called with the expanded node ids whenever a branch is expanded or collapsed." },
-    { name: "onMove", type: "(move: { fromId, toId, position }) => void", description: "Called when a dragged node is dropped. position is \"before\", \"after\" or \"inside\" (branches only)." },
+    { name: "onMove", type: "(move: { fromId, toId, position }) => void", description: "Called when a dragged node is dropped. position is \"before\", \"after\" or \"inside\"; \"inside\" nests the item in the target node's children (targets with a children array accept it)." },
   ],
 };

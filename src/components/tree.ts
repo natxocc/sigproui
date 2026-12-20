@@ -37,7 +37,9 @@ export interface TreeProps {
   empty?: string;
   /** Enables dragging rows to reorder/move nodes. */
   draggable?: boolean;
-  /** Called when a dragged node is dropped on another node. */
+  /** Called when a dragged node is dropped on another node.
+   *  position is "before", "after" or "inside"; "inside" nests the item in
+   *  the target node's children (targets with a children array accept it). */
   onMove?: (move: DragMove) => void;
   class?: PropValue<string>;
   [key: string]: unknown;

@@ -149,13 +149,16 @@ Component(props?, ...children) → Element
 - `Collapsible({open, onOpenChange, trigger}, content)`.
 - `Tree({items: [{id, label, children?, disabled?}], checkable, checked, onCheckedChange,
   selected, onSelect, expanded, onExpandedChange, searchable=true,
-  searchPlaceholder, empty})` — nested collapsible tree with optional
-  tri-state checkboxes (parent toggles leaf descendants; `checked` holds leaf
+  searchPlaceholder, empty, draggable=false, onMove})` — nested collapsible tree
+  with optional tri-state checkboxes (parent toggles leaf descendants; `checked` holds leaf
   ids in tree order), single selection (`selected`/`onSelect`) and a built-in
   quick search that filters, highlights matches, keeps ancestor paths and
   auto-expands them. Keyboard: arrows navigate/expand/collapse, Enter/Space
   select. `expanded` seeds or controls expanded node ids. `empty` defaults to
-  i18n `noResults`.
+  i18n `noResults`. Drag & drop: `draggable: true` + `onMove(move)` applies
+  the move (e.g. with `moveTreeItem`); `position` is "before"/"after"/
+  "inside", and "inside" nests the item in the target node's children
+  (targets with a `children` array accept it).
 - `Breadcrumb({items: [{label, href}], separator})`,
   `Pagination({page, pageCount, onPageChange, siblings, size: "sm"|"lg"})`.
 - `Resizable({first, second, direction, defaultSize, min, max})`,

@@ -10,7 +10,8 @@ export interface DragMove {
   fromId: string;
   /** Drop target item id. */
   toId: string;
-  /** Where to place the dragged item relative to the target. */
+  /** Where to place the dragged item relative to the target.
+   *  "inside" nests the item in the target node's children. */
   position: DropPosition;
 }
 
