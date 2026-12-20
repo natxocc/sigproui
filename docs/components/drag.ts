@@ -16,16 +16,22 @@ export const dragPage: ComponentPage = {
   { id: "c", label: "Ship" },
 ]);
 
-const onDrop = (move) => items(reorderById(items(), move));
-
-return div({ class: "flex flex-col gap-2 w-full", style: "max-width:20rem;" }, () =>
-  items().map((item) =>
-    Drag(
-      { id: item.id, droppable: true, onDrop, class: "sp-card" },
-      div({ style: "padding:.6rem .8rem;" }, item.label),
+return div({ class: "flex flex-col gap-2 w-full", style: "max-width:20rem;" }, [
+  div({ class: "flex flex-col gap-2" }, () =>
+    items().map((item) =>
+      Drag(
+        {
+          id: item.id,
+          droppable: true,
+          onDrop: (move) => items(reorderById(items(), move)),
+          class: "sp-card",
+        },
+        div({ style: "padding:.75rem 1rem; user-select:none;" }, "☰  " + item.label),
+      ),
     ),
   ),
-);`,
+  p({ class: "demo-desc" }, () => "Order: " + items().map((x) => x.label).join(" → ")),
+]);`,
     },
   ],
   props: [
