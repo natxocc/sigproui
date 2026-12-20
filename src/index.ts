@@ -8,10 +8,8 @@ export type { ClassValue, ReactiveClass } from "./core/cn.ts";
 export { cva } from "./core/variants.ts";
 export type { VariantMap, VariantOptions } from "./core/variants.ts";
 export { toISO } from "./core/dates.ts";
-import { addLang, locale, t } from "./lang/index.ts";
-import { ca, en, es } from "./lang/defaults.ts";
-addLang({ en, es, ca });
-export { locale, addLang, t };
+// i18n state auto-registers its built-in dictionaries on first import.
+export { locale, addLang, t } from "./lang/index.ts";
 export { request, db } from "./helpers/request.ts";
 
 // Components — forms & basics

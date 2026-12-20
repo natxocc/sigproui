@@ -1,4 +1,5 @@
 import { signal } from "sigpro";
+import { ca, en, es } from "./defaults.ts";
 
 /** Active locale. Read: `locale()` / write: `locale("es")`. */
 export const locale = signal("en");
@@ -36,3 +37,7 @@ export const t = (key: string, vars?: Record<string, string | number>): (() => s
     }
     return out;
   };
+
+// Auto-register the built-in dictionaries (en/es/ca) so every entry point
+// that touches i18n has them — importing "sigproui/lang" alone is enough.
+addLang({ en, es, ca });

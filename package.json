@@ -28,13 +28,13 @@
     "./layout.css": "./dist/css/layout.css",
     "./lang": {
       "types": "./dist/lang/index.d.ts",
-      "import": "./dist/lang.js",
-      "default": "./dist/lang.js"
+      "import": "./dist/lang/index.js",
+      "default": "./dist/lang/index.js"
     },
     "./request": {
       "types": "./dist/helpers/request.d.ts",
-      "import": "./dist/request.js",
-      "default": "./dist/request.js"
+      "import": "./dist/helpers/request.js",
+      "default": "./dist/helpers/request.js"
     }
   },
   "sideEffects": [

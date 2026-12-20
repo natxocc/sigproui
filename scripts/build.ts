@@ -1,45 +1,48 @@
 /* ==========================================================================
    Build the publishable package into dist/:
-   - bundled ESM JS per entry point (sigpro stays external — it's a peer dep)
+   - ONE Bun.build for all entry points with splitting:true, so shared modules
+     (e.g. the i18n state in src/lang) become a single chunk imported by every
+     entry — one instance per install, no split-brain between entries.
+   - sigpro stays external — it's a peer dep.
    - .d.ts declarations generated from source (tsc, mirrored tree under dist/)
    - CSS copied as-is (already plain CSS)
    Run via `bun run build` (also triggered automatically by npm publish).
    ========================================================================== */
 
-import { rm, mkdir, cp, rename } from "node:fs/promises";
+import { rm, mkdir, cp } from "node:fs/promises";
 
-const ENTRIES: Array<[out: string, src: string]> = [
-  ["index", "src/index.ts"],
-  ["lang", "src/lang/index.ts"],
-  ["request", "src/helpers/request.ts"],
-];
+const ENTRYPOINTS = ["src/index.ts", "src/lang/index.ts", "src/helpers/request.ts"];
+
+// Expected dist layout mirrors src/ (Bun keeps entry paths relative to their
+// common root). Verified after the build — fail loudly if this ever changes.
+const EXPECTED_JS = ENTRYPOINTS.map((e) => e.replace(/^src\//, "").replace(/\.ts$/, ".js"));
 
 await rm("dist", { recursive: true, force: true });
-await mkdir("dist/css", { recursive: true });
 
-// 1. Bundle each entry point to minified ESM with linked source maps.
-//    (Bun.build ignores `outfile`, so build into a temp dir and rename.)
-for (const [out, entry] of ENTRIES) {
-  const tmp = `dist/.tmp-${out}`;
-  const result = await Bun.build({
-    entrypoints: [entry],
-    outdir: tmp,
-    target: "browser",
-    format: "esm",
-    minify: { whitespace: true, identifiers: true, syntax: true },
-    sourcemap: "linked",
-    external: ["sigpro"],
-  });
-  if (!result.success) {
-    console.error(result.logs);
-    process.exit(1);
+// 1. Bundle all entry points together with splitting enabled.
+const result = await Bun.build({
+  entrypoints: ENTRYPOINTS,
+  outdir: "dist",
+  target: "browser",
+  format: "esm",
+  minify: { whitespace: true, identifiers: true, syntax: true },
+  sourcemap: "linked",
+  external: ["sigpro"],
+  splitting: true,
+});
+if (!result.success) {
+  console.error(result.logs);
+  process.exit(1);
+}
+
+// Verify the canonical entry outputs exist (plus their source maps).
+for (const rel of EXPECTED_JS) {
+  for (const f of [rel, `${rel}.map`]) {
+    if (!(await Bun.file(`dist/${f}`).exists())) {
+      console.error(`build layout changed — missing dist/${f}`);
+      process.exit(1);
+    }
   }
-  for (const o of result.outputs) {
-    const from = o.path.toString();
-    const to = `dist/${out}${from.endsWith(".map") ? ".js.map" : ".js"}`;
-    await rename(from, to);
-  }
-  await rm(tmp, { recursive: true, force: true });
 }
 
 // 2. Generate declarations (dist mirrors src structure; relative .ts imports
@@ -51,6 +54,7 @@ const tsc = Bun.spawn(["bun", "x", "tsc", "-p", "tsconfig.build.json"], {
 if ((await tsc.exited) !== 0) process.exit(1);
 
 // 3. Ship the CSS stylesheets as-is.
+await mkdir("dist/css", { recursive: true });
 await cp("src/css", "dist/css", { recursive: true });
 
 console.log("build OK → dist/");
