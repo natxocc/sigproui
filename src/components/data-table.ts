@@ -197,7 +197,7 @@ export function DataTable<Row = Record<string, unknown>>(
     typeof c.filter === "object" && c.filter.options
       ? c.filter.options
       : (c.filterOptions ?? []);
-  const leadWidth = () => (select ? LEAD_W : 0);
+  const leadWidth = () => leadCount() * LEAD_W;
 
   /* ---- pipeline: filter → sort → group -------------------------------- */
 
@@ -666,12 +666,17 @@ export function DataTable<Row = Record<string, unknown>>(
 
   /** Semantic row style → inline CSS appended to every <td> of the row. */
   const userRowStyle = (row: Row): string => styleToCss(props.rowStyle?.(row));
-  const leadHeadStyle = () =>
-    `width:${LEAD_W}px;min-width:${LEAD_W}px;position:sticky;left:0;${
+  const rowDragEnabled = () => !!props.rowDraggable && !props.groupBy?.length;
+  const dragLeadIdx = () => (rowDragEnabled() ? 0 : -1);
+  const selectLeadIdx = () => (select ? (rowDragEnabled() ? 1 : 0) : -1);
+  const leadCount = () => (rowDragEnabled() ? 1 : 0) + (select ? 1 : 0);
+  const leadLeft = (idx: number) => `left:${idx * LEAD_W}px;`;
+  const leadHeadStyle = (idx = 0) =>
+    `width:${LEAD_W}px;min-width:${LEAD_W}px;position:sticky;${leadLeft(idx)}${
       stickyHeader ? "top:0;" : ""
     }z-index:8`;
-  const leadBodyStyle = () =>
-    `width:${LEAD_W}px;min-width:${LEAD_W}px;position:sticky;left:0;z-index:5`;
+  const leadBodyStyle = (idx = 0) =>
+    `width:${LEAD_W}px;min-width:${LEAD_W}px;position:sticky;${leadLeft(idx)}z-index:5;`;
 
   /* ---- selection ------------------------------------------------------- */
 
@@ -1735,13 +1740,53 @@ export function DataTable<Row = Record<string, unknown>>(
       // paints its own opaque background, so a <tr> background would be hidden).
       // Cell-level cellStyle is appended after it and wins on conflicts.
       const rowCss = userRowStyle(row);
+      const canRowDrag = rowDragEnabled();
+      const rowDropDnd = canRowDrag
+        ? createDnd({
+            id: String(rowId),
+            canDrag: false,
+            canDrop: true,
+            onDragChange: (v) => rowDragId(v ? String(rowId) : null),
+            onDrop: (move) => {
+              if (!props.onRowReorder) return;
+              const list = getRows();
+              const fromIndex = list.findIndex((r, i) => String(keyOf(r, i)) === move.fromId);
+              const toBase = list.findIndex((r, i) => String(keyOf(r, i)) === move.toId);
+              if (fromIndex < 0 || toBase < 0) return;
+              let toIndex = move.position === "before" ? toBase : toBase + 1;
+              if (fromIndex < toIndex) toIndex -= 1;
+              if (fromIndex !== toIndex) props.onRowReorder(fromIndex, toIndex);
+            },
+          })
+        : undefined;
+      const rowDragHandleDnd = canRowDrag
+        ? createDnd({
+            id: String(rowId),
+            canDrag: true,
+            canDrop: false,
+            onDragChange: (v) => rowDragId(v ? String(rowId) : null),
+          })
+        : undefined;
       const cells: Child[] = [];
 
+      if (canRowDrag) {
+        cells.push(
+          h(
+            "td",
+            {
+              class: "sp-dt-td sp-dt-lead sp-dt-drag-handle",
+              style: () => leadBodyStyle(dragLeadIdx()) + rowCss,
+              ...(rowDragHandleDnd ?? {}),
+            },
+            h("span", { class: "sp-dt-grip", "aria-hidden": "true" }, "⠿"),
+          ),
+        );
+      }
       if (select) {
         cells.push(
           h(
             "td",
-            { class: "sp-dt-td sp-dt-lead", style: () => leadBodyStyle + rowCss },
+            { class: "sp-dt-td sp-dt-lead", style: () => leadBodyStyle(selectLeadIdx()) + rowCss },
             Checkbox({
               checked: rowSelected,
               onCheckedChange: (v: boolean) => toggleRow(rowId, v),
@@ -1812,25 +1857,6 @@ export function DataTable<Row = Record<string, unknown>>(
       if (cw.skipAfter > 0) cells.push(spacerCell(cw.skipAfter));
       cw.right.forEach(appendCol);
 
-      const canRowDrag = !!props.rowDraggable && !props.groupBy?.length;
-      const rowDnd = canRowDrag
-        ? createDnd({
-            id: String(rowId),
-            canDrag: true,
-            canDrop: true,
-            onDragChange: (v) => rowDragId(v ? String(rowId) : null),
-            onDrop: (move) => {
-              if (!props.onRowReorder) return;
-              const list = getRows();
-              const fromIndex = list.findIndex((r, i) => String(keyOf(r, i)) === move.fromId);
-              const toBase = list.findIndex((r, i) => String(keyOf(r, i)) === move.toId);
-              if (fromIndex < 0 || toBase < 0) return;
-              let toIndex = move.position === "before" ? toBase : toBase + 1;
-              if (fromIndex < toIndex) toIndex -= 1;
-              if (fromIndex !== toIndex) props.onRowReorder(fromIndex, toIndex);
-            },
-          })
-        : undefined;
 
       out.push(
         h(
@@ -1846,7 +1872,7 @@ export function DataTable<Row = Record<string, unknown>>(
             "aria-selected": () => (rowSelected() ? "true" : undefined),
             "data-leaf-index": String(leafIndex),
             "data-row-index": String(node.rowIndex),
-            ...(rowDnd ?? {}),
+            ...(rowDropDnd ?? {}),
           },
           cells,
         ),
@@ -1906,13 +1932,23 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const headerRow = () => {
     const out: Child[] = [];
+    if (rowDragEnabled()) {
+      out.push(
+        h("th", {
+          class: "sp-dt-th sp-dt-lead sp-dt-drag-lead",
+          style: () => leadHeadStyle(dragLeadIdx()),
+          scope: "col",
+          "aria-label": "Drag",
+        }),
+      );
+    }
     if (select) {
       out.push(
         h(
           "th",
           {
             class: "sp-dt-th sp-dt-lead",
-            style: leadHeadStyle,
+            style: () => leadHeadStyle(selectLeadIdx()),
             scope: "col",
           },
           select === "multiple"
