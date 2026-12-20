@@ -1,6 +1,7 @@
 import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { DEFAULT_COLOR, normalizeHex } from "../core/color.ts";
 import { useStateValue } from "../core/state.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
@@ -10,22 +11,14 @@ export type ColorPickerSize = "sm" | "default" | "lg";
 
 export interface ColorPickerProps extends Omit<ColorProps, "class"> {
   size?: PropValue<ColorPickerSize>;
+  mode?: "full" | "palette";
   class?: PropValue<string>;
 }
 
-const normalizeHex = (v: string): string | null => {
-  let s = v.trim();
-  if (!s) return null;
-  if (s[0] !== "#") s = "#" + s;
-  if (/^#[0-9a-fA-F]{3}$/.test(s)) { const r=s[1]!,g=s[2]!,b=s[3]!; return ("#"+r+r+g+g+b+b).toUpperCase(); }
-  if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toUpperCase();
-  return null;
-};
-
 /** ColorPicker — trigger + popover with Color panel. */
 export function ColorPicker(props: ColorPickerProps): Element {
-  const { value, onValueChange, presets, size, class: cls, ...rest } = props;
-  const state = useStateValue<string>(value as PropValue<string> | undefined, "#7C3AED", onValueChange as ((v: string) => void) | undefined);
+  const { value, onValueChange, presets, size, mode, class: cls, ...rest } = props;
+  const state = useStateValue<string>(value as PropValue<string> | undefined, DEFAULT_COLOR, onValueChange as ((v: string) => void) | undefined);
   const open = signal(false);
   const guard = createDismissGuard();
 
@@ -38,6 +31,8 @@ export function ColorPicker(props: ColorPickerProps): Element {
       value: () => state.read(),
       onValueChange: (hex: string) => state.write(hex),
       presets: presets as string[] | undefined,
+      mode,
+      size,
     }),
   ) as HTMLElement;
 

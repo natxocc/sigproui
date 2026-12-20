@@ -262,6 +262,12 @@ const TABLE_PICKER_COLS = 8;
 const HISTORY_LIMIT = 100;
 const TYPING_COALESCE_MS = 600;
 
+/** Curated palette for the toolbar color pickers (one row of the swatch grid). */
+const EDITOR_PRESETS = [
+  "#000000", "#6B7280", "#EF4444", "#F97316", "#EAB308",
+  "#22C55E", "#0EA5E9", "#8B5CF6", "#EC4899",
+];
+
 /**
  * Editor — lightweight rich-text surface for composing mail/chat/table
  * bodies. contenteditable + toolbar (font family/size, text and background
@@ -1041,6 +1047,8 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   ): Element => {
     const picker = ColorPicker({
       size: "sm",
+      mode: "palette",
+      presets: EDITOR_PRESETS,
       class: "sp-editor-color-trigger",
       "aria-label": label,
       value: read,

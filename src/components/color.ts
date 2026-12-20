@@ -1,6 +1,7 @@
 import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
-import { mergeClass } from "../core/cn.ts";
+import { cn, mergeClass } from "../core/cn.ts";
+import { DEFAULT_COLOR, normalizeHex } from "../core/color.ts";
 import { useStateValue } from "../core/state.ts";
 import { t } from "../lang/index.ts";
 
@@ -8,6 +9,9 @@ export interface ColorProps {
   value?: PropValue<string>;
   onValueChange?: (hex: string) => void;
   presets?: string[];
+  /** "full" (default): SV square + hue slider + hex input + eyedropper + swatches. "palette": swatch grid only. */
+  mode?: "full" | "palette";
+  size?: PropValue<"sm" | "default" | "lg">;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -19,18 +23,6 @@ const PRESETS = [
 ];
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
-
-const normalizeHex = (v: string): string | null => {
-  let s = v.trim();
-  if (!s) return null;
-  if (s[0] !== "#") s = "#" + s;
-  if (/^#[0-9a-fA-F]{3}$/.test(s)) {
-    const r=s[1]!,g=s[2]!,b=s[3]!;
-    return ("#"+r+r+g+g+b+b).toUpperCase();
-  }
-  if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toUpperCase();
-  return null;
-};
 
 const hexToRgb = (hex: string) => {
   const n = normalizeHex(hex); if(!n) return {r:0,g:0,b:0};
@@ -63,13 +55,34 @@ const hsvToRgb = (h:number,s:number,v:number) => {
 };
 const hsvToHex = (h:number,s:number,v:number) => { const {r,g,b}=hsvToRgb(h,s,v); return rgbToHex(r,g,b); };
 
-/** Color — SV square + hue slider + hex input + eyedropper + presets. */
+/** Color — SV square + hue slider + hex input + eyedropper + presets.
+ *  mode: "palette" renders only the preset swatch grid. */
 export function Color(props: ColorProps): Element {
-  const { value, onValueChange, presets = PRESETS, class: cls, ...rest } = props;
-  const state = useStateValue<string>(value, "#7C3AED", onValueChange);
+  const { value, onValueChange, presets = PRESETS, mode = "full", size, class: cls, ...rest } = props;
+  const state = useStateValue<string>(value, DEFAULT_COLOR, onValueChange);
   const hexDraft = signal<string | null>(null);
 
   const currentHex = () => normalizeHex(state.read()) ?? "#000000";
+  const sizeMod = (): string => {
+    const s = typeof size === "function" ? (size as () => unknown)() : size;
+    return s === "sm" ? "sp-color--sm" : s === "lg" ? "sp-color--lg" : "";
+  };
+
+  const swatchGrid = h("div", { class: "sp-color-swatches" },
+    presets.map((c) => h("button", {
+      type: "button",
+      class: () => "sp-color-swatch" + (normalizeHex(c) === currentHex() ? " is-active" : ""),
+      style: `background:${c};`,
+      title: c,
+      "aria-label": c,
+      onclick: () => { state.write(normalizeHex(c) ?? c); hexDraft(null); },
+    })),
+  );
+
+  if (mode === "palette") {
+    return h("div", { ...rest, class: mergeClass(() => cn("sp-color sp-color--palette", sizeMod()), cls) }, swatchGrid);
+  }
+
   const hsv = () => { const {r,g,b}=hexToRgb(currentHex()); return rgbToHsv(r,g,b); };
 
   const setHsv = (h:number,s:number,v:number) => {
@@ -136,7 +149,7 @@ export function Color(props: ColorProps): Element {
   hueRef.el = hue;
   bindDrag(hue, handleHue);
 
-  return h("div", { ...rest, class: mergeClass("sp-color", cls) }, [
+  return h("div", { ...rest, class: mergeClass(() => cn("sp-color", sizeMod()), cls) }, [
     sv,
     hue,
     h("div", { class: "sp-color-row" }, [
@@ -165,15 +178,6 @@ export function Color(props: ColorProps): Element {
         h("path", { d:"m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a1 1 0 1 1-3 3L9 6a1 1 0 1 1 3-3L15 6Z" }),
       ])),
     ]),
-    h("div", { class: "sp-color-swatches" },
-      presets.map((c) => h("button", {
-        type: "button",
-        class: () => "sp-color-swatch" + (normalizeHex(c) === currentHex() ? " is-active" : ""),
-        style: `background:${c};`,
-        title: c,
-        "aria-label": c,
-        onclick: () => { state.write(normalizeHex(c) ?? c); hexDraft(null); },
-      })),
-    ),
+    swatchGrid,
   ]);
 }

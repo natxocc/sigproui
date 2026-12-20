@@ -80,7 +80,7 @@ Component(props?, ...children) → Element
 - `Join({...attrs}, controls…)` + `Addon(content)` — joins inputs/buttons/addons into one strip with collapsed borders and radii.
 - `Knob({value, onValueChange, min, max, step, size?, label?, disabled?})` — rotary numeric control (`size` is px).
 - `Rating({value, onValueChange, max=5, clearable=true, size?, icon?, disabled?})` — star/icon rating.
-- `ColorPicker({value, onValueChange, presets?, size?})` / `Color(...)` — color trigger + base panel.
+- `ColorPicker({value, onValueChange, presets?, mode?: "full"|"palette", size?})` / `Color(...)` — color trigger + base panel; `mode: "palette"` renders only the preset grid; `size` scales trigger and popup panel.
 - `Steps({items: [{label, description?, icon?, color?, disabled?}], value, orientation})` — step progress indicator.
 - `SpeedDial({actions: [{icon, label, onClick?, disabled?}], icon?, open?, onOpenChange?, direction})` — floating quick actions.
 - `ScrollTop({threshold=400})` — back-to-top FAB; appears past the threshold (window or containing scroller) and smooth-scrolls to top on click.

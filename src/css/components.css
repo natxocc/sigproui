@@ -2508,7 +2508,8 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 
 /* ---- Color (base picker) ------------------------------------------------ */
 .sp-color {
-  width: min(100%, 240px);
+  --sp-color-scale: 1;
+  width: min(100%, calc(15rem * var(--sp-color-scale)));
   display: grid;
   gap: 0.5rem;
   padding: 0.6rem;
@@ -2517,6 +2518,8 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
   background: var(--popover);
   color: var(--popover-foreground);
 }
+.sp-color--sm { --sp-color-scale: 0.8; }
+.sp-color--lg { --sp-color-scale: 1.2; }
 .sp-color-sv {
   position: relative;
   width: 100%;
@@ -2538,12 +2541,12 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-.sp-color-hue { position: relative; height: 10px; border-radius: 999px; cursor: pointer; background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%); border: 1px solid color-mix(in oklab, var(--border) 70%, transparent); }
+.sp-color-hue { position: relative; height: calc(0.625rem * var(--sp-color-scale)); border-radius: 999px; cursor: pointer; background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%); border: 1px solid color-mix(in oklab, var(--border) 70%, transparent); }
 .sp-color-hue-thumb { top: 50%; }
 .sp-color-row { display:flex; align-items:center; gap:0.4rem; }
-.sp-color-preview { width: 1.75rem; height: 1.75rem; flex: 0 0 auto; border-radius: calc(var(--radius) * 0.5); border:1px solid var(--border); }
-.sp-color-hex { min-width:0; flex:1; height: var(--sp-control-height-sm); font-size:0.75rem; padding-inline:0.45rem; }
-.sp-color-eyedropper { width: 1.75rem; height: 1.75rem; flex: 0 0 auto; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--input); border-radius: calc(var(--radius) * 0.5); background: var(--background); color: var(--muted-foreground); cursor:pointer; }
+.sp-color-preview { width: calc(1.75rem * var(--sp-color-scale)); height: calc(1.75rem * var(--sp-color-scale)); flex: 0 0 auto; border-radius: calc(var(--radius) * 0.5); border:1px solid var(--border); }
+.sp-color-hex { min-width:0; flex:1; height: calc(var(--sp-control-height-sm) * var(--sp-color-scale)); font-size:0.75rem; padding-inline:0.45rem; }
+.sp-color-eyedropper { width: calc(1.75rem * var(--sp-color-scale)); height: calc(1.75rem * var(--sp-color-scale)); flex: 0 0 auto; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--input); border-radius: calc(var(--radius) * 0.5); background: var(--background); color: var(--muted-foreground); cursor:pointer; }
 .sp-color-eyedropper:hover { color: var(--foreground); border-color: var(--sp-hover-border); }
 .sp-color-eyedropper:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .sp-color-swatches { display:grid; grid-template-columns: repeat(9, minmax(0,1fr)); gap:0.3rem; }
@@ -2551,6 +2554,8 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-color-swatch:hover { transform: scale(1.08); }
 .sp-color-swatch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .sp-color-swatch.is-active { box-shadow: 0 0 0 2px var(--background), 0 0 0 3px var(--ring); }
+/* Palette mode has no intrinsic-width children (all grid tracks are 1fr), so pin the swatch size to keep the shrink-to-fit popover from collapsing. */
+.sp-color--palette .sp-color-swatch { width: calc(1.25rem * var(--sp-color-scale)); height: calc(1.25rem * var(--sp-color-scale)); }
 
 /* ---- ColorPicker (popover) ---------------------------------------------- */
 .sp-color-picker-trigger { display: inline-flex; align-items: center; gap: 0.5rem; height: var(--sp-control-height); padding: 0 0.625rem; cursor: pointer; }
