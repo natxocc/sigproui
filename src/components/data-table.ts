@@ -5,6 +5,7 @@ import { cn, mergeClass } from "../core/cn.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { createDnd } from "../core/dnd.ts";
+import { Icon } from "./icon.ts";
 import { Button } from "./button.ts";
 import { Checkbox } from "./checkbox.ts";
 import { ContextMenu } from "./context-menu.ts";
@@ -1970,8 +1971,57 @@ export function DataTable<Row = Record<string, unknown>>(
 
   /* ---- chrome ---------------------------------------------------------- */
 
-  const toolbar = h("div", { class: "sp-dt-toolbar" }, [
-    h("div", { class: "sp-dt-toolbar-left" }, [
+  const selectedRowEntries = () => {
+    const sel = selectedRows();
+    if (sel.size === 0) return [] as { row: Row; rowIndex: number }[];
+    const out: { row: Row; rowIndex: number }[] = [];
+    getRows().forEach((row, rowIndex) => {
+      if (sel.has(keyOf(row, rowIndex))) out.push({ row, rowIndex });
+    });
+    return out;
+  };
+
+  const singleSelectedCell = () => {
+    const a = anchor();
+    const f = focus();
+    if (!a || !f || a.r !== f.r || a.c !== f.c) return null;
+    const leaf = leafRows()[a.r];
+    if (!leaf) return null;
+    const col = visibleCols()[a.c];
+    if (!col) return null;
+    return { row: leaf.row, rowIndex: leaf.rowIndex, colKey: col.key, value: getVal(leaf.row, col.key) };
+  };
+
+  const copySelectedCell = async () => {
+    const cell = singleSelectedCell();
+    if (!cell) return;
+    const text = toStr(cell.value);
+    try { await navigator.clipboard?.writeText(text); } catch {}
+    props.onDuplicate?.(cell.value, cell.row, cell.colKey);
+  };
+
+  const actionsBar = h("div", { class: "sp-dt-actions" }, [
+    h("div", { class: "sp-dt-actions-left" }, [
+      props.onAdd
+        ? Button({ variant: "ghost", size: "icon", onclick: () => props.onAdd?.(), title: "Add", "aria-label": "Add" }, Icon({ name: "plus", size: 16 }))
+        : null,
+      () => {
+        const rowsSel = selectedRowEntries();
+        return rowsSel.length === 1 && props.onEdit
+          ? Button({ variant: "ghost", size: "icon", onclick: () => props.onEdit?.(rowsSel[0]!.row, rowsSel[0]!.rowIndex), title: "Edit", "aria-label": "Edit" }, Icon({ name: "pencil", size: 16 }))
+          : null;
+      },
+      () => singleSelectedCell() && props.onDuplicate
+        ? Button({ variant: "ghost", size: "icon", onclick: copySelectedCell, title: "Copy", "aria-label": "Copy" }, Icon({ name: "copy", size: 16 }))
+        : null,
+      () => {
+        const rowsSel = selectedRowEntries();
+        return rowsSel.length >= 1 && props.onDelete
+          ? Button({ variant: "ghost", size: "icon", class: "sp-dt-action-danger", onclick: () => props.onDelete?.(rowsSel.map(r => r.row), rowsSel.map(r => r.rowIndex)), title: "Delete", "aria-label": "Delete" }, Icon({ name: "trash-2", size: 16 }))
+          : null;
+      },
+    ]),
+    h("div", { class: "sp-dt-actions-right" }, [
       Input({
         class: "sp-dt-global-filter",
         type: "text",
@@ -1984,19 +2034,6 @@ export function DataTable<Row = Record<string, unknown>>(
           fireFilterChange();
         },
       } as any),
-      h("span", { class: "sp-dt-count" }, () => {
-        const shown = sortedRows().length;
-        const total = getRows().length;
-        return shown === total
-          ? `${total} rows`
-          : `${shown} / ${total} rows`;
-      }),
-    ]),
-    h("div", { class: "sp-dt-toolbar-right" }, [
-      Button(
-        { size: size === "lg" ? "lg" : "sm", variant: "outline", onclick: reset },
-        "Reset",
-      ),
     ]),
   ]);
 
@@ -2111,6 +2148,7 @@ export function DataTable<Row = Record<string, unknown>>(
       : null,
   ]);
 
+
   const shell = h("div", { class: "sp-dt-shell" }, [
     ContextMenu({
       trigger: viewport,
@@ -2121,7 +2159,7 @@ export function DataTable<Row = Record<string, unknown>>(
   const root = h(
     "div",
     { ...rest, class: mergeClass("sp-data-table sp-dt", cls) },
-    [toolbar, shell, footerBar],
+    [actionsBar, shell, footerBar],
   ) as HTMLElement;
 
   if (typeof window !== "undefined") {

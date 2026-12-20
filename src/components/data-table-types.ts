@@ -152,6 +152,11 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   loading?: boolean | (() => boolean);
   onSelectionChange?: (selection: DataTableSelection<Row>) => void;
   onRowAction?: (row: Row) => void;
+  onAdd?: () => void;
+  onEdit?: (row: Row, rowIndex: number) => void;
+  onDelete?: (rows: Row[], rowIndexes: number[]) => void;
+  /** Called when duplicate/copy action is triggered for a single selected cell. */
+  onDuplicate?: (value: unknown, row: Row, colKey: string) => void;
   /** Fires when the global or a column filter changes (includes filtered rows). */
   onFilterChange?: (state: DataTableFilterChange<Row>) => void;
   /** Fires when sorting changes (includes rows in the current sort order). */
