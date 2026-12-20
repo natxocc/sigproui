@@ -221,14 +221,15 @@ const onRowReorder = (from, to) => {
   rows(next);
 };
 
-return DataTable({
+// rows() is read here so the table remounts when order changes.
+return div({}, () => DataTable({
   columns,
-  rows,
+  rows: rows(),
   rowKey: (row) => row.id,
   rowDraggable: true,
   onRowReorder,
   pagination: false,
-});`,
+}));`,
     },
   ],
   props: [

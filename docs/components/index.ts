@@ -24,6 +24,7 @@ import { datePickerPage } from "./date-picker.ts";
 import { datePickerRangePage } from "./date-picker-range.ts";
 import { dialogPage } from "./dialog.ts";
 import { dockPage } from "./dock.ts";
+import { dragPage } from "./drag.ts";
 import { drawerPage } from "./drawer.ts";
 import { dropdownMenuPage } from "./dropdown-menu.ts";
 import { editorPage } from "./editor.ts";
@@ -104,6 +105,7 @@ export const pages: ComponentPage[] = [
   datePickerRangePage,
   dialogPage,
   dockPage,
+  dragPage,
   drawerPage,
   dropdownMenuPage,
   editorPage,

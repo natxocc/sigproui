@@ -192,8 +192,10 @@ const insertNode = (nodes, toId, pos, node) => {
   return false;
 };
 
+const clone = (nodes) => nodes.map((n) => ({ ...n, children: n.children ? clone(n.children) : undefined }));
+
 const onMove = ({ fromId, toId, position }) => {
-  const next = JSON.parse(JSON.stringify(items()));
+  const next = clone(items());
   const node = removeNode(next, fromId);
   if (!node) return;
   if (!insertNode(next, toId, position, node)) return;
