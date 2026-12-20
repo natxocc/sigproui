@@ -197,6 +197,10 @@ export function DataTable<Row = Record<string, unknown>>(
     typeof c.filter === "object" && c.filter.options
       ? c.filter.options
       : (c.filterOptions ?? []);
+  const rowDragEnabled = () => !!props.rowDraggable && !props.groupBy?.length;
+  const dragLeadIdx = () => (rowDragEnabled() ? 0 : -1);
+  const selectLeadIdx = () => (select ? (rowDragEnabled() ? 1 : 0) : -1);
+  const leadCount = () => (rowDragEnabled() ? 1 : 0) + (select ? 1 : 0);
   const leadWidth = () => leadCount() * LEAD_W;
 
   /* ---- pipeline: filter → sort → group -------------------------------- */
@@ -666,10 +670,6 @@ export function DataTable<Row = Record<string, unknown>>(
 
   /** Semantic row style → inline CSS appended to every <td> of the row. */
   const userRowStyle = (row: Row): string => styleToCss(props.rowStyle?.(row));
-  const rowDragEnabled = () => !!props.rowDraggable && !props.groupBy?.length;
-  const dragLeadIdx = () => (rowDragEnabled() ? 0 : -1);
-  const selectLeadIdx = () => (select ? (rowDragEnabled() ? 1 : 0) : -1);
-  const leadCount = () => (rowDragEnabled() ? 1 : 0) + (select ? 1 : 0);
   const leadLeft = (idx: number) => `left:${idx * LEAD_W}px;`;
   const leadHeadStyle = (idx = 0) =>
     `width:${LEAD_W}px;min-width:${LEAD_W}px;position:sticky;${leadLeft(idx)}${
