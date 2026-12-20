@@ -2135,7 +2135,7 @@ export function DataTable<Row = Record<string, unknown>>(
       Number.isInteger(n)
         ? n.toLocaleString()
         : n.toLocaleString(undefined, { maximumFractionDigits: 2 });
-    return `Min: ${fmt(min)} · Max: ${fmt(max)} · Avg: ${fmt(avg)} · Sum: ${fmt(sum)} · Count: ${nums.length}`;
+    return `${t("sp.min")()}: ${fmt(min)} · ${t("sp.max")()}: ${fmt(max)} · ${t("sp.avg")()}: ${fmt(avg)} · ${t("sp.sum")()}: ${fmt(sum)} · ${t("sp.count")()}: ${nums.length}`;
   };
 
   const footerBar = h("div", { class: "sp-dt-footer" }, [
