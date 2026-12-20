@@ -27,7 +27,7 @@ export interface DragProps {
  *   Drag({ id: "a", draggable: true, droppable: true, onDrop: (m) => console.log(m) },
  *     div({}, "Drag me"))
  */
-export function Drag(props: DragProps): Element {
+export function Drag(props: DragProps, ...kids: Child[]): Element {
   const {
     id,
     draggable = true,
@@ -41,6 +41,7 @@ export function Drag(props: DragProps): Element {
   } = props;
 
   const dragging = signal(false);
+  const content = kids.length > 0 ? kids : children;
 
   return h(
     "div",
@@ -100,6 +101,6 @@ export function Drag(props: DragProps): Element {
             }
           : undefined,
     },
-    children,
+    content,
   );
 }
