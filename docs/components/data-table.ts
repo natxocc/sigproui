@@ -199,6 +199,33 @@ return div({ class: "grid gap-3" }, [
 ]);`,
     },
     {
+      id: "actions",
+      label: "Row actions",
+      code: `const rows = signal([
+  { id: 1, name: "Ana", role: "Admin", team: "Platform" },
+  { id: 2, name: "Luis", role: "Editor", team: "Design" },
+  { id: 3, name: "Marta", role: "Viewer", team: "Ops" },
+  { id: 4, name: "Tom", role: "Editor", team: "Platform" },
+]);
+
+const columns = [
+  { key: "name", header: "Name" },
+  { key: "role", header: "Role" },
+  { key: "team", header: "Team" },
+];
+
+return DataTable({
+  columns,
+  rows,
+  rowKey: (row) => row.id,
+  select: "multiple",
+  onAdd: () => console.log("add"),
+  onEdit: (row) => console.log("edit", row),
+  onDuplicate: (value, row, colKey) => console.log("copy", colKey, value, row),
+  onDelete: (rows) => console.log("delete", rows),
+});`,
+    },
+    {
       id: "row-drag",
       label: "Drag rows",
       code: `const rows = signal([
