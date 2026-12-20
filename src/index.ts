@@ -214,6 +214,8 @@ export type {
   DataTableColumn,
   DataTableColumnType,
   DataTableDateFormat,
+  DataTableBatchEdit,
+  DataTableBatchChange,
   DataTableSort,
   DataTableFilter,
   DataTableFilterOption,

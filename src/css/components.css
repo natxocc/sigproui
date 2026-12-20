@@ -2264,6 +2264,10 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-dt-row.is-editing .sp-dt-td { background: color-mix(in oklab, var(--primary) 5%, var(--card)); }
 .sp-dt-row.is-draft .sp-dt-td { background: color-mix(in oklab, var(--primary) 3%, var(--card)); }
 .sp-dt-filter-actions { display: flex; justify-content: flex-end; padding-top: 0.15rem; border-top: 1px solid var(--border); }
+.sp-dt-batch { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.sp-dt-batch-label { font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 10rem; }
+.sp-dt-batch .sp-dt-editor { width: 220px; max-width: 220px; flex: 0 1 220px; }
+.sp-dt-batch .sp-dt-editor.sp-datepicker-trigger { width: auto; min-width: 140px; }
 .sp-dt-table .sp-dt-td {
   height: var(--sp-dt-row-h);
   padding: var(--sp-dt-cell-py) var(--sp-dt-cell-px);

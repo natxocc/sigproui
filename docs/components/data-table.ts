@@ -255,6 +255,47 @@ return DataTable({
   },
 });`,
     },
+    {
+      id: "editable",
+      label: "Editable & typed columns",
+      code: `const rows = signal([
+  { id: 1, name: "Ana", role: "Admin", salary: 52000, joined: "2021-03-15", active: true },
+  { id: 2, name: "Luis", role: "Editor", salary: 47500.5, joined: "2022-07-01", active: false },
+  { id: 3, name: "Marta", role: "Viewer", salary: 39800, joined: "2023-11-20", active: true },
+]);
+
+const roles = ["Admin", "Editor", "Viewer"].map((v) => ({ value: v, label: v }));
+
+const columns = [
+  { key: "id", header: "ID", width: 64, editable: false },
+  { key: "name", header: "Name", type: "text", sortable: true },
+  { key: "role", header: "Role", type: "select", options: roles, sortable: true },
+  { key: "salary", header: "Salary", type: "money", currency: "EUR", sortable: true, align: "right" },
+  { key: "joined", header: "Joined", type: "date", format: "medium", sortable: true },
+  { key: "active", header: "Active", type: "boolean", sortable: true },
+];
+
+return DataTable({
+  columns,
+  rows,
+  rowKey: (row) => row.id,
+  editable: true,
+  filters: true,
+  select: "multiple",
+  pageSize: 8,
+  onSave: (row, original) => {
+    if (original) rows(rows().map((r) => (r.id === original.id ? row : r)));
+    else {
+      const id = Math.max(0, ...rows().map((r) => r.id)) + 1;
+      rows([{ ...row, id }, ...rows()]);
+    }
+  },
+  onBatchEdit: ({ colKey, rows: changes }) => {
+    const next = new Map(changes.map((c) => [c.rowId, c.newValue]));
+    rows(rows().map((r) => (next.has(r.id) ? { ...r, [colKey]: next.get(r.id) } : r)));
+  },
+});`,
+    },
   ],
   props: [
     { name: "rows", type: "Row[] | (() => Row[])", description: "Data rows. Pass an array or a getter/signal for reactive updates. Row shape is defined by your columns (key) and rowKey." },
@@ -269,8 +310,14 @@ return DataTable({
       { name: "minWidth", type: "number", description: "Minimum width in px." },
       { name: "sortable", type: "boolean", description: "Enables sorting for this column." },
       { name: "sortValue", type: "(row) => unknown", description: "Custom value used for sorting." },
-      { name: "filter", type: '"text" | "number" | "date" | "select" | { type, options? }', description: "Column filter type/config. For select, provide options as { value, label }." },
-      { name: "filterOptions", type: "Array<{ value, label }>", description: "Select filter options (alternative to filter.options)." },
+      { name: "type", type: '"text" | "number" | "decimal" | "money" | "date" | "datetime" | "select" | "combobox" | "boolean"', description: "Semantic type: drives the inline editor, the derived superfilter, value normalization on save and read-mode display. Omit for legacy columns." },
+      { name: "editable", type: "boolean", default: "true", description: "Opt out of inline editing with false; only applies when the table sets editable." },
+      { name: "options", type: "Array<{ value, label }>", description: "Select/combobox options, shared by editor, filter and display. Omit on select/combobox to derive unique values from rows." },
+      { name: "currency", type: "string", description: "ISO currency code for money columns (defaults to USD for en, EUR otherwise)." },
+      { name: "precision", type: "number", description: "Maximum fraction digits for number/decimal/money display." },
+      { name: "format", type: '"short" | "medium" | "long" | "full"', description: "Date/datetime display preset. Omitted shows the raw stored value." },
+      { name: "filter", type: '"text" | "number" | "date" | "select" | { type, options? } | false', description: "Legacy explicit filter, or false to opt out of a type-derived filter. Typed columns filter from type automatically." },
+      { name: "filterOptions", type: "Array<{ value, label }>", description: "Select filter options (legacy alternative to filter.options)." },
       { name: "visible", type: "boolean", default: "true", description: "Show/hide the column." },
       { name: "pinned", type: '"left" | "right" | false', description: "Pin the column to a side." },
       { name: "class", type: "string", description: "Extra CSS class for the column cells." },
@@ -286,6 +333,8 @@ return DataTable({
     { name: "pin", type: "string[]", description: 'Column keys pinned to the left, e.g. pin: ["name"]. Pinned headers stay visible while scrolling in both directions.' },
     { name: "autofit", type: "boolean", default: "true", description: "Scale columns to fill the available width." },
     { name: "select", type: '"single" | "multiple" | false', default: "false", description: "Checkbox column at the start of the grid." },
+    { name: "editable", type: "boolean", default: "false", description: "Master switch for inline editing. The + action opens a draft row at the top; selecting one row shows the edit action; selecting a range in one column (2+ rows) shows the range edit action, which opens that column's editor in the toolbar. Save emits onSave/onBatchEdit and Cancel/Escape discards." },
+    { name: "filters", type: "boolean", default: "true", description: "Master switch for type-derived superfilters (text/select/combobox: multi-combobox narrowing; number/decimal/money: min/max; date/datetime: range picker)." },
     { name: "cellSelection", type: "boolean", default: "true", description: "Excel-like cell range selection with drag and keyboard." },
     { name: "groupBy", type: "string[]", description: "Multilevel grouping rendered as an expandable tree." },
     { name: "filterKey / filterPlaceholder", type: "string", description: "Restrict the global filter to one key; placeholder text." },
@@ -297,8 +346,10 @@ return DataTable({
     { name: "onSelectionChange", type: "(selection) => void", description: "Receives selected rows and indexes, cell refs, columns, range and count (filtered, sorted and grouped leaves)." },
     { name: "onRowAction", type: "(row) => void", description: "Row action (open a Dialog or Winbox to edit)." },
     { name: "onRowReorder", type: "(fromIndex, toIndex) => void", description: "Called when a row is dropped at a new position (source row indexes)." },
-    { name: "onAdd", type: "() => void", description: "Shows the add (+) action in the top bar." },
-    { name: "onEdit", type: "(row, rowIndex) => void", description: "Shows the edit action when exactly one row is selected." },
+    { name: "onAdd", type: "() => void", description: "Shows the add (+) action in the top bar (legacy mode when editable is off)." },
+    { name: "onEdit", type: "(row, rowIndex) => void", description: "Shows the edit action when exactly one row is selected (legacy mode when editable is off)." },
+    { name: "onSave", type: "(row, original | null) => void", description: "Inline edit commit. original is null for a new row from +; values are normalized by column type (text string, number int, decimal/money number, date/datetime ISO string, select/combobox option value, boolean bool)." },
+    { name: "onBatchEdit", type: "({ colKey, rows }) => void", description: "Single-column range edit commit: one normalized value applied to every selected row in that column. rows contains one { rowId, rowIndex, oldValue, newValue } per row (rowId comes from rowKey, or the row index when rowKey is not set)." },
     { name: "onDuplicate", type: "(value, row, colKey) => void", description: "Shows the copy action when exactly one cell is selected; copies the cell value to clipboard." },
     { name: "onDelete", type: "(rows, rowIndexes) => void", description: "Shows the delete action when one or more rows are selected." },
     { name: "onFilterChange", type: "(state) => void", description: "Fires when the global or a column filter changes. Receives `{ global, columns, rows, rowIndexes }` — `rows` are the filtered rows in the current sort order (same object references as your source array), ready to feed e.g. Chart via `data: () => viewRows()`." },

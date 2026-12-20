@@ -1,5 +1,5 @@
 import { effect, h, signal, untrack } from "sigpro";
-import { t } from "../lang/index.ts";
+import { locale, t } from "../lang/index.ts";
 import type { Child } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
@@ -11,15 +11,19 @@ import { Button } from "./button.ts";
 import { Checkbox } from "./checkbox.ts";
 import { ContextMenu } from "./context-menu.ts";
 import { downloadXlsx } from "./data-table-xls.ts";
-import { DatePickerRange } from "./date-picker.ts";
+import { Combobox } from "./combobox.ts";
+import { DatePicker, DatePickerRange } from "./date-picker.ts";
 import { Input } from "./input.ts";
 import type { MenuEntry } from "./menu.ts";
 import { Pagination } from "./pagination.ts";
 import { Select } from "./select.ts";
 import type {
+  DataTableBatchEdit,
   DataTableCellRef,
   DataTableCellStyle,
   DataTableColumn,
+  DataTableColumnType,
+  DataTableDateFormat,
   DataTableFilter,
   DataTableRowStyle,
   DataTableFilterOption,
@@ -51,10 +55,14 @@ import {
 } from "./data-table-utils.ts";
 
 export type {
+  DataTableBatchChange,
+  DataTableBatchEdit,
   DataTableCellRef,
   DataTableCellStyle,
   DataTableRowStyle,
   DataTableColumn,
+  DataTableColumnType,
+  DataTableDateFormat,
   DataTableFilter,
   DataTableFilterOption,
   DataTableMode,
@@ -69,6 +77,49 @@ export type {
   FilterType,
   SortDir,
 } from "./data-table-types.ts";
+
+const numberFormatCache = new Map<string, Intl.NumberFormat>();
+const dateFormatCache = new Map<string, Intl.DateTimeFormat>();
+
+const cachedNumberFormat = (
+  loc: string,
+  opts: Intl.NumberFormatOptions,
+): Intl.NumberFormat => {
+  const key = `${loc}|${JSON.stringify(opts)}`;
+  let f = numberFormatCache.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(loc, opts);
+    numberFormatCache.set(key, f);
+  }
+  return f;
+};
+
+const cachedDateFormat = (
+  loc: string,
+  opts: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat => {
+  const key = `${loc}|${JSON.stringify(opts)}`;
+  let f = dateFormatCache.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(loc, opts);
+    dateFormatCache.set(key, f);
+  }
+  return f;
+};
+
+/** Currency used when a money column omits `currency`. */
+const defaultCurrencyFor = (loc: string): string =>
+  loc.toLowerCase().startsWith("en") ? "USD" : "EUR";
+
+/** Coerce a stored date/datetime value (ISO string or Date) into a Date. */
+const dateFromValue = (v: unknown): Date | null => {
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v;
+  const s = toStr(v);
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return parseIso(s);
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
 
 type RowNode<Row> =
   | {
@@ -126,6 +177,9 @@ export function DataTable<Row = Record<string, unknown>>(
     pin = [],
     autofit = true,
     select = false,
+    editable = false,
+    filters = true,
+    onSave,
     cellSelection = true,
     filterKey,
     filterPlaceholder,
@@ -193,12 +247,69 @@ export function DataTable<Row = Record<string, unknown>>(
     typeof (rowsProp as any) === "function" ? (rowsProp as any)() : (rowsProp as Row[]);
   const keyOf = (row: Row, index: number): string | number =>
     rowKey ? rowKey(row, index) : index;
-  const getFilter = (c: DataTableColumn<Row>): FilterType | null =>
-    !c.filter ? null : typeof c.filter === "string" ? c.filter : c.filter.type;
+
+  const filterTypeFor = (type: DataTableColumnType): FilterType => {
+    switch (type) {
+      case "number":
+      case "decimal":
+      case "money":
+        return "number";
+      case "date":
+      case "datetime":
+        return "date";
+      case "select":
+      case "combobox":
+      case "boolean":
+        return "select";
+      default:
+        return "text";
+    }
+  };
+  const getFilter = (c: DataTableColumn<Row>): FilterType | null => {
+    if (filters === false) return null;
+    if (c.filter === false) return null;
+    if (c.filter)
+      return typeof c.filter === "string" ? c.filter : c.filter.type;
+    return c.type ? filterTypeFor(c.type) : null;
+  };
+  /** Typed columns derive their filter widget from `type` (legacy `filter` aside). */
+  const usesSuperFilter = (c: DataTableColumn<Row>): boolean =>
+    !!c.type && !c.filter && filters !== false;
+
+  const optionsCache = new Map<
+    string,
+    { rows: Row[]; options: DataTableFilterOption[] }
+  >();
+  const getColumnOptions = (
+    c: DataTableColumn<Row>,
+  ): DataTableFilterOption[] => {
+    if (c.options) return c.options;
+    if (c.type === "boolean") {
+      return [
+        { value: "true", label: t("sp.yes")() },
+        { value: "false", label: t("sp.no")() },
+      ];
+    }
+    const rows = getRows();
+    const cached = optionsCache.get(c.key);
+    if (cached && cached.rows === rows) return cached.options;
+    const seen = new Map<string, string>();
+    for (const r of rows) {
+      const raw = getVal(r, c.key);
+      if (raw == null || raw === "") continue;
+      const v = toStr(raw);
+      if (!seen.has(v)) seen.set(v, v);
+    }
+    const options = [...seen].map(([value, label]) => ({ value, label }));
+    optionsCache.set(c.key, { rows, options });
+    return options;
+  };
   const getFilterOptions = (c: DataTableColumn<Row>) =>
-    typeof c.filter === "object" && c.filter.options
+    typeof c.filter === "object" && c.filter && c.filter.options
       ? c.filter.options
-      : (c.filterOptions ?? []);
+      : c.type
+        ? getColumnOptions(c)
+        : (c.filterOptions ?? []);
   const rowDragEnabled = () => !!props.rowDraggable && !props.groupBy?.length;
   const dragLeadIdx = () => (rowDragEnabled() ? 0 : -1);
   const selectLeadIdx = () => (select ? (rowDragEnabled() ? 1 : 0) : -1);
@@ -240,11 +351,20 @@ export function DataTable<Row = Record<string, unknown>>(
       let ok = true;
       for (const col of colsAll) {
         const ff = f[col.key];
-        if (!ff || (ff.value === "" && !ff.value2)) continue;
+        if (
+          !ff ||
+          (ff.value === "" && !ff.value2 && !(ff.values && ff.values.length))
+        )
+          continue;
         const raw = getVal(row, col.key);
         const sv = toStr(raw).toLowerCase();
         if (ff.type === "text" || ff.type === "select") {
-          if (ff.value && !sv.includes(ff.value.toLowerCase())) {
+          if (ff.values && ff.values.length) {
+            if (!ff.values.includes(toStr(raw))) {
+              ok = false;
+              break;
+            }
+          } else if (ff.value && !sv.includes(ff.value.toLowerCase())) {
             ok = false;
             break;
           }
@@ -261,7 +381,9 @@ export function DataTable<Row = Record<string, unknown>>(
             break;
           }
         } else if (ff.type === "date") {
-          const dv = toStr(raw);
+          // Compare on the stored YYYY-MM-DD portion so datetime values fall
+          // inside inclusive day ranges.
+          const dv = toStr(raw).slice(0, 10);
           if (ff.value && dv < ff.value) {
             ok = false;
             break;
@@ -887,8 +1009,20 @@ export function DataTable<Row = Record<string, unknown>>(
     const cur = next[key];
     const value = patch.value ?? cur?.value ?? "";
     const value2 = patch.value2 ?? cur?.value2 ?? "";
-    if (value === "" && value2 === "") delete next[key];
-    else next[key] = { type, value, value2 };
+    const values = patch.values ?? cur?.values;
+    if (
+      value === "" &&
+      value2 === "" &&
+      !(values && values.length)
+    )
+      delete next[key];
+    else
+      next[key] = {
+        type,
+        value,
+        value2,
+        ...(values && values.length ? { values } : {}),
+      };
     colFilters(next);
     page(1);
     fireFilterChange();
@@ -1526,19 +1660,37 @@ export function DataTable<Row = Record<string, unknown>>(
     const controlSize = size === "default" ? undefined : size;
     const actionSize = size === "lg" ? "lg" : "sm";
     const controls: Child[] = [];
+    const superFilter = usesSuperFilter(col);
+    const multiFilterControl = () =>
+      Combobox({
+        multiple: true,
+        size: controlSize,
+        class: "sp-dt-filter-control",
+        items: () => getColumnOptions(col),
+        value: () => cur()?.values ?? [],
+        onValueChange: (vals: string[]) =>
+          setFilter(key, { values: vals }, ft),
+        onQueryChange: (q: string) => setFilter(key, { value: q }, ft),
+        placeholder: t("sp.all")(),
+        searchPlaceholder: t("sp.search")(),
+      } as any);
     if (ft === "select") {
-      const opts = getFilterOptions(col);
-      controls.push(
-        Select({
-          size: controlSize,
-          items: [{ value: "", label: t("sp.all")() }, ...opts],
-          value: () => cur()?.value ?? "",
-          onValueChange: (v: string) =>
-            setFilter(key, { value: v }, "select"),
-          placeholder: () => t("sp.all")(),
-          class: "sp-dt-filter-control",
-        } as any),
-      );
+      if (superFilter) {
+        controls.push(multiFilterControl());
+      } else {
+        const opts = getFilterOptions(col);
+        controls.push(
+          Select({
+            size: controlSize,
+            items: [{ value: "", label: t("sp.all")() }, ...opts],
+            value: () => cur()?.value ?? "",
+            onValueChange: (v: string) =>
+              setFilter(key, { value: v }, "select"),
+            placeholder: () => t("sp.all")(),
+            class: "sp-dt-filter-control",
+          } as any),
+        );
+      }
     } else if (ft === "number") {
       controls.push(
         h("div", { class: "sp-dt-filter-row" }, [
@@ -1549,6 +1701,7 @@ export function DataTable<Row = Record<string, unknown>>(
               class: "sp-dt-filter-control",
               type: "number",
               placeholder: () => t("sp.min")(),
+              icon: h("span", { class: "sp-dt-filter-pre", "aria-hidden": "true" }, "≥"),
               value: () => cur()?.value ?? "",
               oninput: (e: Event) =>
                 setFilter(
@@ -1565,6 +1718,7 @@ export function DataTable<Row = Record<string, unknown>>(
               class: "sp-dt-filter-control",
               type: "number",
               placeholder: () => t("sp.max")(),
+              icon: h("span", { class: "sp-dt-filter-pre", "aria-hidden": "true" }, "≤"),
               value: () => cur()?.value2 ?? "",
               oninput: (e: Event) =>
                 setFilter(
@@ -1603,21 +1757,25 @@ export function DataTable<Row = Record<string, unknown>>(
         ]),
       );
     } else {
-      controls.push(
-        Input({
-          size: controlSize,
-          class: "sp-dt-filter-control",
-          type: "text",
-          placeholder: () => t("sp.contains")(),
-          value: () => cur()?.value ?? "",
-          oninput: (e: Event) =>
-            setFilter(
-              key,
-              { value: (e.target as HTMLInputElement).value },
-              "text",
-            ),
-        } as any),
-      );
+      if (superFilter) {
+        controls.push(multiFilterControl());
+      } else {
+        controls.push(
+          Input({
+            size: controlSize,
+            class: "sp-dt-filter-control",
+            type: "text",
+            placeholder: () => t("sp.contains")(),
+            value: () => cur()?.value ?? "",
+            oninput: (e: Event) =>
+              setFilter(
+                key,
+                { value: (e.target as HTMLInputElement).value },
+                "text",
+              ),
+          } as any),
+        );
+      }
     }
     controls.push(
       h(
@@ -1656,17 +1814,348 @@ export function DataTable<Row = Record<string, unknown>>(
     ]);
   };
 
+  /* ---- inline editing + display formatting ------------------------------ */
+
+  type EditSession = {
+    isNew: boolean;
+    rowId: string | number | null;
+    original: Row | null;
+    values: Record<string, unknown>;
+  };
+  type BatchEntry = {
+    row: Row;
+    rowIndex: number;
+    rowId: string | number;
+    oldValue: unknown;
+  };
+  type BatchSession = {
+    colKey: string;
+    entries: BatchEntry[];
+    values: Record<string, unknown>;
+  };
+  const editing = signal<EditSession | null>(null);
+  const batchEdit = signal<BatchSession | null>(null);
+  const colEditable = (col: DataTableColumn<Row>): boolean =>
+    editable && col.editable !== false;
+
+  const draftValue = (
+    col: DataTableColumn<Row>,
+    raw: unknown,
+    isNew: boolean,
+  ): unknown => {
+    if (isNew) {
+      if (col.type === "boolean") return false;
+      if (col.type === "date" || col.type === "datetime") return null;
+      return "";
+    }
+    switch (col.type) {
+      case "boolean":
+        return raw === true || raw === "true" || raw === 1;
+      case "date":
+      case "datetime":
+        return dateFromValue(raw);
+      default:
+        return raw == null ? "" : toStr(raw);
+    }
+  };
+
+  const normalizeValue = (
+    col: DataTableColumn<Row>,
+    raw: unknown,
+  ): unknown => {
+    switch (col.type) {
+      case "number": {
+        if (raw == null || raw === "") return null;
+        const n = Number(raw);
+        return Number.isFinite(n) ? Math.trunc(n) : null;
+      }
+      case "decimal":
+      case "money": {
+        if (raw == null || raw === "") return null;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : null;
+      }
+      case "date": {
+        const d = raw instanceof Date ? raw : dateFromValue(raw);
+        return d && !Number.isNaN(d.getTime()) ? isoDate(d) : null;
+      }
+      case "datetime": {
+        const d = raw instanceof Date ? raw : dateFromValue(raw);
+        return d && !Number.isNaN(d.getTime()) ? d.toISOString() : null;
+      }
+      case "select":
+      case "combobox":
+        return raw == null || raw === "" ? null : String(raw);
+      case "boolean":
+        return !!raw;
+      default:
+        return raw == null ? "" : String(raw);
+    }
+  };
+
+  const initDraftValues = (row: Row | null): Record<string, unknown> => {
+    const values: Record<string, unknown> = {};
+    for (const col of allCols()) {
+      if (!colEditable(col)) continue;
+      const raw = row ? getVal(row, col.key) : undefined;
+      values[col.key] = draftValue(col, raw, row === null);
+    }
+    return values;
+  };
+
+  const startEdit = (row: Row, rowIndex: number) => {
+    batchEdit(null);
+    editing({
+      isNew: false,
+      rowId: keyOf(row, rowIndex),
+      original: row,
+      values: initDraftValues(row),
+    });
+  };
+  const startNew = () => {
+    batchEdit(null);
+    page(1);
+    scrollTop(0);
+    if (viewportEl) viewportEl.scrollTop = 0;
+    editing({
+      isNew: true,
+      rowId: null,
+      original: null,
+      values: initDraftValues(null),
+    });
+  };
+  const clearTableSelection = () => {
+    const had =
+      selectedRows().size > 0 || anchor() !== null || focus() !== null;
+    if (!had) return;
+    selectedRows(new Set());
+    anchor(null);
+    focus(null);
+    fireSelection();
+  };
+  const cancelEdit = () => {
+    editing(null);
+    clearTableSelection();
+  };
+  const saveEdit = () => {
+    const ed = editing();
+    if (!ed) return;
+    const out: Record<string, unknown> = ed.original
+      ? { ...(ed.original as Record<string, unknown>) }
+      : {};
+    for (const col of allCols()) {
+      if (!colEditable(col)) continue;
+      out[col.key] = normalizeValue(col, ed.values[col.key]);
+    }
+    editing(null);
+    clearTableSelection();
+    onSave?.(out as Row, ed.original);
+  };
+
+  /** Cell range inside a single editable column spanning at least 2 rows. */
+  const singleColumnRange = (): {
+    col: DataTableColumn<Row>;
+    entries: BatchEntry[];
+  } | null => {
+    const a = anchor();
+    const f = focus();
+    if (!a || !f || a.c !== f.c) return null;
+    const r1 = Math.min(a.r, f.r);
+    const r2 = Math.max(a.r, f.r);
+    if (r2 - r1 + 1 < 2) return null;
+    const col = visibleCols()[a.c];
+    if (!col || !colEditable(col)) return null;
+    const leaves = leafRows();
+    const entries: BatchEntry[] = [];
+    for (let r = r1; r <= r2; r++) {
+      const leaf = leaves[r];
+      if (!leaf) continue;
+      entries.push({
+        row: leaf.row,
+        rowIndex: leaf.rowIndex,
+        rowId: leaf.key,
+        oldValue: getVal(leaf.row, col.key),
+      });
+    }
+    return entries.length >= 2 ? { col, entries } : null;
+  };
+  const startBatchEdit = (range: NonNullable<ReturnType<typeof singleColumnRange>>) => {
+    editing(null);
+    const { col, entries } = range;
+    batchEdit({
+      colKey: col.key,
+      entries,
+      values: { [col.key]: draftValue(col, undefined, true) },
+    });
+  };
+  const cancelBatchEdit = () => {
+    batchEdit(null);
+    clearTableSelection();
+  };
+  const saveBatchEdit = () => {
+    const b = batchEdit();
+    if (!b) return;
+    batchEdit(null);
+    const col =
+      allCols().find((c) => c.key === b.colKey) ??
+      visibleCols().find((c) => c.key === b.colKey);
+    const changes: DataTableBatchEdit = {
+      colKey: b.colKey,
+      rows: b.entries.map((entry) => ({
+        rowId: entry.rowId,
+        rowIndex: entry.rowIndex,
+        oldValue: entry.oldValue,
+        newValue: col ? normalizeValue(col, b.values[b.colKey]) : b.values[b.colKey],
+      })),
+    };
+    clearTableSelection();
+    props.onBatchEdit?.(changes);
+  };
+
+  const editorFor = (
+    col: DataTableColumn<Row>,
+    values: Record<string, unknown>,
+  ): Child => {
+    const key = col.key;
+    const val = values[key];
+    const write = (v: unknown) => {
+      values[key] = v;
+    };
+    const controlSize = size === "lg" ? undefined : "sm";
+    switch (col.type) {
+      case "number":
+      case "decimal":
+      case "money":
+        return Input({
+          size: controlSize,
+          class: "sp-dt-editor",
+          type: "number",
+          step: col.type === "number" ? "1" : "any",
+          value: val == null ? "" : String(val),
+          oninput: (e: Event) =>
+            write((e.target as HTMLInputElement).value),
+        } as any);
+      case "date":
+      case "datetime":
+        return DatePicker({
+          size: controlSize,
+          class: "sp-dt-editor",
+          time: col.type === "datetime",
+          locale: locale(),
+          placeholder: t("sp.select")(),
+          value: val instanceof Date ? val : null,
+          onValueChange: (d: Date) => write(d),
+        } as any);
+      case "select":
+        return Select({
+          size: controlSize,
+          class: "sp-dt-editor",
+          items: getColumnOptions(col),
+          value: val == null || val === "" ? null : String(val),
+          placeholder: t("sp.select")(),
+          onValueChange: (v: string) => write(v),
+        } as any);
+      case "combobox":
+        return Combobox({
+          size: controlSize,
+          class: "sp-dt-editor",
+          items: getColumnOptions(col),
+          value: val == null || val === "" ? null : String(val),
+          placeholder: t("sp.select")(),
+          onValueChange: (v: string) => write(v),
+        } as any);
+      case "boolean":
+        return Checkbox({
+          checked: !!val,
+          onCheckedChange: (v: boolean) => write(v),
+        } as any);
+      default:
+        return Input({
+          size: controlSize,
+          class: "sp-dt-editor",
+          type: "text",
+          value: val == null ? "" : String(val),
+          oninput: (e: Event) =>
+            write((e.target as HTMLInputElement).value),
+        } as any);
+    }
+  };
+
+  const formatDisplay = (
+    col: DataTableColumn<Row>,
+    raw: unknown,
+  ): Child => {
+    switch (col.type) {
+      case "text":
+        return toStr(raw);
+      case "number":
+      case "decimal":
+      case "money": {
+        if (raw == null || raw === "") return "";
+        const n = typeof raw === "number" ? raw : Number(raw);
+        if (!Number.isFinite(n)) return toStr(raw);
+        const loc = locale();
+        if (col.type === "money") {
+          const opts: Intl.NumberFormatOptions = {
+            style: "currency",
+            currency: col.currency ?? defaultCurrencyFor(loc),
+          };
+          if (col.precision != null) {
+            opts.minimumFractionDigits = col.precision;
+            opts.maximumFractionDigits = col.precision;
+          }
+          return cachedNumberFormat(loc, opts).format(n);
+        }
+        const digits = col.precision ?? (col.type === "number" ? 0 : 2);
+        return cachedNumberFormat(loc, {
+          maximumFractionDigits: digits,
+        }).format(n);
+      }
+      case "date":
+      case "datetime": {
+        if (!col.format) return toStr(raw);
+        const d = dateFromValue(raw);
+        if (!d) return toStr(raw);
+        const opts: Intl.DateTimeFormatOptions = { dateStyle: col.format };
+        if (col.type === "datetime") opts.timeStyle = col.format;
+        return cachedDateFormat(locale(), opts).format(d);
+      }
+      case "select":
+      case "combobox": {
+        const sv = toStr(raw);
+        const opt = getColumnOptions(col).find((o) => o.value === sv);
+        return opt ? opt.label : sv;
+      }
+      case "boolean": {
+        const on = raw === true || raw === "true" || raw === 1;
+        return Checkbox({
+          checked: on,
+          disabled: true,
+          "aria-label": on ? t("sp.yes")() : t("sp.no")(),
+        } as any);
+      }
+      default:
+        return (raw as any) ?? "";
+    }
+  };
+
   /* ---- body ------------------------------------------------------------ */
 
-  const cellContent = (col: DataTableColumn<Row>, row: Row): Child =>
-    (col.cell ? col.cell(row) : (getVal(row, col.key) as any)) ?? "";
+  const cellContent = (col: DataTableColumn<Row>, row: Row): Child => {
+    if (col.cell) return col.cell(row) ?? "";
+    const raw = getVal(row, col.key);
+    if (!col.type) return (raw as any) ?? "";
+    return formatDisplay(col, raw);
+  };
 
   const bodyRows = () => {
     const w = windowed();
     const cs = visibleCols();
     const cw = colWindowState();
+    const activeEdit = editing();
     const out: Child[] = [];
-    const colCount = cs.length + (select ? 1 : 0);
+    const colCount =
+      cs.length + (select ? 1 : 0) + (rowDragEnabled() ? 1 : 0);
     const spacerCell = (count: number) =>
       count > 0
         ? h("td", {
@@ -1685,6 +2174,63 @@ export function DataTable<Row = Record<string, unknown>>(
             colspan: String(colCount),
             style: `height:${w.top}px;padding:0;border:0;`,
           }),
+        ),
+      );
+    }
+
+    if (activeEdit?.isNew) {
+      const draftCells: Child[] = [];
+      if (rowDragEnabled()) {
+        draftCells.push(
+          h(
+            "td",
+            {
+              class: "sp-dt-td sp-dt-lead",
+              style: () => leadBodyStyle(dragLeadIdx()),
+            },
+            [],
+          ),
+        );
+      }
+      if (select) {
+        draftCells.push(
+          h(
+            "td",
+            {
+              class: "sp-dt-td sp-dt-lead",
+              style: () => leadBodyStyle(selectLeadIdx()),
+            },
+            [],
+          ),
+        );
+      }
+      const draftCol = ({ col, ci }: ColEntry) => {
+        draftCells.push(
+          h(
+            "td",
+            {
+              class: cn(
+                "sp-dt-td",
+                col.align && `sp-table--${col.align}`,
+                col.pinned && "sp-dt-pinned",
+                colEditable(col) && "sp-dt-editing",
+              ),
+              style: bodyStyle(col, ci),
+            },
+            colEditable(col) ? editorFor(col, activeEdit.values) : "",
+          ),
+        );
+      };
+      cw.left.forEach(draftCol);
+      if (cw.skipBefore > 0) draftCells.push(spacerCell(cw.skipBefore));
+      cw.mid.forEach(draftCol);
+      if (cw.skipAfter > 0) draftCells.push(spacerCell(cw.skipAfter));
+      cw.right.forEach(draftCol);
+      out.push(
+        h(
+          "tr",
+          { class: "sp-dt-row is-editing is-draft", "data-draft": "true" },
+          draftCells,
         ),
       );
     }
@@ -1737,6 +2283,8 @@ export function DataTable<Row = Record<string, unknown>>(
       const leafIndex = node.leafIndex;
       const row = node.row;
       const rowId = keyOf(row, node.rowIndex);
+      const isEditingRow =
+        !!activeEdit && !activeEdit.isNew && activeEdit.rowId === rowId;
       const rowSelected = () => selectedRows().has(rowId);
       // Row-level semantic style: applied to every <td> of the row (the <td>
       // paints its own opaque background, so a <tr> background would be hidden).
@@ -1800,6 +2348,7 @@ export function DataTable<Row = Record<string, unknown>>(
 
       const appendCol = ({ col, ci }: ColEntry) => {
         const selected = () => cellSelection && isCellSelected(leafIndex, ci);
+        const editingCell = isEditingRow && colEditable(col);
         cells.push(
           h(
             "td",
@@ -1813,11 +2362,13 @@ export function DataTable<Row = Record<string, unknown>>(
                   focus()?.r === leafIndex &&
                     focus()?.c === ci &&
                     "is-focused-cell",
+                  editingCell && "sp-dt-editing",
                   col.cellClass?.(row, getVal(row, col.key)),
                 ),
               style: () => bodyStyle(col, ci) + rowCss + userCellStyle(col, row),
               "aria-selected": () => (selected() ? "true" : undefined),
               onmousedown: (e: MouseEvent) => {
+                if (editingCell) return;
                 if (!cellSelection || e.button !== 0) return;
                 e.preventDefault();
                 viewportEl?.focus({ preventScroll: true });
@@ -1831,6 +2382,7 @@ export function DataTable<Row = Record<string, unknown>>(
                 fireSelection();
               },
               onmouseenter: () => {
+                if (editingCell) return;
                 if (cellSelection && dragging())
                   focus({ r: leafIndex, c: ci });
               },
@@ -1848,7 +2400,9 @@ export function DataTable<Row = Record<string, unknown>>(
                 });
               },
             },
-            cellContent(col, row),
+            editingCell && activeEdit
+              ? editorFor(col, activeEdit.values)
+              : cellContent(col, row),
           ),
         );
       };
@@ -1869,6 +2423,7 @@ export function DataTable<Row = Record<string, unknown>>(
                 "sp-dt-row",
                 rowSelected() && "is-row-selected",
                 rowDragId() === String(rowId) && "is-dragging",
+                isEditingRow && "is-editing",
                 props.rowClass?.(row),
               ),
             "aria-selected": () => (rowSelected() ? "true" : undefined),
@@ -1911,7 +2466,7 @@ export function DataTable<Row = Record<string, unknown>>(
       }
     }
 
-    if (w.items.length === 0) {
+    if (w.items.length === 0 && !(activeEdit && activeEdit.isNew)) {
       out.push(
         h(
           "tr",
@@ -2016,28 +2571,111 @@ export function DataTable<Row = Record<string, unknown>>(
     return Tooltip({ trigger: btn, children: opts.label, side: "bottom" });
   };
 
+  const batchControls = () => {
+    const b = batchEdit();
+    if (!b) return null;
+    const col =
+      allCols().find((c) => c.key === b.colKey) ??
+      visibleCols().find((c) => c.key === b.colKey);
+    if (!col) return null;
+    return h("div", { class: "sp-dt-batch" }, [
+      h("span", { class: "sp-dt-batch-label" }, toStr(col.header ?? col.key)),
+      editorFor(col, b.values),
+      iconBtn({
+        name: "check",
+        label: () => t("sp.save")(),
+        onClick: saveBatchEdit,
+      }),
+      iconBtn({
+        name: "x",
+        label: () => t("sp.cancel")(),
+        onClick: cancelBatchEdit,
+      }),
+    ]);
+  };
+
   const actionsBar = h("div", { class: "sp-dt-actions" }, [
     h("div", { class: "sp-dt-actions-left" }, [
       () => {
+        if (batchEdit()) return batchControls();
+        if (editing()) {
+          return [
+            iconBtn({
+              name: "check",
+              label: () => t("sp.save")(),
+              onClick: saveEdit,
+            }),
+            iconBtn({
+              name: "x",
+              label: () => t("sp.cancel")(),
+              onClick: cancelEdit,
+            }),
+          ];
+        }
         const rowsSel = selectedRowEntries();
-        return props.onAdd && rowsSel.length === 0
-          ? iconBtn({ name: "plus", label: t("sp.add"), onClick: () => props.onAdd?.() })
-          : null;
-      },
-      () => {
-        const rowsSel = selectedRowEntries();
-        return rowsSel.length === 1 && props.onEdit
-          ? iconBtn({ name: "pencil", label: t("sp.edit"), onClick: () => props.onEdit?.(rowsSel[0]!.row, rowsSel[0]!.rowIndex) })
-          : null;
-      },
-      () => singleSelectedCell() && props.onDuplicate
-        ? iconBtn({ name: "copy", label: t("sp.copy"), onClick: copySelectedCell })
-        : null,
-      () => {
-        const rowsSel = selectedRowEntries();
-        return rowsSel.length >= 1 && props.onDelete
-          ? iconBtn({ name: "trash-2", label: t("sp.delete"), onClick: () => props.onDelete?.(rowsSel.map(r => r.row), rowsSel.map(r => r.rowIndex)), danger: true })
-          : null;
+        const icons: Child[] = [];
+        if ((editable || props.onAdd) && rowsSel.length === 0) {
+          icons.push(
+            iconBtn({
+              name: "plus",
+              label: t("sp.add"),
+              onClick: () => (editable ? startNew() : props.onAdd?.()),
+            }),
+          );
+        }
+        let editTarget: { row: Row; rowIndex: number } | null =
+          rowsSel.length === 1 ? rowsSel[0]! : null;
+        let range: ReturnType<typeof singleColumnRange> = null;
+        if (editable && !editTarget && rowsSel.length === 0) {
+          range = singleColumnRange();
+          if (!range) {
+            const cell = singleSelectedCell();
+            if (cell) editTarget = { row: cell.row, rowIndex: cell.rowIndex };
+          }
+        }
+        if (range) {
+          const target = range;
+          icons.push(
+            iconBtn({
+              name: "pencil",
+              label: () => t("sp.editRange")(),
+              onClick: () => startBatchEdit(target),
+            }),
+          );
+        }
+        if (editTarget && (editable || props.onEdit)) {
+          const target = editTarget;
+          icons.push(
+            iconBtn({
+              name: "pencil",
+              label: t("sp.edit"),
+              onClick: () =>
+                editable
+                  ? startEdit(target.row, target.rowIndex)
+                  : props.onEdit?.(target.row, target.rowIndex),
+            }),
+          );
+        }
+        if (singleSelectedCell() && props.onDuplicate) {
+          icons.push(
+            iconBtn({ name: "copy", label: t("sp.copy"), onClick: copySelectedCell }),
+          );
+        }
+        if (rowsSel.length >= 1 && props.onDelete) {
+          icons.push(
+            iconBtn({
+              name: "trash-2",
+              label: t("sp.delete"),
+              onClick: () =>
+                props.onDelete?.(
+                  rowsSel.map((r) => r.row),
+                  rowsSel.map((r) => r.rowIndex),
+                ),
+              danger: true,
+            }),
+          );
+        }
+        return icons;
       },
     ]),
     h("div", { class: "sp-dt-actions-right" }, [
@@ -2141,15 +2779,15 @@ export function DataTable<Row = Record<string, unknown>>(
   const footerBar = h("div", { class: "sp-dt-footer" }, [
     h("span", { class: "sp-dt-footer-left" }, () => {
       const parts: string[] = [];
-      parts.push(`${leafCount()} rows`);
+      parts.push(t("sp.rowsCount", { rows: leafCount() })());
       const sel = selectedRows().size;
-      if (sel) parts.push(`${sel} selected`);
+      if (sel) parts.push(t("sp.selectedCount", { rows: sel })());
       const a = anchor();
       const f = focus();
       if (a && f) {
         const rN = Math.abs(a.r - f.r) + 1;
         const cN = Math.abs(a.c - f.c) + 1;
-        parts.push(`Range ${rN}×${cN}`);
+        parts.push(`${t("sp.range")()} ${rN}×${cN}`);
       }
       const stats = rangeStats();
       if (stats) parts.push(stats);
@@ -2188,9 +2826,19 @@ export function DataTable<Row = Record<string, unknown>>(
       fireSelection();
     };
     window.addEventListener("mouseup", onUp);
+    const onEditKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || (!editing() && !batchEdit())) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.(".sp-datepicker-panel, .sp-combobox-panel")) return;
+      e.preventDefault();
+      if (batchEdit()) cancelBatchEdit();
+      else cancelEdit();
+    };
+    window.addEventListener("keydown", onEditKey);
     const cleanups = ((root as unknown as { _cln?: (() => void)[] })._cln ??=
       []);
     cleanups.push(() => window.removeEventListener("mouseup", onUp));
+    cleanups.push(() => window.removeEventListener("keydown", onEditKey));
   }
 
   queueMicrotask(() => {

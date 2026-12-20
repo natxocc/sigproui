@@ -6,6 +6,22 @@ export type DataTableSelect = "single" | "multiple" | false;
 export type SortDir = "asc" | "desc";
 export type FilterType = "text" | "number" | "date" | "select";
 
+/** Semantic column type: drives the inline editor, the derived filter widget,
+ * value normalization on save and read-mode display formatting. */
+export type DataTableColumnType =
+  | "text"
+  | "number"
+  | "decimal"
+  | "money"
+  | "date"
+  | "datetime"
+  | "select"
+  | "combobox"
+  | "boolean";
+
+/** Display preset for date/datetime columns (omitted = raw stored value). */
+export type DataTableDateFormat = "short" | "medium" | "long" | "full";
+
 export interface DataTableFilterOption {
   value: string;
   label: string;
@@ -45,7 +61,23 @@ export interface DataTableColumn<Row = Record<string, unknown>> {
   minWidth?: number;
   sortable?: boolean;
   sortValue?: (row: Row) => unknown;
-  filter?: FilterType | { type: FilterType; options?: DataTableFilterOption[] };
+  /** Semantic column type: drives the inline editor, the derived filter widget,
+   * value normalization on save and read-mode display formatting. */
+  type?: DataTableColumnType;
+  /** Inline editing gate. Effective when the table sets `editable` and this is
+   * not `false`. Default true. */
+  editable?: boolean;
+  /** Editor/filter options for select/combobox/boolean columns. When omitted on
+   * select/combobox, the unique column values are derived from the rows. */
+  options?: DataTableFilterOption[];
+  /** ISO 4217 currency code for money columns (omitted = locale default). */
+  currency?: string;
+  /** Maximum fraction digits for number/decimal/money display. */
+  precision?: number;
+  /** Display preset for date/datetime columns (omitted = raw stored value). */
+  format?: DataTableDateFormat;
+  /** Explicit legacy filter, or `false` to opt out of the type-derived filter. */
+  filter?: FilterType | { type: FilterType; options?: DataTableFilterOption[] } | false;
   filterOptions?: DataTableFilterOption[];
   visible?: boolean;
   pinned?: "left" | "right" | false;
@@ -61,6 +93,9 @@ export interface DataTableFilter {
   type: FilterType;
   value: string;
   value2?: string;
+  /** Selected values for multi-value (superfilter) columns; when non-empty the
+   * filter matches exact option values instead of `value` contains. */
+  values?: string[];
 }
 
 /** Payload emitted by `onFilterChange` when the global or a column filter changes. */
@@ -83,6 +118,26 @@ export interface DataTableSortChange<Row = Record<string, unknown>> {
   rows: Row[];
   /** Original indexes (in the source `rows` array) of those rows. */
   rowIndexes: number[];
+}
+
+/** One row changed by a range (batch) edit. */
+export interface DataTableBatchChange {
+  /** Row key from `rowKey`, or the row index when no `rowKey` is set. */
+  rowId: string | number;
+  /** Index of the row in the original `rows` array. */
+  rowIndex: number;
+  /** Raw cell value before the edit. */
+  oldValue: unknown;
+  /** Normalized value applied to the row (same for every row in the range). */
+  newValue: unknown;
+}
+
+/** Payload emitted by `onBatchEdit`: a single column set to one value over a cell range. */
+export interface DataTableBatchEdit {
+  /** Column key being edited. */
+  colKey: string;
+  /** One entry per row in the edited range, in range order. */
+  rows: DataTableBatchChange[];
 }
 
 export interface DataTableRange {
@@ -141,6 +196,16 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   autofit?: boolean;
   /** Checkbox selection column: single, multiple, or false. Default false. */
   select?: DataTableSelect;
+  /** Enable inline row editing across columns (master switch). Default false. */
+  editable?: boolean;
+  /** Derive column filters from `type` (master switch). Default true. */
+  filters?: boolean;
+  /** Emitted when an inline edit is committed. `original` is null for a new row
+   * created from the "+" action, otherwise the untouched source row. */
+  onSave?: (row: Row, original: Row | null) => void;
+  /** Emitted when a single-column range edit (batch edit) is committed: the
+   * column is set to one value across the selected rows. */
+  onBatchEdit?: (change: DataTableBatchEdit) => void;
   /** Excel-like cell range selection. Default true. */
   cellSelection?: boolean;
   /** Restrict the global filter to one key; otherwise all visible columns. */

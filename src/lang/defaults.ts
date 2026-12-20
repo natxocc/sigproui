@@ -57,6 +57,7 @@ export const en = {
   "sp.copyWithHeaders": "Copy with headers",
   "sp.add": "Add",
   "sp.edit": "Edit",
+  "sp.editRange": "Edit range",
   "sp.delete": "Delete",
   "sp.copy": "Copy",
   "sp.exportCsv": "Export CSV",
@@ -66,6 +67,8 @@ export const en = {
   "sp.dragToResize": "Drag to resize",
   "sp.reset": "Reset",
   "sp.range": "Range",
+  "sp.rowsCount": "{rows} rows",
+  "sp.selectedCount": "{rows} selected",
 
   // Chart
   "sp.chart": "Chart",
@@ -138,6 +141,11 @@ export const en = {
   "sp.uploading": "Uploading",
   "sp.uploaded": "Uploaded",
   "sp.uploadError": "Error",
+  "sp.save": "Save",
+  "sp.cancel": "Cancel",
+  "sp.yes": "Yes",
+  "sp.no": "No",
+  "sp.select": "Select…",
 } as const;
 
 export const es: Record<keyof typeof en, string> = {
@@ -199,6 +207,7 @@ export const es: Record<keyof typeof en, string> = {
   "sp.copyWithHeaders": "Copiar con encabezados",
   "sp.add": "Añadir",
   "sp.edit": "Editar",
+  "sp.editRange": "Editar rango",
   "sp.delete": "Eliminar",
   "sp.copy": "Copiar",
   "sp.exportCsv": "Exportar CSV",
@@ -208,6 +217,8 @@ export const es: Record<keyof typeof en, string> = {
   "sp.dragToResize": "Arrastrar para redimensionar",
   "sp.reset": "Restablecer",
   "sp.range": "Rango",
+  "sp.rowsCount": "{rows} filas",
+  "sp.selectedCount": "{rows} seleccionadas",
 
   // Chart
   "sp.chart": "Gráfico",
@@ -280,6 +291,11 @@ export const es: Record<keyof typeof en, string> = {
   "sp.uploading": "Subiendo",
   "sp.uploaded": "Subido",
   "sp.uploadError": "Error",
+  "sp.save": "Guardar",
+  "sp.cancel": "Cancelar",
+  "sp.yes": "Sí",
+  "sp.no": "No",
+  "sp.select": "Seleccionar…",
 };
 
 export const ca: Record<keyof typeof en, string> = {
@@ -341,6 +357,7 @@ export const ca: Record<keyof typeof en, string> = {
   "sp.copyWithHeaders": "Copia amb encapçalaments",
   "sp.add": "Afegeix",
   "sp.edit": "Edita",
+  "sp.editRange": "Edita el rang",
   "sp.delete": "Suprimeix",
   "sp.copy": "Copia",
   "sp.exportCsv": "Exporta CSV",
@@ -350,6 +367,8 @@ export const ca: Record<keyof typeof en, string> = {
   "sp.dragToResize": "Arrossega per redimensionar",
   "sp.reset": "Restableix",
   "sp.range": "Rang",
+  "sp.rowsCount": "{rows} files",
+  "sp.selectedCount": "{rows} seleccionades",
 
   // Chart
   "sp.chart": "Gràfic",
@@ -422,4 +441,9 @@ export const ca: Record<keyof typeof en, string> = {
   "sp.uploading": "Pujant",
   "sp.uploaded": "Pujat",
   "sp.uploadError": "Error",
+  "sp.save": "Desa",
+  "sp.cancel": "Cancel·la",
+  "sp.yes": "Sí",
+  "sp.no": "No",
+  "sp.select": "Selecciona…",
 };
