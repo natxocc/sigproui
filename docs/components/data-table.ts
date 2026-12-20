@@ -209,9 +209,9 @@ return div({ class: "grid gap-3" }, [
 ]);
 
 const columns = [
-  { key: "name", label: "Name" },
-  { key: "role", label: "Role" },
-  { key: "team", label: "Team" },
+  { key: "name", header: "Name" },
+  { key: "role", header: "Role" },
+  { key: "team", header: "Team" },
 ];
 
 return DataTable({
