@@ -143,11 +143,19 @@ Button({ onclick: () => toast(\`Hello \${name()}\`) }, "Greet");`),
   ]),
   div({ class: "demo-example" }, [
     h3({ class: "demo-example-title" }, "4. Theme"),
-    p({ class: "demo-example-desc" }, "Customize with CSS variables (colors, radius, etc.)."),
+    p({ class: "demo-example-desc" }, "Customize with CSS variables. Override them globally in :root (and .dark for dark mode):"),
     codeBlock(`:root {
   --primary: oklch(0.55 0.2 250);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
   --radius: 0.5rem;
+}
+
+.dark {
+  --primary: oklch(0.72 0.18 250);
+  --primary-foreground: oklch(0.145 0 0);
 }`),
+    p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "Common tokens: --background/--foreground, --card, --popover, --primary, --secondary, --muted, --accent, --info, --success, --warning, --error (each with -foreground), --border, --input, --ring, --radius, --sp-spacing, --sp-font-sans."),
     p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "To use a custom theme, create your own CSS file and import it after the base theme:"),
     codeBlock(`/* src/theme-custom.css */
 :root {
@@ -163,6 +171,27 @@ Button({ onclick: () => toast(\`Hello \${name()}\`) }, "Greet");`),
 import "./theme-custom.css";   // your overrides
 import "sigproui/components.css";
 import "sigproui/layout.css";`),
+    p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "Scope tokens to a section with any selector (or nested selectors). You can also apply .dark on any element to force dark mode for that subtree:"),
+    codeBlock(`.sidebar {
+  --primary: oklch(0.6 0.2 250);
+  --secondary: oklch(0.92 0.03 250);
+}
+
+.sidebar .danger-zone {
+  --primary: oklch(0.62 0.22 25); /* nested: overrides only inside */
+}`),
+    codeBlock(`<div class="sidebar">...</div>
+<div class="dark">...</div> <!-- dark tokens for this subtree -->`),
+    p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "Scale the whole UI by changing the root font size (components use rem):"),
+    codeBlock(`html {
+  font-size: 15px; /* default is 16px */
+}`),
+    p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "The Theme() component is a small helper that applies token overrides inline (useful for reactive values or quick scoping):"),
+    codeBlock(`import { Theme, Button, Card } from "sigproui";
+
+Theme({ primary: "oklch(0.62 0.2 145)" },
+  Card({ title: "Green section", footer: Button("Action") }, "Scoped content."));`),
+    p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "Note: overlays (Dialog, Popover, menus, toasts...) are portaled to <body>, so a scoped Theme() does not affect them; they use the global tokens."),
   ]),
 ]);
 

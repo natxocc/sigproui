@@ -71,6 +71,7 @@ import { tablePage } from "./table.ts";
 import { tabsPage } from "./tabs.ts";
 import { tagPage } from "./tag.ts";
 import { textareaPage } from "./textarea.ts";
+import { themePage } from "./theme.ts";
 import { toastPage } from "./toast.ts";
 import { togglePage } from "./toggle.ts";
 import { tooltipPage } from "./tooltip.ts";
@@ -152,6 +153,7 @@ export const pages: ComponentPage[] = [
   tagPage,
   tabsPage,
   textareaPage,
+  themePage,
   toastPage,
   togglePage,
   tooltipPage,

@@ -80,6 +80,8 @@ export type {
 } from "./components/winbox.ts";
 
 // Components — layout & data
+export { Theme } from "./components/theme.ts";
+export type { ThemeProps } from "./components/theme.ts";
 export { Card } from "./components/card.ts";
 export type { CardProps } from "./components/card.ts";
 export { Alert } from "./components/alert.ts";
