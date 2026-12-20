@@ -413,7 +413,7 @@ export function Tree(props: TreeProps): Element {
             })
           : null,
         node.icon != null && node.icon !== false
-          ? h("span", { class: "sp-tree-icon", "aria-hidden": "true" }, node.icon)
+          ? h("span", { class: "sp-tree-icon", "aria-hidden": "true" }, node.icon instanceof Node ? node.icon.cloneNode(true) : node.icon)
           : null,
         h("span", { class: "sp-tree-label" }, () => renderLabel(node.label)),
       ],

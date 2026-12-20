@@ -156,53 +156,22 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
       id: "dnd",
       label: "Drag and drop",
       code: `const items = signal([
-  { id: "src", label: "src", icon: Icon({ name: "folder", size: 16 }), children: [
-    { id: "app", label: "app.ts", icon: Icon({ name: "file", size: 16 }) },
-    { id: "ui", label: "ui.ts", icon: Icon({ name: "file", size: 16 }) },
+  { id: "src", label: "src", icon: () => Icon({ name: "folder", size: 16 }), children: [
+    { id: "app", label: "app.ts", icon: () => Icon({ name: "file", size: 16 }) },
+    { id: "ui", label: "ui.ts", icon: () => Icon({ name: "file", size: 16 }) },
   ]},
-  { id: "docs", label: "docs", icon: Icon({ name: "folder", size: 16 }), children: [
-    { id: "readme", label: "README.md", icon: Icon({ name: "file-text", size: 16 }) },
+  { id: "docs", label: "docs", icon: () => Icon({ name: "folder", size: 16 }), children: [
+    { id: "readme", label: "README.md", icon: () => Icon({ name: "file-text", size: 16 }) },
   ]},
-  { id: "pkg", label: "package.json", icon: Icon({ name: "file-text", size: 16 }) },
+  { id: "pkg", label: "package.json", icon: () => Icon({ name: "file-text", size: 16 }) },
 ]);
 
-const removeNode = (nodes, id) => {
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i].id === id) return nodes.splice(i, 1)[0];
-    if (nodes[i].children) {
-      const found = removeNode(nodes[i].children, id);
-      if (found) return found;
-    }
-  }
-  return null;
-};
-
-const insertNode = (nodes, toId, pos, node) => {
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i].id === toId) {
-      if (pos === "inside") {
-        nodes[i].children = [...(nodes[i].children || []), node];
-      } else {
-        nodes.splice(pos === "before" ? i : i + 1, 0, node);
-      }
-      return true;
-    }
-    if (nodes[i].children && insertNode(nodes[i].children, toId, pos, node)) return true;
-  }
-  return false;
-};
-
-const clone = (nodes) => nodes.map((n) => ({ ...n, children: n.children ? clone(n.children) : undefined }));
-
-const onMove = ({ fromId, toId, position }) => {
-  const next = clone(items());
-  const node = removeNode(next, fromId);
-  if (!node) return;
-  if (!insertNode(next, toId, position, node)) return;
-  items(next);
-};
-
-return Tree({ items, draggable: true, onMove, expanded: ["src", "docs"] });`,
+return Tree({
+  items,
+  draggable: true,
+  expanded: ["src", "docs"],
+  onMove: (move) => items(moveTreeItem(items(), move)),
+});`,
     },
   ],
   props: [

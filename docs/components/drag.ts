@@ -16,17 +16,7 @@ export const dragPage: ComponentPage = {
   { id: "c", label: "Ship" },
 ]);
 
-const onDrop = ({ fromId, toId, position }) => {
-  const next = items().slice();
-  const from = next.findIndex((x) => x.id === fromId);
-  const toBase = next.findIndex((x) => x.id === toId);
-  if (from < 0 || toBase < 0) return;
-  const [moved] = next.splice(from, 1);
-  let to = position === "before" ? toBase : toBase + 1;
-  if (from < to) to -= 1;
-  next.splice(to, 0, moved);
-  items(next);
-};
+const onDrop = (move) => items(reorderById(items(), move));
 
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:20rem;" }, () =>
   items().map((item) =>

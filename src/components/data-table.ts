@@ -4,7 +4,6 @@ import type { Child } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
-import { clearDropMarks, dropPosition, getDragId, markDrop, setDragId } from "../core/dnd.ts";
 import { Button } from "./button.ts";
 import { Checkbox } from "./checkbox.ts";
 import { ContextMenu } from "./context-menu.ts";
@@ -182,7 +181,6 @@ export function DataTable<Row = Record<string, unknown>>(
   const dragging = signal(false);
   const ctx = signal<CtxTarget>(null);
   const dragCol = signal<string | null>(null);
-  const dragRow = signal<string | number | null>(null);
   let viewportEl: HTMLElement | null = null;
 
   const isLoading = () =>
@@ -1809,72 +1807,14 @@ export function DataTable<Row = Record<string, unknown>>(
       if (cw.skipAfter > 0) cells.push(spacerCell(cw.skipAfter));
       cw.right.forEach(appendCol);
 
-      const canDragRow = !!props.rowDraggable;
       out.push(
         h(
           "tr",
           {
             class: () =>
-              cn(
-                "sp-dt-row",
-                rowSelected() && "is-row-selected",
-                dragRow() === rowId && "is-dragging",
-                props.rowClass?.(row),
-              ),
+              cn("sp-dt-row", rowSelected() && "is-row-selected", props.rowClass?.(row)),
             "aria-selected": () => (rowSelected() ? "true" : undefined),
             "data-leaf-index": String(leafIndex),
-            "data-row-index": String(node.rowIndex),
-            draggable: canDragRow ? "true" : undefined,
-            ondragstart: canDragRow
-              ? (e: DragEvent) => {
-                  dragRow(rowId);
-                  setDragId(e, String(rowId));
-                }
-              : undefined,
-            ondragend: canDragRow
-              ? () => {
-                  dragRow(null);
-                  if (viewportEl) clearDropMarks(viewportEl);
-                }
-              : undefined,
-            ondragover: props.rowDraggable
-              ? (e: DragEvent) => {
-                  const from = getDragId(e);
-                  if (!from || from === String(rowId)) return;
-                  e.preventDefault();
-                  if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-                  const tr = e.currentTarget as HTMLElement;
-                  if (viewportEl) clearDropMarks(viewportEl);
-                  markDrop(tr, dropPosition(e, tr, false));
-                }
-              : undefined,
-            ondragleave: props.rowDraggable
-              ? (e: DragEvent) => {
-                  const next = e.relatedTarget as Node | null;
-                  const tr = e.currentTarget as HTMLElement;
-                  if (next && tr.contains(next)) return;
-                  markDrop(tr, null);
-                }
-              : undefined,
-            ondrop: props.rowDraggable
-              ? (e: DragEvent) => {
-                  e.preventDefault();
-                  const from = getDragId(e);
-                  const tr = e.currentTarget as HTMLElement;
-                  if (viewportEl) clearDropMarks(viewportEl);
-                  dragRow(null);
-                  if (!from || from === String(rowId)) return;
-                  const allRows = props.rows;
-                  const fromIndex = allRows.findIndex((r, i) => String(keyOf(r, i)) === from);
-                  const toBase = node.rowIndex;
-                  if (fromIndex < 0 || toBase < 0) return;
-                  const pos = dropPosition(e, tr, false);
-                  let toIndex = pos === "before" ? toBase : toBase + 1;
-                  if (fromIndex < toIndex) toIndex -= 1;
-                  if (fromIndex === toIndex) return;
-                  props.onRowReorder?.(fromIndex, toIndex);
-                }
-              : undefined,
           },
           cells,
         ),
