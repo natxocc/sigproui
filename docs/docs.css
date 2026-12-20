@@ -29,6 +29,11 @@ body {
   color: var(--muted-foreground);
   font-size: 0.8rem;
 }
+/* Language selector in the header bar (sigproui Select, compact). */
+.docs-lang-select {
+  width: 4.75rem;
+  flex: none;
+}
 
 .docs-body {
   grid-template-columns: minmax(0, 1fr);

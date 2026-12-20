@@ -1,6 +1,6 @@
 import { effect, h, mount, signal } from "sigpro";
 import { exposeTags } from "sigpro/tags";
-import { Button, CommandDialog, Toaster } from "../src/index.ts";
+import { Button, CommandDialog, Select, Toaster, locale } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
 import { langPage } from "./lang-page.ts";
@@ -23,6 +23,15 @@ const theme = signal<string>(
 effect(() => {
   document.documentElement.classList.toggle("dark", theme() === "dark");
   localStorage.setItem("docs-theme", theme());
+});
+
+/* ------------------------------------------------------------------- lang -- */
+
+// The docs chrome stays in English; this only drives sigproui's locale signal,
+// so component-internal strings (demos and playgrounds) follow the selection.
+locale(localStorage.getItem("docs-lang") ?? "en");
+effect(() => {
+  localStorage.setItem("docs-lang", locale());
 });
 
 /* --------------------------------------------------------------- routing -- */
@@ -188,6 +197,18 @@ const app = (): Element => {
         h("a", { href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none; display:inline-flex;" },
           Button({ variant: "outline", size: "sm" }, [GitHubIcon(), "GitHub"])
         ),
+        Select({
+          items: [
+            { value: "en", label: "EN" },
+            { value: "es", label: "ES" },
+            { value: "ca", label: "CA" },
+          ],
+          value: locale,
+          onValueChange: (v) => locale(v as string),
+          size: "sm",
+          class: "docs-lang-select",
+          "aria-label": "Language",
+        }),
         Button({ variant: "outline", size: "sm", onclick: () => theme(theme() === "dark" ? "light" : "dark") }, () => (theme() === "dark" ? "☀ Light" : "☾ Dark")),
       ]),
     ]),
