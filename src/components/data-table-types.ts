@@ -200,6 +200,20 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   editable?: boolean;
   /** Derive column filters from `type` (master switch). Default true. */
   filters?: boolean;
+  /** Master-detail rows (master switch): adds a leading chevron column and
+   * renders `expandedContent(row)` inline below expanded rows. Default false. */
+  expandable?: boolean;
+  /** Per-row predicate deciding which rows show the expand chevron. Omitted =
+   * every row can expand. Only used when `expandable` is true. */
+  canExpand?: (row: Row) => boolean;
+  /** Content rendered in the expansion row below an expanded row (typically a
+   * nested DataTable). Built once per expanded row and kept alive while the
+   * parent re-renders; disposed on collapse. Required for `expandable`. */
+  expandedContent?: (row: Row) => Child;
+  /** Allow several rows expanded at the same time. Default false (accordion). */
+  expandMultiple?: boolean;
+  /** Title shown centered in the actions bar. */
+  title?: Child;
   /** Emitted when an inline edit is committed. `original` is null for a new row
    * created from the "+" action, otherwise the untouched source row. */
   onSave?: (row: Row, original: Row | null) => void;

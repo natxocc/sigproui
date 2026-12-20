@@ -1,4 +1,4 @@
-import { effect, h, signal, untrack } from "sigpro";
+import { effect, effectScope, h, signal, unmount, untrack } from "sigpro";
 import { locale, t } from "../lang/index.ts";
 import type { Child } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
@@ -179,6 +179,11 @@ export function DataTable<Row = Record<string, unknown>>(
     select = false,
     editable = false,
     filters = true,
+    expandable = false,
+    canExpand,
+    expandedContent,
+    expandMultiple = false,
+    title,
     onSave,
     cellSelection = true,
     filterKey,
@@ -239,6 +244,7 @@ export function DataTable<Row = Record<string, unknown>>(
   const ctx = signal<CtxTarget>(null);
   const dragCol = signal<string | null>(null);
   const rowDragId = signal<string | null>(null);
+  const expandedRows = signal<Set<string | number>>(new Set());
   let viewportEl: HTMLElement | null = null;
 
   const isLoading = () =>
@@ -310,11 +316,125 @@ export function DataTable<Row = Record<string, unknown>>(
       : c.type
         ? getColumnOptions(c)
         : (c.filterOptions ?? []);
+  const expandEnabled = () => !!expandable && typeof expandedContent === "function";
+  const expandLeadIdx = () => (expandEnabled() ? 0 : -1);
   const rowDragEnabled = () => !!props.rowDraggable && !props.groupBy?.length;
-  const dragLeadIdx = () => (rowDragEnabled() ? 0 : -1);
-  const selectLeadIdx = () => (select ? (rowDragEnabled() ? 1 : 0) : -1);
-  const leadCount = () => (rowDragEnabled() ? 1 : 0) + (select ? 1 : 0);
+  const dragLeadIdx = () =>
+    rowDragEnabled() ? (expandEnabled() ? 1 : 0) : -1;
+  const selectLeadIdx = () =>
+    select
+      ? rowDragEnabled()
+        ? expandEnabled()
+          ? 2
+          : 1
+        : expandEnabled()
+          ? 1
+          : 0
+      : -1;
+  const leadCount = () =>
+    (expandEnabled() ? 1 : 0) +
+    (rowDragEnabled() ? 1 : 0) +
+    (select ? 1 : 0);
   const leadWidth = () => leadCount() * LEAD_W;
+
+  /* ---- master-detail expansion ----------------------------------------- */
+
+  // Fallback height for an expansion row until its content is measured.
+  const EXPAND_FALLBACK_H = 260;
+  const expandHeights = new Map<string | number, number>();
+  const expandHeightsRev = signal(0);
+  type ExpandInst = {
+    id: string | number;
+    row: Row;
+    el: HTMLElement;
+    stopScope: () => void;
+    ro?: ResizeObserver;
+  };
+  const expandInstances = new Map<string | number, ExpandInst>();
+  // Detached parking spot: expanded content is moved here while the parent
+  // tbody re-renders so its reactive scope and DOM state survive.
+  const expandHolder =
+    typeof document !== "undefined" ? document.createElement("div") : null;
+
+  const canExpandRow = (row: Row): boolean =>
+    expandEnabled() && (!canExpand || !!canExpand(row));
+  const expandHeightOf = (id: string | number): number =>
+    expandHeights.get(id) ?? EXPAND_FALLBACK_H;
+
+  const makeExpandInst = (id: string | number, row: Row): ExpandInst => {
+    // Own effect scope, detached from the tbody list effect, so the nested
+    // content (usually another DataTable) keeps its state across parent
+    // re-renders (scroll, selection, other rows expanding…).
+    let wrapper!: HTMLElement;
+    let stopScope!: () => void;
+    untrack(() => {
+      stopScope = effectScope(() => {
+        wrapper = h(
+          "div",
+          { class: "sp-dt-expand-inner", "data-expand-id": String(id) },
+          expandedContent!(row),
+        ) as HTMLElement;
+      });
+    });
+    const inst: ExpandInst = { id, row, el: wrapper, stopScope };
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver((entries) => {
+        const en = entries[entries.length - 1];
+        const hpx =
+          en?.borderBoxSize?.[0]?.blockSize ??
+          (en?.target as HTMLElement | undefined)?.getBoundingClientRect?.()
+            .height ??
+          wrapper.offsetHeight;
+        if (!Number.isFinite(hpx) || hpx <= 0) return;
+        const prev = expandHeights.get(id);
+        if (prev != null && Math.abs(prev - hpx) < 0.5) return;
+        expandHeights.set(id, hpx);
+        expandHeightsRev(expandHeightsRev() + 1);
+      });
+      ro.observe(wrapper);
+      inst.ro = ro;
+    }
+    expandInstances.set(id, inst);
+    return inst;
+  };
+
+  const ensureExpandInst = (id: string | number, row: Row): ExpandInst =>
+    expandInstances.get(id) ?? makeExpandInst(id, row);
+
+  const disposeExpandInst = (inst: ExpandInst) => {
+    inst.ro?.disconnect();
+    inst.stopScope();
+    unmount(inst.el);
+  };
+
+  const dropExpandInst = (id: string | number) => {
+    const inst = expandInstances.get(id);
+    if (inst) {
+      expandInstances.delete(id);
+      disposeExpandInst(inst);
+    }
+    expandHeights.delete(id);
+  };
+
+  const clearExpandInsts = () => {
+    for (const id of [...expandInstances.keys()]) dropExpandInst(id);
+  };
+
+  const toggleExpand = (row: Row, rowIndex: number) => {
+    const id = keyOf(row, rowIndex);
+    const next = new Set(expandedRows());
+    if (next.has(id)) {
+      next.delete(id);
+      dropExpandInst(id);
+    } else {
+      if (!expandMultiple) {
+        for (const old of next) dropExpandInst(old);
+        next.clear();
+      }
+      next.add(id);
+    }
+    expandedRows(next);
+  };
 
   /* ---- pipeline: filter → sort → group -------------------------------- */
 
@@ -560,6 +680,44 @@ export function DataTable<Row = Record<string, unknown>>(
   const displayRows = (): RowNode<Row>[] =>
     mode === "pagination" ? pagedView() : view();
 
+  // Virtual-mode height layout: data/group rows use rowH, expansion rows use
+  // their measured height (or EXPAND_FALLBACK_H until measured). Prefix sums
+  // are cached by view identity so scrolling only does a binary search.
+  let _layoutCache: {
+    v: RowNode<Row>[];
+    set: Set<string | number>;
+    rev: number;
+    offsets: number[];
+  } | null = null;
+
+  const rowLayout = () => {
+    const v = displayRows();
+    const set = expandedRows();
+    const rev = expandEnabled() ? expandHeightsRev() : 0;
+    if (
+      _layoutCache &&
+      _layoutCache.v === v &&
+      _layoutCache.set === set &&
+      _layoutCache.rev === rev
+    )
+      return _layoutCache;
+    const n = v.length;
+    const offsets = new Array<number>(n + 1);
+    let y = 0;
+    for (let i = 0; i < n; i++) {
+      const node = v[i]!;
+      offsets[i] = y;
+      y += rowH;
+      if (expandEnabled() && node.kind === "row") {
+        const id = keyOf(node.row, node.rowIndex);
+        if (set.has(id) && canExpandRow(node.row)) y += expandHeightOf(id);
+      }
+    }
+    offsets[n] = y;
+    _layoutCache = { v, set, rev, offsets };
+    return _layoutCache;
+  };
+
   const windowed = () => {
     const v = displayRows();
     const total = v.length;
@@ -567,6 +725,35 @@ export function DataTable<Row = Record<string, unknown>>(
       return { items: v, top: 0, bottom: 0, total, start: 0 };
     const st = scrollTop();
     const vh = viewportH();
+    if (expandEnabled()) {
+      const { offsets } = rowLayout();
+      // First view row whose bottom edge is past the scroll top.
+      let lo = 0;
+      let hi = total;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (offsets[mid + 1]! <= st) lo = mid + 1;
+        else hi = mid;
+      }
+      const start = Math.max(0, lo - OVERSCAN);
+      // First view row whose top edge is past the viewport bottom.
+      const limit = st + vh;
+      lo = start;
+      hi = total;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (offsets[mid]! < limit) lo = mid + 1;
+        else hi = mid;
+      }
+      const end = Math.min(total, lo + OVERSCAN);
+      return {
+        items: v.slice(start, end),
+        top: offsets[start] ?? 0,
+        bottom: Math.max(0, (offsets[total] ?? 0) - (offsets[end] ?? 0)),
+        total,
+        start,
+      };
+    }
     let start = Math.floor(st / rowH) - OVERSCAN;
     let end = Math.ceil((st + vh) / rowH) + OVERSCAN;
     if (start < 0) start = 0;
@@ -1204,7 +1391,7 @@ export function DataTable<Row = Record<string, unknown>>(
       (n) => n.kind === "row" && n.leafIndex === leafIndex,
     );
     if (idx < 0) return;
-    const top = idx * rowH;
+    const top = expandEnabled() ? (rowLayout().offsets[idx] ?? idx * rowH) : idx * rowH;
     const st = scrollTop();
     const vh = viewportH();
     if (top < st) viewportEl.scrollTop = top;
@@ -1242,8 +1429,15 @@ export function DataTable<Row = Record<string, unknown>>(
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!cellSelection) return;
     const t = e.target as HTMLElement | null;
+    // Events coming from a nested table (master-detail expansion) belong to
+    // that table: don't move this table's cell focus nor open its menus.
+    const ownerTable = t?.closest?.(".sp-dt");
+    if (ownerTable && ownerTable !== root) {
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (!cellSelection) return;
     if (
       t &&
       t !== viewportEl &&
@@ -2154,8 +2348,7 @@ export function DataTable<Row = Record<string, unknown>>(
     const cw = colWindowState();
     const activeEdit = editing();
     const out: Child[] = [];
-    const colCount =
-      cs.length + (select ? 1 : 0) + (rowDragEnabled() ? 1 : 0);
+    const colCount = cs.length + leadCount();
     const spacerCell = (count: number) =>
       count > 0
         ? h("td", {
@@ -2180,6 +2373,18 @@ export function DataTable<Row = Record<string, unknown>>(
 
     if (activeEdit?.isNew) {
       const draftCells: Child[] = [];
+      if (expandEnabled()) {
+        draftCells.push(
+          h(
+            "td",
+            {
+              class: "sp-dt-td sp-dt-lead sp-dt-expand-lead",
+              style: () => leadBodyStyle(expandLeadIdx()),
+            },
+            [],
+          ),
+        );
+      }
       if (rowDragEnabled()) {
         draftCells.push(
           h(
@@ -2319,6 +2524,36 @@ export function DataTable<Row = Record<string, unknown>>(
         : undefined;
       const cells: Child[] = [];
 
+      if (expandEnabled()) {
+        const canOpen = canExpandRow(row);
+        const expanded = () => expandedRows().has(rowId);
+        cells.push(
+          h(
+            "td",
+            {
+              class: "sp-dt-td sp-dt-lead sp-dt-expand-lead",
+              style: () => leadBodyStyle(expandLeadIdx()) + rowCss,
+            },
+            canOpen
+              ? h(
+                  "button",
+                  {
+                    type: "button",
+                    class: () => cn("sp-dt-expand-btn", expanded() && "is-open"),
+                    "aria-expanded": () => (expanded() ? "true" : "false"),
+                    "aria-label": () =>
+                      t(expanded() ? "sp.collapse" : "sp.expand")(),
+                    onclick: (e: MouseEvent) => {
+                      e.stopPropagation();
+                      toggleExpand(row, node.rowIndex);
+                    },
+                  },
+                  Icon({ name: "chevron-right", size: 14 }),
+                )
+              : null,
+          ),
+        );
+      }
       if (canRowDrag) {
         cells.push(
           h(
@@ -2434,6 +2669,32 @@ export function DataTable<Row = Record<string, unknown>>(
           cells,
         ),
       );
+
+      if (expandEnabled() && canExpandRow(row) && expandedRows().has(rowId)) {
+        const inst = ensureExpandInst(rowId, row);
+        const etr = h(
+          "tr",
+          {
+            class: "sp-dt-expand-row",
+            "data-expand-for": String(rowId),
+          },
+          h(
+            "td",
+            { class: "sp-dt-expand-cell", colspan: String(colCount) },
+            inst.el,
+          ),
+        );
+        // Park the persistent content in the detached holder before the old
+        // tbody subtree is cleaned, so its reactive scope is not disposed.
+        (
+          (etr as unknown as { _cln?: (() => void)[] })._cln ??= []
+        ).push(() => {
+          if (expandInstances.get(rowId) === inst && expandHolder) {
+            expandHolder.appendChild(inst.el);
+          }
+        });
+        out.push(etr);
+      }
     });
 
     if (mode === "virtual" && w.bottom > 0) {
@@ -2489,6 +2750,16 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const headerRow = () => {
     const out: Child[] = [];
+    if (expandEnabled()) {
+      out.push(
+        h("th", {
+          class: "sp-dt-th sp-dt-lead sp-dt-expand-lead",
+          style: () => leadHeadStyle(expandLeadIdx()),
+          scope: "col",
+          "aria-hidden": "true",
+        }),
+      );
+    }
     if (rowDragEnabled()) {
       out.push(
         h("th", {
@@ -2678,6 +2949,11 @@ export function DataTable<Row = Record<string, unknown>>(
         return icons;
       },
     ]),
+    h("div", { class: "sp-dt-actions-center" }, () =>
+      title == null || title === false
+        ? null
+        : h("span", { class: "sp-dt-title" }, title as Child),
+    ),
     h("div", { class: "sp-dt-actions-right" }, [
       Input({
         class: "sp-dt-global-filter",
@@ -2728,6 +3004,12 @@ export function DataTable<Row = Record<string, unknown>>(
         scrollLeft(el.scrollLeft);
       },
       onkeydown: onKeyDown,
+      oncontextmenu: (e: Event) => {
+        // A nested table (master-detail expansion) opens its own menus.
+        const target = e.target as HTMLElement | null;
+        const ownerTable = target?.closest?.(".sp-dt");
+        if (ownerTable && ownerTable !== root) e.stopImmediatePropagation();
+      },
     },
     table,
   ) as HTMLElement;
@@ -2830,6 +3112,9 @@ export function DataTable<Row = Record<string, unknown>>(
       if (e.key !== "Escape" || (!editing() && !batchEdit())) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest?.(".sp-datepicker-panel, .sp-combobox-panel")) return;
+      // Escape inside a nested table cancels that table's edit, not this one.
+      const ownerTable = target?.closest?.(".sp-dt");
+      if (ownerTable && ownerTable !== root) return;
       e.preventDefault();
       if (batchEdit()) cancelBatchEdit();
       else cancelEdit();
@@ -2866,6 +3151,7 @@ export function DataTable<Row = Record<string, unknown>>(
 
   ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(
     ...dtCleanups,
+    clearExpandInsts,
   );
   return root;
 }

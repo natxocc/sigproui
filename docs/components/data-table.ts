@@ -38,7 +38,7 @@ export const dataTablePage: ComponentPage = {
   id: "data-table",
   title: "DataTable",
   description:
-    "Virtualized data grid (also exported as DataGrid): Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with sigproui controls, configurable pinned columns, autofit, multilevel grouping tree, fixed header, keyboard navigation, semantic per-cell colors (cellStyle) and CSV/XLSX export.",
+    "Virtualized data grid (also exported as DataGrid): Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with sigproui controls, configurable pinned columns, autofit, multilevel grouping tree, master-detail expandable rows (nested tables), fixed header, keyboard navigation, semantic per-cell colors (cellStyle) and CSV/XLSX export.",
   demos: [
     {
       id: "sizes",
@@ -160,6 +160,109 @@ return DataTable({
   select: "single",
   pin: ["name"],
   autofit: false,
+});`,
+    },
+    {
+      id: "master-detail",
+      label: "Master-detail & editing (policies → receipts)",
+      code: `const policies = signal([
+  { id: "P-1001", holder: "Ana García", product: "Auto", premium: 640, status: "active", start: "2024-01-15" },
+  { id: "P-1002", holder: "Luis Pérez", product: "Home", premium: 410, status: "active", start: "2024-03-02" },
+  { id: "P-1003", holder: "Marta Ruiz", product: "Life", premium: 890, status: "pending", start: "2024-06-20" },
+  { id: "P-1004", holder: "Tom Vidal", product: "Auto", premium: 560, status: "cancelled", start: "2023-11-08" },
+]);
+
+const receipts = signal([
+  { id: "R-1", policyId: "P-1001", number: 1, due: "2024-02-01", amount: 53.33, paid: true },
+  { id: "R-2", policyId: "P-1001", number: 2, due: "2024-03-01", amount: 53.33, paid: true },
+  { id: "R-3", policyId: "P-1001", number: 3, due: "2024-04-01", amount: 53.34, paid: false },
+  { id: "R-4", policyId: "P-1002", number: 1, due: "2024-04-01", amount: 34.17, paid: true },
+  { id: "R-5", policyId: "P-1002", number: 2, due: "2024-05-01", amount: 34.17, paid: false },
+  { id: "R-6", policyId: "P-1003", number: 1, due: "2024-07-20", amount: 74.17, paid: false },
+]);
+
+const statuses = [
+  { value: "active", label: "Active" },
+  { value: "pending", label: "Pending" },
+  { value: "cancelled", label: "Cancelled" },
+];
+
+return DataTable({
+  title: "Policies",
+  columns: [
+    { key: "id", header: "Policy", width: 110, editable: false },
+    { key: "holder", header: "Holder", width: 170, sortable: true, type: "text" },
+    { key: "product", header: "Product", width: 110, type: "select", options: [
+      { value: "Auto", label: "Auto" }, { value: "Home", label: "Home" }, { value: "Life", label: "Life" },
+    ] },
+    { key: "premium", header: "Premium", width: 120, align: "right", type: "money", currency: "EUR" },
+    { key: "start", header: "Start", width: 130, type: "date" },
+    { key: "status", header: "Status", width: 110, type: "select", options: statuses },
+  ],
+  rows: policies,
+  rowKey: (policy) => policy.id,
+  editable: true,
+  select: "multiple",
+  expandable: true,
+  canExpand: (policy) => receipts().some((r) => r.policyId === policy.id),
+  expandMultiple: true,
+  // Saving a policy updates its row; + creates a new one. The expanded receipts table stays mounted.
+  onSave: (row, original) => {
+    if (original) policies(policies().map((p) => (p.id === original.id ? row : p)));
+    else {
+      const max = policies().reduce((n, p) => {
+        const m = /(\d+)/.exec(String(p.id));
+        return Math.max(n, m ? Number(m[1]) : 0);
+      }, 0);
+      const id = "P-" + String(max + 1).padStart(4, "0");
+      policies([{ ...row, id }, ...policies()]);
+    }
+  },
+  onBatchEdit: ({ colKey, rows: changes }) => {
+    const next = new Map(changes.map((c) => [c.rowId, c.newValue]));
+    policies(policies().map((p) => (next.has(p.id) ? { ...p, [colKey]: next.get(p.id) } : p)));
+  },
+  onDelete: (rows) => {
+    const ids = new Set(rows.map((r) => r.id));
+    policies(policies().filter((p) => !ids.has(p.id)));
+    receipts(receipts().filter((r) => !ids.has(r.policyId)));
+  },
+  expandedContent: (policy) => DataTable({
+    title: () => "Receipts — " + policy.id + " · " + policy.holder,
+    columns: [
+      { key: "number", header: "#", width: 56, editable: false },
+      { key: "due", header: "Due date", width: 130, type: "date" },
+      { key: "amount", header: "Amount", width: 120, type: "money", currency: "EUR", align: "right" },
+      { key: "paid", header: "Paid", width: 90, type: "boolean" },
+    ],
+    rows: () => receipts().filter((r) => r.policyId === policy.id),
+    rowKey: (receipt) => receipt.id,
+    size: "sm",
+    editable: true,
+    select: "multiple",
+    height: 190,
+    // Saving a receipt updates only this policy's data; + adds a new receipt.
+    onSave: (row, original) => {
+      if (original) receipts(receipts().map((r) => (r.id === original.id ? row : r)));
+      else {
+        const mine = receipts().filter((r) => r.policyId === policy.id);
+        const maxId = receipts().reduce((n, r) => {
+          const m = /(\d+)/.exec(String(r.id));
+          return Math.max(n, m ? Number(m[1]) : 0);
+        }, 0);
+        const number = mine.reduce((n, r) => Math.max(n, Number(r.number) || 0), 0) + 1;
+        receipts([{ ...row, id: "R-" + (maxId + 1), policyId: policy.id, number }, ...receipts()]);
+      }
+    },
+    onBatchEdit: ({ colKey, rows: changes }) => {
+      const next = new Map(changes.map((c) => [c.rowId, c.newValue]));
+      receipts(receipts().map((r) => (next.has(r.id) ? { ...r, [colKey]: next.get(r.id) } : r)));
+    },
+    onDelete: (rows) => {
+      const ids = new Set(rows.map((r) => r.id));
+      receipts(receipts().filter((r) => !ids.has(r.id)));
+    },
+  }),
 });`,
     },
     {
@@ -335,9 +438,14 @@ return DataTable({
     { name: "select", type: '"single" | "multiple" | false', default: "false", description: "Checkbox column at the start of the grid." },
     { name: "editable", type: "boolean", default: "false", description: "Master switch for inline editing. The + action opens a draft row at the top; selecting one row shows the edit action; selecting a range in one column (2+ rows) shows the range edit action, which opens that column's editor in the toolbar. Save emits onSave/onBatchEdit and Cancel/Escape discards." },
     { name: "filters", type: "boolean", default: "true", description: "Master switch for type-derived superfilters (text/select/combobox: multi-combobox narrowing; number/decimal/money: min/max; date/datetime: range picker)." },
+    { name: "expandable", type: "boolean", default: "false", description: "Master-detail rows: adds a leading chevron column and renders expandedContent(row) inline below expanded rows. Each level is an independent DataTable (own columns, selection, editing, footer), so arbitrary nesting depth and lazy loading come for free — expandedContent only runs when the row is expanded and stays mounted while the parent re-renders." },
+    { name: "canExpand", type: "(row) => boolean", description: "Per-row predicate deciding which rows show the expand chevron. Omitted: every row can expand." },
+    { name: "expandedContent", type: "(row) => Child", description: "Content rendered in the expansion row below an expanded row, typically a nested DataTable. Required for expandable." },
+    { name: "expandMultiple", type: "boolean", default: "false", description: "Allow several rows expanded at once. false behaves as an accordion (one expanded row at a time)." },
     { name: "cellSelection", type: "boolean", default: "true", description: "Excel-like cell range selection with drag and keyboard." },
     { name: "groupBy", type: "string[]", description: "Multilevel grouping rendered as an expandable tree." },
     { name: "filterKey / filterPlaceholder", type: "string", description: "Restrict the global filter to one key; placeholder text." },
+    { name: "title", type: "Child", description: "Title shown centered in the actions bar. Handy for master-detail to label each nested table (e.g. title: () => \"Receipts — \" + policy.id)." },
     { name: "stickyHeader", type: "boolean", default: "true", description: "Keep the header visible while scrolling vertically." },
     { name: "empty", type: "Child", description: "Content shown when there are no rows." },
     { name: "loading", type: "boolean | (() => boolean)", description: "Shows the loading state." },
