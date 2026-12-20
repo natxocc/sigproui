@@ -5,7 +5,7 @@ import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
 import { Checkbox } from "./checkbox.ts";
 import { t } from "../lang/index.ts";
-import { clearDropMarks, dropPosition, getDragId, isDescendantId, markDrop, setDragId } from "../core/dnd.ts";
+import { clearDragId, clearDropMarks, dropPosition, getDragId, isDescendantId, markDrop, setDragId } from "../core/dnd.ts";
 import type { DragMove, DropPosition } from "../core/dnd.ts";
 
 export interface TreeItem {

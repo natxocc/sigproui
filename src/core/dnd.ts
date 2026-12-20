@@ -33,15 +33,25 @@ export function dropPosition(
 }
 
 const MIME = "text/x-sigproui-id";
+let currentDragId: string | null = null;
 
 export function setDragId(e: DragEvent, id: string): void {
-  e.dataTransfer?.setData(MIME, id);
-  e.dataTransfer?.setData("text/plain", id);
+  currentDragId = id;
+  try { e.dataTransfer?.setData(MIME, id); } catch {}
+  try { e.dataTransfer?.setData("text/plain", id); } catch {}
   if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
 }
 
 export function getDragId(e: DragEvent): string {
-  return e.dataTransfer?.getData(MIME) || e.dataTransfer?.getData("text/plain") || "";
+  try {
+    const v = e.dataTransfer?.getData(MIME) || e.dataTransfer?.getData("text/plain");
+    if (v) return v;
+  } catch {}
+  return currentDragId || "";
+}
+
+export function clearDragId(): void {
+  currentDragId = null;
 }
 
 export function clearDropMarks(root: ParentNode): void {

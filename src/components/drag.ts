@@ -1,7 +1,7 @@
 import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
-import { clearDropMarks, dropPosition, getDragId, markDrop, setDragId } from "../core/dnd.ts";
+import { clearDragId, clearDropMarks, dropPosition, getDragId, markDrop, setDragId } from "../core/dnd.ts";
 import type { DragMove, DropPosition } from "../core/dnd.ts";
 
 export interface DragProps {
@@ -61,6 +61,7 @@ export function Drag(props: DragProps, ...kids: Child[]): Element {
         draggable && !disabled
           ? (e: DragEvent) => {
               dragging(false);
+              clearDragId();
               clearDropMarks((e.currentTarget as HTMLElement).parentElement ?? document);
             }
           : undefined,
@@ -94,6 +95,7 @@ export function Drag(props: DragProps, ...kids: Child[]): Element {
               const el = e.currentTarget as HTMLElement;
               const root = el.parentElement ?? document;
               clearDropMarks(root);
+              clearDragId();
               dragging(false);
               if (!from || from === id) return;
               const position = dropPosition(e, el, acceptInside);
