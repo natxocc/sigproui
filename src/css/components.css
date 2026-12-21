@@ -2560,7 +2560,6 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-color-picker--sm.sp-color-picker-trigger { height: var(--sp-control-height-sm); font-size:0.75rem; }
 .sp-color-picker--lg.sp-color-picker-trigger { height: var(--sp-control-height-lg); font-size:0.875rem; }
 .sp-color-picker-dot { width:1rem; height:1rem; border-radius: calc(var(--radius) * 0.4); border:1px solid var(--border); flex:0 0 auto; }
-.sp-color-picker-value { font-variant-numeric: tabular-nums; }
 .sp-color-picker-panel { z-index: var(--sp-z-menu); }
 
 /* ---- Input wrap (icon / password toggle) --------------------------------- */
@@ -3022,7 +3021,7 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 /* Column colour control: the ColorPicker trigger is compacted to a ghost dot button. */
 .sp-kanban-col-color { width: auto; height: auto; padding: 0.3rem; border: none; background: transparent; }
 .sp-kanban-col-color:hover:not(:disabled) { background: var(--accent); }
-.sp-kanban-col-color .sp-color-picker-value { display: none; }
+
 
 /* ---- Editor ---------------------------------------------------------------------------- */
 .sp-editor { display: flex; flex-direction: column; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); overflow: hidden; }
@@ -3078,7 +3077,6 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 }
 .sp-editor-color-trigger:hover:not(:disabled) { border: none; }
 .sp-editor-color-trigger:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; box-shadow: none; }
-.sp-editor-color-trigger .sp-color-picker-value { display: none; }
 .sp-editor-color-trigger .sp-color-picker-dot { width: 0.95rem; height: 0.95rem; }
 .sp-editor-table-picker {
   padding: 0.5rem;

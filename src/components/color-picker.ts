@@ -21,7 +21,6 @@ export function ColorPicker(props: ColorPickerProps): Element {
 
   const raw = () => state.read() || DEFAULT_COLOR;
   const hex = () => normalizeHex(raw());
-  const display = () => hex() ?? raw();
 
   const panel = h(
     "div",
@@ -50,12 +49,11 @@ export function ColorPicker(props: ColorPickerProps): Element {
           ),
           "aria-haspopup": "dialog",
           "aria-expanded": () => (api.open() ? "true" : "false"),
+          title: raw,
+          "aria-label": raw,
           ...rest,
         },
-        [
-          h("span", { class: "sp-color-picker-dot", style: () => `background:${raw()};` }),
-          h("span", { class: "sp-color-picker-value" }, () => display()),
-        ],
+        h("span", { class: "sp-color-picker-dot", style: () => `background:${raw()};` }),
       ) as HTMLButtonElement,
     content: panel,
     side: "bottom",
