@@ -1,4 +1,4 @@
-import { h } from "sigpro";
+import { h } from "@natxocc/sigpro";
 import {
   code,
   div,

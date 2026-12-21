@@ -22,7 +22,7 @@ bun add sigproui sigpro
 Import the components you need, import the stylesheets once, and mount your app:
 
 ```ts
-import { signal, mount } from "sigpro";
+import { signal, mount } from "@natxocc/sigpro";
 import { Button, Card, Input } from "sigproui";
 
 import "sigproui/theme.css"; // design tokens (light/dark)

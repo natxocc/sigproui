@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h } from "@natxocc/sigpro";
+import type { PropValue } from "@natxocc/sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { Button } from "./button.ts";
 import { DropdownMenu } from "./dropdown-menu.ts";

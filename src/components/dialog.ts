@@ -1,4 +1,4 @@
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "@natxocc/sigpro";
 import { cn } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { propGetter, readProp } from "../core/props.ts";

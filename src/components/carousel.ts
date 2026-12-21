@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h, signal } from "@natxocc/sigpro";
+import type { Child, PropValue } from "@natxocc/sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
 import { Icon } from "./icon.ts";

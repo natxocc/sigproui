@@ -1,4 +1,4 @@
-import { effect, unmount, untrack } from "sigpro";
+import { effect, unmount, untrack } from "@natxocc/sigpro";
 import { animateIn, animateOut, type AnimKind, type AnimationHandle } from "./animation.ts";
 
 export interface PortalOptions {

@@ -1,4 +1,4 @@
-import { signal } from "sigpro";
+import { signal } from "@natxocc/sigpro";
 import { ca, en, es } from "./defaults.ts";
 
 /** Active locale. Read: `locale()` / write: `locale("es")`. */

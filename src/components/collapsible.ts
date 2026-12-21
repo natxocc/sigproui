@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "@natxocc/sigpro";
+import type { Child, PropValue } from "@natxocc/sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { useStateValue } from "../core/state.ts";

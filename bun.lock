@@ -6,11 +6,11 @@
       "name": "sigproui",
       "devDependencies": {
         "@types/bun": "latest",
-        "sigpro": "^2.1.18",
+        "@natxocc/sigpro": "^2.1.18",
         "typescript": "^5.9.3",
       },
       "peerDependencies": {
-        "sigpro": "^2.1.0",
+        "@natxocc/sigpro": "^2.1.0",
       },
     },
   },
@@ -21,7 +21,7 @@
 
     "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 
-    "sigpro": ["sigpro@2.1.18", "", {}, "sha512-C6fcRCFGmsDgfBVcqcYk/IkeL/A51xgd/2V8C+1wQycXM/YyAwb8tu2Z2R8w11B+V3ptAb+Ji/7sSJlOtF1iPw=="],
+    "@natxocc/sigpro": ["@natxocc/sigpro@2.1.18", "", {}, "sha512-C6fcRCFGmsDgfBVcqcYk/IkeL/A51xgd/2V8C+1wQycXM/YyAwb8tu2Z2R8w11B+V3ptAb+Ji/7sSJlOtF1iPw=="],
 
     "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
 

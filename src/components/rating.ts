@@ -1,7 +1,7 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "@natxocc/sigpro";
 import { readProp } from "../core/props.ts";
 import { t } from "../lang/index.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "@natxocc/sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 

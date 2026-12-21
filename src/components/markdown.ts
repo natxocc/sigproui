@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "@natxocc/sigpro";
+import type { Child, PropValue } from "@natxocc/sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { readProp } from "../core/props.ts";
 import { parseMarkdown } from "../core/markdown.ts";

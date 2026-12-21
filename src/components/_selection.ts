@@ -1,4 +1,4 @@
-import type { PropValue } from "sigpro";
+import type { PropValue } from "@natxocc/sigpro";
 import { useStateValue, type StateControls } from "../core/state.ts";
 
 export type SelectionValue = string | string[] | null;

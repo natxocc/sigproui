@@ -1,6 +1,6 @@
-import { effect, h, signal } from "sigpro";
+import { effect, h, signal } from "@natxocc/sigpro";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "@natxocc/sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { prefersReducedMotion } from "../primitives/animation.ts";
 import { t as tr } from "../lang/index.ts";

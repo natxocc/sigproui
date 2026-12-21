@@ -1,7 +1,7 @@
-import { effect, h, signal, untrack } from "sigpro";
+import { effect, h, signal, untrack } from "@natxocc/sigpro";
 import { readProp } from "../core/props.ts";
 import { t } from "../lang/index.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "@natxocc/sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { addMonths, addYears, sameDay, startOfDay } from "../core/dates.ts";

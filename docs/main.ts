@@ -1,5 +1,5 @@
-import { effect, h, mount, signal } from "sigpro";
-import { exposeTags } from "sigpro/tags";
+import { effect, h, mount, signal } from "@natxocc/sigpro";
+import { exposeTags } from "@natxocc/sigpro/tags";
 import { Button, CommandDialog, Drawer, Icon, Select, Toaster, locale } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
@@ -162,7 +162,7 @@ import "sigproui/layout.css";`),
   ]),
   div({ class: "demo-example" }, [
     h3({ class: "demo-example-title" }, "3. Use components"),
-    codeBlock(`import { signal } from "sigpro";
+    codeBlock(`import { signal } from "@natxocc/sigpro";
 import { Button, Input, toast } from "sigproui";
 
 const name = signal("");

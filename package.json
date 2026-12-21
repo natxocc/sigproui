@@ -52,11 +52,11 @@
     "tunnel": "bun run scripts/tunnel.ts"
   },
   "peerDependencies": {
-    "sigpro": "^2.1.0"
+    "@natxocc/sigpro": "^2.1.0"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "sigpro": "^2.1.18",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@natxocc/sigpro": "^2.1.18"
   }
 }

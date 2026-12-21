@@ -1,5 +1,5 @@
-import { h, mount, signal } from "sigpro";
-import * as sigpro from "sigpro";
+import { h, mount, signal } from "@natxocc/sigpro";
+import * as sigpro from "@natxocc/sigpro";
 import * as ui from "../src/index.ts";
 import { Button, Combobox, Tooltip } from "../src/index.ts";
 

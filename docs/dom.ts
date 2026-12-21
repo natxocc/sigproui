@@ -1,5 +1,5 @@
-import { exposeTags } from "sigpro/tags";
-import type { Child } from "sigpro";
+import { exposeTags } from "@natxocc/sigpro/tags";
+import type { Child } from "@natxocc/sigpro";
 
 // Page modules build their examples at import time, so tags must exist first.
 exposeTags();

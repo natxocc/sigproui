@@ -11,8 +11,8 @@ const dashboard: TypingDemo = {
   label: "Dashboard",
   chunks: [
     {
-      code: `// import { h, signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+      code: `// import { h, signal } from "@natxocc/sigpro";
+// import { exposeTags } from "@natxocc/sigpro/tags"; // call exposeTags() once
 // import "sigproui/theme.css"; // + components.css / layout.css
 // import { Sidebar, Nav, Button, Card, Tabs, Table, Tag,
 //          AvatarGroup, Avatar, Input, Switch, Toaster, toast } from "sigproui";
@@ -155,8 +155,8 @@ const chat: TypingDemo = {
   label: "Chat",
   chunks: [
     {
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+      code: `// import { signal } from "@natxocc/sigpro";
+// import { exposeTags } from "@natxocc/sigpro/tags"; // call exposeTags() once
 // import "sigproui/theme.css"; // + components.css / layout.css
 // import { Card, Message, Input, Button } from "sigproui";
 
@@ -237,8 +237,8 @@ const analytics: TypingDemo = {
   label: "Analytics",
   chunks: [
     {
-      code: `// import { h, signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+      code: `// import { h, signal } from "@natxocc/sigpro";
+// import { exposeTags } from "@natxocc/sigpro/tags"; // call exposeTags() once
 // import "sigproui/theme.css"; // + components.css / layout.css
 // import { Nav, Select, Card, Chart, Progress } from "sigproui";
 

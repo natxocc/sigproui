@@ -1,5 +1,5 @@
-import { effect, h, signal, unmount } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { effect, h, signal, unmount } from "@natxocc/sigpro";
+import type { Child, PropValue } from "@natxocc/sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { clamp } from "../core/math.ts";

@@ -1,4 +1,4 @@
-import { h } from "sigpro";
+import { h } from "@natxocc/sigpro";
 import { fold } from "../core/text.ts";
 
 export interface HighlightPart {

@@ -1,5 +1,5 @@
-import { h, signal, untrack } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h, signal, untrack } from "@natxocc/sigpro";
+import type { Child, PropValue } from "@natxocc/sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";

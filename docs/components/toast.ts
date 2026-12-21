@@ -1,4 +1,4 @@
-import { signal } from "sigpro";
+import { signal } from "@natxocc/sigpro";
 import type { ToasterPosition } from "../../src/index.ts";
 import type { ComponentPage } from "../page.ts";
 
