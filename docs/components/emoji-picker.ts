@@ -3,21 +3,59 @@ import type { ComponentPage } from "../page.ts";
 export const emojiPickerPage: ComponentPage = {
   id: "emoji-picker",
   title: "EmojiPicker",
+  isNew: true,
   description:
-    "Plain emoji grid over a curated dataset (~680 entries) with a fixed top row of the most frequently used emojis (usage persisted per browser in localStorage). Standalone panel: place it inline, inside a Popover or a Dialog.",
+    "Trigger + popup around the Emoji panel. Closes after picking by default (autoClose); set autoClose: false to pick several, then dismiss with an outside click or Escape.",
   demos: [
     {
       id: "picker",
-      label: "Picker → input",
+      label: "EmojiPicker",
       code: `const picked = signal("");
 
-return div({ class: "flex flex-col gap-3 w-full", style: "max-width:26rem;" }, [
-  Input({ value: picked, placeholder: "Picked emoji land here…" }),
-  EmojiPicker({ onPick: (e) => picked(picked() + e) }),
+return div({ class: "flex flex-col gap-2 items-start" }, [
+  EmojiPicker({ onSelect: (e) => picked(e) }),
+  p({ class: "demo-desc" }, () => picked() ? "Picked: " + picked() : "Open the 😀 button."),
 ]);`,
+    },
+    {
+      id: "multi",
+      label: "Pick several (autoClose: false)",
+      code: `const text = signal("");
+
+return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
+  Join(
+    Input({ value: text, placeholder: "Type or pick emojis…", oninput: (e) => text(e.target.value) }),
+    EmojiPicker({ autoClose: false, onSelect: (e) => text(text() + e) }),
+  ),
+]);`,
+    },
+    {
+      id: "field",
+      label: "In a Field",
+      code: `const text = signal("");
+
+return Field(
+  { label: "Message", description: "Input with an emoji picker." },
+  Join(
+    Input({ value: text, oninput: (e) => text(e.target.value) }),
+    EmojiPicker({ autoClose: false, onSelect: (e) => text(text() + e) }),
+  ),
+);`,
     },
   ],
   props: [
-    { name: "onPick", type: "(emoji: string) => void", description: "Called with the picked emoji character." },
+    { name: "onSelect", type: "(emoji: string) => void", description: "Called with the picked emoji character." },
+    { name: "onPick", type: "(emoji: string) => void", description: "Deprecated alias of onSelect." },
+    { name: "trigger", type: "Element", description: "Anchor element (usually a Button or an Input). Default: an icon button with 😀." },
+    { name: "autoClose", type: "boolean | (() => boolean)", default: "true", description: "Close the popup after picking one emoji. Set false to pick several; it then closes on outside click or Escape." },
+    { name: "open", type: "boolean | (() => boolean)", description: "Controlled open state." },
+    { name: "columns", type: "number | (() => number)", description: "Forwarded to the Emoji panel: visible grid columns." },
+    { name: "rows", type: "number | (() => number)", description: "Forwarded to the Emoji panel: visible grid rows; the rest scrolls." },
+    { name: "side", type: '"top" | "bottom" | "left" | "right"', default: '"bottom"', description: "Popup placement." },
+    { name: "align", type: '"start" | "center" | "end"', default: '"start"', description: "Popup alignment." },
+  ],
+  events: [
+    { name: "onSelect", type: "(emoji: string) => void", description: "Called when an emoji is picked." },
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the popup opens or closes." },
   ],
 };

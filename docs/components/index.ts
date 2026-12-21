@@ -29,6 +29,7 @@ import { dragPage } from "./drag.ts";
 import { drawerPage } from "./drawer.ts";
 import { dropdownMenuPage } from "./dropdown-menu.ts";
 import { editorPage } from "./editor.ts";
+import { emojiPage } from "./emoji.ts";
 import { emojiPickerPage } from "./emoji-picker.ts";
 import { fabPage } from "./fab.ts";
 import { fieldPage } from "./field.ts";
@@ -58,6 +59,7 @@ import { radioGroupPage } from "./radio-group.ts";
 import { ratingPage } from "./rating.ts";
 import { requestPage } from "./request.ts";
 import { resizablePage } from "./resizable.ts";
+import { colorPage } from "./color.ts";
 import { colorPickerPage } from "./color-picker.ts";
 import { selectPage } from "./select.ts";
 import { sidebarPage } from "./sidebar.ts";
@@ -100,6 +102,7 @@ export const pages: ComponentPage[] = [
   chartPage,
   checkboxPage,
   collapsiblePage,
+  colorPage,
   colorPickerPage,
   comboboxPage,
   commandPage,
@@ -114,6 +117,7 @@ export const pages: ComponentPage[] = [
   drawerPage,
   dropdownMenuPage,
   editorPage,
+  emojiPage,
   emojiPickerPage,
   fabPage,
   fieldPage,
