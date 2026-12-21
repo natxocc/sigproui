@@ -57,13 +57,29 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
   ColorPicker({ size: "lg", value: "#22C55E" }),
 ]);`,
     },
+    {
+      id: "custom-trigger",
+      label: "Custom trigger",
+      code: `const color = signal("#7C3AED");
+
+return ColorPicker({
+  value: color,
+  onValueChange: (hex) => color(hex),
+  trigger: ({ value }) =>
+    Button({ variant: "outline" }, () => "Color: " + value()),
+});`,
+    },
   ],
   props: [
     { name: "mode", type: '"full" | "palette"', default: '"full"', description: "\"palette\" renders only the preset grid and closes the popup after picking." },
     { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger size; also scales the popup panel." },
-    { name: "class", type: "string | (() => string)", description: "Extra classes on the trigger." },
+    { name: "trigger", type: "Element | ((state) => Element)", description: "Custom trigger element, or a builder receiving { open, label, isPlaceholder, value } (value is the normalized hex/current color). Default: the dot button. When passed, class/style/rest are ignored." },
+    { name: "open", type: "boolean | (() => boolean)", description: "Controlled open state; pair with onOpenChange." },
+    { name: "class", type: "string | (() => string)", description: "Extra classes on the default trigger." },
+    { name: "style / …rest", type: "unknown", description: "Other props (style, disabled, id, aria-*, data-*) are forwarded to the default trigger button." },
   ],
   events: [
     { name: "onValueChange", type: "(hex: string) => void", description: "Called when the color changes." },
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the popup opens or closes." },
   ],
 };

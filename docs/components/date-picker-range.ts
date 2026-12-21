@@ -85,6 +85,21 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
 ]);`,
     },
     {
+      id: "custom-trigger",
+      label: "Custom trigger",
+      code: `const range = signal(null);
+
+return DatePickerRange({
+  value: range,
+  onValueChange: (r) => range(r),
+  trigger: ({ label, isPlaceholder }) =>
+    Button(
+      { variant: "outline" },
+      () => (isPlaceholder() ? "Pick a range" : label()),
+    ),
+});`,
+    },
+    {
       id: "in-winbox",
       label: "Inside Winbox",
       code: `const open = signal(false);
@@ -189,8 +204,13 @@ return div([
     { name: "locale", type: "string", description: "Locale used to format dates and the calendar." },
     { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger and calendar scale." },
     { name: "time", type: "boolean", description: "Show hour sliders below the grid (0–23h, step 1h) — one for the start and one for the end; picked dates carry the hour." },
+    { name: "trigger", type: "Element | ((state) => Element)", description: "Custom trigger element, or a builder receiving { open, label, isPlaceholder, value }. Default: a button with the calendar icon and formatted range. When passed, the default trigger props are ignored." },
+    { name: "open", type: "boolean | (() => boolean)", description: "Controlled open state; pair with onOpenChange." },
+    { name: "class", type: "string | (() => string)", description: "Extra classes on the default trigger, merged with sp-datepicker-trigger." },
+    { name: "style / …rest", type: "unknown", description: "Other props (style, disabled, id, aria-*, data-*) are forwarded to the default trigger button." },
   ],
   events: [
     { name: "onValueChange", type: "(range: DateRange) => void", description: "Called when the range is completed." },
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the popup opens or closes." },
   ],
 };

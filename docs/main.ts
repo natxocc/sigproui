@@ -4,6 +4,15 @@ import { Button, CommandDialog, Drawer, Icon, Select, Toaster, locale } from "..
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
 import { langPage } from "./lang-page.ts";
+import { datesPage } from "./dates-page.ts";
+import { stylingPage } from "./styling-page.ts";
+import { dndPage } from "./dnd-page.ts";
+import { formatPage } from "./format-page.ts";
+import { exportPage } from "./export-page.ts";
+import { colorHelperPage } from "./color-helper-page.ts";
+import { textPage } from "./text-page.ts";
+import { reactivityPage } from "./reactivity-page.ts";
+import { requestPage } from "./components/request.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
 import { Playground, TypingPlayground, highlightJs } from "./live-playground.ts";
@@ -223,6 +232,17 @@ const app = (): Element => {
     .map((page) => ({ id: page.id, title: page.title, isNew: page.isNew, isModified: page.isModified, element: renderComponentPage(page) }));
   const cssEntries = [{ id: layoutPage.id, title: layoutPage.title, element: renderComponentPage(layoutPage) }];
   const langEntries = [{ id: langPage.id, title: langPage.title, element: renderComponentPage(langPage) }];
+  const helperEntries = [
+    datesPage,
+    stylingPage,
+    dndPage,
+    colorHelperPage,
+    textPage,
+    formatPage,
+    exportPage,
+    reactivityPage,
+    requestPage,
+  ].map((page) => ({ id: page.id, title: page.title, element: renderComponentPage(page) }));
 
   const navList = (list: { id: string; title: string; isNew?: boolean; isModified?: boolean }[]): Element =>
     ul(list.map((entry) =>
@@ -237,7 +257,7 @@ const app = (): Element => {
     div({ class: () => (route() === entry.id ? "" : "hidden") }, entry.element);
 
 
-  const mainEntries = [ ...cssEntries, ...langEntries, ...componentEntries ];
+  const mainEntries = [ ...cssEntries, ...langEntries, ...helperEntries, ...componentEntries ];
 
   /** Shared navigation content — used by the desktop sidebar and the mobile drawer. */
   const navSections = (): Element[] => [
@@ -249,6 +269,8 @@ const app = (): Element => {
     navList(cssEntries),
     p({ class: "docs-nav-title" }, "Language"),
     navList(langEntries),
+    p({ class: "docs-nav-title" }, "Helpers"),
+    navList(helperEntries),
     p({ class: "docs-nav-title" }, "Components"),
     navList(componentEntries),
   ];
@@ -293,6 +315,7 @@ const app = (): Element => {
         { value: "#get-started", label: "Get started" },
         ...cssEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...langEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
+        ...helperEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...componentEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
       ],
       onSelect: (v) => { window.location.hash = v; },

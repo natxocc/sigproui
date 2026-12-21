@@ -59,7 +59,6 @@ import { popoverPage } from "./popover.ts";
 import { progressPage } from "./progress.ts";
 import { radioGroupPage } from "./radio-group.ts";
 import { ratingPage } from "./rating.ts";
-import { requestPage } from "./request.ts";
 import { resizablePage } from "./resizable.ts";
 import { colorPage } from "./color.ts";
 import { colorPickerPage } from "./color-picker.ts";
@@ -149,7 +148,6 @@ export const pages: ComponentPage[] = [
   progressPage,
   radioGroupPage,
   ratingPage,
-  requestPage,
   resizablePage,
   selectPage,
   sidebarPage,

@@ -53,6 +53,21 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
 ]);`,
     },
     {
+      id: "custom-trigger",
+      label: "Custom trigger",
+      code: `const date = signal(null);
+
+return DatePicker({
+  value: date,
+  onValueChange: (d) => date(d),
+  trigger: ({ label, isPlaceholder }) =>
+    Button(
+      { variant: "outline" },
+      () => (isPlaceholder() ? "Pick a date" : label()),
+    ),
+});`,
+    },
+    {
       id: "time",
       label: "With hours (time)",
       code: `const date = signal(null);
@@ -118,8 +133,13 @@ return div([
     { name: "locale", type: "string", description: "Locale used to format the date and calendar." },
     { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger and calendar scale." },
     { name: "time", type: "boolean", description: "Show an hour slider below the calendar (0–23h, step 1h); picked dates carry the hour and the trigger shows it." },
+    { name: "trigger", type: "Element | ((state) => Element)", description: "Custom trigger element, or a builder receiving { open, label, isPlaceholder, value }. Default: a button with the calendar icon and formatted date. When passed, the default trigger props (class, style, size, rest) are ignored." },
+    { name: "open", type: "boolean | (() => boolean)", description: "Controlled open state; pair with onOpenChange (e.g. to close from a custom trigger or another field)." },
+    { name: "class", type: "string | (() => string)", description: "Extra classes on the default trigger, merged with sp-datepicker-trigger." },
+    { name: "style / …rest", type: "unknown", description: "Other props (style, disabled, id, aria-*, data-*) are forwarded to the default trigger button." },
   ],
   events: [
     { name: "onValueChange", type: "(date: Date) => void", description: "Called when a date is chosen." },
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the popup opens or closes." },
   ],
 };
