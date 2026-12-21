@@ -1086,6 +1086,10 @@
 /* Column stack inside the bubble when media/attachments are present
    (image → file chips → text). Text-only bubbles keep inline flow. */
 .sp-message-stack { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.sp-message-reply { display: flex; flex-direction: column; gap: 0.1rem; width: 100%; min-width: 0; padding: 0.35rem 0.5rem; border: 0; border-left: 3px solid color-mix(in srgb, var(--primary) 70%, transparent); border-radius: calc(var(--radius) * 0.4); background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.sp-message-reply:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.sp-message-reply-author { font-size: 0.72rem; font-weight: 600; color: var(--primary); }
+.sp-message-reply-content { font-size: 0.75rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Photo message: a media-only bubble collapses its padding so the image fills
    the pill (Telegram-style); the speech tail is hidden to match. Two-class
    selectors keep these overrides ahead of the base .sp-bubble rule below. */
@@ -1340,6 +1344,13 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-avatar-group { --sp-avatar-group-overlap: -0.75rem; display: inline-flex; align-items: center; }
 .sp-avatar-group > * + * { margin-left: var(--sp-avatar-group-overlap); }
 .sp-avatar-group > .sp-avatar { border: 2px solid var(--background); border-radius: 999px; }
+.sp-avatar-wrap { position: relative; display: inline-flex; flex: 0 0 auto; }
+.sp-presence-dot { position: absolute; right: 0; bottom: 0; width: 0.7rem; height: 0.7rem; border-radius: 999px; border: 2px solid var(--background); background: var(--muted-foreground); box-sizing: border-box; }
+.sp-avatar--sm + .sp-presence-dot, .sp-avatar-wrap:has(.sp-avatar--sm) .sp-presence-dot { width: 0.55rem; height: 0.55rem; }
+.sp-avatar--lg + .sp-presence-dot, .sp-avatar-wrap:has(.sp-avatar--lg) .sp-presence-dot { width: 0.85rem; height: 0.85rem; }
+.sp-presence-dot--online { background: var(--success); }
+.sp-presence-dot--away { background: var(--warning); }
+.sp-presence-dot--offline { background: var(--muted-foreground); }
 .sp-avatar-group > * {
   transition:
     transform 0.15s ease,
@@ -2955,6 +2966,12 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 
 /* ---- Chat ------------------------------------------------------------------------ */
 .sp-chat { display: flex; flex-direction: column; min-height: 0; }
+.sp-chat--with-channels { flex-direction: row; }
+.sp-chat-main { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+.sp-chat-sidebar { display: flex; width: 17rem; flex: 0 0 17rem; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--border); background: var(--card); }
+.sp-chat-sidebar-header { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.8125rem; font-weight: 600; color: var(--foreground); }
+.sp-chat-channel-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; border: 0; border-radius: 0; box-shadow: none; }
+.sp-chat-channel-badge { min-width: 1.15rem; padding: 0 0.35rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 0.625rem; font-weight: 600; line-height: 1.15rem; text-align: center; }
 .sp-chat [hidden] { display: none !important; }
 .sp-chat-header {
   display: flex;
@@ -3092,6 +3109,46 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
   line-height: 1.4;
   resize: none;
   overflow-y: hidden;
+}
+.sp-chat-drop {
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
+  border: 2px dashed var(--primary); border-radius: var(--radius); background: color-mix(in srgb, var(--primary) 8%, var(--background)); color: var(--primary);
+  font-size: 0.875rem; font-weight: 500; pointer-events: none;
+}
+.sp-chat-replying { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.5rem; border-left: 3px solid var(--primary); border-radius: calc(var(--radius) * 0.5); background: var(--muted); }
+.sp-chat-replying-body { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.sp-chat-replying-label { font-size: 0.72rem; font-weight: 600; color: var(--primary); }
+.sp-chat-replying-text { font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-chat-message-row { position: relative; display: flex; align-items: flex-start; gap: 0.25rem; }
+.sp-chat-message-row > .sp-message { flex: 1 1 auto; min-width: 0; }
+.sp-chat-message-actions { display: flex; flex: 0 0 auto; align-items: center; opacity: 0; transition: opacity 120ms ease; }
+.sp-chat-message-row:hover .sp-chat-message-actions, .sp-chat-message-row:focus-within .sp-chat-message-actions { opacity: 1; }
+.sp-chat-message-action { color: var(--muted-foreground); }
+.sp-chat-message--flash { animation: sp-chat-flash 0.9s ease; }
+@keyframes sp-chat-flash { 0% { background: color-mix(in srgb, var(--primary) 18%, transparent); } 100% { background: transparent; } }
+.sp-chat-readby { display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--info); font: inherit; font-size: 0.6875rem; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.sp-chat-readby-list { display: flex; flex-direction: column; gap: 0.4rem; min-width: 10rem; padding: 0.25rem; }
+.sp-chat-readby-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; }
+.sp-chat-readby-avatar { display: flex; flex: 0 0 auto; }
+.sp-chat-readby-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-chat-files { border-bottom: 1px solid var(--border); background: var(--background); max-height: 16rem; overflow-y: auto; }
+.sp-chat-files-body { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem; }
+.sp-chat-files-section { display: flex; flex-direction: column; gap: 0.4rem; }
+.sp-chat-files-title { font-size: 0.7rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
+.sp-chat-files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: 0.35rem; }
+.sp-chat-files-thumb { padding: 0; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.5); background: var(--muted); overflow: hidden; cursor: pointer; }
+.sp-chat-files-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sp-chat-files-list { display: flex; flex-direction: column; gap: 0.25rem; }
+.sp-chat-file-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.5rem; border-radius: calc(var(--radius) * 0.5); color: var(--foreground); font-size: 0.8125rem; text-decoration: none; }
+.sp-chat-file-row:hover { background: var(--muted); }
+.sp-chat-file-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-chat-file-size { flex: 0 0 auto; color: var(--muted-foreground); font-size: 0.72rem; }
+.sp-chat-lightbox { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+.sp-chat-lightbox-img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: calc(var(--radius) * 0.5); }
+.sp-chat-lightbox-nav { display: flex; gap: 0.5rem; }
+@media (max-width: 720px) {
+  .sp-chat--with-channels { flex-direction: column; }
+  .sp-chat-sidebar { width: 100%; flex: 0 0 auto; max-height: 12rem; border-right: 0; border-bottom: 1px solid var(--border); }
 }
 
 /* ---- EmojiPicker ------------------------------------------------------------------ */

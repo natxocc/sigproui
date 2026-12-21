@@ -36,6 +36,13 @@ export type MessageFile = FileItem;
 export type { FileItem };
 
 /** One message of the conversation. Every field accepts reactive values. */
+/** Quoted message shown inside a bubble (reply/answer). */
+export interface MessageReply {
+  author?: Child;
+  content?: Child;
+  onClick?: () => void;
+}
+
 export interface MessageItem {
   /** Side of the conversation. Default "start". */
   align?: PropValue<MessageAlign>;
@@ -53,6 +60,8 @@ export interface MessageItem {
   status?: PropValue<MessageStatus>;
   /** Footer status or actions below the bubble, aligned with its edge. */
   footer?: Child | Child[];
+  /** Quoted/replied message rendered above the content. */
+  reply?: MessageReply;
   /** Message body: text and/or any nodes rendered inside the bubble. */
   content?: Child | Child[];
   /** Rounded media block inside the bubble (photo message). */
@@ -217,24 +226,44 @@ export const messageNode = (item: MessageItem, format: MessageFormat = "plain"):
 
   const imageNode = messageImage(item.image);
   const filesNode = messageFiles(item.file);
+  const replyNode = item.reply
+    ? h(
+        "button",
+        { type: "button", class: "sp-message-reply", onclick: item.reply.onClick },
+        [
+          item.reply.author != null && item.reply.author !== false
+            ? h("span", { class: "sp-message-reply-author" }, item.reply.author)
+            : null,
+          item.reply.content != null && item.reply.content !== false
+            ? h("span", { class: "sp-message-reply-content" }, item.reply.content)
+            : null,
+        ],
+      )
+    : null;
   const contentChildren = toArray(
     format === "markdown" ? (markdownValue(item.content) as Child | Child[]) : item.content,
   );
   /* Media/attachments are block-level: when present, stack them above the text
      in a column. Text-only messages keep the bubble's natural inline flow. */
   let bodyChildren: Child[];
-  if (imageNode != null || filesNode != null) {
+  if (imageNode != null || filesNode != null || replyNode != null) {
     bodyChildren = [
       h(
         "div",
         { class: "sp-message-stack" },
-        [...(imageNode != null ? [imageNode] : []), ...(filesNode != null ? [filesNode] : []), ...contentChildren],
+        [
+          ...(replyNode != null ? [replyNode] : []),
+          ...(imageNode != null ? [imageNode] : []),
+          ...(filesNode != null ? [filesNode] : []),
+          ...contentChildren,
+        ],
       ),
     ];
   } else {
     bodyChildren = contentChildren;
   }
-  const photoOnly = imageNode != null && filesNode == null && contentChildren.length === 0;
+  const photoOnly =
+    imageNode != null && filesNode == null && contentChildren.length === 0 && replyNode == null;
   const bubbleNode = bubbleSurface(item.variant, item.reactions, bodyChildren, photoOnly);
 
   const statusNode = messageStatusTicks(item.status);

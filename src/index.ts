@@ -18,6 +18,7 @@ export {
   startOfWeek,
 } from "./core/dates.ts";
 export { formatFileSize } from "./core/format.ts";
+export { relativeTime } from "./core/time.ts";
 export { parseCsv } from "./core/csv.ts";
 export type { CsvOptions } from "./core/csv.ts";
 export { parseXlsx } from "./core/xlsx.ts";
@@ -135,6 +136,7 @@ export type {
   MessageStatus,
   MessageVariant,
   MessageFormat,
+  MessageReply,
 } from "./components/message.ts";
 export { Markdown } from "./components/markdown.ts";
 export type { MarkdownProps } from "./components/markdown.ts";
@@ -144,6 +146,9 @@ export type {
   ChatItem,
   ChatDraft,
   ChatHeader,
+  ChatAuthor,
+  ChatChannel,
+  ChatPresence,
 } from "./components/chat.ts";
 export { List } from "./components/list.ts";
 export type { ListProps, ListItem, ListTag, ListTagInput } from "./components/list.ts";
@@ -159,6 +164,7 @@ export type { EditorProps } from "./components/editor.ts";
 export { Avatar, AvatarGroup } from "./components/avatar.ts";
 export type {
   AvatarProps,
+  AvatarPresence,
   AvatarGroupProps,
 } from "./components/avatar.ts";
 export { AspectRatio } from "./components/aspect-ratio.ts";

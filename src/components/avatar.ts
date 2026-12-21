@@ -4,12 +4,16 @@ import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
+export type AvatarPresence = "online" | "away" | "offline" | (string & {});
+
 export interface AvatarProps {
   src?: string;
   alt?: string;
   /** Text shown without an image (initials, "+3", emoji…); defaults to initials from `alt`. */
   text?: string;
   size?: PropValue<"sm" | "default" | "lg">;
+  /** Presence dot anchored to the avatar corner. */
+  presence?: PropValue<AvatarPresence>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -24,7 +28,7 @@ const initialsOf = (text: string): string =>
 
 /** Avatar — image with automatic initials fallback. */
 export function Avatar(props: AvatarProps = {}): Element {
-  const { src, alt = "", text, size, class: cls, ...rest } =
+  const { src, alt = "", text, size, presence, class: cls, ...rest } =
     props;
 
   const internal = (): string => {
@@ -41,11 +45,11 @@ export function Avatar(props: AvatarProps = {}): Element {
     text ?? (initialsOf(alt) || "?"),
   );
 
-  return h(
+  const avatar = h(
     "span",
     {
       ...rest,
-      class: mergeClass(internal, cls),
+      class: mergeClass(internal, presence === undefined ? cls : undefined),
     },
     [
       src
@@ -63,6 +67,20 @@ export function Avatar(props: AvatarProps = {}): Element {
       fallbackEl,
     ],
   );
+
+  if (presence === undefined) return avatar;
+
+  return h("span", { class: mergeClass("sp-avatar-wrap", cls) }, [
+    avatar,
+    h("span", {
+      class: () => {
+        const p = readProp(presence);
+        return p ? cn("sp-presence-dot", `sp-presence-dot--${p}`) : "sp-presence-dot";
+      },
+      hidden: () => !readProp(presence),
+      "aria-hidden": "true",
+    }),
+  ]);
 }
 
 export interface AvatarGroupProps {
