@@ -20,7 +20,7 @@ export const spinnerPage: ComponentPage = {
       label: "Typing variant",
       code: `// Spinner({ variant: "typing" }) renders three bouncing dots — the chat
 // "someone is typing…" indicator. The label stays accessible-only; compose
-// visible text next to it if you want one (Chat does this for its typing row).
+// visible text next to it if you want one.
 return div({ class: "flex flex-col gap-3 items-start" }, [
   div({ class: "flex flex-wrap items-center gap-4" }, [
     Spinner({ variant: "typing", size: "sm" }),

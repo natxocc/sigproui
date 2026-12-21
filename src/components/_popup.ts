@@ -87,7 +87,9 @@ export function createPopup(options: PopupOptions): PopupHandle {
       else api.setOpen(false);
     },
     content,
-    anchor: (options.anchor ?? trigger) as HTMLElement | (() => HTMLElement),
+    anchor: (options.point
+      ? options.anchor
+      : (options.anchor ?? trigger)) as HTMLElement | (() => HTMLElement),
     side: options.side,
     align: options.align,
     sideOffset: options.sideOffset,

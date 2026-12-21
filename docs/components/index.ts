@@ -9,7 +9,6 @@ import { avatarGroupPage } from "./avatar-group.ts";
 import { badgePage } from "./badge.ts";
 import { breadcrumbPage } from "./breadcrumb.ts";
 import { buttonPage } from "./button.ts";
-import { chatPage } from "./chat.ts";
 import { calendarPage } from "./calendar.ts";
 import { cardPage } from "./card.ts";
 import { carouselPage } from "./carousel.ts";
@@ -41,6 +40,8 @@ import { hoverCardPage } from "./hover-card.ts";
 import { inputPage } from "./input.ts";
 import { iconPage } from "./icon.ts";
 import { importPage } from "./import.ts";
+import { indicatorPage } from "./indicator.ts";
+import { itemPage } from "./item.ts";
 import { inputOtpPage } from "./input-otp.ts";
 import { joinPage } from "./join.ts";
 import { kanbanPage } from "./kanban.ts";
@@ -98,7 +99,6 @@ export const pages: ComponentPage[] = [
   breadcrumbPage,
   buttonPage,
   calendarPage,
-  chatPage,
   cardPage,
   carouselPage,
   chartPage,
@@ -130,6 +130,8 @@ export const pages: ComponentPage[] = [
   hoverCardPage,
   iconPage,
   importPage,
+  indicatorPage,
+  itemPage,
   inputOtpPage,
   inputPage,
   joinPage,

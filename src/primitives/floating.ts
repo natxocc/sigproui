@@ -53,7 +53,10 @@ export function createFloating(options: FloatingOptions): () => void {
       let disposePosition = (): void => {};
       const anchor =
         typeof options.anchor === "function" ? options.anchor() : options.anchor;
-      if (anchor) {
+      if (options.point) {
+        const { x, y } = options.point();
+        positionAtPoint(content, x, y);
+      } else if (anchor) {
         disposePosition = createPopper(anchor, content, {
           side: options.side,
           align: options.align,
@@ -61,9 +64,6 @@ export function createFloating(options: FloatingOptions): () => void {
           alignOffset: options.alignOffset,
           matchWidth: options.matchWidth,
         });
-      } else if (options.point) {
-        const { x, y } = options.point();
-        positionAtPoint(content, x, y);
       }
 
       let disposeDismiss = (): void => {};

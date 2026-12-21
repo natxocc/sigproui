@@ -5,7 +5,7 @@ export const fabPage: ComponentPage = {
   title: "Fab",
   isModified: true,
   description:
-    "Floating action button — the circular arrow-button primitive. Use it for custom floating actions, Chat's jump-to-latest button, or as a scroll-aware back-to-top button with `scrollTop`.",
+    "Floating action button — the circular arrow-button primitive. Use it for custom floating actions or as a scroll-aware back-to-top button with `scrollTop`.",
   demos: [
     {
       id: "overview",
@@ -31,8 +31,8 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "positioning",
       label: "Positioning",
-      code: `// Position is up to you: absolute inside a container (the pattern Chat uses
-// for its jump button), fixed to the viewport (scrollTop mode), or inline.
+      code: `// Position is up to you: absolute inside a container, fixed to the viewport
+// (scrollTop mode), or inline.
 return div({ class: "flex flex-col gap-3 w-full" }, [
   div({ style: { position: "relative", height: "8rem", border: "1px dashed var(--border)", borderRadius: "var(--radius)" } }, [
     p({ style: { padding: "0.75rem", margin: "0" } }, "A relative container with an absolutely-positioned Fab inside."),

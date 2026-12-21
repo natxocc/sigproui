@@ -1,6 +1,6 @@
 /**
  * Small, dependency-free Markdown subset used by `Markdown` (and therefore by
- * `Message` / `Chat` when `format: "markdown"`).
+ * `Message` when `format: "markdown"`).
  *
  * Supports headings, paragraphs, line breaks, bold, italic, strikethrough,
  * inline code, fenced code blocks, blockquotes, lists, horizontal rules and

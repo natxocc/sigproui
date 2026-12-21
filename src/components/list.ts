@@ -2,27 +2,19 @@ import { h, signal } from "sigpro";
 import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
-import { isChildArg } from "../core/args.ts";
 import { useStateValue } from "../core/state.ts";
-import { Avatar } from "./avatar.ts";
-import type { AvatarProps } from "./avatar.ts";
-import { Tag } from "./tag.ts";
-import type { TagVariant } from "./tag.ts";
 import { createDnd, reorderById } from "../core/dnd.ts";
+import { Item } from "./item.ts";
+import type { ItemProps, ListTag, ListTagInput } from "./item.ts";
 
-export interface ListTag {
-  label: Child;
-  variant?: PropValue<TagVariant>;
-}
-
-export type ListTagInput = string | ListTag;
+export type { ListTag, ListTagInput };
 
 /** One row of a List. Every visual field accepts normal Child content. */
 export interface ListItem {
   /** Stable id used for selection; defaults to the array index. */
   id?: string;
   /** Avatar data (`AvatarProps`) or a custom node shown at the start. */
-  avatar?: AvatarProps | Child;
+  avatar?: ItemProps["leading"];
   /** Primary line (sender name, title…). */
   title?: Child;
   /** Secondary line (subject, address…). */
@@ -64,11 +56,6 @@ export interface ListProps {
 
 const keyOf = (item: ListItem, index: number): string => item.id ?? String(index);
 
-const renderTag = (tag: ListTagInput): Element =>
-  typeof tag === "string"
-    ? Tag({}, tag)
-    : Tag({ variant: tag.variant }, tag.label);
-
 const isNestedInteractive = (target: EventTarget | null, row: Element): boolean => {
   if (!(target instanceof Element)) return false;
   const hit = target.closest("button, a, input, select, textarea, [role='button']");
@@ -80,22 +67,7 @@ const isNestedInteractive = (target: EventTarget | null, row: Element): boolean 
  * tags, time and selection. Built for inboxes, message lists, search results
  * and any master list; compose the detail pane separately.
  *
- *   List({
- *     selected,
- *     onSelect: (id) => selected(id),
- *     items: [
- *       {
- *         id: "ana",
- *         avatar: { text: "AN" },
- *         title: "Ana López",
- *         subtitle: "Deploy finished",
- *         description: "The build is green…",
- *         time: "10:24",
- *         unread: true,
- *         tags: [{ label: "Work", variant: "info" }],
- *       },
- *     ],
- *   })
+ * Rows are rendered with `Item`, so the same visual row can be used standalone.
  */
 export function List(props: ListProps = {}): Element {
   const {
@@ -176,61 +148,6 @@ export function List(props: ListProps = {}): Element {
     const key = keyOf(item, index);
     const interactive = selectable || typeof item.onclick === "function";
     const canDrag = draggable && !item.disabled;
-    const unread = (): boolean =>
-      Boolean(readProp(item.unread));
-
-    const avatarNode =
-      item.avatar != null && item.avatar !== false
-        ? h(
-            "div",
-            { class: "sp-list-avatar" },
-            isChildArg(item.avatar) ? (item.avatar as Child) : Avatar(item.avatar as AvatarProps),
-          )
-        : null;
-
-    const content: Child[] = [];
-    const hasHeader =
-      (item.title != null && item.title !== false) ||
-      (item.time != null && item.time !== false);
-    if (hasHeader) {
-      content.push(
-        h("div", { class: "sp-list-header" }, [
-          h("span", { class: "sp-list-title" }, item.title ?? ""),
-          item.time != null && item.time !== false
-            ? h("span", { class: "sp-list-time" }, item.time)
-            : null,
-        ]),
-      );
-    }
-    const hasSubheader =
-      (item.subtitle != null && item.subtitle !== false) ||
-      (item.icons != null && item.icons !== false);
-    if (hasSubheader) {
-      content.push(
-        h("div", { class: "sp-list-subheader" }, [
-          item.subtitle != null && item.subtitle !== false
-            ? h("span", { class: "sp-list-subtitle" }, item.subtitle)
-            : null,
-          item.icons != null && item.icons !== false
-            ? h("span", { class: "sp-list-icons" }, item.icons)
-            : null,
-        ]),
-      );
-    }
-    if (item.description != null && item.description !== false) {
-      content.push(h("div", { class: "sp-list-description" }, item.description));
-    }
-    if (item.tags && item.tags.length > 0) {
-      content.push(h("div", { class: "sp-list-tags" }, item.tags.map(renderTag)));
-    }
-    if (item.children != null && item.children !== false) {
-      content.push(h("div", { class: "sp-list-extra" }, item.children));
-    }
-
-    const trailingNode =
-      item.trailing != null && item.trailing !== false
-        ? h("div", { class: "sp-list-actions" }, item.trailing)
-        : null;
 
     const dnd = draggable
       ? createDnd({
@@ -251,33 +168,37 @@ export function List(props: ListProps = {}): Element {
         })
       : undefined;
 
-    const attrs: Record<string, unknown> = {
-      class: () => cn("sp-list-item", dragKey() === key && "is-dragging"),
+    return Item({
+      leading: item.avatar,
+      title: item.title,
+      subtitle: item.subtitle,
+      description: item.description,
+      tags: item.tags,
+      meta: item.time,
+      icons: item.icons,
+      trailing: item.trailing,
+      children: item.children,
+      unread: item.unread,
+      disabled: item.disabled,
+      interactive,
+      selected: () => (selectable ? selectedState.read() === key : false),
+      class: () => cn(dragKey() === key && "is-dragging"),
       role: selectable ? "option" : "listitem",
       "data-index": String(index),
       "data-key": key,
-      "data-interactive": String(interactive),
-      "data-unread": () => String(unread()),
+      tabindex: interactive ? () => rowTabIndex(item, index, key) : undefined,
+      onclick: interactive
+        ? (e: MouseEvent) => {
+            if (item.disabled) return;
+            const row = e.currentTarget as HTMLElement;
+            if (isNestedInteractive(e.target, row)) return;
+            row.focus({ preventScroll: true });
+            activate(item, key, e);
+          }
+        : undefined,
+      onkeydown: interactive ? (e: KeyboardEvent) => rowKeyDown(e, item, index) : undefined,
       ...(dnd ?? {}),
-    };
-    if (selectable) {
-      attrs["aria-selected"] = () => String(selectedState.read() === key);
-      attrs["data-selected"] = () => String(selectedState.read() === key);
-    }
-    if (item.disabled) attrs["aria-disabled"] = "true";
-    if (interactive) {
-      attrs.tabindex = () => rowTabIndex(item, index, key);
-      attrs.onclick = (e: MouseEvent) => {
-        if (item.disabled) return;
-        const row = e.currentTarget as HTMLElement;
-        if (isNestedInteractive(e.target, row)) return;
-        row.focus({ preventScroll: true });
-        activate(item, key, e);
-      };
-      attrs.onkeydown = (e: KeyboardEvent) => rowKeyDown(e, item, index);
-    }
-
-    return h("div", attrs, [avatarNode, h("div", { class: "sp-list-content" }, content), trailingNode].filter(Boolean));
+    });
   };
 
   return h(

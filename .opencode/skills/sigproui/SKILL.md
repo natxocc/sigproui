@@ -100,6 +100,8 @@ Component(props?, ...children) → Element
 - `Alert({variant, style: "soft"|"outline", title, description, icon, time, accent})`.
 - `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper (size: `sm | default | lg`).
 - `Avatar({src, alt, text, size})`, `AvatarGroup({"aria-label": "Team"}, Avatar(…), Avatar({alt: "", text: "+3"}))` — size: `sm | default | lg`;
+- `Item({leading, title, subtitle, description, meta, icons, tags, trailing, unread, selected, disabled, interactive})` — composable row primitive (notifications, inbox, activity, file rows). `List` renders it internally.
+- `Indicator({variant, size, pulse, label})` — status dot/label (online/success/warning/error/info/neutral; pulse for live state).
   `text` overrides the visible fallback, otherwise initials from `alt` are used.
 - `AspectRatio({ratio=16/9}, child)`.
 - `Table({columns: [{key, header, cell?, align}], rows, caption, empty})`.
@@ -170,15 +172,26 @@ Component(props?, ...children) → Element
 - `Dock({items: [{label, icon, href?, onSelect?, disabled?, badge?, color?}], side?, fixed?, offset?, magnify?, baseSize?, maxSize?, range?, onSelect})` — macOS-style launcher with pointer magnification. `side: "bottom"|"top"|"left"|"right"` anchors it; `fixed: true` keeps it visible on scroll (viewport). Without `side` it's inline.
 - `Toolbar({group?, ...attrs}, ...children)` — horizontal flex row with wrapping and gap. `group: true` renders a nested cluster that wraps as a unit and inherits the toolbar gap; separate clusters with `Marker({variant: "separator", orientation: "vertical", decorative: true})`. Forward `role="toolbar"` and `aria-label` yourself; rest attributes pass to the container.
 - `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal, points?, colors?, formatY?, formatX?, onSelect?})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
-- `Message({items})` — conversation stack, always list-driven: each item is
-  `{align?, avatar?, header?, time?, variant?, reactions?, status?, footer?, content?, image?, file?}`
-  (every field accepts reactive values; `file` entries use `FileItem`, with
-  `MessageFile` kept as an alias). A single message is items with one entry;
-  mutating the array re-renders the stack. An item without avatar/header is a bubble.
+- `Message({items, format?, live?, autoScroll?})` — conversation stack, always
+  list-driven: each item is `{kind?, align?, authorId?, showAvatar?, showHeader?,
+  avatar?, header?, time?, variant?, edited?, deleted?, typing?, streaming?,
+  highlighted?, reactions?, status?, onRetry?, actions?, footer?, reply?,
+  content?, image?, linkPreview?, file?}` (every field accepts reactive values;
+  `file` entries use `FileItem`, with `MessageFile` kept as an alias). A single
+  message is items with one entry; mutating the array re-renders the stack.
+  `kind: "system" | "divider"` renders centered notes / labelled rules inside
+  the same list. `authorId` groups consecutive same-author/same-align bubbles
+  (first shows avatar/header; override with `showAvatar`/`showHeader`).
+  `status` adds `sending` and `failed`; `failed` + `onRetry` is clickable.
+  `reactions` accepts plain children or `{emoji, count?, active?, onClick?}`
+  chips; `actions` is a hover/focus toolbar beside the bubble; `image` accepts
+  an array for a square gallery; `linkPreview` renders a preview card.
+  `typing`, `streaming`, `edited`, `deleted` and `highlighted` cover common
+  chat states. `live` adds `role="log"`/`aria-live`; `autoScroll` keeps a
+  scrollable Message pinned to the newest item.
 - `Markdown({content})` — renders a small, safe Markdown subset (headings, paragraphs, emphasis, code, lists, quotes, links) as DOM nodes; raw HTML is shown as text. Reactive `content` getters re-render.
-- `Chat({items, me?, authors?, channels?, activeChannel?, onSelectChannel?, onMarkRead?, header?, typing?, threshold?, format?, placeholder?, editable?, disabled?, attachments?, emoji?, onSend?, onTyping?})` — the full conversation kit: controlled message list, optional channel sidebar, header, reply/quote, read receipts, shared files, attachments, emoji and composer. Append messages from `onSend`; Chat never mutates `items`. Put your composer outside, below.
 - `Spinner({variant: "typing"})` — three bouncing dots for chat typing rows (`role="status"`); `label` is aria-only in every variant.
-- `Fab({direction?, visible?, label?}, children?)` — circular floating arrow button primitive (ScrollTop and Chat's jump button are built on it). No position of its own; place it via class/styles.
+- `Fab({direction?, visible?, label?}, children?)` — circular floating arrow button primitive (ScrollTop is built on it). No position of its own; place it via class/styles.
 - `Trace({items: [{icon, title, description, status}]})`,
   `TraceCollapsible({open, defaultOpen, onOpenChange, icon, title, description, status}, detail)` — agent/console logs; status: `running | error | pending`.
 

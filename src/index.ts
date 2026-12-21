@@ -133,25 +133,25 @@ export type {
   MessageFile,
   FileItem,
   MessageAlign,
+  MessageKind,
+  MessageGroupPosition,
   MessageStatus,
   MessageVariant,
   MessageFormat,
   MessageReply,
+  MessageReaction,
+  MessageImage,
+  MessageImageInput,
+  MessageLinkPreview,
 } from "./components/message.ts";
 export { Markdown } from "./components/markdown.ts";
 export type { MarkdownProps } from "./components/markdown.ts";
-export { Chat } from "./components/chat.ts";
-export type {
-  ChatProps,
-  ChatItem,
-  ChatDraft,
-  ChatHeader,
-  ChatAuthor,
-  ChatChannel,
-  ChatPresence,
-} from "./components/chat.ts";
 export { List } from "./components/list.ts";
-export type { ListProps, ListItem, ListTag, ListTagInput } from "./components/list.ts";
+export type { ListProps, ListItem } from "./components/list.ts";
+export { Item } from "./components/item.ts";
+export type { ItemProps, ListTag, ListTagInput } from "./components/item.ts";
+export { Indicator } from "./components/indicator.ts";
+export type { IndicatorProps, IndicatorVariant, IndicatorSize } from "./components/indicator.ts";
 export { Fab } from "./components/fab.ts";
 export type { FabProps, FabDirection } from "./components/fab.ts";
 export { Emoji, EmojiPicker } from "./components/emoji-picker.ts";

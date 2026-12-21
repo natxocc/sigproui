@@ -151,8 +151,8 @@ const form = () =>
 };
 
 const chat: TypingDemo = {
-  id: "chat",
-  label: "Chat",
+  id: "messages",
+  label: "Messages",
   chunks: [
     {
       code: `// import { signal } from "sigpro";

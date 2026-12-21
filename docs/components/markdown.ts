@@ -4,7 +4,7 @@ export const markdownPage: ComponentPage = {
   id: "markdown",
   title: "Markdown",
   description:
-    "Renders a small, safe Markdown subset as DOM nodes: headings, paragraphs, bold, italic, strikethrough, inline and fenced code, blockquotes, lists, horizontal rules and links. Raw HTML is shown as text, never interpreted, and unsafe link protocols are dropped. Message and Chat use it when format is \"markdown\".",
+    "Renders a small, safe Markdown subset as DOM nodes: headings, paragraphs, bold, italic, strikethrough, inline and fenced code, blockquotes, lists, horizontal rules and links. Raw HTML is shown as text, never interpreted, and unsafe link protocols are dropped. Message uses it when format is \"markdown\".",
   demos: [
     {
       id: "basic",
@@ -18,7 +18,7 @@ export const markdownPage: ComponentPage = {
       id: "blocks",
       label: "Blocks & code",
       code: `return Markdown({
-  content: "### Release notes\\n\\nShipped the new **chat** component.\\n\\n\`\`\`ts\\nChat({ items, me: \\"you\\", onSend })\\n\`\`\`\\n\\n1. Update the package\\n2. Rebuild the docs\\n\\n---\\n\\nRaw HTML like <script>alert(1)</script> is shown as text.",
+  content: "### Release notes\\n\\nShipped the new **banner** component.\\n\\n\`\`\`ts\\nCard({ title: \\"Release notes\\" }, \\"Update the package\\")\\n\`\`\`\\n\\n1. Update the package\\n2. Rebuild the docs\\n\\n---\\n\\nRaw HTML like <script>alert(1)</script> is shown as text.",
   style: "max-width:32rem;",
 });`,
     },

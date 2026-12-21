@@ -34,8 +34,8 @@ const ARROWS: Record<FabDirection, () => Element> = {
 /**
  * Fab — floating action button: a circular icon button with an arrow.
  *
- * The primitive behind ScrollTop (its `scrollTop` mode) and Chat's
- * jump-to-latest button. It owns shape, show/hide transition and the arrow;
+ * The primitive behind ScrollTop (its `scrollTop` mode). It owns shape,
+ * show/hide transition and the arrow;
  * positioning is up to you (it has no `position` of its own), via the `class`
  * prop or inline styles. Extra content (badges, counters) goes in as children
  * — position them relative to the button by making it positioned first.

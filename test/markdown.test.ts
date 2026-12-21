@@ -121,7 +121,7 @@ describe("safeMarkdownHref", () => {
     expect(safeMarkdownHref("https://example.com")).toBe("https://example.com");
     expect(safeMarkdownHref("mailto:ana@example.com")).toBe("mailto:ana@example.com");
     expect(safeMarkdownHref("tel:+34123456789")).toBe("tel:+34123456789");
-    expect(safeMarkdownHref("/docs/chat")).toBe("/docs/chat");
+    expect(safeMarkdownHref("/docs/message")).toBe("/docs/message");
     expect(safeMarkdownHref("#section")).toBe("#section");
   });
 
