@@ -1,5 +1,5 @@
-import { effect, h, mount, signal } from "@natxocc/sigpro";
-import { exposeTags } from "@natxocc/sigpro/tags";
+import { effect, h, mount, signal } from "sigpro";
+import { exposeTags } from "sigpro/tags";
 import { Button, CommandDialog, Drawer, Icon, Select, Toaster, locale } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
