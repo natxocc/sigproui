@@ -40,6 +40,13 @@ export const en = {
   "sp.tags": "Tags",
   "sp.addTag": "Add tag",
 
+  // Task
+  "sp.task.status.pending": "Pending",
+  "sp.task.status.inProgress": "In progress",
+  "sp.task.status.done": "Done",
+  "sp.task.reminder": "Reminder",
+  "sp.assignees": "Assignees",
+
   // Pagination
   "sp.pagination": "Pagination",
   "sp.previousPage": "Previous page",
@@ -213,6 +220,13 @@ export const es: Record<keyof typeof en, string> = {
   "sp.tags": "Etiquetas",
   "sp.addTag": "Añadir etiqueta",
 
+  // Task
+  "sp.task.status.pending": "Pendiente",
+  "sp.task.status.inProgress": "En progreso",
+  "sp.task.status.done": "Hecho",
+  "sp.task.reminder": "Recordatorio",
+  "sp.assignees": "Asignados",
+
   // Pagination
   "sp.pagination": "Paginación",
   "sp.previousPage": "Página anterior",
@@ -385,6 +399,13 @@ export const ca: Record<keyof typeof en, string> = {
   "sp.readOnly": "Només lectura",
   "sp.tags": "Etiquetes",
   "sp.addTag": "Afegeix etiqueta",
+
+  // Task
+  "sp.task.status.pending": "Pendent",
+  "sp.task.status.inProgress": "En curs",
+  "sp.task.status.done": "Fet",
+  "sp.task.reminder": "Recordament",
+  "sp.assignees": "Assignats",
 
   // Pagination
   "sp.pagination": "Paginació",

@@ -203,6 +203,8 @@ export type {
   EventAttendee,
   EventRecurrence,
 } from "./components/scheduler.ts";
+export { Task } from "./components/task.ts";
+export type { TaskProps, TaskStatus } from "./components/task.ts";
 export { Combobox } from "./components/combobox.ts";
 export type {
   ComboboxProps,
