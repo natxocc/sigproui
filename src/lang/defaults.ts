@@ -44,13 +44,6 @@ export const en = {
   "sp.manageCalendars": "Manage calendars",
   "sp.visibleCalendars": "Visible calendars",
 
-  // Task
-  "sp.task.status.pending": "Pending",
-  "sp.task.status.inProgress": "In progress",
-  "sp.task.status.done": "Done",
-  "sp.task.reminder": "Reminder",
-  "sp.assignees": "Assignees",
-
   // Pagination
   "sp.pagination": "Pagination",
   "sp.previousPage": "Previous page",
@@ -229,13 +222,6 @@ export const es: Record<keyof typeof en, string> = {
   "sp.manageCalendars": "Gestionar calendarios",
   "sp.visibleCalendars": "Calendarios visibles",
 
-  // Task
-  "sp.task.status.pending": "Pendiente",
-  "sp.task.status.inProgress": "En progreso",
-  "sp.task.status.done": "Hecho",
-  "sp.task.reminder": "Recordatorio",
-  "sp.assignees": "Asignados",
-
   // Pagination
   "sp.pagination": "Paginación",
   "sp.previousPage": "Página anterior",
@@ -413,13 +399,6 @@ export const ca: Record<keyof typeof en, string> = {
   "sp.manageTags": "Gestiona les etiquetes",
   "sp.manageCalendars": "Gestiona els calendaris",
   "sp.visibleCalendars": "Calendaris visibles",
-
-  // Task
-  "sp.task.status.pending": "Pendent",
-  "sp.task.status.inProgress": "En curs",
-  "sp.task.status.done": "Fet",
-  "sp.task.reminder": "Recordament",
-  "sp.assignees": "Assignats",
 
   // Pagination
   "sp.pagination": "Paginació",

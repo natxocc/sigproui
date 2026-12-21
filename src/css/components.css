@@ -3256,19 +3256,6 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-scheduler-agenda-time { flex: 0 0 auto; min-width: 7.5rem; font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; }
 .sp-scheduler-agenda-title { min-width: 0; font-size: 0.84rem; font-weight: 500; }
 
-/* ---- Task -------------------------------------------------------------- */
-.sp-task { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.6); background: var(--card); }
-.sp-task-header { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-.sp-task-header > .sp-input { flex: 1 1 auto; min-width: 0; }
-.sp-task-header .sp-tag { flex: 0 0 auto; }
-.sp-task-title { flex: 1 1 auto; min-width: 0; }
-.sp-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-size: 0.75rem; color: var(--muted-foreground); }
-.sp-task-due, .sp-task-assignees, .sp-task-reminder { white-space: nowrap; }
-.sp-task-tags { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
-.sp-task--pending { border-left: 3px solid var(--border); }
-.sp-task--in-progress { border-left: 3px solid var(--info); }
-.sp-task--done { border-left: 3px solid var(--success); }
-
 /* Shared states */
   .sp-btn:focus-visible,
   .sp-checkbox:focus-visible,

@@ -23,7 +23,6 @@ import { dataTablePage } from "./data-table.ts";
 import { datePickerPage } from "./date-picker.ts";
 import { datePickerRangePage } from "./date-picker-range.ts";
 import { schedulerPage } from "./scheduler.ts";
-import { taskPage } from "./task.ts";
 import { dialogPage } from "./dialog.ts";
 import { dockPage } from "./dock.ts";
 import { dragPage } from "./drag.ts";
@@ -109,7 +108,6 @@ export const pages: ComponentPage[] = [
   datePickerPage,
   datePickerRangePage,
   schedulerPage,
-  taskPage,
   dialogPage,
   dockPage,
   dragPage,
