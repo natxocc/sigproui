@@ -1,18 +1,54 @@
 import { h, signal } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
-import { isChildArg } from "../core/args.ts";
+import { readProp } from "../core/props.ts";
+import { onCleanup } from "../primitives/dom.ts";
+import { createPopup } from "./_popup.ts";
+import { Button } from "./button.ts";
 import { emojiData } from "./emoji-data.ts";
+import type { Align, Side } from "../primitives/popper.ts";
+
+export interface EmojiProps {
+  /** Called with the picked emoji character. */
+  onSelect?: (emoji: string) => void;
+  /** @deprecated Use `onSelect`. */
+  onPick?: (emoji: string) => void;
+  /** Visible grid columns (default: as many as fit the container). */
+  columns?: PropValue<number>;
+  /** Visible grid rows; the rest scrolls (default: 13rem worth of rows). */
+  rows?: PropValue<number>;
+  class?: PropValue<string>;
+  [key: string]: unknown;
+}
 
 export interface EmojiPickerProps {
   /** Called with the picked emoji character. */
+  onSelect?: (emoji: string) => void;
+  /** @deprecated Use `onSelect`. */
   onPick?: (emoji: string) => void;
+  /** Visible grid columns. */
+  columns?: PropValue<number>;
+  /** Visible grid rows; the rest scrolls. */
+  rows?: PropValue<number>;
+  /** Anchor element (usually a Button or an Input). Default: icon button. */
+  trigger?: Element;
+  /** Close the popup after picking one emoji (default true). Set false to pick several; it then closes on outside click. */
+  autoClose?: PropValue<boolean>;
+  /** Controlled open state. */
+  open?: PropValue<boolean>;
+  onOpenChange?: (open: boolean) => void;
+  side?: Side;
+  align?: Align;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
 const STORE_KEY = "sigproui:emoji-frequent";
 const FREQUENT_MAX = 24;
+const CELL_REM = 1.65;
+/** Cells rendered up front and per scroll batch (the dataset is ~680). */
+const INITIAL_CELLS = 120;
+const CHUNK_CELLS = 120;
 
 /** Seeds the frequent row until usage history takes over. */
 const DEFAULT_FREQUENT = ["😀","😂","🥰","😍","😊","😉","🙏","👍","💪","❤️","🔥","✨","🎉","⭐","💯","✅","❌","❓","😢","😮","🎂","🌈","☀️","🍕"];
@@ -22,15 +58,15 @@ function loadCounts(): Record<string, number> {
 }
 
 /**
- * EmojiPicker — plain emoji grid over a curated dataset, with a fixed top row
- * of the most frequently used emojis (usage persisted in localStorage).
- * Standalone panel: place it inline, inside a Popover or a Dialog as needed.
+ * Emoji — plain emoji grid over a curated dataset, with a fixed top row of the
+ * most frequently used emojis (usage persisted in localStorage).
+ * Base panel: place it inline, or wrap it with `EmojiPicker` for a popup.
  *
- *   EmojiPicker({ onPick: (e) => appendToInput(e) })
+ *   Emoji({ columns: 8, rows: 4, onSelect: (e) => appendToInput(e) })
  */
-export function EmojiPicker(props: EmojiPickerProps | Child = {}, ...children: Child[]): Element {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as EmojiPickerProps; }
-  const { onPick, class: cls, ...rest } = props as EmojiPickerProps;
+export function Emoji(props: EmojiProps = {}): Element {
+  const { onSelect, onPick, columns, rows, class: cls, ...rest } = props;
+  const emit = onSelect ?? onPick;
 
   const counts = signal(loadCounts());
 
@@ -38,25 +74,125 @@ export function EmojiPicker(props: EmojiPickerProps | Child = {}, ...children: C
     const next = { ...counts(), [e]: (counts()[e] ?? 0) + 1 };
     counts(next);
     try { localStorage.setItem(STORE_KEY, JSON.stringify(next)); } catch {}
-    onPick?.(e);
+    emit?.(e);
   };
+
+  const cell = (emoji: string, option = false): Element =>
+    h(
+      "button",
+      {
+        type: "button",
+        class: "sp-emoji-cell",
+        role: option ? "option" : undefined,
+        onclick: () => pick(emoji),
+      },
+      emoji,
+    );
 
   // Top FREQUENT_MAX by usage, padded with defaults so the row is never empty.
   const frequentRow = (): Element[] => {
     const top = Object.entries(counts()).sort((a, b) => b[1] - a[1]).map(([e]) => e);
     for (const d of DEFAULT_FREQUENT) if (top.length < FREQUENT_MAX && !top.includes(d)) top.push(d);
-    return top.slice(0, FREQUENT_MAX).map((e) => h("button", { type: "button", class: "sp-emoji-cell", onclick: () => pick(e) }, e));
+    return top.slice(0, FREQUENT_MAX).map((e) => cell(e));
   };
 
+  const gridStyle = (): string => {
+    const out: string[] = [];
+    const cols = readProp(columns);
+    const rowCount = readProp(rows);
+    if (cols && cols > 0) out.push(`--sp-emoji-cols:${cols}`);
+    if (rowCount && rowCount > 0) out.push(`--sp-emoji-max:${rowCount * CELL_REM}rem`);
+    return out.join(";");
+  };
+
+  // Render the grid in batches: ~680 cells up front is slow to build and paint.
+  // Batches are appended imperatively (never re-rendering the list) so the
+  // scroll position survives; a sentinel loads the next one as it comes into view.
+  const lazy = typeof IntersectionObserver !== "undefined";
+  const sentinel = h("div", { class: "sp-emoji-sentinel", "aria-hidden": "true" });
+  const initial = lazy ? emojiData.slice(0, INITIAL_CELLS) : emojiData;
+  let rendered = initial.length;
+  const gridChildren: Element[] = initial.map((entry) => cell(entry.e, true));
+  if (rendered < emojiData.length) gridChildren.push(sentinel);
   const grid = h(
     "div",
-    { class: "sp-emoji-grid", role: "listbox" },
-    emojiData.map((entry) => h("button", { type: "button", class: "sp-emoji-cell", role: "option", onclick: () => pick(entry.e) }, entry.e)),
-  );
+    { class: "sp-emoji-grid", role: "listbox", style: gridStyle },
+    gridChildren,
+  ) as HTMLElement;
+
+  const loadMore = (): void => {
+    if (rendered >= emojiData.length) return;
+    const frag = document.createDocumentFragment();
+    for (const entry of emojiData.slice(rendered, rendered + CHUNK_CELLS)) {
+      frag.appendChild(cell(entry.e, true));
+    }
+    rendered = Math.min(rendered + CHUNK_CELLS, emojiData.length);
+    grid.insertBefore(frag, sentinel);
+    if (rendered >= emojiData.length) sentinel.remove();
+  };
+
+  if (lazy) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        loadMore();
+        // Re-arm: the sentinel moved, and an unchanged intersection state
+        // would not fire again.
+        io.disconnect();
+        if (rendered < emojiData.length) io.observe(sentinel);
+      },
+      { root: grid, rootMargin: "0px 0px 96px 0px" },
+    );
+    io.observe(sentinel);
+    onCleanup(grid, () => io.disconnect());
+  }
 
   return h(
     "div",
     { ...rest, class: mergeClass("sp-emoji-picker", cls) },
-    [h("div", { class: "sp-emoji-frequent" }, frequentRow), grid],
+    [
+      h("div", { class: "sp-emoji-frequent" }, frequentRow),
+      grid,
+    ],
   );
+}
+
+/**
+ * EmojiPicker — trigger + popup around the Emoji panel.
+ *
+ *   EmojiPicker({ onSelect: (e) => appendToInput(e) })
+ *   EmojiPicker({ autoClose: false, onSelect: accumulate })  // pick several
+ */
+export function EmojiPicker(props: EmojiPickerProps = {}): Element {
+  const {
+    trigger,
+    autoClose = true,
+    open,
+    onOpenChange,
+    side = "bottom",
+    align = "start",
+    onSelect,
+    onPick,
+    ...rest
+  } = props;
+  const emit = onSelect ?? onPick;
+
+  const popup = createPopup({
+    trigger: trigger ?? Button({ variant: "outline", size: "icon" }, "😀"),
+    content: (api) =>
+      Emoji({
+        ...rest,
+        onSelect: (e) => {
+          emit?.(e);
+          if (readProp(autoClose, true)) api.setOpen(false);
+        },
+      }) as HTMLElement,
+    open,
+    onOpenChange,
+    side,
+    align,
+    sideOffset: 6,
+    toggleOnClick: true,
+  });
+  return popup.root;
 }
