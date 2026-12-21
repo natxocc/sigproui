@@ -35,6 +35,8 @@ export const en = {
   "sp.moveEvent": "Move event",
   "sp.moveEventConfirm": "Move \"{title}\" to {date}?",
   "sp.editMode": "Edit mode",
+  "sp.calendar": "Calendar",
+  "sp.readOnly": "Read only",
   "sp.tags": "Tags",
   "sp.addTag": "Add tag",
 
@@ -206,6 +208,8 @@ export const es: Record<keyof typeof en, string> = {
   "sp.moveEvent": "Mover evento",
   "sp.moveEventConfirm": "¿Mover \"{title}\" a {date}?",
   "sp.editMode": "Modo edición",
+  "sp.calendar": "Calendario",
+  "sp.readOnly": "Solo lectura",
   "sp.tags": "Etiquetas",
   "sp.addTag": "Añadir etiqueta",
 
@@ -377,6 +381,8 @@ export const ca: Record<keyof typeof en, string> = {
   "sp.moveEvent": "Mou l'esdeveniment",
   "sp.moveEventConfirm": "Vols moure \"{title}\" a {date}?",
   "sp.editMode": "Mode edició",
+  "sp.calendar": "Calendari",
+  "sp.readOnly": "Només lectura",
   "sp.tags": "Etiquetes",
   "sp.addTag": "Afegeix etiqueta",
 

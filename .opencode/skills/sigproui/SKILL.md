@@ -203,8 +203,11 @@ Component(props?, ...children) → Element
   `CalendarRange`, `DatePicker`, `DatePickerRange({presets})`. `time: true`
   adds an hour slider (0–23h, step 1h) below the grid; picked dates carry the
   hour. CalendarRange/DatePickerRange show one slider per endpoint.
-- `Scheduler({view, date, events, weekStartsOn, startHour, endHour, agendaDays, editable, onEventSave, onEventDelete, onEventClick, onSlotClick})`
-  — full calendar (month/week/day/year/agenda). `events`: `{id,title,description?,start,end?,allDay?,color?,tags?}`.
+- `Scheduler({view, date, events, calendars, calendarId, onCalendarChange, weekStartsOn, startHour, endHour, agendaDays, snapMinutes, defaultDuration, fields, locale, editable, onRangeChange, onEventSave, onEventDelete, onEventClick, onSlotClick})`
+  — full calendar (month/week/day/year/agenda). `events`: `{id,title,description?,start,end?,allDay?,color?,tags?,calendarId?,readonly?,data?}`
+  plus reserved JSCalendar fields (`timeZone?`, `location?`, `status?`, `freeBusy?`, `privacy?`, `reminders?`, `attendees?`, `recurrence?`, `recurrenceId?`).
+  `calendars`: `{id,name,color?,readOnly?,timeZone?}[]` enables the calendar picker and calendar colors; `onRangeChange(range)`
+  reports the visible window (`start` inclusive, `end` exclusive) for loading events from a backend (JMAP/CalDAV).
   Editable by default (drag with confirm, resize in week/day, range create); wire `onEventSave`/`onEventDelete` to persist.
   Multi-day events render as a single spanning bar in month view. `weekStartsOn` defaults to 1 (Monday).
 

@@ -3217,6 +3217,7 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-scheduler-event-dot { width: 0.7rem; height: 0.7rem; margin-top: 0.2rem; border-radius: 999px; background: var(--primary); flex: 0 0 auto; }
 .sp-scheduler-event-detail-title { font-size: 0.92rem; font-weight: 700; line-height: 1.25; }
 .sp-scheduler-event-detail-meta { font-size: 0.75rem; color: var(--muted-foreground); }
+.sp-scheduler-event-detail-calendar { display: flex; align-items: center; gap: 0.35rem; }
 .sp-scheduler-event-detail-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.25rem; }
 .sp-scheduler-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .sp-scheduler-form { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }

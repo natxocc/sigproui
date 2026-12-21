@@ -189,7 +189,19 @@ export { Scheduler } from "./components/scheduler.ts";
 export type {
   SchedulerProps,
   SchedulerView,
+  SchedulerRange,
+  SchedulerEventField,
   CalendarEvent,
+  CalendarEventTag,
+  CalendarEventStatus,
+  CalendarEventFreeBusy,
+  CalendarEventPrivacy,
+  CalendarEventPartstat,
+  CalendarEventRecurrenceFrequency,
+  CalendarInfo,
+  EventReminder,
+  EventAttendee,
+  EventRecurrence,
 } from "./components/scheduler.ts";
 export { Combobox } from "./components/combobox.ts";
 export type {

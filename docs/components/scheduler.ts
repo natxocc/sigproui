@@ -61,6 +61,42 @@ return Scheduler({
 });`,
     },
     {
+      id: "calendars",
+      label: "Calendars & visible range",
+      code: `const today = new Date();
+const y = today.getFullYear();
+const m = today.getMonth();
+const d = today.getDate();
+
+const calendars = signal([
+  { id: "work", name: "Work", color: "oklch(0.62 0.2 250)" },
+  { id: "family", name: "Family", color: "oklch(0.68 0.17 40)" },
+  { id: "holidays", name: "Holidays", color: "oklch(0.7 0.16 155)", readOnly: true },
+]);
+
+const events = signal([
+  { id: "1", title: "Team standup", calendarId: "work", start: new Date(y, m, d, 9, 0), end: new Date(y, m, d, 9, 30) },
+  { id: "2", title: "Design review", calendarId: "work", start: new Date(y, m, d, 12, 0), end: new Date(y, m, d, 13, 30), color: "oklch(0.68 0.17 40)" },
+  { id: "3", title: "Dinner", calendarId: "family", start: new Date(y, m, d + 1, 20, 0), end: new Date(y, m, d + 1, 21, 30) },
+  { id: "4", title: "Bank holiday", calendarId: "holidays", start: new Date(y, m, d + 3), allDay: true },
+]);
+
+const upsert = (ev) => {
+  const list = events();
+  const i = list.findIndex((x) => x.id === ev.id);
+  events(i >= 0 ? list.map((x) => (x.id === ev.id ? ev : x)) : [...list, ev]);
+};
+
+return Scheduler({
+  events,
+  calendars,
+  calendarId: "work",
+  onRangeChange: (range) => console.log("visible range", range),
+  onEventSave: upsert,
+  onEventDelete: (ev) => events(events().filter((x) => x.id !== ev.id)),
+});`,
+    },
+    {
       id: "views",
       label: "Views",
       code: `const today = new Date();
@@ -134,19 +170,27 @@ return Scheduler({
   props: [
     { name: "view", type: "\"month\" | \"week\" | \"day\" | \"year\" | \"agenda\" | (() => …)", default: "\"month\"", description: "Active view." },
     { name: "date", type: "Date | (() => Date)", description: "Current date / anchor date for the view." },
-    { name: "events", type: "CalendarEvent[] | (() => CalendarEvent[])", description: "Events to render. Each event has id, title, start, optional end/allDay/color/tags/data." },
+    { name: "events", type: "CalendarEvent[] | (() => CalendarEvent[])", description: "Events to render. Each event has id, title, start, optional end/allDay/color/tags/calendarId/readonly/data and reserved timeZone/location/status/freeBusy/privacy/reminders/attendees/recurrence fields." },
+    { name: "calendars", type: "CalendarInfo[] | (() => CalendarInfo[])", description: "Calendars ({ id, name, color?, readOnly?, timeZone? }). Enables the calendar picker and calendar colors." },
+    { name: "calendarId", type: "string | (() => string)", description: "Default calendar for new events." },
+    { name: "timeZone", type: "string", description: "Fallback IANA time zone for new events." },
     { name: "weekStartsOn", type: "0..6", default: "1", description: "First day of the week (0 = Sunday)." },
     { name: "startHour / endHour", type: "number", default: "7 / 20", description: "Visible hour range for week/day time grid." },
     { name: "agendaDays", type: "number", default: "30", description: "Number of days shown in agenda view." },
-    { name: "editable", type: "boolean | (() => boolean)", description: "Enables edit mode (create, drag with confirmation, resize, edit/delete)." },
+    { name: "snapMinutes", type: "number", default: "30", description: "Snap step (minutes) for create, drag and resize." },
+    { name: "defaultDuration", type: "number", default: "60", description: "Duration (minutes) of an event created with a single click." },
+    { name: "fields", type: "SchedulerEventField[]", description: "Editor fields to show (description, calendar, color, tags; phase 2/3 names are reserved)." },
+    { name: "editable", type: "boolean | (() => boolean)", default: "true", description: "Enables edit mode (create, drag with confirmation, resize, edit/delete)." },
     { name: "locale", type: "string", description: "Locale for labels and date formatting." },
   ],
   events: [
     { name: "onViewChange", type: "(view: SchedulerView) => void", description: "Called when the view changes." },
     { name: "onDateChange", type: "(date: Date) => void", description: "Called when the current date changes." },
+    { name: "onCalendarChange", type: "(id: string) => void", description: "Called when the calendar picker changes." },
+    { name: "onRangeChange", type: "(range: SchedulerRange) => void", description: "Called with the visible window (start inclusive, end exclusive) when view/date changes; use it to load events for the range." },
     { name: "onEventClick", type: "(event: CalendarEvent) => void", description: "Called when an event is clicked." },
     { name: "onSlotClick", type: "(start: Date, end: Date) => void", description: "Called when an empty slot/cell is clicked." },
     { name: "onEventSave", type: "(event: CalendarEvent) => void", description: "Called when an event is created, edited, moved or resized." },
-    { name: "onEventDelete", type: "(event: CalendarEvent) => void", description: "Called when an event is deleted from the event popover." },
+    { name: "onEventDelete", type: "(event: CalendarEvent) => void", description: "Called when an event is deleted from the event detail window." },
   ],
 };
