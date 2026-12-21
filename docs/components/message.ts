@@ -134,8 +134,8 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
         { name: "image", type: 'string | { src, alt? }', description: "Rounded media block inside the bubble. A media-only message collapses the bubble padding so the photo fills the pill. src accepts http(s)/blob URLs and raster data: URIs (png/jpeg/…); sigpro sanitizes URL attributes, so svg+xml data URIs are rejected." },
         {
           name: "file",
-          type: "MessageFile | MessageFile[]",
-          description: "Attachment chips stacked inside the bubble, above the content.",
+          type: "FileItem | FileItem[]",
+          description: "Attachment chips stacked inside the bubble, above the content. `MessageFile` is an alias of `FileItem`.",
           of: [
             { name: "name", type: "string", description: "File name shown on the chip." },
             { name: "size", type: "number", description: "Byte count, humanized on the chip (KB/MB/…)." },

@@ -2,11 +2,13 @@ import { effect, effectScope, h, signal, unmount, untrack } from "sigpro";
 import { readProp } from "../core/props.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import { locale, t } from "../lang/index.ts";
+import { dateFormatter } from "../lang/format.ts";
 import type { Child } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { createDnd } from "../core/dnd.ts";
+import { Toolbar } from "./toolbar.ts";
 import { Icon } from "./icon.ts";
 import { Tooltip } from "./tooltip.ts";
 import { Button } from "./button.ts";
@@ -81,7 +83,6 @@ export type {
 } from "./data-table-types.ts";
 
 const numberFormatCache = new Map<string, Intl.NumberFormat>();
-const dateFormatCache = new Map<string, Intl.DateTimeFormat>();
 
 const cachedNumberFormat = (
   loc: string,
@@ -92,19 +93,6 @@ const cachedNumberFormat = (
   if (!f) {
     f = new Intl.NumberFormat(loc, opts);
     numberFormatCache.set(key, f);
-  }
-  return f;
-};
-
-const cachedDateFormat = (
-  loc: string,
-  opts: Intl.DateTimeFormatOptions,
-): Intl.DateTimeFormat => {
-  const key = `${loc}|${JSON.stringify(opts)}`;
-  let f = dateFormatCache.get(key);
-  if (!f) {
-    f = new Intl.DateTimeFormat(loc, opts);
-    dateFormatCache.set(key, f);
   }
   return f;
 };
@@ -2314,7 +2302,7 @@ export function DataTable<Row = Record<string, unknown>>(
         if (!d) return toStr(raw);
         const opts: Intl.DateTimeFormatOptions = { dateStyle: col.format };
         if (col.type === "datetime") opts.timeStyle = col.format;
-        return cachedDateFormat(locale(), opts).format(d);
+        return dateFormatter(locale(), opts).format(d);
       }
       case "select":
       case "combobox": {
@@ -2865,8 +2853,8 @@ export function DataTable<Row = Record<string, unknown>>(
     ]);
   };
 
-  const actionsBar = h("div", { class: "sp-dt-actions" }, [
-    h("div", { class: "sp-dt-actions-left" }, [
+  const actionsBar = Toolbar({ class: "sp-dt-actions" }, [
+    Toolbar({ group: true, class: "sp-dt-actions-left" }, [
       () => {
         if (batchEdit()) return batchControls();
         if (editing()) {
@@ -2954,7 +2942,7 @@ export function DataTable<Row = Record<string, unknown>>(
         ? null
         : h("span", { class: "sp-dt-title" }, title as Child),
     ),
-    h("div", { class: "sp-dt-actions-right" }, [
+    Toolbar({ group: true, class: "sp-dt-actions-right" }, [
       Input({
         class: "sp-dt-global-filter",
         type: "text",

@@ -6,6 +6,8 @@ import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
+import { Toolbar } from "./toolbar.ts";
+import { Marker } from "./marker.ts";
 import { ColorPicker } from "./color-picker.ts";
 import { Icon } from "./icon.ts";
 import { Menu, type MenuEntry } from "./menu.ts";
@@ -1268,10 +1270,15 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   const redoButton = makeToolButton({ icon: "redo-2", label: t("sp.redo"), onclick: () => redo(), disabled: () => !canRedo() });
   const printButton = makeToolButton({ icon: "printer", label: t("sp.print"), onclick: () => printDocument() });
 
-  const sep = (): Element => h("span", { class: "sp-editor-sep", "aria-hidden": "true" });
+  const sep = (): Element =>
+    Marker({
+      variant: "separator",
+      orientation: "vertical",
+      decorative: true,
+      "aria-hidden": "true",
+    });
 
-  const toolbarEl = h(
-    "div",
+  const toolbarEl = Toolbar(
     {
       class: "sp-editor-toolbar",
       role: "toolbar",
@@ -1280,27 +1287,27 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       onmousedown: (e: MouseEvent) => e.preventDefault(),
     },
     [
-      fontSelect,
-      sizeSelect,
+      Toolbar({ group: true }, [fontSelect, sizeSelect]),
       sep(),
-      textColorPicker,
-      backgroundPicker,
+      Toolbar({ group: true }, [textColorPicker, backgroundPicker]),
       sep(),
-      ...stateActions.map(makeStateToggle),
+      Toolbar({ group: true }, stateActions.map(makeStateToggle)),
       sep(),
-      ...plainActions.slice(0, 4).map((action) =>
-        makeToolButton({ icon: action.icon, label: action.label, onclick: () => action.run() }),
-      ),
-      tableButton,
+      Toolbar({ group: true }, [
+        ...plainActions.slice(0, 4).map((action) =>
+          makeToolButton({ icon: action.icon, label: action.label, onclick: () => action.run() }),
+        ),
+        tableButton,
+      ]),
       sep(),
-      undoButton,
-      redoButton,
-      printButton,
+      Toolbar({ group: true }, [undoButton, redoButton, printButton]),
       sep(),
-      (() => {
-        const clear = plainActions[4]!;
-        return makeToolButton({ icon: clear.icon, label: clear.label, onclick: () => clear.run() });
-      })(),
+      Toolbar({ group: true }, [
+        (() => {
+          const clear = plainActions[4]!;
+          return makeToolButton({ icon: clear.icon, label: clear.label, onclick: () => clear.run() });
+        })(),
+      ]),
     ],
   );
 

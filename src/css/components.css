@@ -134,6 +134,11 @@
   .sp-file-upload-spinner { animation: none; opacity: 0.6; }
 }
 
+/* ---- Toolbar primitives ------------------------------------------------- */
+.sp-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+.sp-toolbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: inherit; min-width: 0; }
+.sp-toolbar > .sp-marker--separator[data-orientation="vertical"] { align-self: center; flex: 0 0 auto; height: 1.15rem; margin: 0 0.2rem; }
+
 /* ---- Button ------------------------------------------------------------- */
 .sp-btn {
   display: inline-flex;
@@ -1517,10 +1522,12 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-tree-spacer { width: 1.25rem; flex-shrink: 0; }
 .sp-tree-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--muted-foreground); }
 .sp-tree-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-tree-highlight {
+.sp-highlight,
+.sp-tree-highlight,
+.sp-command-highlight {
   padding: 0 0.05rem;
   border-radius: 0.15rem;
-  background: color-mix(in oklch, var(--primary) 25%, transparent);
+  background: color-mix(in oklch, var(--warning) 32%, transparent);
   color: inherit;
 }
 .sp-tree-empty { padding: 1.5rem 1rem; text-align: center; color: var(--muted-foreground); font-size: 0.875rem; }
@@ -3050,7 +3057,6 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-editor-tool[aria-pressed="true"],
 .sp-editor-toolbar .sp-toggle.sp-editor-tool[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
 .sp-editor-tool:disabled { opacity: 0.4; cursor: not-allowed; }
-.sp-editor-sep { flex: 0 0 auto; width: 1px; height: 1.15rem; margin: 0 0.2rem; background: var(--border); }
 .sp-editor-font { width: 6.75rem; max-width: none; }
 .sp-editor-size { width: 5rem; max-width: none; }
 .sp-editor-color {

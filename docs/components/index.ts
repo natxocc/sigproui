@@ -77,6 +77,7 @@ import { themePage } from "./theme.ts";
 import { toastPage } from "./toast.ts";
 import { togglePage } from "./toggle.ts";
 import { tooltipPage } from "./tooltip.ts";
+import { toolbarPage } from "./toolbar.ts";
 import { tracePage } from "./trace.ts";
 import { treePage } from "./tree.ts";
 import { winboxPage } from "./winbox.ts";
@@ -160,6 +161,7 @@ export const pages: ComponentPage[] = [
   themePage,
   toastPage,
   togglePage,
+  toolbarPage,
   tooltipPage,
   tracePage,
   treePage,

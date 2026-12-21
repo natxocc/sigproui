@@ -1,32 +1,50 @@
 import { locale as appLocale } from "./index.ts";
 
-const format = (
-  date: Date,
-  locale: string | undefined,
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** Returns a cached Intl formatter for `locale` + `opts`. */
+export function dateFormatter(
+  locale: string,
   opts: Intl.DateTimeFormatOptions,
-): string => new Intl.DateTimeFormat(locale ?? appLocale(), opts).format(date);
+): Intl.DateTimeFormat {
+  const key = `${locale}|${JSON.stringify(opts)}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, opts);
+    formatters.set(key, f);
+  }
+  return f;
+}
+
+/** Formats a date with explicit options, using the active locale by default. */
+export const formatWith = (
+  date: Date,
+  opts: Intl.DateTimeFormatOptions,
+  locale?: string,
+): string => dateFormatter(locale ?? appLocale(), opts).format(date);
 
 export const formatDate = (
   date: Date,
   locale?: string,
   withTime = false,
 ): string =>
-  format(
+  formatWith(
     date,
-    locale,
     withTime
       ? { dateStyle: "medium", timeStyle: "short" }
       : { dateStyle: "medium" },
+    locale,
   );
 
 export const formatHour = (hour: number, locale?: string): string =>
-  format(new Date(2000, 0, 1, hour), locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  formatWith(
+    new Date(2000, 0, 1, hour),
+    { hour: "2-digit", minute: "2-digit" },
+    locale,
+  );
 
 export const formatDateTime = (
   date: Date,
   locale: string | undefined,
   opts: Intl.DateTimeFormatOptions,
-): string => format(date, locale, opts);
+): string => formatWith(date, opts, locale);

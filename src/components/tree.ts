@@ -9,6 +9,8 @@ import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
 import { createDnd, isDescendantId } from "../core/dnd.ts";
 import type { DragMove, DropPosition } from "../core/dnd.ts";
+import { fold } from "../core/text.ts";
+import { highlightText } from "./_highlight.ts";
 
 export interface TreeItem {
   id: string;
@@ -173,7 +175,7 @@ export function Tree(props: TreeProps): Element {
   let cachedQuery: string | undefined;
   let cachedVisible: Set<string> | null = null;
   const visibleSet = (): Set<string> | null => {
-    const q = query().trim().toLowerCase();
+    const q = fold(query().trim());
     if (q === cachedQuery) return cachedVisible;
     cachedQuery = q;
     if (!q) {
@@ -186,7 +188,7 @@ export function Tree(props: TreeProps): Element {
       n.children?.forEach(addAll);
     };
     const walk = (n: TreeItem): boolean => {
-      const self = n.label.toLowerCase().includes(q);
+      const self = fold(n.label).includes(q);
       let childMatch = false;
       for (const child of n.children ?? []) {
         if (walk(child)) childMatch = true;
@@ -214,24 +216,8 @@ export function Tree(props: TreeProps): Element {
   const isExpanded = (node: TreeItem): boolean =>
     isBranch(node) && (searching() || expandedState.read().includes(node.id));
 
-  const renderLabel = (label: string): Element | string | (string | Element)[] => {
-    const q = query().trim();
-    if (!q) return label;
-    const needle = q.toLowerCase();
-    const hay = label.toLowerCase();
-    let from = 0;
-    let idx = hay.indexOf(needle, from);
-    if (idx === -1) return label;
-    const parts: (string | Element)[] = [];
-    while (idx !== -1) {
-      if (idx > from) parts.push(label.slice(from, idx));
-      parts.push(h("mark", { class: "sp-tree-highlight" }, label.slice(idx, idx + q.length)));
-      from = idx + q.length;
-      idx = hay.indexOf(needle, from);
-    }
-    if (from < label.length) parts.push(label.slice(from));
-    return parts;
-  };
+  const renderLabel = (label: string): Element | string | (string | Element)[] =>
+    highlightText(label, query(), "sp-tree-highlight");
 
   const visibleRows = (el: Element): HTMLElement[] => {
     const tree = el.closest(".sp-tree");

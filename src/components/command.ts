@@ -6,6 +6,7 @@ import { fold } from "../core/text.ts";
 import { uid } from "../primitives/dom.ts";
 import { Dialog } from "./dialog.ts";
 import { Icon } from "./icon.ts";
+import { highlightText } from "./_highlight.ts";
 import { t } from "../lang/index.ts";
 
 export interface CommandItem {
@@ -179,6 +180,7 @@ export function Command(props: CommandProps): Element {
     }
 
     const nodes: Element[] = [];
+    const rawQuery = query().trim();
     let lastGroup: string | undefined;
     visible.forEach((item, index) => {
       if (item.group && item.group !== lastGroup) {
@@ -212,7 +214,11 @@ export function Command(props: CommandProps): Element {
               : item.icon
                 ? h("span", { class: "sp-command-icon" }, item.icon)
                 : null,
-            h("span", { class: "sp-command-label" }, item.label),
+            h(
+              "span",
+              { class: "sp-command-label" },
+              highlightText(item.label, rawQuery, "sp-command-highlight") as Child,
+            ),
             item.checked
               ? h("span", { class: "sp-command-check" }, CHECK_SVG())
               : null,

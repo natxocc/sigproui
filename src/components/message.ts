@@ -5,6 +5,8 @@ import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { Avatar } from "./avatar.ts";
 import type { AvatarProps } from "./avatar.ts";
+import { FileChip } from "./_file-chip.ts";
+import type { FileItem } from "./_file-chip.ts";
 
 export type MessageAlign = "start" | "end";
 /** WhatsApp-style delivery ticks: one tick (sent), two grey ticks (delivered),
@@ -25,14 +27,8 @@ export type MessageVariant =
   | "error";
 
 /** An attachment chip rendered inside the bubble (name + formatted size). */
-export interface MessageFile {
-  name: string;
-  /** Byte count, shown humanized (KB/MB/…). */
-  size?: number;
-  mime?: string;
-  /** When present the chip renders as a download link. */
-  href?: string;
-}
+export type MessageFile = FileItem;
+export type { FileItem };
 
 /** One message of the conversation. Every field accepts reactive values. */
 export interface MessageItem {
@@ -128,18 +124,6 @@ const messageStatusTicks = (status: PropValue<MessageStatus> | undefined): Eleme
   );
 };
 
-const formatBytes = (n: number): string => {
-  if (!Number.isFinite(n) || n < 0) return "";
-  const units = ["B", "KB", "MB", "GB"];
-  let v = n;
-  let i = 0;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${i === 0 ? v : v.toFixed(1)} ${units[i]}`;
-};
-
 /** Attachment chips stacked inside the bubble, above the content. */
 const messageFiles = (file: MessageFile | MessageFile[] | undefined): Element | null => {
   if (file == null) return null;
@@ -148,18 +132,7 @@ const messageFiles = (file: MessageFile | MessageFile[] | undefined): Element | 
   return h(
     "div",
     { class: "sp-message-files" },
-    files.map((f) =>
-      h(
-        f.href != null ? "a" : "span",
-        { class: "sp-message-file", href: f.href, download: f.href != null ? "" : undefined },
-        [
-          h("span", { class: "sp-message-file-name" }, f.name),
-          ...(f.size != null
-            ? [h("span", { class: "sp-message-file-size" }, formatBytes(f.size))]
-            : []),
-        ],
-      ),
-    ),
+    files.map((f) => FileChip({ file: f, variant: "chip" })),
   );
 };
 

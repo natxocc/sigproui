@@ -1,12 +1,12 @@
 import { effect, h, signal } from "sigpro";
 import { readProp } from "../core/props.ts";
-import { locale as appLocale, t } from "../lang/index.ts";
+import { t } from "../lang/index.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { addMonths, addYears, sameDay, startOfDay } from "../core/dates.ts";
 import { useStateValue } from "../core/state.ts";
-import { formatHour } from "../lang/format.ts";
+import { formatHour, formatWith } from "../lang/format.ts";
 import { Slider } from "./slider.ts";
 import { Icon } from "./icon.ts";
 
@@ -114,11 +114,10 @@ const CHEVRONS = (dir: "left" | "right", double = false): Element =>
   });
 
 const weekdays = (locale: string | undefined, weekStartsOn: WeekStart): string[] => {
-  const loc = locale ?? appLocale();
   const out: string[] = [];
   for (let i = 0; i < 7; i++) {
     const day = new Date(2024, 0, 7 + ((i + weekStartsOn) % 7));
-    out.push(new Intl.DateTimeFormat(loc, { weekday: "short" }).format(day));
+    out.push(formatWith(day, { weekday: "short" }, locale));
   }
   return out;
 };
@@ -187,9 +186,7 @@ function monthGrid(options: MonthGridOptions): Element {
           },
           disabled,
           "aria-selected": () => (isActive(stateOf()) ? "true" : undefined),
-          "aria-label": new Intl.DateTimeFormat(locale ?? appLocale(), {
-            dateStyle: "full",
-          }).format(date),
+          "aria-label": formatWith(date, { dateStyle: "full" }, locale),
           tabindex: () => (isActive(stateOf()) ? "0" : "-1"),
           onmouseenter: () => onHover?.(day),
           onclick: () => onPick(day),
@@ -214,9 +211,7 @@ const NAV_BTN = "sp-calendar-nav-btn";
 function calendarNav(options: CalendarNavOptions): Element {
   const { getView, setView, locale } = options;
   const monthName = (): string => {
-    const month = new Intl.DateTimeFormat(locale ?? appLocale(), {
-      month: "long",
-    }).format(getView());
+    const month = formatWith(getView(), { month: "long" }, locale);
     return month.charAt(0).toUpperCase() + month.slice(1);
   };
   const yearLabel = (): string => String(getView().getFullYear());

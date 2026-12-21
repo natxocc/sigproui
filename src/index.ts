@@ -8,6 +8,7 @@ export type { ClassValue, ReactiveClass } from "./core/cn.ts";
 export { cva } from "./core/variants.ts";
 export type { VariantMap, VariantOptions } from "./core/variants.ts";
 export { toISO } from "./core/dates.ts";
+export { formatFileSize } from "./core/format.ts";
 // i18n state auto-registers its built-in dictionaries on first import.
 export { locale, addLang, t } from "./lang/index.ts";
 export { request, db } from "./helpers/request.ts";
@@ -40,6 +41,8 @@ export { Kbd } from "./components/kbd.ts";
 export type { KbdProps } from "./components/kbd.ts";
 export { Join, Addon } from "./components/join.ts";
 export type { JoinProps, AddonProps } from "./components/join.ts";
+export { Toolbar } from "./components/toolbar.ts";
+export type { ToolbarProps } from "./components/toolbar.ts";
 export { Marker } from "./components/marker.ts";
 export type {
   MarkerProps,
@@ -93,6 +96,7 @@ export type {
   MessageProps,
   MessageItem,
   MessageFile,
+  FileItem,
   MessageAlign,
   MessageStatus,
   MessageVariant,

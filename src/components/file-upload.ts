@@ -5,8 +5,11 @@ import { t } from "../lang/index.ts";
 import { request } from "../helpers/request.ts";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { formatFileSize } from "../core/format.ts";
+import { FileChip } from "./_file-chip.ts";
+import type { FileStatus } from "./_file-chip.ts";
 
-export type FileUploadStatus = "pending" | "uploading" | "done" | "error";
+export type FileUploadStatus = FileStatus;
 
 interface UploadEntry {
   id: number;
@@ -39,12 +42,6 @@ export interface FileUploadProps {
 
 let counter = 0;
 
-const formatSize = (bytes: number): string => {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-};
-
 const matchesAccept = (file: File, accept?: string): boolean => {
   if (!accept) return true;
   const type = file.type.toLowerCase();
@@ -60,14 +57,6 @@ const matchesAccept = (file: File, accept?: string): boolean => {
 
 const UPLOAD_ICON = (): Element =>
   h("span", { class: "sp-file-upload-icon" }, Icon({ name: "upload", size: 20 }));
-
-const FILE_ICON = (): Element => Icon({ name: "file", size: 24 });
-
-const CHECK_ICON = (): Element => Icon({ name: "circle-check", size: 24 });
-
-const ALERT_ICON = (): Element => Icon({ name: "circle-alert", size: 24 });
-
-const X_ICON = (): Element => Icon({ name: "x", size: 24 });
 
 /**
  * FileUpload — dropzone with local preview and file list. Pass `url` to upload
@@ -137,7 +126,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     for (const file of incoming) {
       if (maxSize !== undefined && file.size > maxSize) {
         const error = new Error(
-          t("sp.fileTooLarge", { name: file.name, max: formatSize(maxSize) })(),
+          t("sp.fileTooLarge", { name: file.name, max: formatFileSize(maxSize) })(),
         );
         onError?.(error, file);
         continue;
@@ -225,69 +214,18 @@ export function FileUpload(props: FileUploadProps = {}): Element {
   );
 
   const renderEntry = (entry: UploadEntry): Element =>
-    h(
-      "div",
-      { class: "sp-file-upload-item", "data-status": entry.status },
-      [
-        h(
-          "span",
-          { class: "sp-file-upload-thumb" },
-          entry.preview
-            ? h("img", { src: entry.preview, alt: "" })
-            : FILE_ICON(),
-        ),
-        h("span", { class: "sp-file-upload-meta" }, [
-          h(
-            "span",
-            { class: "sp-file-upload-name", title: entry.file.name },
-            entry.file.name,
-          ),
-          h(
-            "span",
-            { class: "sp-file-upload-size" },
-            formatSize(entry.file.size),
-          ),
-          entry.status === "error" && entry.error
-            ? h("span", { class: "sp-file-upload-error" }, entry.error)
-            : null,
-        ]),
-        entry.status === "uploading"
-          ? h("span", {
-              class: "sp-file-upload-spinner",
-              role: "status",
-              "aria-label": t("sp.uploading"),
-            })
-          : entry.status === "done"
-            ? h(
-                "span",
-                {
-                  class: "sp-file-upload-status is-done",
-                  "aria-label": t("sp.uploaded"),
-                },
-                CHECK_ICON(),
-              )
-            : entry.status === "error"
-              ? h(
-                  "span",
-                  {
-                    class: "sp-file-upload-status is-error",
-                    "aria-label": t("sp.uploadError"),
-                  },
-                  ALERT_ICON(),
-                )
-              : null,
-        h(
-          "button",
-          {
-            type: "button",
-            class: "sp-file-upload-remove",
-            "aria-label": `Quitar ${entry.file.name}`,
-            onclick: () => remove(entry.id),
-          },
-          X_ICON(),
-        ),
-      ],
-    );
+    FileChip({
+      variant: "row",
+      file: {
+        name: entry.file.name,
+        size: entry.file.size,
+        mime: entry.file.type,
+        status: entry.status,
+        error: entry.error,
+      },
+      preview: entry.preview,
+      onRemove: () => remove(entry.id),
+    });
 
   const list = h("div", { class: "sp-file-upload-list" }, () =>
     entries().map((entry) => renderEntry(entry)),

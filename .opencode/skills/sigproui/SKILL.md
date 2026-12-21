@@ -168,10 +168,12 @@ Component(props?, ...children) → Element
   `Nav({start, center, end, sticky?})` — put any components in each slot; scroll-aware by default (sticky on; compacts once scrolled and shows a reading-progress line along the bottom edge).
   `NavigationMenu({items})`, `Menubar({menus})`.
 - `Dock({items: [{label, icon, href?, onSelect?, disabled?, badge?, color?}], side?, fixed?, offset?, magnify?, baseSize?, maxSize?, range?, onSelect})` — macOS-style launcher with pointer magnification. `side: "bottom"|"top"|"left"|"right"` anchors it; `fixed: true` keeps it visible on scroll (viewport). Without `side` it's inline.
+- `Toolbar({group?, ...attrs}, ...children)` — horizontal flex row with wrapping and gap. `group: true` renders a nested cluster that wraps as a unit and inherits the toolbar gap; separate clusters with `Marker({variant: "separator", orientation: "vertical", decorative: true})`. Forward `role="toolbar"` and `aria-label` yourself; rest attributes pass to the container.
 - `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal, points?, colors?, formatY?, formatX?, onSelect?})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
 - `Message({items})` — conversation stack, always list-driven: each item is
   `{align?, avatar?, header?, time?, variant?, reactions?, status?, footer?, content?, image?, file?}`
-  (every field accepts reactive values). A single message is items with one entry;
+  (every field accepts reactive values; `file` entries use `FileItem`, with
+  `MessageFile` kept as an alias). A single message is items with one entry;
   mutating the array re-renders the stack. An item without avatar/header is a bubble.
 - `Chat({typing?, threshold?}, messages…)` — the full conversation kit: scroll area that sticks to the bottom as new content arrives; when scrolled up it counts what was added and shows a jump-to-latest Fab with an unread badge. Pass the message list as a reactive function child; put your composer outside, below.
 - `Spinner({variant: "typing"})` — three bouncing dots for chat typing rows (`role="status"`); `label` is aria-only in every variant.
@@ -226,6 +228,7 @@ Component(props?, ...children) → Element
   `FormData`/`Blob`/`URLSearchParams`. `loading(true/false)` callback around the
   request. Returns parsed JSON (`null` on 204/205). Alias: `db`.
 - `toISO(date)` — formats a `Date` as `YYYY-MM-DD` (local time).
+- `formatFileSize(bytes)` — human-readable byte size (`512 B`, `1.5 MB`).
 - `locale()` / `locale("es")` — active locale signal (read/write).
 - `addLang({ en: { key: "Value" }, es: { key: "Valor" } })` — register/merge
   dictionaries (multiple calls / JSON imports merge per locale).

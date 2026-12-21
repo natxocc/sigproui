@@ -3,7 +3,8 @@ import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
-import { locale as appLocale, t } from "../lang/index.ts";
+import { t } from "../lang/index.ts";
+import { formatWith } from "../lang/format.ts";
 import { addDays, addMonths, addYears, endOfDay, sameDay, startOfDay, startOfWeek } from "../core/dates.ts";
 import { clamp } from "../core/math.ts";
 import { Button } from "./button.ts";
@@ -17,6 +18,7 @@ import { Select } from "./select.ts";
 import { Popover } from "./popover.ts";
 import { Tag } from "./tag.ts";
 import { Icon } from "./icon.ts";
+import { Toolbar } from "./toolbar.ts";
 
 
 export type SchedulerView = "month" | "week" | "day" | "year" | "agenda";
@@ -178,14 +180,14 @@ const DEFAULT_TAG_DEFS: CalendarEventTag[] = [
   { label: "Important", color: "#f59e0b" },
 ];
 
-const monthLabel = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { month: "long", year: "numeric" }).format(d);
-const monthShort = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { month: "long" }).format(d);
-const dayLabel = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { weekday: "short" }).format(d);
-const dayNum = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { day: "numeric" }).format(d);
-const fullDateLabel = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
+const monthLabel = (d: Date, loc?: string): string => formatWith(d, { month: "long", year: "numeric" }, loc);
+const monthShort = (d: Date, loc?: string): string => formatWith(d, { month: "long" }, loc);
+const dayLabel = (d: Date, loc?: string): string => formatWith(d, { weekday: "short" }, loc);
+const dayNum = (d: Date, loc?: string): string => formatWith(d, { day: "numeric" }, loc);
+const fullDateLabel = (d: Date, loc?: string): string => formatWith(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" }, loc);
 const timeLabel = (hr: number): string => `${String(hr).padStart(2, "0")}:00`;
-const fmtTime = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { hour: "2-digit", minute: "2-digit" }).format(d);
-const fmtDateTime = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+const fmtTime = (d: Date, loc?: string): string => formatWith(d, { hour: "2-digit", minute: "2-digit" }, loc);
+const fmtDateTime = (d: Date, loc?: string): string => formatWith(d, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }, loc);
 
 const normalizeEvents = (events: CalendarEvent[]): NormEvent[] =>
   events.map((ev) => {
@@ -386,12 +388,12 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     if (viewName === "week") {
       const days = getWeekDays(d, weekStartsOn); const a = days[0]!; const b = days[6]!;
       const sameMonth = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
-      const fmt = (x: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale ?? appLocale(), opts).format(x);
+      const fmt = (x: Date, opts: Intl.DateTimeFormatOptions) => formatWith(x, opts, locale);
       return sameMonth ? `${fmt(a, { day: "numeric" })} – ${fmt(b, { day: "numeric", month: "long", year: "numeric" })}` : `${fmt(a, { day: "numeric", month: "short" })} – ${fmt(b, { day: "numeric", month: "short", year: "numeric" })}`;
     }
     if (viewName === "agenda") {
       const end = addDays(d, Math.max(1, agendaDays) - 1);
-      const fmt = (x: Date) => new Intl.DateTimeFormat(locale ?? appLocale(), { day: "numeric", month: "short", year: "numeric" }).format(x);
+      const fmt = (x: Date) => formatWith(x, { day: "numeric", month: "short", year: "numeric" }, locale);
       return `${fmt(d)} – ${fmt(end)}`;
     }
     return monthLabel(d, locale);
@@ -866,7 +868,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
           h("button", { type: "button", class: "sp-scheduler-agenda-date-btn", onclick: () => { dateState.write(day); viewState.write("day"); } }, [
             h("span", { class: "sp-scheduler-agenda-weekday" }, dayLabel(day, locale)),
             h("span", { class: "sp-scheduler-agenda-daynum" }, dayNum(day, locale)),
-            h("span", { class: "sp-scheduler-agenda-month" }, new Intl.DateTimeFormat(locale ?? appLocale(), { month: "long", year: "numeric" }).format(day)),
+            h("span", { class: "sp-scheduler-agenda-month" }, monthLabel(day, locale)),
           ]),
         ]),
         h("div", { class: "sp-scheduler-agenda-items" }, items.map((ev) => h("button", { type: "button", class: cn("sp-scheduler-agenda-item", ev.allDay && "is-allday"), style: eventVars(ev), onclick: () => openEventDetail(ev) }, [
@@ -1121,14 +1123,14 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   });
 
   return h("div", { ...rest, class: mergeClass("sp-scheduler", cls) }, [
-    h("div", { class: "sp-scheduler-toolbar" }, [
-      h("div", { class: "sp-scheduler-nav" }, [
+    Toolbar({ class: "sp-scheduler-toolbar" }, [
+      Toolbar({ group: true, class: "sp-scheduler-nav" }, [
         Button({ variant: "outline", size: "sm", onclick: goToday }, t("sp.today")),
         Button({ variant: "ghost", size: "icon", onclick: goPrev, "aria-label": t("sp.previous")() }, "‹"),
         Button({ variant: "ghost", size: "icon", onclick: goNext, "aria-label": t("sp.next")() }, "›"),
         h("div", { class: "sp-scheduler-title" }, headerTitle),
       ]),
-      h("div", { class: "sp-scheduler-toolbar-end" }, [
+      Toolbar({ group: true, class: "sp-scheduler-toolbar-end" }, [
         h("div", { class: "sp-scheduler-views" }, [
           ...views.map((name) => Button({ variant: () => (viewState.read() === name ? "default" : "outline"), size: "sm", onclick: () => viewState.write(name) }, viewLabel(name))),
         ]),
