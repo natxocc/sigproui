@@ -17,6 +17,24 @@ return div({ class: "flex flex-col gap-3" }, [
 ]);`,
     },
     {
+      id: "sizes",
+      label: "Sizes",
+      code: `return div({ class: "flex flex-wrap gap-6 items-start" }, [
+  div({ class: "flex flex-col gap-2" }, [
+    p({ class: "demo-desc" }, "Small"),
+    Calendar({ size: "sm" }),
+  ]),
+  div({ class: "flex flex-col gap-2" }, [
+    p({ class: "demo-desc" }, "Default"),
+    Calendar(),
+  ]),
+  div({ class: "flex flex-col gap-2" }, [
+    p({ class: "demo-desc" }, "Large"),
+    Calendar({ size: "lg" }),
+  ]),
+]);`,
+    },
+    {
       id: "week-start",
       label: "Week start",
       code: `const sample = (label, weekStartsOn) =>
@@ -90,6 +108,7 @@ return div({ class: "flex flex-wrap gap-6 items-start" }, [
     { name: "locale", type: "string", description: "Locale used for month/weekday labels." },
     { name: "min / max", type: "Date", description: "Selectable date bounds (day granularity)." },
     { name: "time", type: "boolean", description: "Show an hour slider below the grid (0–23h, step 1h); picked dates carry the hour. CalendarRange shows one slider per endpoint." },
+    { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Grid scale (compact, default or roomy)." },
     { name: "CalendarRange", type: "CalendarRangeProps", description: "Range variant: value is DateRange | null and onValueChange receives DateRange." },
   ],
   events: [

@@ -74,6 +74,111 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
   }),
 ]);`,
     },
+    {
+      id: "sizes",
+      label: "Sizes",
+      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+  DatePickerRange({ size: "sm", placeholder: "Small" }),
+  DatePickerRange({ placeholder: "Default" }),
+  DatePickerRange({ size: "lg", placeholder: "Large" }),
+]);`,
+    },
+    {
+      id: "in-winbox",
+      label: "Inside Winbox",
+      code: `const open = signal(false);
+const openTime = signal(false);
+
+const readout = (range) => () => {
+  const r = range();
+  if (!r || !r.from) return "Pick a range";
+  return r.from.toLocaleString() + " → " + (r.to ? r.to.toLocaleString() : "…");
+};
+
+const range = signal(null);
+const rangeTime = signal(null);
+
+return div([
+  div({ class: "flex flex-wrap gap-2" }, [
+    Button({ onclick: () => open(true) }, "Open Winbox"),
+    Button({ variant: "outline", onclick: () => openTime(true) }, "Open Winbox (with time)"),
+  ]),
+  Winbox({
+    open,
+    onOpenChange: (v) => open(v),
+    title: "Pick a range",
+    defaultPosition: { x: 40, y: 80 },
+    defaultSize: { width: 420, height: 320 },
+  },
+    DatePickerRange({
+      value: range,
+      onValueChange: (r) => range(r),
+      placeholder: "Choose a range…",
+    }),
+    p({ class: "demo-desc" }, readout(range)),
+  ),
+  Winbox({
+    open: openTime,
+    onOpenChange: (v) => openTime(v),
+    title: "Pick a range (with time)",
+    defaultPosition: { x: 80, y: 120 },
+    defaultSize: { width: 460, height: 380 },
+  },
+    DatePickerRange({
+      value: rangeTime,
+      onValueChange: (r) => rangeTime(r),
+      time: true,
+      placeholder: "Choose a range…",
+    }),
+    p({ class: "demo-desc" }, readout(rangeTime)),
+  ),
+]);`,
+    },
+    {
+      id: "in-dialog",
+      label: "Inside Dialog",
+      code: `const open = signal(false);
+const openTime = signal(false);
+const range = signal(null);
+const rangeTime = signal(null);
+
+const readout = (range) => () => {
+  const r = range();
+  if (!r || !r.from) return "Pick a range";
+  return r.from.toLocaleString() + " → " + (r.to ? r.to.toLocaleString() : "…");
+};
+
+const pickerBody = (value, withTime, onClose) =>
+  div({ class: "flex flex-col gap-3 items-start" }, [
+    DatePickerRange({
+      value,
+      onValueChange: (r) => value(r),
+      time: withTime,
+      placeholder: "Choose a range…",
+    }),
+    p({ class: "demo-desc" }, readout(value)),
+    Button({ variant: "outline", onclick: onClose }, "Close"),
+  ]);
+
+return div([
+  div({ class: "flex flex-wrap gap-2" }, [
+    Button({ onclick: () => open(true) }, "Open Dialog"),
+    Button({ variant: "outline", onclick: () => openTime(true) }, "Open Dialog (with time)"),
+  ]),
+  Dialog({
+    open,
+    onOpenChange: (v) => open(v),
+    title: "Pick a range",
+    children: pickerBody(range, false, () => open(false)),
+  }),
+  Dialog({
+    open: openTime,
+    onOpenChange: (v) => openTime(v),
+    title: "Pick a range (with time)",
+    children: pickerBody(rangeTime, true, () => openTime(false)),
+  }),
+]);`,
+    },
   ],
   props: [
     { name: "value", type: "DateRange | null | (() => …)", description: "Controlled range (reactive getter) or initial value." },
@@ -81,7 +186,7 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     { name: "weekStartsOn", type: "0..6 | (() => …)", default: "0", description: "First day of the week; 0 = Sunday." },
     { name: "placeholder", type: "string", description: "Text when there is no range." },
     { name: "locale", type: "string", description: "Locale used to format dates and the calendar." },
-    { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger size." },
+    { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger and calendar scale." },
     { name: "time", type: "boolean", description: "Show hour sliders below the grid (0–23h, step 1h) — one for the start and one for the end; picked dates carry the hour." },
   ],
   events: [

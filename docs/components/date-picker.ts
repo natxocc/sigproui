@@ -61,13 +61,61 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
   p({ class: "demo-desc" }, () => "Selected: " + (date() ? date().toLocaleString() : "none")),
 ]);`,
     },
+    {
+      id: "in-winbox",
+      label: "Inside Winbox",
+      code: `const open = signal(false);
+const date = signal(null);
+
+return div([
+  Button({ onclick: () => open(true) }, "Open Winbox"),
+  Winbox({
+    open,
+    onOpenChange: (v) => open(v),
+    title: "Pick a date",
+    defaultPosition: { x: 40, y: 80 },
+    defaultSize: { width: 380, height: 280 },
+  },
+    DatePicker({
+      value: date,
+      onValueChange: (d) => date(d),
+      placeholder: "Choose a date…",
+    }),
+    p({ class: "demo-desc" }, () => "Selected: " + (date() ? date().toDateString() : "none")),
+  ),
+]);`,
+    },
+    {
+      id: "in-dialog",
+      label: "Inside Dialog",
+      code: `const open = signal(false);
+const date = signal(null);
+
+return div([
+  Button({ onclick: () => open(true) }, "Open Dialog"),
+  Dialog({
+    open,
+    onOpenChange: (v) => open(v),
+    title: "Pick a date",
+    footer: Button({ variant: "outline", onclick: () => open(false) }, "Close"),
+    children: div({ class: "flex flex-col gap-3 items-start" }, [
+      DatePicker({
+        value: date,
+        onValueChange: (d) => date(d),
+        placeholder: "Choose a date…",
+      }),
+      p({ class: "demo-desc" }, () => "Selected: " + (date() ? date().toDateString() : "none")),
+    ]),
+  }),
+]);`,
+    },
   ],
   props: [
     { name: "value", type: "Date | null | (() => …)", description: "Controlled date (reactive getter) or initial date." },
     { name: "weekStartsOn", type: "0..6 | (() => …)", default: "0", description: "First day of the week; 0 = Sunday." },
     { name: "placeholder", type: "string", description: "Text when there is no date." },
     { name: "locale", type: "string", description: "Locale used to format the date and calendar." },
-    { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger size." },
+    { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger and calendar scale." },
     { name: "time", type: "boolean", description: "Show an hour slider below the calendar (0–23h, step 1h); picked dates carry the hour and the trigger shows it." },
   ],
   events: [

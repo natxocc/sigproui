@@ -1,11 +1,12 @@
-import { h, signal } from "sigpro";
+import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
-import { createDismissGuard } from "../primitives/dismissable.ts";
-import { createFloating, listen } from "../primitives/floating.ts";
+import { readProp } from "../core/props.ts";
 import type { Align, Side } from "../primitives/popper.ts";
+import { createPopup } from "./_popup.ts";
 import { buttonStyles, type ButtonSize, type ButtonVariant } from "./button.ts";
 import { Menu, type MenuEntry } from "./menu.ts";
+import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
 
 export interface SplitButtonProps {
@@ -25,10 +26,7 @@ export interface SplitButtonProps {
   [key: string]: unknown;
 }
 
-const CARET = () =>
-  h("svg", { viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" },
-    h("path", { d: "m6 9 6 6 6-6" }),
-  );
+const CARET = (): Element => Icon({ name: "chevron-down", size: 16 });
 
 /** SplitButton — primary action button with a dropdown of secondary actions. */
 export function SplitButton(props: SplitButtonProps): Element {
@@ -46,9 +44,6 @@ export function SplitButton(props: SplitButtonProps): Element {
     ...rest
   } = props;
 
-  const open = signal(false);
-  const guard = createDismissGuard();
-
   const mainBtn = h("button", {
     type: "button",
     class: mergeClass(buttonStyles({ variant, size }), "sp-split-btn-main"),
@@ -56,62 +51,51 @@ export function SplitButton(props: SplitButtonProps): Element {
     onclick: onClick,
   }, label) as HTMLButtonElement;
 
-  const toggleBtn = h("button", {
-    type: "button",
-    class: mergeClass(buttonStyles({ variant, size }), "sp-split-btn-toggle"),
-    disabled,
-    "aria-haspopup": "menu",
-    "aria-expanded": () => (open() ? "true" : "false"),
-    "aria-label": t("sp.moreOptions"),
-  }, CARET()) as HTMLButtonElement;
-
-  const menu = Menu({
-    items,
-    framed: true,
-    onSelect: () => open(false),
-  }) as HTMLElement;
-
-  const disposeFloating = createFloating({
-    open: () => open(),
-    onClose: () => open(false),
-    onOutside: () => {
-      guard.mark();
-      open(false);
-    },
-    content: menu,
-    anchor: toggleBtn,
+  let root!: Element;
+  const popup = createPopup({
+    trigger: (api) =>
+      h("button", {
+        type: "button",
+        class: mergeClass(buttonStyles({ variant, size }), "sp-split-btn-toggle"),
+        disabled,
+        "aria-haspopup": "menu",
+        "aria-expanded": () => (api.open() ? "true" : "false"),
+        "aria-label": t("sp.moreOptions"),
+      }, CARET()) as HTMLButtonElement,
+    content: (api) =>
+      Menu({
+        items,
+        framed: true,
+        class: "sp-split-btn-menu",
+        // The dropdown follows the button size (icon buttons use the default).
+        size: () => {
+          const s = readProp(size);
+          return s === "sm" || s === "lg" ? s : "default";
+        },
+        onSelect: () => api.setOpen(false),
+      }) as HTMLElement,
+    // Measure against the whole group so the menu is as wide as the split button.
+    anchor: () => root as HTMLElement,
+    matchWidth: true,
     side,
     align,
     sideOffset,
     focusOnOpen: true,
-    guard,
+    toggleOnClick: true,
+    onKeyDown: (ke, api) => {
+      if (ke.key === "ArrowDown" || ke.key === "Enter" || ke.key === " ") {
+        ke.preventDefault();
+        api.setOpen(true);
+      }
+      if (ke.key === "Escape") api.setOpen(false);
+    },
+    wrap: false,
   });
 
-  const disposeClick = listen(toggleBtn, "click", () => {
-    if (guard.recent()) return;
-    open(!open());
-  });
-
-  const disposeKey = listen(toggleBtn, "keydown", ((e: Event) => {
-    const ke = e as KeyboardEvent;
-    if (ke.key === "ArrowDown" || ke.key === "Enter" || ke.key === " ") {
-      ke.preventDefault();
-      open(true);
-    }
-    if (ke.key === "Escape") open(false);
-  }) as EventListener);
-
-  const root = h("div", {
+  root = h("div", {
     ...rest,
     class: mergeClass("sp-split-btn", cls),
     role: "group",
-  }, [mainBtn, toggleBtn]) as Element;
-
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
-    disposeClick();
-    disposeKey();
-    disposeFloating();
-  });
-
+  }, [mainBtn, popup.root]) as Element;
   return root;
 }

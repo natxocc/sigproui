@@ -1,4 +1,5 @@
 import type { ChartDatum, ChartYAxisId, NormalizedSeries } from "./chart-types.ts";
+import { readProp } from "../core/props.ts";
 
 export const PALETTE = [
   "#3b82f6",
@@ -25,7 +26,7 @@ export function resolveColor(color: string, el: HTMLElement): string {
 }
 
 export function readData<T>(data: T[] | (() => T[])): T[] {
-  return typeof data === "function" ? (data as () => T[])() : data;
+  return readProp(data);
 }
 
 export function toNum(v: unknown): number {
@@ -73,7 +74,7 @@ export function yTicksRange(min: number, max: number, count = 4): number[] {
   return out;
 }
 
-export function clamp(n: number, a: number, b: number): number { return Math.max(a, Math.min(b, n)); }
+export { clamp } from "../core/math.ts";
 
 export function lerp(a: number, b: number, t: number): number { return a + (b - a) * t; }
 

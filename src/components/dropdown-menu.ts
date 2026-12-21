@@ -1,8 +1,6 @@
-import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
-import { createDismissGuard } from "../primitives/dismissable.ts";
-import { createFloating, listen } from "../primitives/floating.ts";
 import type { Align, Side } from "../primitives/popper.ts";
+import { createPopup } from "./_popup.ts";
 import { Menu, type MenuEntry, type MenuSize } from "./menu.ts";
 
 export interface DropdownMenuProps {
@@ -30,56 +28,41 @@ export interface DropdownMenuProps {
  *   })
  */
 export function DropdownMenu(props: DropdownMenuProps): Element {
-  const { trigger, items, side = "bottom", align = "start", sideOffset = 6, size, class: cls } =
-    props;
+  const {
+    trigger,
+    items,
+    side = "bottom",
+    align = "start",
+    sideOffset = 6,
+    size,
+    class: cls,
+  } = props;
 
-  const open = signal(false);
-  const guard = createDismissGuard();
-
+  let popup!: ReturnType<typeof createPopup>;
   const menu = Menu({
     items,
     class: cls,
     framed: true,
     size,
-    onSelect: () => open(false),
+    onSelect: () => popup.setOpen(false),
   }) as HTMLElement;
 
-  const disposeFloating = createFloating({
-    open: () => open(),
-    onClose: () => open(false),
-    onOutside: () => {
-      guard.mark();
-      open(false);
-    },
+  popup = createPopup({
+    trigger,
     content: menu,
-    anchor: trigger as HTMLElement,
     side,
     align,
     sideOffset,
     focusOnOpen: true,
-    guard,
+    toggleOnClick: true,
+    onKeyDown: (e, api) => {
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+        if (trigger instanceof HTMLButtonElement) return;
+        e.preventDefault();
+        api.setOpen(true);
+      }
+    },
   });
 
-  const disposeClick = listen(trigger, "click", () => {
-    if (guard.recent()) return;
-    open(!open());
-  });
-
-  const disposeKey = listen(trigger, "keydown", ((e: Event) => {
-    const ke = e as KeyboardEvent;
-    if (ke.key === "ArrowDown" || ke.key === "Enter" || ke.key === " ") {
-      if (trigger instanceof HTMLButtonElement) return;
-      ke.preventDefault();
-      open(true);
-    }
-  }) as EventListener);
-
-  const root = h("span", { class: "sp-popup-root" }, trigger) as Element;
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
-    disposeClick();
-    disposeKey();
-    disposeFloating();
-  });
-
-  return root;
+  return popup.root;
 }

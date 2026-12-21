@@ -1,9 +1,11 @@
 import { effect, h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { isChildArg } from "../core/args.ts";
 import { uid } from "../primitives/dom.ts";
+import { Icon } from "./icon.ts";
 
 export type TraceStatus = "running" | "error" | "pending";
 
@@ -53,7 +55,7 @@ const statusOf = (
   status: PropValue<TraceStatus> | undefined,
 ): (() => string | undefined) => () => {
   if (status === undefined) return undefined;
-  return typeof status === "function" ? status() : status;
+  return readProp(status);
 };
 
 const childList = (
@@ -69,22 +71,7 @@ const childList = (
         : [fromProps];
 
 const CHEVRON = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-trace-chevron",
-      viewBox: "0 0 24 24",
-      width: "14",
-      height: "14",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", { d: "m9 18 6-6-6-6" }),
-  );
+  Icon({ name: "chevron-right", size: 14, class: "sp-trace-chevron" });
 
 const traceIcon = (icon: Child): Element =>
   h(

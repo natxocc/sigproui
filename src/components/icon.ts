@@ -1,4 +1,5 @@
 import { h, signal } from "sigpro";
+import { readProp, propGetter } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -52,9 +53,6 @@ export function iconNames(): string[] {
 
 const SIZE_SCALE: Record<string, number> = { sm: 16, default: 24, lg: 32 };
 
-const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
-  () => (typeof value === "function" ? (value as () => T)() : (value ?? fallback));
-
 /** Parse inner markup once per name; hand out clones so instances never share nodes. */
 const iconNodes = (name: string): Element[] => {
   let template = templateCache.get(name);
@@ -94,11 +92,11 @@ export interface IconProps {
 export function Icon(props: IconProps | Child = {}, ...children: Child[]): Element {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as IconProps; }
   const { name, size, strokeWidth = 2, class: cls, ...rest } = props as IconProps;
-  const nameOf = asValue(name as PropValue<string> | undefined, "");
+  const nameOf = propGetter(name as PropValue<string> | undefined, "");
   // Accessible when the caller labels it; decorative (hidden) otherwise.
   const labelled = "aria-label" in rest || "role" in rest;
   const px = (): string => {
-    const s = size === undefined ? "default" : typeof size === "function" ? (size as () => number | string)() : size;
+    const s = size === undefined ? "default" : readProp(size);
     return String(typeof s === "number" ? s : SIZE_SCALE[s] ?? 24);
   };
 

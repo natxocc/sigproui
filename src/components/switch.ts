@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
@@ -35,7 +36,7 @@ export function Switch(props: SwitchProps = {}): Element {
       ...rest,
       class: mergeClass(
         () => {
-          const s = typeof size === "function" ? (size as () => SwitchSize)() : size;
+          const s = readProp(size);
           return cn("sp-switch", s === "sm" && "sp-switch--sm", s === "lg" && "sp-switch--lg");
         },
         cls,
@@ -45,8 +46,7 @@ export function Switch(props: SwitchProps = {}): Element {
       onclick: (e: MouseEvent) => {
         userClick?.(e);
         if (
-          disabled === true ||
-          (typeof disabled === "function" && disabled())
+          Boolean(readProp(disabled))
         ) {
           return;
         }

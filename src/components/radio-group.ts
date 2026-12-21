@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { uid } from "../primitives/dom.ts";
@@ -52,7 +53,7 @@ export function RadioGroup(props: RadioGroupProps): Element {
 
   const isDisabled = (item: RadioItem): boolean =>
     item.disabled === true ||
-    (typeof disabled === "function" ? disabled() : disabled === true);
+    (readProp(disabled) === true);
 
   return h(
     "div",
@@ -81,7 +82,7 @@ export function RadioGroup(props: RadioGroupProps): Element {
           h("input", {
             type: "radio",
             class: () => {
-              const s = typeof size === "function" ? (size as () => RadioSize)() : size;
+              const s = readProp(size);
               return cn("sp-radio-input", s === "sm" && "sp-radio-input--sm", s === "lg" && "sp-radio-input--lg");
             },
             name: groupName,

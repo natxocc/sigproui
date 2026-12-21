@@ -1,4 +1,7 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
+import { onCleanup } from "../primitives/dom.ts";
+import { Icon } from "./icon.ts";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass, cn } from "../core/cn.ts";
 
@@ -40,40 +43,10 @@ export interface MenuProps {
 }
 
 const CHECK = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-menu-check-icon",
-      viewBox: "0 0 24 24",
-      width: "14",
-      height: "14",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", { d: "M20 6 9 17l-5-5" }),
-  );
+  Icon({ name: "check", size: 14, class: "sp-menu-check-icon" });
 
 const CHEVRON = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-menu-chevron",
-      viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", { d: "m6 9 6 6 6-6" }),
-  );
+  Icon({ name: "chevron-down", size: 16, class: "sp-menu-chevron" });
 
 interface RenderCtx {
   select: (item: MenuItem) => void;
@@ -190,7 +163,7 @@ function renderEntry(
 export function Menu(props: MenuProps): Element {
   const { items, onSelect, framed, size, class: cls, ...rest } = props;
   const getItems = (): MenuEntry[] =>
-    typeof items === "function" ? (items as () => MenuEntry[])() : items;
+    readProp(items);
   const expanded = signal<string[]>(collectExpanded(getItems()));
 
   const ctx: RenderCtx = {
@@ -208,7 +181,7 @@ export function Menu(props: MenuProps): Element {
   };
 
   const base = () => {
-    const s = typeof size === "function" ? (size as () => MenuSize)() : size;
+    const s = readProp(size);
     return cn(
       "sp-menu",
       framed ? "sp-menu--panel" : undefined,
@@ -228,7 +201,7 @@ export function Menu(props: MenuProps): Element {
   ) as HTMLElement;
 
   const disposeKeys = attachMenuKeyboard(root);
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(
+  onCleanup(root,
     disposeKeys,
   );
 

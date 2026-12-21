@@ -1,4 +1,4 @@
-import { effect, unmount } from "sigpro";
+import { effect, unmount, untrack } from "sigpro";
 import { animateIn, animateOut, type AnimKind, type AnimationHandle } from "./animation.ts";
 
 export interface PortalOptions {
@@ -41,53 +41,58 @@ export function createPortal(options: PortalOptions): () => void {
   const stop = effect(() => {
     if (!options.open()) return;
 
-    const node =
-      typeof options.content === "function" ? options.content() : options.content;
-    lastNode = node;
+    // Only `open` drives this effect. Content builders and onOpen hooks may
+    // read unrelated signals (selection state, shared stores...): those reads
+    // must not tear down and re-attach an already-open portal.
+    return untrack(() => {
+      const node =
+        typeof options.content === "function" ? options.content() : options.content;
+      lastNode = node;
 
-    // A previous close animation may still be running: cancel it. Factory-style
-    // content builds a fresh node on every open, so the old one is dropped;
-    // reused-node content is re-attached below instead.
-    if (exitingHandle) {
-      exitingHandle.cancel();
-      exitingHandle = null;
-      if (exitingNode && exitingNode !== node) exitingNode.remove();
-      exitingNode = null;
-    }
-
-    parent.appendChild(node);
-    const teardown = options.onOpen?.(node);
-    if (typeof teardown === "function") {
-      // Keep the reference so the cleanup closure below can run it.
-      runTeardown = teardown;
-    }
-    if (options.enter) animateIn(node, options.enter);
-
-    return () => {
-      const teardown = runTeardown;
-      runTeardown = undefined;
-      teardown?.();
-      // On dispose the disposer releases the node via unmount() instead.
-      if (disposed) return;
-      // Detach without unmounting: content keeps its listeners/scopes so it can
-      // be reused on reopen. Released once, fully, by the disposer.
-      if (!options.exit) {
-        node.remove();
-        options.onClosed?.();
-        return;
+      // A previous close animation may still be running: cancel it. Factory-style
+      // content builds a fresh node on every open, so the old one is dropped;
+      // reused-node content is re-attached below instead.
+      if (exitingHandle) {
+        exitingHandle.cancel();
+        exitingHandle = null;
+        if (exitingNode && exitingNode !== node) exitingNode.remove();
+        exitingNode = null;
       }
-      exitingHandle = animateOut(
-        node,
-        () => {
-          exitingHandle = null;
-          exitingNode = null;
+
+      parent.appendChild(node);
+      const teardown = options.onOpen?.(node);
+      if (typeof teardown === "function") {
+        // Keep the reference so the cleanup closure below can run it.
+        runTeardown = teardown;
+      }
+      if (options.enter) animateIn(node, options.enter);
+
+      return () => {
+        const teardown = runTeardown;
+        runTeardown = undefined;
+        teardown?.();
+        // On dispose the disposer releases the node via unmount() instead.
+        if (disposed) return;
+        // Detach without unmounting: content keeps its listeners/scopes so it can
+        // be reused on reopen. Released once, fully, by the disposer.
+        if (!options.exit) {
           node.remove();
           options.onClosed?.();
-        },
-        options.exit,
-      );
-      exitingNode = node;
-    };
+          return;
+        }
+        exitingHandle = animateOut(
+          node,
+          () => {
+            exitingHandle = null;
+            exitingNode = null;
+            node.remove();
+            options.onClosed?.();
+          },
+          options.exit,
+        );
+        exitingNode = node;
+      };
+    });
   });
 
   return () => {

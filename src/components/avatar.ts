@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -27,7 +28,7 @@ export function Avatar(props: AvatarProps = {}): Element {
     props;
 
   const internal = (): string => {
-    const value = typeof size === "function" ? (size as () => string)() : size;
+    const value = readProp(size);
     return cn("sp-avatar", value && value !== "default" && `sp-avatar--${value}`);
   };
 

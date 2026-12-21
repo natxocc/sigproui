@@ -2,12 +2,14 @@ import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
-import { useStateValue } from "../core/state.ts";
+import { readProp } from "../core/props.ts";
 import { fold } from "../core/text.ts";
 import { t } from "../lang/index.ts";
-import { createDismissGuard } from "../primitives/dismissable.ts";
-import { createFloating } from "../primitives/floating.ts";
+import { onCleanup } from "../primitives/dom.ts";
+import { createPopup } from "./_popup.ts";
+import { createSelection } from "./_selection.ts";
 import { Command, type CommandItem } from "./command.ts";
+import { Icon } from "./icon.ts";
 
 export type ComboboxSize = "sm" | "default" | "lg";
 
@@ -64,22 +66,7 @@ const comboboxStyles = cva("sp-combobox-trigger", {
   },
 });
 
-const CHEVRON = (): Element =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", { d: "m6 9 6 6 6-6" }),
-  );
+const CHEVRON = (): Element => Icon({ name: "chevron-down", size: 16 });
 
 /** Combobox — searchable Select built on Command. */
 /** Debounce applied to `onSearch` before it reaches the app (ms). */
@@ -105,55 +92,29 @@ export function Combobox(props: ComboboxProps): Element {
     ...rest
   } = props;
 
-  const emit = onValueChange as
-    | ((value: string | string[]) => void)
-    | undefined;
-
-  const state = useStateValue<string | string[] | null>(
-    value as PropValue<string | string[] | null> | undefined,
-    multiple ? [] : null,
-    emit
-      ? (v) => {
-          if (multiple)
-            emit(Array.isArray(v) ? v : v == null ? [] : [String(v)]);
-          else if (v != null && !Array.isArray(v)) emit(v as string);
-        }
-      : undefined,
-  );
-  const open = signal(false);
-  const guard = createDismissGuard();
+  const { state, currentArray, isSelected, hasValue, toggle } = createSelection({
+    value: value as PropValue<string | string[] | null> | undefined,
+    multiple,
+    onValueChange: onValueChange as ((value: string | string[]) => void) | undefined,
+  });
 
   // Values created by the user stay in the list across openings and remote swaps.
   const created = signal<CommandItem[]>([]);
-
-  const currentArray = (): string[] => {
-    const v = state.read();
-    if (Array.isArray(v)) return v;
-    return v == null ? [] : [v];
-  };
-  const isSelected = (val: string): boolean =>
-    multiple ? currentArray().includes(val) : state.read() === val;
-  const hasValue = (): boolean =>
-    multiple ? currentArray().length > 0 : state.read() != null;
+  let popup!: ReturnType<typeof createPopup>;
 
   /** Row click: single selects and closes; multiple toggles, panel stays open. */
   const pick = (val: string): void => {
     if (!multiple) {
       state.write(val);
-      open(false);
+      popup.setOpen(false);
       return;
     }
-    const cur = currentArray();
-    state.write(
-      cur.includes(val) ? cur.filter((v) => v !== val) : [...cur, val],
-    );
+    toggle(val);
   };
 
   /** Command rows: prop items (reactive getter) + user-created values. */
   const commandItems = (): CommandItem[] => {
-    const base: CommandItem[] = (
-      typeof items === "function" ? (items as () => ComboboxItem[])() : items
-    ).map((item) => ({
+    const base: CommandItem[] = readProp(items).map((item) => ({
       value: item.value,
       label: item.label,
       disabled: item.disabled,
@@ -225,44 +186,13 @@ export function Combobox(props: ComboboxProps): Element {
     searchTimer = setTimeout(() => onSearch(raw.trim()), SEARCH_DEBOUNCE_MS);
   };
 
-  const isLoading = (): boolean =>
-    typeof loading === "function" ? loading() : !!loading;
+  const isLoading = (): boolean => Boolean(readProp(loading));
 
   /** Empty-list message: the i18n "Loading…" while fetching. */
   const emptyMsg = (): string => {
     if (isLoading()) return t("sp.loading")();
     return empty ?? t("sp.noResults")();
   };
-
-  const trigger = h(
-    "button",
-    {
-      type: "button",
-      ...rest,
-      class: mergeClass(comboboxStyles({ size }), cls),
-      role: "combobox",
-      "aria-haspopup": "listbox",
-      "aria-expanded": () => (open() ? "true" : "false"),
-      onclick: () => {
-        if (guard.recent()) return;
-        open(!open());
-      },
-      onkeydown: (e: KeyboardEvent) => {
-        if ((e.key === "ArrowDown" || e.key === "Enter") && !open()) {
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            open(true);
-          }
-        }
-      },
-    },
-    [
-      h("span", {
-        class: () => (hasValue() ? "sp-combobox-value" : "sp-combobox-placeholder"),
-      }, label),
-      CHEVRON(),
-    ],
-  ) as HTMLButtonElement;
 
   const panel = h(
     "div",
@@ -279,25 +209,42 @@ export function Combobox(props: ComboboxProps): Element {
     }),
   ) as HTMLElement;
 
-  const disposeFloating = createFloating({
-    open: () => open(),
-    onClose: () => open(false),
-    onOutside: () => {
-      guard.mark();
-      open(false);
-    },
+  popup = createPopup({
+    trigger: (api) =>
+      h(
+        "button",
+        {
+          type: "button",
+          ...rest,
+          class: mergeClass(comboboxStyles({ size }), cls),
+          role: "combobox",
+          "aria-haspopup": "listbox",
+          "aria-expanded": () => (api.open() ? "true" : "false"),
+          onkeydown: (e: KeyboardEvent) => {
+            if ((e.key === "ArrowDown" || e.key === "Enter") && !api.open()) {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                api.setOpen(true);
+              }
+            }
+          },
+        },
+        [
+          h("span", {
+            class: () => (hasValue() ? "sp-combobox-value" : "sp-combobox-placeholder"),
+          }, label),
+          CHEVRON(),
+        ],
+      ) as HTMLButtonElement,
     content: panel,
-    anchor: trigger,
     side: "bottom",
     align: "start",
     sideOffset: 6,
     matchWidth: true,
     focusOnOpen: true,
-    guard,
+    toggleOnClick: true,
   });
 
-  const root = h("span", { class: "sp-popup-root" }, trigger) as Element;
-  const cln = ((root as unknown as { _cln?: (() => void)[] })._cln ??= []);
-  cln.push(disposeFloating, () => clearTimeout(searchTimer));
-  return root;
+  onCleanup(popup.root, () => clearTimeout(searchTimer));
+  return popup.root;
 }

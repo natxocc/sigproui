@@ -4,8 +4,9 @@ import type { Child } from "sigpro";
 import { cn } from "../core/cn.ts";
 import { createDismissLayer } from "../primitives/dismissable.ts";
 import { createFocusTrap } from "../primitives/focus-trap.ts";
-import { uid } from "../primitives/dom.ts";
+import { uid, onCleanup } from "../primitives/dom.ts";
 import { createPortal } from "../primitives/portal.ts";
+import { Icon } from "./icon.ts";
 
 export type OverlayVariant =
   | "dialog"
@@ -32,21 +33,7 @@ export interface OverlayOptions {
   panelClass?: string;
 }
 
-const CLOSE_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "aria-hidden": "true",
-    },
-    [h("path", { d: "M18 6 6 18" }), h("path", { d: "m6 6 12 12" })],
-  );
+const CLOSE_SVG = (): Element => Icon({ name: "x", size: 16 });
 
 /**
  * Shared primitive for modals: portals a backdrop + panel to <body> while
@@ -123,14 +110,28 @@ export function createOverlay(options: OverlayOptions): Element {
     return wrap;
   };
 
+  // Fullscreen panels cover the whole viewport: fading an opaque full-screen
+  // layer reads as the entire page blinking/refreshing. Close them instantly
+  // (like Winbox) while smaller overlays keep their fade/zoom/slide.
+  const fullscreen = options.panelClass?.includes("sp-dialog--fullscreen") === true;
+
   const disposePortal = createPortal({
     open: options.open,
-    exit: "overlay",
+    exit: fullscreen ? undefined : "overlay",
     content: buildContent,
     onOpen: () => {
       const panel = activePanel!;
-      const previousOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
+      // Lock scroll without the layout jump caused by the scrollbar vanishing
+      // (very visible when a fullscreen overlay closes and the page returns).
+      const body = document.body;
+      const previousOverflow = body.style.overflow;
+      const previousPaddingRight = body.style.paddingRight;
+      const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+      body.style.overflow = "hidden";
+      if (scrollbar > 0) {
+        const current = parseFloat(getComputedStyle(body).paddingRight) || 0;
+        body.style.paddingRight = `${current + scrollbar}px`;
+      }
 
       const trap = createFocusTrap(panel, {
         initialFocus: () =>
@@ -151,11 +152,12 @@ export function createOverlay(options: OverlayOptions): Element {
       return () => {
         dismiss?.();
         trap.deactivate();
-        document.body.style.overflow = previousOverflow;
+        body.style.overflow = previousOverflow;
+        body.style.paddingRight = previousPaddingRight;
       };
     },
   });
 
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(disposePortal);
+  onCleanup(root, disposePortal);
   return root;
 }

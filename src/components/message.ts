@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp, propGetter } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -66,9 +67,6 @@ export interface MessageProps {
   class?: PropValue<string>;
   [key: string]: unknown;
 }
-
-const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
-  () => (typeof value === "function" ? (value as () => T)() : (value ?? fallback));
 
 const messageAvatar = (children: Child): Element =>
   h("div", { class: "sp-message-avatar" }, children);
@@ -184,7 +182,7 @@ const bubbleSurface = (
   body: Child[],
   photoOnly = false,
 ): Element => {
-  const kind = asValue(variant, "default");
+  const kind = propGetter(variant, "default");
   const reactionNode =
     reactions != null
       ? h(
@@ -211,7 +209,7 @@ const bubbleSurface = (
 
 /** Renders one item of the conversation as a `.sp-message` block. */
 const messageNode = (item: MessageItem): Element => {
-  const side = asValue(item.align, "start");
+  const side = propGetter(item.align, "start");
   const avatarNode =
     item.avatar != null && item.avatar !== false
       ? messageAvatar(isChildArg(item.avatar) ? (item.avatar as Child) : Avatar(item.avatar as AvatarProps))
@@ -285,7 +283,7 @@ const messageNode = (item: MessageItem): Element => {
 export function Message(props: MessageProps = {}): Element {
   const { items, class: cls, ...rest } = props as MessageProps;
   const getItems = (): MessageItem[] => {
-    const value = typeof items === "function" ? (items as () => MessageItem[])() : items;
+    const value = readProp(items);
     return Array.isArray(value) ? value : [];
   };
   return h(

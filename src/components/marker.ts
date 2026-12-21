@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp, propGetter } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -18,9 +19,6 @@ export interface MarkerProps {
   class?: PropValue<string>;
   [key: string]: unknown;
 }
-
-const asValue = <T,>(value: PropValue<T> | undefined, fallback: T): (() => T) =>
-  () => (typeof value === "function" ? (value as () => T)() : (value ?? fallback));
 
 const markerIcon = (children: Child): Element =>
   h(
@@ -49,7 +47,7 @@ export function Marker(props: MarkerProps | Child = {}, ...children: Child[]): E
     class: cls,
     ...rest
   } = props as MarkerProps;
-  const kind = asValue(variant, "default");
+  const kind = propGetter(variant, "default");
   const internal = (): string =>
     cn("sp-marker", kind() !== "default" && `sp-marker--${kind()}`);
   const body: Child[] =

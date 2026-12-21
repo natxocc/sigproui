@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -34,7 +35,7 @@ export function Badge(props: BadgeProps | Child = {}, child?: Child): Element  {
 
   const text = () => {
     if (dot) return "";
-    const v = typeof value === "function" ? (value as () => Child)() : value;
+    const v = readProp(value);
     if (v == null || v === false) return "";
     if (typeof v === "number") {
       if (v === 0 && !showZero) return "";
@@ -50,7 +51,7 @@ export function Badge(props: BadgeProps | Child = {}, child?: Child): Element  {
     () => visible()
       ? h("span", {
           class: () => {
-            const v = typeof variant === "function" ? (variant as () => string)() : variant;
+            const v = readProp(variant);
             return cn("sp-badge", `sp-badge--${v}`, `sp-badge--${position}`, dot && "sp-badge--dot");
           },
         }, dot ? null : text())

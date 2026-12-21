@@ -1,9 +1,14 @@
 import { effect, h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import { locale as appLocale, t } from "../lang/index.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { cva } from "../core/variants.ts";
+import { addMonths, addYears, sameDay, startOfDay } from "../core/dates.ts";
 import { useStateValue } from "../core/state.ts";
+import { formatHour } from "../lang/format.ts";
 import { Slider } from "./slider.ts";
+import { Icon } from "./icon.ts";
 
 export interface DateRange {
   from: Date | null;
@@ -12,6 +17,17 @@ export interface DateRange {
 
 /** 0 = Sunday … 6 = Saturday. */
 export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export type CalendarSize = "sm" | "default" | "lg";
+
+const calendarStyles = cva("sp-calendar", {
+  variants: {
+    size: {
+      sm: "sp-calendar--sm",
+      lg: "sp-calendar--lg",
+    },
+  },
+});
 
 export interface CalendarProps {
   value?: PropValue<Date | null>;
@@ -25,6 +41,8 @@ export interface CalendarProps {
   max?: Date;
   /** Show an hour slider (0–23, step 1h) below the grid; picked dates carry the hour. */
   time?: boolean;
+  /** Grid scale: compact, default or roomy. */
+  size?: PropValue<CalendarSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -41,12 +59,11 @@ export interface CalendarRangeProps {
   max?: Date;
   /** Show hour sliders (0–23, step 1h) below the grid — one for each endpoint. */
   time?: boolean;
+  /** Grid scale: compact, default or roomy. */
+  size?: PropValue<CalendarSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
-
-const startOfDay = (d: Date): Date =>
-  new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 /** Copy of `d` with the hour set and minutes/seconds/ms zeroed. */
 const withHour = (d: Date, hour: number): Date => {
@@ -54,20 +71,6 @@ const withHour = (d: Date, hour: number): Date => {
   copy.setHours(hour, 0, 0, 0);
   return copy;
 };
-
-/** Locale-aware "09:00"-style label for an hour value. */
-const formatHour = (hour: number, locale?: string): string =>
-  new Intl.DateTimeFormat(locale ?? appLocale(), {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(2000, 0, 1, hour));
-
-const sameDay = (a: Date | null | undefined, b: Date | null | undefined): boolean =>
-  !!a &&
-  !!b &&
-  a.getFullYear() === b.getFullYear() &&
-  a.getMonth() === b.getMonth() &&
-  a.getDate() === b.getDate();
 
 /** Value equality used to avoid overwriting an in-progress range. */
 export const sameRange = (
@@ -79,38 +82,36 @@ export const sameRange = (
   return a.from?.getTime() === b.from?.getTime() && a.to?.getTime() === b.to?.getTime();
 };
 
-const addMonths = (d: Date, n: number): Date =>
-  new Date(d.getFullYear(), d.getMonth() + n, 1);
-
-const addYears = (d: Date, n: number): Date =>
-  new Date(d.getFullYear() + n, d.getMonth(), 1);
+/**
+ * Mirrors a controlled range into the local draft when the external value
+ * really changes, ignoring unrelated re-renders and echo-free local drafts.
+ */
+export function mirrorControlledRange(
+  value: () => DateRange | null,
+  setSelected: (range: DateRange | null) => void,
+): void {
+  let lastExternal: DateRange | null | undefined;
+  effect(() => {
+    const next = value();
+    if (!sameRange(next, lastExternal)) {
+      lastExternal = next;
+      setSelected(next);
+    }
+  });
+}
 
 /** Single or double chevron. */
-const CHEVRONS = (dir: "left" | "right", double = false): Element => {
-  const single =
-    dir === "left" ? h("path", { d: "m15 18-6-6 6-6" }) : h("path", { d: "m9 18 6-6-6-6" });
-  const paths = double
-    ? dir === "left"
-      ? [h("path", { d: "m11 17-5-5 5-5" }), h("path", { d: "m18 17-5-5 5-5" })]
-      : [h("path", { d: "m13 17 5-5-5-5" }), h("path", { d: "m6 17 5-5-5-5" })]
-    : [single];
-
-  return h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    paths,
-  );
-};
+const CHEVRONS = (dir: "left" | "right", double = false): Element =>
+  Icon({
+    name: double
+      ? dir === "left"
+        ? "chevrons-left"
+        : "chevrons-right"
+      : dir === "left"
+        ? "chevron-left"
+        : "chevron-right",
+    size: 16,
+  });
 
 const weekdays = (locale: string | undefined, weekStartsOn: WeekStart): string[] => {
   const loc = locale ?? appLocale();
@@ -308,6 +309,7 @@ export function Calendar(props: CalendarProps = {}): Element {
     min,
     max,
     time,
+    size,
     class: cls,
     ...rest
   } = props;
@@ -330,7 +332,7 @@ export function Calendar(props: CalendarProps = {}): Element {
   }
 
   const weekStart = (): WeekStart =>
-    typeof weekStartsOn === "function" ? weekStartsOn() : weekStartsOn;
+    readProp(weekStartsOn);
 
   const renderGrid = (): Element =>
     monthGrid({
@@ -346,7 +348,7 @@ export function Calendar(props: CalendarProps = {}): Element {
 
   return h(
     "div",
-    { ...rest, class: mergeClass("sp-calendar", cls) },
+    { ...rest, class: mergeClass(calendarStyles({ size }), cls) },
     [
       calendarNav({
         getView: view,
@@ -397,6 +399,7 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
     min,
     max,
     time,
+    size,
     class: cls,
     ...rest
   } = props;
@@ -427,14 +430,10 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
     // Optimistic mirror: keep the in-progress selection visible even when the
     // parent has not echoed the new value back through `value` yet. Only reset
     // when the external range really changed (not on unrelated re-renders).
-    let lastExternal: DateRange | null | undefined;
-    effect(() => {
-      const next = (value as () => DateRange | null)();
-      if (!sameRange(next, lastExternal)) {
-        lastExternal = next;
-        selected(next);
-      }
-    });
+    mirrorControlledRange(
+      () => (value as () => DateRange | null)(),
+      (next) => selected(next),
+    );
   }
 
   const write = (range: DateRange): void => {
@@ -443,7 +442,7 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
   };
 
   const weekStart = (): WeekStart =>
-    typeof weekStartsOn === "function" ? weekStartsOn() : weekStartsOn;
+    readProp(weekStartsOn);
 
   // With `time`, each endpoint carries its slider's hour of day.
   const stamp = (d: Date, h: () => number): Date =>
@@ -515,7 +514,13 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
 
   return h(
     "div",
-    { ...rest, class: mergeClass(cn("sp-calendar", "sp-calendar--range"), cls) },
+    {
+      ...rest,
+      class: mergeClass(
+        mergeClass(calendarStyles({ size }), "sp-calendar--range"),
+        cls,
+      ),
+    },
     [
       calendarNav({
         getView: view,

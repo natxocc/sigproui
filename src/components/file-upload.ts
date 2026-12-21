@@ -1,4 +1,6 @@
 import { h, onMount, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
+import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
 import { request } from "../helpers/request.ts";
 import type { PropValue } from "sigpro";
@@ -56,55 +58,16 @@ const matchesAccept = (file: File, accept?: string): boolean => {
   });
 };
 
-const svg = (...children: Element[]): Element =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    children,
-  );
-
 const UPLOAD_ICON = (): Element =>
-  h(
-    "span",
-    { class: "sp-file-upload-icon" },
-    svg(
-      h("path", { d: "M12 16V4" }),
-      h("path", { d: "m8 8 4-4 4 4" }),
-      h("path", { d: "M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" }),
-    ),
-  );
+  h("span", { class: "sp-file-upload-icon" }, Icon({ name: "upload", size: 20 }));
 
-const FILE_ICON = (): Element =>
-  svg(
-    h("path", {
-      d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z",
-    }),
-    h("path", { d: "M14 2v6h6" }),
-  );
+const FILE_ICON = (): Element => Icon({ name: "file", size: 24 });
 
-const CHECK_ICON = (): Element =>
-  svg(
-    h("circle", { cx: "12", cy: "12", r: "9" }),
-    h("path", { d: "m8.5 12.5 2.5 2.5 4.5-5" }),
-  );
+const CHECK_ICON = (): Element => Icon({ name: "circle-check", size: 24 });
 
-const ALERT_ICON = (): Element =>
-  svg(
-    h("circle", { cx: "12", cy: "12", r: "9" }),
-    h("path", { d: "M12 7.5v5.5" }),
-    h("path", { d: "M12 16.5h.01" }),
-  );
+const ALERT_ICON = (): Element => Icon({ name: "circle-alert", size: 24 });
 
-const X_ICON = (): Element =>
-  svg(h("path", { d: "m6 6 12 12" }), h("path", { d: "m18 6-12 12" }));
+const X_ICON = (): Element => Icon({ name: "x", size: 24 });
 
 /**
  * FileUpload — dropzone with local preview and file list. Pass `url` to upload
@@ -131,7 +94,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
   const entries = signal<UploadEntry[]>([]);
   const dragOver = signal(false);
   const isDisabled = (): boolean =>
-    typeof disabled === "function" ? Boolean(disabled()) : Boolean(disabled);
+    Boolean(readProp(disabled));
 
   const revoke = (entry: UploadEntry): void => {
     if (entry.preview) URL.revokeObjectURL(entry.preview);

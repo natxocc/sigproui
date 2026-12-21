@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
@@ -85,9 +86,9 @@ export function Pagination(props: PaginationProps): Element {
     ...rest
   } = props;
   const count = (): number =>
-    Math.max(1, typeof pageCount === "function" ? pageCount() : pageCount);
+    Math.max(1, readProp(pageCount));
   const read = (): number =>
-    Math.min(Math.max(typeof page === "function" ? page() : page, 1), count());
+    Math.min(Math.max(readProp(page), 1), count());
 
   const go = (p: number): void => {
     const next = Math.min(Math.max(p, 1), count());

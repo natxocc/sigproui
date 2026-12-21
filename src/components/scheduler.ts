@@ -1,8 +1,11 @@
 import { effect, h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { locale as appLocale, t } from "../lang/index.ts";
+import { addDays, addMonths, addYears, endOfDay, sameDay, startOfDay, startOfWeek } from "../core/dates.ts";
+import { clamp } from "../core/math.ts";
 import { Button } from "./button.ts";
 import { Dialog } from "./dialog.ts";
 import { Winbox } from "./winbox.ts";
@@ -151,14 +154,6 @@ export interface SchedulerProps {
 type NormEvent = CalendarEvent & { _start: Date; _end: Date; _title: string; _description: string };
 
 const asDate = (v: Date | string): Date => (v instanceof Date ? new Date(v) : new Date(v));
-const startOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const addDays = (d: Date, n: number): Date => { const x = startOfDay(d); x.setDate(x.getDate() + n); return x; };
-const addMonths = (d: Date, n: number): Date => new Date(d.getFullYear(), d.getMonth() + n, 1);
-const addYears = (d: Date, n: number): Date => new Date(d.getFullYear() + n, d.getMonth(), 1);
-const sameDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const startOfWeek = (d: Date, weekStartsOn: number): Date => { const day = startOfDay(d); return addDays(day, -((day.getDay() - weekStartsOn + 7) % 7)); };
-const endOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
-const clamp = (n: number, min: number, max: number): number => Math.max(min, Math.min(max, n));
 const snap = (mins: number, step: number): number => Math.round(mins / step) * step;
 const toTitle = (v: Child): string => typeof v === "string" || typeof v === "number" ? String(v) : "";
 
@@ -285,11 +280,11 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   const monthDrag = signal<{ evId: string; dayKey: string } | null>(null);
 
   const getEvents = (): NormEvent[] => {
-    const raw = typeof events === "function" ? (events as () => CalendarEvent[])() : (events ?? []);
+    const raw = readProp(events, []);
     return normalizeEvents(raw);
   };
   const getCalendars = (): CalendarInfo[] => {
-    const raw = typeof calendars === "function" ? (calendars as () => CalendarInfo[])() : (calendars ?? []);
+    const raw = readProp(calendars, []);
     return raw;
   };
   const findCalendar = (id?: string): CalendarInfo | undefined =>
@@ -433,6 +428,38 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     askMove(ev, ev.allDay ? startOfDay(day) : s);
   };
 
+  const dayKeyAt = (x: number, y: number): string | null =>
+    (document.elementFromPoint(x, y) as HTMLElement | null)
+      ?.closest?.("[data-day]")
+      ?.getAttribute("data-day") ?? null;
+
+  /** Month-view drag: moving an event chip/bar across day cells asks to reschedule it. */
+  const startMonthDrag = (ev: NormEvent, e: PointerEvent): void => {
+    if (!canEditEvent(ev) || e.button !== 0) return;
+    e.stopPropagation();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let moved = false;
+    const onMove = (me: PointerEvent) => {
+      if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 4) return;
+      moved = true;
+      const iso = dayKeyAt(me.clientX, me.clientY);
+      if (iso) monthDrag({ evId: ev.id, dayKey: iso });
+    };
+    const onUp = (me: PointerEvent) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      const g = monthDrag();
+      monthDrag(null);
+      if (!moved || !g) return;
+      suppressClickUntil = Date.now() + 400;
+      const iso = dayKeyAt(me.clientX, me.clientY);
+      if (iso) moveEventToDay(ev, new Date(iso));
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
   const eventColorStyle = (ev: { color?: string; calendarId?: string }): string => {
     const color = resolveEventColor(ev);
     return color ? `--sp-event-color:${color};` : "";
@@ -446,45 +473,18 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     onEventClick?.(ev);
   };
 
-  const eventChip = (ev: NormEvent, compact = false): Element => {
-    const startMonthDrag = (e: PointerEvent) => {
-      if (!canEditEvent(ev) || e.button !== 0) return;
-      e.stopPropagation();
-      const startX = e.clientX; const startY = e.clientY;
-      let moved = false;
-      const onMove = (me: PointerEvent) => {
-        if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 4) return;
-        moved = true;
-        const cell = (document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null)?.closest?.("[data-day]") as HTMLElement | null;
-        const iso = cell?.getAttribute("data-day");
-        if (iso) monthDrag({ evId: ev.id, dayKey: iso });
-      };
-      const onUp = (me: PointerEvent) => {
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        const g = monthDrag();
-        monthDrag(null);
-        if (!moved || !g) return;
-        suppressClickUntil = Date.now() + 400;
-        const cell = (document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null)?.closest?.("[data-day]") as HTMLElement | null;
-        const iso = cell?.getAttribute("data-day");
-        if (iso) moveEventToDay(ev, new Date(iso));
-      };
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
-    };
-    return h("button", {
+  const eventChip = (ev: NormEvent, compact = false): Element =>
+    h("button", {
       type: "button",
       class: cn("sp-scheduler-event", compact && "is-compact", ev.allDay && "is-allday"),
       style: eventColorStyle(ev),
       onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
-      onpointerdown: startMonthDrag,
+      onpointerdown: (e: PointerEvent) => startMonthDrag(ev, e),
       title: ev._title || undefined,
     }, [
       !ev.allDay && !compact ? h("span", { class: "sp-scheduler-event-time" }, fmtTime(ev._start, locale)) : null,
       h("span", { class: "sp-scheduler-event-title" }, ev.title),
     ].filter(Boolean) as Child[]);
-  };
 
   const renderMonth = (): Element => {
     const days = getWeekDays(current(), weekStartsOn);
@@ -591,38 +591,12 @@ export function Scheduler(props: SchedulerProps = {}): Element {
             if (lane >= 3) return null;
             const left = (evStart / 7) * 100;
             const width = ((evEnd - evStart + 1) / 7) * 100;
-            const startMonthDragBar = (e: PointerEvent) => {
-              if (!canEditEvent(ev) || e.button !== 0) return;
-              e.stopPropagation();
-              const startX = e.clientX; const startY = e.clientY;
-              let moved = false;
-              const onMove = (me: PointerEvent) => {
-                if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 4) return;
-                moved = true;
-                const cell = (document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null)?.closest?.("[data-day]") as HTMLElement | null;
-                const iso = cell?.getAttribute("data-day");
-                if (iso) monthDrag({ evId: ev.id, dayKey: iso });
-              };
-              const onUp = (me: PointerEvent) => {
-                window.removeEventListener("pointermove", onMove);
-                window.removeEventListener("pointerup", onUp);
-                const g = monthDrag();
-                monthDrag(null);
-                if (!moved || !g) return;
-                suppressClickUntil = Date.now() + 400;
-                const cell = (document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null)?.closest?.("[data-day]") as HTMLElement | null;
-                const iso = cell?.getAttribute("data-day");
-                if (iso) moveEventToDay(ev, new Date(iso));
-              };
-              window.addEventListener("pointermove", onMove);
-              window.addEventListener("pointerup", onUp);
-            };
             return h("button", {
               type: "button",
               class: "sp-scheduler-event sp-scheduler-event--span",
               style: `left:calc(${left}% + 2px);width:calc(${width}% - 4px);top:${2.1 + lane * 1.55}rem;${eventColorStyle(ev)}`,
               onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
-              onpointerdown: startMonthDragBar,
+              onpointerdown: (e: PointerEvent) => startMonthDrag(ev, e),
               title: ev._title || undefined,
             }, [h("span", { class: "sp-scheduler-event-title" }, ev.title)]);
           }).filter(Boolean) as Child[];

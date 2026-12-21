@@ -1,4 +1,7 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
+import { onCleanup } from "../primitives/dom.ts";
+import { Icon } from "./icon.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { watchScroll } from "../core/scroller.ts";
@@ -24,18 +27,8 @@ export interface FabProps {
 }
 
 const ARROWS: Record<FabDirection, () => Element> = {
-  up: () =>
-    h(
-      "svg",
-      { viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" },
-      [h("path", { d: "M12 19V5" }), h("path", { d: "m5 12 7-7 7 7" })],
-    ),
-  down: () =>
-    h(
-      "svg",
-      { viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" },
-      [h("path", { d: "M12 5v14" }), h("path", { d: "m19 12-7 7-7-7" })],
-    ),
+  up: () => Icon({ name: "arrow-up", size: 20 }),
+  down: () => Icon({ name: "arrow-down", size: 20 }),
 };
 
 /**
@@ -67,14 +60,12 @@ export function Fab(props: FabProps = {}, ...children: Child[]): Element {
   let activeScroller: Element | null = null;
 
   const baseVisible = (): boolean =>
-    typeof visible === "function" ? Boolean((visible as () => boolean)()) : visible !== false;
+    readProp(visible, true) !== false;
   const shown = (): boolean => (scrollMode ? scrollVisible() : true) && baseVisible();
 
   const dir = (): FabDirection => {
     if (scrollMode) return "up";
-    return typeof direction === "function"
-      ? (direction as () => FabDirection)()
-      : (direction ?? "up");
+    return readProp(direction, "up");
   };
 
   const aria = label != null
@@ -114,7 +105,7 @@ export function Fab(props: FabProps = {}, ...children: Child[]): Element {
       activeScroller =
         tgt === document || tgt === window ? null : (tgt as Element);
     });
-    ((el as unknown as { _cln?: (() => void)[] })._cln ??= []).push(cleanup);
+    onCleanup(el, cleanup);
   }
 
   return el;

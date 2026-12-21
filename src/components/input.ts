@@ -1,8 +1,10 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { t } from "../lang/index.ts";
+import { Icon } from "./icon.ts";
 
 const inputStyles = cva("sp-input", {
   variants: {
@@ -28,20 +30,9 @@ export interface InputProps {
   [key: string]: unknown;
 }
 
-const SEARCH = () => h("svg", {viewBox:"0 0 24 24",width:"16",height:"16",fill:"none",stroke:"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}, [
-  h("circle",{cx:"11",cy:"11",r:"8"}),
-  h("path",{d:"m21 21-4.3-4.3"}),
-]);
-const EYE = () => h("svg", {viewBox:"0 0 24 24",width:"16",height:"16",fill:"none",stroke:"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}, [
-  h("path",{d:"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"}),
-  h("circle",{cx:"12",cy:"12",r:"3"}),
-]);
-const EYE_OFF = () => h("svg", {viewBox:"0 0 24 24",width:"16",height:"16",fill:"none",stroke:"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}, [
-  h("path",{d:"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"}),
-  h("path",{d:"M14.084 14.158a3 3 0 0 1-4.242-4.242"}),
-  h("path",{d:"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"}),
-  h("path",{d:"m2 2 20 20"}),
-]);
+const SEARCH = (): Element => Icon({ name: "search", size: 16 });
+const EYE = (): Element => Icon({ name: "eye", size: 16 });
+const EYE_OFF = (): Element => Icon({ name: "eye-off", size: 16 });
 
 /** Input — self-styling text input. */
 export function Input(props: InputProps = {}): Element {
@@ -68,7 +59,7 @@ export function Input(props: InputProps = {}): Element {
   if (!hasWrap) return input as Element;
 
   return h("div", { class: mergeClass(() => {
-    const sz = typeof size === "function" ? (size as any)() : size;
+    const sz = readProp(size);
     return ["sp-input-wrap", sz === "sm" ? "sp-input-wrap--sm" : sz === "lg" ? "sp-input-wrap--lg" : ""].filter(Boolean).join(" ");
   }, cls) }, [
     leading ? h("span", { class: "sp-input-icon" }, leading) : null,
@@ -106,7 +97,7 @@ export function Textarea(props: TextareaProps = {}): Element {
     ...rest,
     class: mergeClass(
       () => {
-        const s = typeof size === "function" ? (size as () => InputSize | undefined)() : size;
+        const s = readProp(size);
         return ["sp-textarea", s === "sm" ? "sp-textarea--sm" : s === "lg" ? "sp-textarea--lg" : ""]
           .filter(Boolean)
           .join(" ");

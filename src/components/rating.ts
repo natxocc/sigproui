@@ -1,4 +1,5 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import { t } from "../lang/index.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
@@ -36,7 +37,7 @@ export function Rating(props: RatingProps): Element {
   const hover = signal<number | null>(null);
 
   const cur = () => Number(state.read() ?? 0);
-  const isDisabled = () => (typeof disabled === "function" ? disabled() : !!disabled);
+  const isDisabled = (): boolean => Boolean(readProp(disabled));
   const active = () => hover() ?? cur();
 
   const set = (n: number) => {
@@ -47,7 +48,7 @@ export function Rating(props: RatingProps): Element {
   };
 
   const internal = (): string => {
-    const sz = typeof size === "function" ? (size as () => string)() : size;
+    const sz = readProp(size);
     return cn("sp-rating", sz && sz !== "default" && `sp-rating--${sz}`);
   };
 

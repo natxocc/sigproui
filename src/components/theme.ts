@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -27,9 +28,9 @@ export function Theme(props: ThemeProps | Child = {}, ...children: Child[]): Ele
   const { primary, secondary, class: cls, style: userStyle, ...rest } = props as ThemeProps;
 
   const themeStyle = (): string | Record<string, string> => {
-    const p = typeof primary === "function" ? (primary as () => string | undefined)() : primary;
-    const s = typeof secondary === "function" ? (secondary as () => string | undefined)() : secondary;
-    const u = typeof userStyle === "function" ? (userStyle as () => string | Record<string, string> | undefined)() : userStyle;
+    const p = readProp(primary);
+    const s = readProp(secondary);
+    const u = readProp(userStyle);
     const vars: Record<string, string> = { display: "contents" };
     if (p) vars["--primary"] = p;
     if (s) vars["--secondary"] = s;

@@ -1,9 +1,11 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
 import { Checkbox } from "./checkbox.ts";
+import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
 import { createDnd, isDescendantId } from "../core/dnd.ts";
 import type { DragMove, DropPosition } from "../core/dnd.ts";
@@ -64,40 +66,10 @@ const allLeaves = (items: TreeItem[]): string[] => {
 };
 
 const SEARCH_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-tree-search-icon",
-      viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [h("circle", { cx: "11", cy: "11", r: "8" }), h("path", { d: "m21 21-4.3-4.3" })],
-  );
+  Icon({ name: "search", size: 16, class: "sp-tree-search-icon" });
 
 const CHEVRON_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-tree-chevron-icon",
-      viewBox: "0 0 24 24",
-      width: "14",
-      height: "14",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", { d: "m9 18 6-6-6-6" }),
-  );
+  Icon({ name: "chevron-right", size: 14, class: "sp-tree-chevron-icon" });
 
 /**
  * Tree — nested, collapsible tree with optional tri-state checkboxes and a
@@ -134,7 +106,7 @@ export function Tree(props: TreeProps): Element {
   const expandedState = useStateValue<string[]>(expanded, [], onExpandedChange);
 
   const getItems = (): TreeItem[] => {
-    const v = typeof items === "function" ? (items as () => TreeItem[])() : items;
+    const v = readProp(items);
     return Array.isArray(v) ? v : [];
   };
 

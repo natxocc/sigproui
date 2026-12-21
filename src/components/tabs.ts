@@ -1,4 +1,5 @@
 import { effect, h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
@@ -42,15 +43,15 @@ export function Tabs(props: TabsProps): Element {
     ...rest
   } = props;
   const getItems = (): TabItem[] =>
-    typeof items === "function" ? (items as () => TabItem[])() : items;
+    readProp(items);
   const isClosable = (item: TabItem): boolean =>
     item.closable ??
-    (typeof closable === "function" ? closable() : (closable ?? false));
+    (readProp(closable) ?? false);
   const first = getItems()[0]?.value ?? "";
   const state = useStateValue<string>(value, first, onValueChange);
   const base = uid("sp-tabs");
   const variantValue = (): TabsVariant =>
-    typeof variant === "function" ? variant() : variant;
+    readProp(variant);
 
   // If the active item disappears (e.g. its tab was closed), fall back to the
   // first enabled one. Removed nodes are unmounted by SigPro's cleanup, so

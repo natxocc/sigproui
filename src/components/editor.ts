@@ -1,4 +1,6 @@
 import { h, signal, effect } from "sigpro";
+import { readProp } from "../core/props.ts";
+import { onCleanup } from "../primitives/dom.ts";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -291,7 +293,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     ...rest
   } = props as EditorProps;
 
-  const doSanitize = (): boolean => (typeof sanitize === "function" ? (sanitize as () => boolean)() : sanitize);
+  const doSanitize = (): boolean => (readProp(sanitize));
 
   /* -- state ------------------------------------------------------------- */
 
@@ -612,6 +614,14 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     insertHtml(srcs.map((src) => `<img src="${escapeHtml(src)}" alt="">`).join(""));
   }
 
+  /** Inserts the HTML/text payload of a paste or drop transfer. */
+  function insertTransfer(dt: DataTransfer): void {
+    const html = dt.getData("text/html");
+    const text = dt.getData("text/plain");
+    if (html) insertHtml(doSanitize() ? sanitizeHtml(html) : html);
+    else if (text) insertHtml(escapeHtml(text).replace(/\r?\n/g, "<br>"));
+  }
+
   function handleClipboard(e: ClipboardEvent): void {
     e.preventDefault();
     const dt = e.clipboardData;
@@ -627,10 +637,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       }
     }
     if (files.length > 0) { void handleFiles(files); return; }
-    const html = dt.getData("text/html");
-    const text = dt.getData("text/plain");
-    if (html) insertHtml(doSanitize() ? sanitizeHtml(html) : html);
-    else if (text) insertHtml(escapeHtml(text).replace(/\r?\n/g, "<br>"));
+    insertTransfer(dt);
   }
 
   function handleDrop(e: DragEvent): void {
@@ -639,10 +646,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     if (!dt) return;
     const files = Array.from(dt.files ?? []);
     if (files.length > 0) { void handleFiles(files); return; }
-    const html = dt.getData("text/html");
-    const text = dt.getData("text/plain");
-    if (html) insertHtml(doSanitize() ? sanitizeHtml(html) : html);
-    else if (text) insertHtml(escapeHtml(text).replace(/\r?\n/g, "<br>"));
+    insertTransfer(dt);
   }
 
   /* -- table helpers ------------------------------------------------------ */
@@ -1351,7 +1355,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     // Seed initial content and track external value changes while unfocused.
     let seeded = false;
     const seedEffect = (): void => {
-      const v = typeof value === "function" ? (value as () => string | undefined)() : value;
+      const v = readProp(value);
       const next = v ?? "";
       if (document.activeElement !== surface && surface.innerHTML !== next) {
         surface.innerHTML = next;
@@ -1371,6 +1375,6 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     [toolbar ? toolbarEl : null, surface, fileInput, ...(children as Child[])],
   );
 
-  ((el as unknown as { _cln?: (() => void)[] })._cln ??= []).push(...cleanups);
+  onCleanup(el, ...cleanups);
   return el;
 }

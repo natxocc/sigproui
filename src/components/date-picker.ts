@@ -1,40 +1,15 @@
-import { effect, h, signal } from "sigpro";
+import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
-import { createDismissGuard } from "../primitives/dismissable.ts";
-import { createFloating } from "../primitives/floating.ts";
-import { Calendar, CalendarRange, sameRange, type DateRange, type WeekStart } from "./calendar.ts";
-import { locale as appLocale, t } from "../lang/index.ts";
+import { createPopup } from "./_popup.ts";
+import { Calendar, CalendarRange, mirrorControlledRange, type DateRange, type WeekStart } from "./calendar.ts";
+import { Icon } from "./icon.ts";
+import { t } from "../lang/index.ts";
+import { formatDate } from "../lang/format.ts";
 
-const CALENDAR_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [
-      h("rect", { x: "3", y: "4", width: "18", height: "18", rx: "2" }),
-      h("path", { d: "M16 2v4" }),
-      h("path", { d: "M8 2v4" }),
-      h("path", { d: "M3 10h18" }),
-    ],
-  );
-
-const formatDate = (d: Date, locale?: string, withTime = false): string =>
-  new Intl.DateTimeFormat(
-    locale ?? appLocale(),
-    withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" },
-  ).format(d);
+const CALENDAR_SVG = (): Element => Icon({ name: "calendar", size: 16 });
 
 export type DatePickerSize = "sm" | "default" | "lg";
 
@@ -69,62 +44,42 @@ interface PickerShellOptions {
  */
 function pickerShell(options: PickerShellOptions): Element {
   const { class: cls, rest, triggerClass, size, isPlaceholder, label, panel } = options;
-  const open = signal(false);
-  const guard = createDismissGuard();
-  const close = (): void => open(false);
-
-  const content = panel(close);
-
-  const trigger = h(
-    "button",
-    {
-      type: "button",
-      class: mergeClass(datePickerStyles({ size }), mergeClass(triggerClass ?? "", cls)),
-      "aria-haspopup": "dialog",
-      "aria-expanded": () => (open() ? "true" : "false"),
-      onclick: () => {
-        if (guard.recent()) return;
-        open(!open());
-      },
-      onkeydown: (e: KeyboardEvent) => {
-        if (e.key === "ArrowDown" && !open()) {
-          e.preventDefault();
-          open(true);
-        }
-      },
-      ...rest,
-    },
-    [
-      CALENDAR_SVG(),
+  const popup = createPopup({
+    trigger: (api) =>
       h(
-        "span",
+        "button",
         {
-          class: () =>
-            isPlaceholder() ? "sp-datepicker-placeholder" : "sp-datepicker-value",
+          type: "button",
+          class: mergeClass(datePickerStyles({ size }), mergeClass(triggerClass ?? "", cls)),
+          "aria-haspopup": "dialog",
+          "aria-expanded": () => (api.open() ? "true" : "false"),
+          onkeydown: (e: KeyboardEvent) => {
+            if (e.key === "ArrowDown" && !api.open()) {
+              e.preventDefault();
+              api.setOpen(true);
+            }
+          },
+          ...rest,
         },
-        label,
-      ),
-    ],
-  ) as HTMLButtonElement;
-
-  const disposeFloating = createFloating({
-    open: () => open(),
-    onClose: () => open(false),
-    onOutside: () => {
-      guard.mark();
-      open(false);
-    },
-    content,
-    anchor: trigger,
+        [
+          CALENDAR_SVG(),
+          h(
+            "span",
+            {
+              class: () =>
+                isPlaceholder() ? "sp-datepicker-placeholder" : "sp-datepicker-value",
+            },
+            label,
+          ),
+        ],
+      ) as HTMLButtonElement,
+    content: (api) => panel(() => api.setOpen(false)),
     side: "bottom",
     align: "start",
     sideOffset: 6,
-    guard,
+    toggleOnClick: true,
   });
-
-  const root = h("span", { class: "sp-popup-root" }, trigger) as Element;
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(disposeFloating);
-  return root;
+  return popup.root;
 }
 
 export interface DatePickerProps {
@@ -185,6 +140,7 @@ export function DatePicker(props: DatePickerProps = {}): Element {
           locale,
           weekStartsOn,
           time,
+          size,
         }),
       ) as HTMLElement,
   });
@@ -247,14 +203,10 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
     // Optimistic mirror: a controlled parent that does not echo the new range
     // back yet must not block the second click (start -> end). Keep the local
     // draft unless the external range actually changes.
-    let lastExternal: DateRange | null | undefined;
-    effect(() => {
-      const next = (value as () => DateRange | null)();
-      if (!sameRange(next, lastExternal)) {
-        lastExternal = next;
-        selected(next);
-      }
-    });
+    mirrorControlledRange(
+      () => (value as () => DateRange | null)(),
+      (next) => selected(next),
+    );
   }
 
   const write = (range: DateRange): void => {
@@ -296,6 +248,7 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
         locale,
         weekStartsOn,
         time,
+        size,
         defaultMonth: selected()?.from ?? undefined,
       });
 

@@ -1,6 +1,8 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { clamp } from "../core/math.ts";
 import { t } from "../lang/index.ts";
 import { useStateValue } from "../core/state.ts";
 
@@ -16,8 +18,6 @@ export interface KnobProps {
   class?: PropValue<string>;
   [key: string]: unknown;
 }
-
-const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
 /** Knob — rotary value control. */
 export function Knob(props: KnobProps): Element {
@@ -56,7 +56,7 @@ export function Knob(props: KnobProps): Element {
   };
 
   const onPointerDown = (e: PointerEvent) => {
-    if (typeof disabled === "function" ? disabled() : disabled) return;
+    if (readProp(disabled)) return;
     const el = e.currentTarget as HTMLElement;
     e.preventDefault();
     dragging(true);
@@ -77,15 +77,15 @@ export function Knob(props: KnobProps): Element {
       class: () => "sp-knob-control" + (dragging() ? " is-dragging" : ""),
       style: `width:${size}px;height:${size}px;`,
       role: "slider",
-      tabindex: () => (typeof disabled === "function" ? disabled() : disabled) ? "-1" : "0",
+      tabindex: () => (readProp(disabled)) ? "-1" : "0",
       "aria-label": () => label ?? t("sp.knob")(),
       "aria-valuemin": String(min),
       "aria-valuemax": String(max),
       "aria-valuenow": () => String(cur()),
-      "aria-disabled": () => (typeof disabled === "function" ? disabled() : disabled) ? "true" : undefined,
+      "aria-disabled": () => (readProp(disabled)) ? "true" : undefined,
       onpointerdown: onPointerDown,
       onkeydown: (e: KeyboardEvent) => {
-        if (typeof disabled === "function" ? disabled() : disabled) return;
+        if (readProp(disabled)) return;
         let next = cur();
         if (e.key === "ArrowRight" || e.key === "ArrowUp") next += step;
         else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next -= step;

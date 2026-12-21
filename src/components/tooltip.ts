@@ -1,10 +1,10 @@
-import { effect, h, signal } from "sigpro";
+import { effect, h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
-import { uid } from "../primitives/dom.ts";
-import { createFloating, listen } from "../primitives/floating.ts";
+import { onCleanup, uid } from "../primitives/dom.ts";
 import { bindHover } from "../primitives/hover.ts";
 import type { Side } from "../primitives/popper.ts";
+import { createPopup } from "./_popup.ts";
 
 export interface TooltipProps {
   /** Content of the tooltip. */
@@ -23,7 +23,6 @@ export interface TooltipProps {
 export function Tooltip(props: TooltipProps): Element {
   const { children, trigger, side = "top", delay = 120, class: cls } =
     props;
-  const open = signal(false);
   const id = uid("sp-tooltip");
 
   const panel = h(
@@ -32,29 +31,27 @@ export function Tooltip(props: TooltipProps): Element {
     children,
   ) as HTMLElement;
 
-  const disposeFloating = createFloating({
-    open: () => open(),
-    onClose: () => open(false),
+  const popup = createPopup({
+    trigger,
     content: panel,
-    anchor: trigger as HTMLElement,
     side,
     sideOffset: 6,
     focusOnOpen: false,
   });
 
-  const unbindHover = bindHover(trigger as HTMLElement, panel, (v) => open(v), delay, 60);
+  const unbindHover = bindHover(
+    trigger as HTMLElement,
+    panel,
+    (v) => popup.setOpen(v),
+    delay,
+    60,
+  );
 
   const stopAria = effect(() => {
-    if (open()) trigger.setAttribute("aria-describedby", id);
+    if (popup.open()) trigger.setAttribute("aria-describedby", id);
     else trigger.removeAttribute("aria-describedby");
   });
 
-  const root = h("span", { class: "sp-popup-root" }, trigger) as Element;
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
-    stopAria();
-    unbindHover();
-    disposeFloating();
-  });
-
-  return root;
+  onCleanup(popup.root, unbindHover, stopAria);
+  return popup.root;
 }

@@ -1,5 +1,5 @@
-import type { PropValue } from "sigpro";
-import { createOverlay } from "./overlay.ts";
+import { readProp } from "../core/props.ts";
+import { dialogOverlay } from "./dialog.ts";
 import type { DialogProps } from "./dialog.ts";
 import type { OverlayVariant } from "./overlay.ts";
 
@@ -13,12 +13,6 @@ export interface DrawerProps extends DialogProps {
 /** @deprecated Use DrawerProps. */
 export type SheetProps = DrawerProps;
 
-const toGetter = (v: PropValue<boolean>): (() => boolean) =>
-  typeof v === "function" ? v : () => v;
-
-const toClassString = (v: PropValue<string> | undefined): string | undefined =>
-  typeof v === "function" ? v() : v;
-
 /**
  * Drawer — panel that slides in from an edge (default: left). The bottom
  * side shows a drag handle.
@@ -27,19 +21,10 @@ export function Drawer(props: DrawerProps): Element {
   const side = props.side ?? "left";
   const variant: OverlayVariant =
     side === "bottom" ? "drawer" : (`sheet-${side}` as OverlayVariant);
-  return createOverlay({
-    open: toGetter(props.open),
-    onOpenChange: props.onOpenChange,
+  return dialogOverlay(props, {
     variant,
     role: "dialog",
-    dismissible: props.dismissible !== false,
-    showClose: props.showClose !== false,
-    closeLabel: props.closeLabel,
-    title: props.title,
-    description: props.description,
-    footer: props.footer,
-    children: props.children,
-    panelClass: toClassString(props.class),
+    panelClass: readProp(props.class),
   });
 }
 

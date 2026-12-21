@@ -1,9 +1,12 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { DEFAULT_COLOR, normalizeHex } from "../core/color.ts";
+import { clamp } from "../core/math.ts";
 import { useStateValue } from "../core/state.ts";
 import { t } from "../lang/index.ts";
+import { Icon } from "./icon.ts";
 
 export interface ColorProps {
   value?: PropValue<string>;
@@ -21,8 +24,6 @@ const PRESETS = [
   "#3F51B5","#2196F3","#03A9F4","#00BCD4","#009688","#4CAF50",
   "#8BC34A","#CDDC39","#FFEB3B","#FFC107","#FF9800","#FF5722",
 ];
-
-const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
 const hexToRgb = (hex: string) => {
   const n = normalizeHex(hex); if(!n) return {r:0,g:0,b:0};
@@ -64,7 +65,7 @@ export function Color(props: ColorProps): Element {
 
   const currentHex = () => normalizeHex(state.read()) ?? "#000000";
   const sizeMod = (): string => {
-    const s = typeof size === "function" ? (size as () => unknown)() : size;
+    const s = readProp(size);
     return s === "sm" ? "sp-color--sm" : s === "lg" ? "sp-color--lg" : "";
   };
 
@@ -172,11 +173,7 @@ export function Color(props: ColorProps): Element {
         title: t("sp.pickColorFromScreen"),
         "aria-label": t("sp.pickColorFromScreen"),
         onclick: pickEyedropper,
-      }, h("svg", { viewBox:"0 0 24 24", width:"16", height:"16", fill:"none", stroke:"currentColor", "stroke-width":"2", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true" }, [
-        h("path", { d:"m2 22 1-1h3l9-9" }),
-        h("path", { d:"M3 21v-3l9-9" }),
-        h("path", { d:"m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a1 1 0 1 1-3 3L9 6a1 1 0 1 1 3-3L15 6Z" }),
-      ])),
+      }, Icon({ name: "pipette", size: 16 })),
     ]),
     swatchGrid,
   ]);

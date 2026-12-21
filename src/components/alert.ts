@@ -2,6 +2,8 @@ import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
+import { readProp } from "../core/props.ts";
+import { Icon } from "./icon.ts";
 
 export type AlertVariant = "default" | "info" | "success" | "warning" | "error";
 
@@ -19,92 +21,19 @@ export interface AlertProps {
   [key: string]: unknown;
 }
 
-const INFO_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-alert-icon",
-      viewBox: "0 0 24 24",
-      width: "20",
-      height: "20",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [
-      h("circle", { cx: "12", cy: "12", r: "9" }),
-      h("path", { d: "M12 11v5" }),
-      h("path", { d: "M12 7.5h.01", "stroke-width": "2.6" }),
-    ],
-  );
+const ICONS = {
+  info: "circle-info",
+  warning: "triangle-alert",
+  success: "circle-check",
+  error: "circle-x",
+} as const;
 
-const WARNING_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-alert-icon",
-      viewBox: "0 0 24 24",
-      width: "20",
-      height: "20",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [
-      h("path", { d: "M12 4.5 20.5 19h-17Z" }),
-      h("path", { d: "M12 10v4" }),
-      h("path", { d: "M12 16.8h.01", "stroke-width": "2.6" }),
-    ],
-  );
-
-const CHECK_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-alert-icon",
-      viewBox: "0 0 24 24",
-      width: "20",
-      height: "20",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [
-      h("circle", { cx: "12", cy: "12", r: "9" }),
-      h("path", { d: "m8.5 12.3 2.3 2.3 4.7-5.1" }),
-    ],
-  );
-
-const ERROR_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-alert-icon",
-      viewBox: "0 0 24 24",
-      width: "20",
-      height: "20",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [
-      h("circle", { cx: "12", cy: "12", r: "9" }),
-      h("path", { d: "m9.2 9.2 5.6 5.6" }),
-      h("path", { d: "m14.8 9.2-5.6 5.6" }),
-    ],
-  );
+const alertIcon = (variant: PropValue<AlertVariant>): Element =>
+  Icon({
+    name: ICONS[readProp(variant, "default") as keyof typeof ICONS] ?? ICONS.info,
+    size: 20,
+    class: "sp-alert-icon",
+  });
 
 /** Alert — inline callout for statuses and notices. */
 export function Alert(props: AlertProps | Child = {}, ...children: Child[]): Element  {
@@ -122,14 +51,7 @@ export function Alert(props: AlertProps | Child = {}, ...children: Child[]): Ele
   const iconNode =
     icon === null
       ? null
-      : (icon ??
-        (variant === "success"
-          ? CHECK_SVG()
-          : variant === "warning"
-            ? WARNING_SVG()
-            : variant === "error"
-              ? ERROR_SVG()
-              : INFO_SVG()));
+      : (icon ?? alertIcon(variant));
 
   return h(
     "div",

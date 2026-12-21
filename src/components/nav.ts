@@ -1,4 +1,5 @@
 import { h, signal } from "sigpro";
+import { onCleanup } from "../primitives/dom.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { watchScroll } from "../core/scroller.ts";
@@ -75,7 +76,7 @@ export function Nav(props: NavProps = {}): Element {
       apply(y, max);
     });
 
-    ((el as unknown as { _cln?: (() => void)[] })._cln ??= []).push(cleanup);
+    onCleanup(el, cleanup);
   }
 
   return el;

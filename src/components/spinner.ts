@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
@@ -26,10 +27,10 @@ export function Spinner(props: SpinnerProps = {}): Element {
   const { size, variant, label = t("sp.loading"), class: cls, ...rest } = props;
 
   const kind = (): SpinnerVariant =>
-    typeof variant === "function" ? (variant as () => SpinnerVariant)() : (variant ?? "default");
+    readProp(variant, "default");
 
   const internal = (): string => {
-    const value = typeof size === "function" ? size() : size;
+    const value = readProp(size);
     return cn(
       "sp-spinner",
       kind() === "typing" && "sp-spinner--typing",

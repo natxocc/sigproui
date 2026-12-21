@@ -2,6 +2,7 @@ import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
+import { Icon } from "./icon.ts";
 import { uid } from "../primitives/dom.ts";
 
 export interface CollapsibleProps {
@@ -40,22 +41,7 @@ export function Collapsible(props: CollapsibleProps): Element {
           },
           [
             h("span", {}, trigger),
-            h(
-              "svg",
-              {
-                class: "sp-collapsible-chevron",
-                viewBox: "0 0 24 24",
-                width: "16",
-                height: "16",
-                fill: "none",
-                stroke: "currentColor",
-                "stroke-width": "2",
-                "stroke-linecap": "round",
-                "stroke-linejoin": "round",
-                "aria-hidden": "true",
-              },
-              h("path", { d: "m6 9 6 6 6-6" }),
-            ),
+            Icon({ name: "chevron-down", size: 16, class: "sp-collapsible-chevron" }),
           ],
         ),
       ]),

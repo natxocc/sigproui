@@ -1,4 +1,5 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -368,7 +369,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     return h(
       "div",
       {
-        class: () => cn("sp-kanban-col", typeof col.class === "function" ? col.class() : col.class, colDragKey() === col.id && "is-dragging"),
+        class: () => cn("sp-kanban-col", readProp(col.class), colDragKey() === col.id && "is-dragging"),
         style: () => (col.color ? `background: color-mix(in srgb, ${col.color} 15%, transparent);` : undefined),
         ...(trackDnd ?? {}),
       },

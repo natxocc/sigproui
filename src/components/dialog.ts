@@ -1,6 +1,7 @@
 import type { Child, PropValue } from "sigpro";
 import { cn } from "../core/cn.ts";
-import { createOverlay } from "./overlay.ts";
+import { propGetter, readProp } from "../core/props.ts";
+import { createOverlay, type OverlayOptions } from "./overlay.ts";
 
 export interface DialogProps {
   /** Reactive open state, typically a SigPro signal: `open: isOpen`. */
@@ -22,18 +23,33 @@ export interface DialogProps {
   class?: PropValue<string>;
 }
 
-const toGetter = (v: PropValue<boolean>): (() => boolean) =>
-  typeof v === "function" ? v : () => v;
-
-const toClassString = (v: PropValue<string> | undefined): string | undefined =>
-  typeof v === "function" ? v() : v;
-
-/** Size modifier classes for the dialog panel, merged with the user `class`. */
-const sizeClasses = (props: DialogProps): string =>
-  cn(
-    props.fullscreen && "sp-dialog--fullscreen",
-    props.fullwidth && "sp-dialog--fullwidth",
-  );
+/**
+ * Builds the overlay shared by Dialog, Modal and Drawer from dialog-like
+ * props. `overrides` sets the variant, role and any per-component defaults.
+ */
+export function dialogOverlay(
+  props: DialogProps,
+  overrides: Partial<OverlayOptions> &
+    Pick<OverlayOptions, "variant" | "role">,
+): Element {
+  return createOverlay({
+    open: propGetter(props.open, false),
+    onOpenChange: props.onOpenChange,
+    dismissible: props.dismissible !== false,
+    showClose: props.showClose !== false,
+    closeLabel: props.closeLabel,
+    title: props.title,
+    description: props.description,
+    footer: props.footer,
+    children: props.children,
+    panelClass: cn(
+      props.fullscreen && "sp-dialog--fullscreen",
+      props.fullwidth && "sp-dialog--fullwidth",
+      readProp(props.class),
+    ),
+    ...overrides,
+  });
+}
 
 /**
  * Dialog — modal window with backdrop, focus trap and scroll lock.
@@ -42,20 +58,7 @@ const sizeClasses = (props: DialogProps): string =>
  *   Dialog({ open, onOpenChange: (v) => open(v), title: "Hola" }, content)
  */
 export function Dialog(props: DialogProps): Element {
-  return createOverlay({
-    open: toGetter(props.open),
-    onOpenChange: props.onOpenChange,
-    variant: "dialog",
-    role: "dialog",
-    dismissible: props.dismissible !== false,
-    showClose: props.showClose !== false,
-    closeLabel: props.closeLabel,
-    title: props.title,
-    description: props.description,
-    footer: props.footer,
-    children: props.children,
-    panelClass: cn(sizeClasses(props), toClassString(props.class)),
-  });
+  return dialogOverlay(props, { variant: "dialog", role: "dialog" });
 }
 
 /**
@@ -63,18 +66,10 @@ export function Dialog(props: DialogProps): Element {
  * outside click). Requires explicit actions in `footer`.
  */
 export function Modal(props: DialogProps): Element {
-  return createOverlay({
-    open: toGetter(props.open),
-    onOpenChange: props.onOpenChange,
+  return dialogOverlay(props, {
     variant: "dialog",
     role: "alertdialog",
     dismissible: false,
     showClose: false,
-    closeLabel: props.closeLabel,
-    title: props.title,
-    description: props.description,
-    footer: props.footer,
-    children: props.children,
-    panelClass: cn(sizeClasses(props), toClassString(props.class)),
   });
 }

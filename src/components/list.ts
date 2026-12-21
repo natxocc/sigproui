@@ -1,4 +1,5 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -109,7 +110,7 @@ export function List(props: ListProps = {}): Element {
   } = props;
 
   const getItems = (): ListItem[] => {
-    const value = typeof items === "function" ? (items as () => ListItem[])() : items;
+    const value = readProp(items);
     return Array.isArray(value) ? value : [];
   };
 
@@ -176,7 +177,7 @@ export function List(props: ListProps = {}): Element {
     const interactive = selectable || typeof item.onclick === "function";
     const canDrag = draggable && !item.disabled;
     const unread = (): boolean =>
-      typeof item.unread === "function" ? Boolean((item.unread as () => boolean)()) : Boolean(item.unread);
+      Boolean(readProp(item.unread));
 
     const avatarNode =
       item.avatar != null && item.avatar !== false

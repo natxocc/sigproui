@@ -84,7 +84,7 @@ Component(props?, ...children) → Element
 - `Steps({items: [{label, description?, icon?, color?, disabled?}], value, orientation})` — step progress indicator.
 - `SpeedDial({actions: [{icon, label, onClick?, disabled?}], icon?, open?, onOpenChange?, direction})` — floating quick actions.
 - `ScrollTop({threshold=400})` — back-to-top FAB; appears past the threshold (window or containing scroller) and smooth-scrolls to top on click.
-- `SplitButton({label, onClick?, items, variant, size, disabled?, side?, align?, sideOffset?})` — primary button + dropdown menu.
+- `SplitButton({label, onClick?, items, variant, size, disabled?, side?, align?, sideOffset?})` — primary button + dropdown menu; the menu matches the button group width and follows its `size`.
 - `Tag({variant}, label)` — status label (variants: `default secondary info success warning error outline`).
 - `Icon({name, size?, strokeWidth?})` — inline SVG inheriting currentColor. Built-in set adapted from Lucide (ISC); `registerIcon(name, innerSvgMarkup, {fill?, viewBox?})` adds any other library's icons (Tabler, Phosphor, Heroicons, Material…), `iconNames()` lists them all (reactive). Size: px number or `"sm"|"default"|"lg"` (16/24/32).
 - `Editor({value?, placeholder?, toolbar=true, sanitize=true, onValueChange, onInsertFile})` — lightweight rich-text surface (contenteditable + execCommand toolbar: bold/italic/underline/strike/lists/quote/code/link/image/clear). Paste and drag & drop are sanitized through a tag allowlist (`sanitizeHtml(html)` is exported for your own use); image files embed as data URIs unless `onInsertFile(file) => src` returns an upload URL. `value` seeds the surface (external getter changes apply while unfocused).
@@ -200,10 +200,12 @@ Component(props?, ...children) → Element
 - `toast({title, description, variant, style: "outline", action, duration,
   persistent}) → id`, `dismissToast(id)`; mount `Toaster({position:
   "bottom-right"})` once.
-- `Calendar({value, onValueChange, min, max, weekStartsOn, locale, time})`,
-  `CalendarRange`, `DatePicker`, `DatePickerRange({presets})`. `time: true`
-  adds an hour slider (0–23h, step 1h) below the grid; picked dates carry the
-  hour. CalendarRange/DatePickerRange show one slider per endpoint.
+- `Calendar({value, onValueChange, min, max, weekStartsOn, locale, time, size})`,
+  `CalendarRange`, `DatePicker`, `DatePickerRange({presets, size})`. `size`
+  (`sm | default | lg`) scales the calendar grid (and the DatePicker trigger).
+  `time: true` adds an hour slider (0–23h, step 1h) below the grid; picked
+  dates carry the hour. CalendarRange/DatePickerRange show one slider per
+  endpoint.
 - `Scheduler({view, date, events, calendars, calendarId, onCalendarChange, weekStartsOn, startHour, endHour, agendaDays, snapMinutes, defaultDuration, fields, locale, editable, onRangeChange, onEventSave, onEventDelete, onEventClick, onSlotClick})`
   — full calendar (month/week/day/year/agenda). `events`: `{id,title,description?,start,end?,allDay?,color?,tags?,calendarId?,readonly?,data?}`
   plus reserved JSCalendar fields (`timeZone?`, `location?`, `status?`, `freeBusy?`, `privacy?`, `reminders?`, `attendees?`, `recurrence?`, `recurrenceId?`).

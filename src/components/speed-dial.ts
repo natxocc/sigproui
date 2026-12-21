@@ -3,6 +3,7 @@ import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { t } from "../lang/index.ts";
+import { Icon } from "./icon.ts";
 
 export interface SpeedDialAction {
   icon: Child;
@@ -22,9 +23,7 @@ export interface SpeedDialProps {
   [key: string]: unknown;
 }
 
-const PLUS = () => h("svg", {viewBox:"0 0 24 24",width:"20",height:"20",fill:"none",stroke:"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}, [
-  h("path",{d:"M5 12h14"}), h("path",{d:"M12 5v14"}),
-]);
+const PLUS = (): Element => Icon({ name: "plus", size: 20 });
 
 /** SpeedDial — floating action button that reveals quick actions. */
 export function SpeedDial(props: SpeedDialProps): Element {

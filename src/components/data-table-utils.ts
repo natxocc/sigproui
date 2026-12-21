@@ -1,5 +1,5 @@
-import { h } from "sigpro";
 import type { DataTableSize } from "./data-table-types.ts";
+import { Icon } from "./icon.ts";
 
 export const ROW_H: Record<DataTableSize, number> = { sm: 32, default: 40, lg: 48 };
 export const LEAD_W = 44;
@@ -56,19 +56,4 @@ export const parseIso = (v: string | undefined): Date | null => {
 };
 
 export const FUNNEL = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-dt-filter-icon",
-      viewBox: "0 0 24 24",
-      width: "13",
-      height: "13",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", { d: "M22 3H2l8 9.46V19l4 2v-8.54L22 3z" }),
-  );
+  Icon({ name: "filter", size: 13, class: "sp-dt-filter-icon" });

@@ -56,7 +56,7 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     { name: "items", type: 'MenuEntry[]', description:
         'Secondary actions shown in the dropdown; the string "-" inserts a separator.', of: menuItemFields() },
     { name: "variant", type: '"default" | "secondary" | "outline" | "ghost" | "info" | "success" | "warning" | "error"', default: '"default"', description: "Visual style." },
-    { name: "size", type: '"sm" | "default" | "lg" | "icon"', description: "Button size." },
+    { name: "size", type: '"sm" | "default" | "lg" | "icon"', description: "Button size; the dropdown menu follows it (icon buttons use default)." },
     { name: "disabled", type: "boolean | (() => boolean)", description: "Disables both actions." },
     { name: "side / align / sideOffset", type: '"top" | "bottom" | "left" | "right" / alignment / number', description: "Dropdown position relative to the trigger." },
   ],

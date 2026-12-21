@@ -1,4 +1,5 @@
 import { effect, h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { prefersReducedMotion } from "../primitives/animation.ts";
@@ -172,13 +173,9 @@ function toastNode(t: ToastRecord, style?: ToastStyle): HTMLElement {
 export function Toaster(props: ToasterProps = {}): Element {
   const { position, style, class: cls } = props;
   const resolved = (): ToasterPosition =>
-    typeof position === "function"
-      ? (position as () => ToasterPosition)()
-      : (position ?? "bottom-right");
+    readProp(position, "bottom-right");
   const resolvedStyle = (): ToastStyle | undefined =>
-    typeof style === "function"
-      ? (style as () => ToastStyle | undefined)()
-      : style;
+    readProp(style);
   const nodes = new Map<number, HTMLElement>();
 
   const root = h("div", {

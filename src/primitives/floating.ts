@@ -31,6 +31,8 @@ export interface FloatingOptions {
   focusOnOpen?: boolean;
   /** Marks dismissals so triggers don't immediately reopen. */
   guard?: DismissGuard;
+  /** Extra per-open wiring; may return a teardown called on close. */
+  setup?: () => void | (() => void);
 }
 
 /**
@@ -86,8 +88,11 @@ export function createFloating(options: FloatingOptions): () => void {
         target.focus();
       }
 
+      const disposeSetup = options.setup?.();
+
       return () => {
         hadFocus = content.contains(document.activeElement);
+        if (typeof disposeSetup === "function") disposeSetup();
         disposeDismiss();
         disposePosition();
       };

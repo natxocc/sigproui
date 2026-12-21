@@ -1,10 +1,8 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
-import { useStateValue } from "../core/state.ts";
-import { createDismissGuard } from "../primitives/dismissable.ts";
-import { createFloating, listen } from "../primitives/floating.ts";
 import type { Align, Side } from "../primitives/popper.ts";
+import { createPopup } from "./_popup.ts";
 
 export interface PopoverProps {
   /** Anchor element (usually a Button). */
@@ -39,9 +37,6 @@ export function Popover(props: PopoverProps): Element {
     class: cls,
   } = props;
 
-  const state = useStateValue<boolean>(open, false, onOpenChange);
-  const guard = createDismissGuard();
-
   const panel = h(
     "div",
     {
@@ -60,42 +55,24 @@ export function Popover(props: PopoverProps): Element {
       ?.setAttribute("data-autofocus", "");
   }
 
-  const disposeFloating = createFloating({
-    open: () => state.read(),
-    onClose: () => state.write(false),
-    onOutside: () => {
-      guard.mark();
-      state.write(false);
-    },
+  const popup = createPopup({
+    trigger,
     content: panel,
-    anchor: trigger as HTMLElement,
+    open,
+    onOpenChange,
     side,
     align,
     sideOffset: 6,
     focusOnOpen: autoFocus,
-    guard,
+    toggleOnClick: true,
+    onKeyDown: (e, api) => {
+      if (trigger instanceof HTMLButtonElement) return;
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        api.setOpen(true);
+      }
+    },
   });
 
-  const disposeClick = listen(trigger, "click", () => {
-    if (guard.recent()) return;
-    state.write(!state.read());
-  });
-
-  const disposeKey = listen(trigger, "keydown", ((e: Event) => {
-    const ke = e as KeyboardEvent;
-    if (trigger instanceof HTMLButtonElement) return;
-    if (ke.key === "ArrowDown" || ke.key === "Enter" || ke.key === " ") {
-      ke.preventDefault();
-      state.write(true);
-    }
-  }) as EventListener);
-
-  const root = h("span", { class: "sp-popup-root" }, trigger) as Element;
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
-    disposeClick();
-    disposeKey();
-    disposeFloating();
-  });
-
-  return root;
+  return popup.root;
 }

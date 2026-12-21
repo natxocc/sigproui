@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 
@@ -15,7 +16,7 @@ export function Progress(props: ProgressProps = {}): Element {
   const { value, max = 100, class: cls, ...rest } = props;
 
   const current = (): number | null => {
-    const v = typeof value === "function" ? value() : value;
+    const v = readProp(value);
     if (v == null) return null;
     return Math.max(0, Math.min(max, Number(v)));
   };

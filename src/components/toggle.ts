@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
@@ -57,7 +58,7 @@ export function Toggle(props: ToggleProps | Child = {}, ...children: Child[]): E
       "aria-pressed": () => (state.read() ? "true" : "false"),
       onclick: (e: MouseEvent) => {
         userClick?.(e);
-        if (disabled === true || (typeof disabled === "function" && disabled())) return;
+        if (Boolean(readProp(disabled))) return;
         state.write(!state.read());
       },
     },

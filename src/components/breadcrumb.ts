@@ -2,6 +2,7 @@ import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
+import { Icon } from "./icon.ts";
 
 export interface BreadcrumbItem {
   label: Child;
@@ -21,22 +22,7 @@ export function Breadcrumb(props: BreadcrumbProps): Element {
   const { items, separator, class: cls, ...rest } = props;
   const sep =
     separator ??
-    h(
-      "svg",
-      {
-        class: "sp-breadcrumb-sep",
-        viewBox: "0 0 24 24",
-        width: "14",
-        height: "14",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "2",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        "aria-hidden": "true",
-      },
-      h("path", { d: "m9 18 6-6-6-6" }),
-    );
+    Icon({ name: "chevron-right", size: 14, class: "sp-breadcrumb-sep" });
 
   return h(
     "nav",

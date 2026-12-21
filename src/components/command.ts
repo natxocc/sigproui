@@ -1,9 +1,11 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { fold } from "../core/text.ts";
 import { uid } from "../primitives/dom.ts";
 import { Dialog } from "./dialog.ts";
+import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
 
 export interface CommandItem {
@@ -41,56 +43,11 @@ export interface CommandProps {
 }
 
 const SEARCH_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      class: "sp-command-search-icon",
-      viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [h("circle", { cx: "11", cy: "11", r: "8" }), h("path", { d: "m21 21-4.3-4.3" })],
-  );
+  Icon({ name: "search", size: 16, class: "sp-command-search-icon" });
 
-const PLUS_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "14",
-      height: "14",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    [h("path", { d: "M12 5v14" }), h("path", { d: "M5 12h14" })],
-  );
+const PLUS_SVG = (): Element => Icon({ name: "plus", size: 14 });
 
-const CHECK_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", { d: "M20 6 9 17l-5-5" }),
-  );
+const CHECK_SVG = (): Element => Icon({ name: "check", size: 16 });
 
 /**
  * Command — searchable command palette. Plain inline component; wrap it with
@@ -117,7 +74,7 @@ export function Command(props: CommandProps): Element {
 
   // `items` may be a getter (remote search replaces the list on every query).
   const currentItems = (): CommandItem[] =>
-    typeof items === "function" ? (items as () => CommandItem[])() : items;
+    readProp(items);
 
   const filtered = (): CommandItem[] => {
     const all = currentItems();
@@ -217,7 +174,7 @@ export function Command(props: CommandProps): Element {
   const renderList = (): Element => {
     const visible = filtered();
     if (visible.length === 0) {
-      const msg = typeof empty === "function" ? (empty as () => string)() : empty;
+      const msg = readProp(empty);
       return h("div", { class: "sp-command-empty" }, msg ?? t("sp.noResults"));
     }
 

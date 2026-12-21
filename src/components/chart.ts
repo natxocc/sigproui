@@ -3,6 +3,7 @@ import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import type { ChartDatum, ChartPointEvent, ChartProps, ChartRect, NormalizedSeries } from "./chart-types.ts";
 import { PALETTE, arcPath, catLabel, clamp, formatNum, lerp, niceMax, normalizeSeries, pieArcs, readData, resolveColor, toNum, yTicks, yTicksRange } from "./chart-utils.ts";
+import { onCleanup } from "../primitives/dom.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { Color } from "./color.ts";
@@ -1154,10 +1155,14 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
     wrap,
   ]) as Element;
 
-  // cleanup
-  const prev = (root as any)._cln;
-  (root as any)._cln = Array.isArray(prev) ? prev : [];
-  (root as any)._cln.push(() => { ro?.disconnect(); cancelAnimationFrame(raf); cancelAnimationFrame(resizeRaf); window.removeEventListener("mouseup", onMouseUp); (wrap as any)._chartCleanup?.(); legendCleanups.forEach(fn => fn()); });
+  onCleanup(root, () => {
+    ro?.disconnect();
+    cancelAnimationFrame(raf);
+    cancelAnimationFrame(resizeRaf);
+    window.removeEventListener("mouseup", onMouseUp);
+    (wrap as any)._chartCleanup?.();
+    legendCleanups.forEach((fn) => fn());
+  });
 
   return root;
 }

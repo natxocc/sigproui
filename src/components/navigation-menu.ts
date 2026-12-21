@@ -2,6 +2,7 @@ import { h } from "sigpro";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { DropdownMenu } from "./dropdown-menu.ts";
+import { Icon } from "./icon.ts";
 import type { MenuEntry } from "./menu.ts";
 import { t } from "../lang/index.ts";
 
@@ -40,7 +41,7 @@ export function NavigationMenu(props: NavigationMenuProps): Element {
                     type: "button",
                     class: cn("sp-navmenu-link sp-navmenu-trigger", item.active && "is-active"),
                   },
-                  [item.label, h("svg", { width:"14", height:"14", viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", "stroke-width":"2", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true", style:"margin-left:0.25rem; opacity:.7;" }, h("path", { d:"m6 9 6 6 6-6" }))],
+                  [item.label, Icon({ name: "chevron-down", size: 14, style: "margin-left:0.25rem; opacity:.7;" })],
                 ),
                 items: item.items,
                 align: "start",

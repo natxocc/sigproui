@@ -1,4 +1,5 @@
 import { h } from "sigpro";
+import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -135,7 +136,7 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
   }
 
   const side = (): FieldOrientation =>
-    typeof orientation === "function" ? orientation() : orientation;
+    readProp(orientation);
   const horizontal = (): boolean => side() === "horizontal" && !float;
 
   const labelNode = label ? (
@@ -209,7 +210,7 @@ export function FieldGroup(props: FieldGroupProps | Child = {}, ...children: Chi
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as FieldGroupProps; }
   const { columns, class: cls, ...rest } = props as FieldGroupProps;
   const cols = (): string | undefined => {
-    const value = typeof columns === "function" ? columns() : columns;
+    const value = readProp(columns);
     return value ? String(value) : undefined;
   };
 

@@ -1,8 +1,9 @@
 import { effect, h, signal, unmount } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { clamp } from "../core/math.ts";
 import { animateIn } from "../primitives/animation.ts";
-import { uid } from "../primitives/dom.ts";
+import { uid, onCleanup } from "../primitives/dom.ts";
 import { t } from "../lang/index.ts";
 
 export interface WinboxSize {
@@ -75,9 +76,6 @@ const DIRECTIONS: ResizeDirection[] = [
 const HEADER_HEIGHT = 40;
 /** Pixels of the window that always stay on screen when moving/resizing. */
 const KEEP_VISIBLE = 96;
-
-const clamp = (value: number, min: number, max: number): number =>
-  Math.min(Math.max(value, min), max);
 
 const icon = (contents: Element[], cls = ""): Element =>
   h(
@@ -668,7 +666,7 @@ export function Winbox(props: WinboxProps, ...children: Child[]): Element {
     if (index >= 0) windowStack.splice(index, 1);
     unmount(root);
   };
-  ((placeholder as unknown as { _cln?: (() => void)[] })._cln ??= []).push(
+  onCleanup(placeholder,
     cleanup,
   );
 

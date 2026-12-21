@@ -2,6 +2,7 @@ import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
+import { Icon } from "./icon.ts";
 
 export interface CarouselProps {
   slides: Child[];
@@ -14,21 +15,7 @@ export interface CarouselProps {
 }
 
 const ARROW = (dir: "left" | "right"): Element =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "16",
-      height: "16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", { d: dir === "left" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6" }),
-  );
+  Icon({ name: dir === "left" ? "chevron-left" : "chevron-right", size: 16 });
 
 /** Carousel — scroll-snap style slider with arrows, dots and arrow keys. */
 export function Carousel(props: CarouselProps): Element {

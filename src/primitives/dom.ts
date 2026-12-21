@@ -1,3 +1,10 @@
+type CleanupNode = Element & { _cln?: (() => void)[] };
+
+/** Registers teardown callbacks run by SigPro when the element unmounts. */
+export function onCleanup(el: Element, ...fns: (() => void)[]): void {
+  ((el as CleanupNode)._cln ??= []).push(...fns);
+}
+
 let counter = 0;
 
 /** Unique id generator for aria wiring (`aria-controls`, `aria-labelledby`...). */

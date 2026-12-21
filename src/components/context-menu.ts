@@ -1,6 +1,7 @@
-import { h, signal } from "sigpro";
 import type { PropValue } from "sigpro";
-import { createFloating, listen } from "../primitives/floating.ts";
+import { onCleanup } from "../primitives/dom.ts";
+import { listen } from "../primitives/floating.ts";
+import { createPopup } from "./_popup.ts";
 import { Menu, type MenuEntry, type MenuSize } from "./menu.ts";
 
 export interface ContextMenuProps {
@@ -18,20 +19,19 @@ export interface ContextMenuProps {
  */
 export function ContextMenu(props: ContextMenuProps): Element {
   const { trigger, items, size, class: cls } = props;
-  const open = signal(false);
   const point = { x: 0, y: 0 };
 
+  let popup!: ReturnType<typeof createPopup>;
   const menu = Menu({
     items,
     class: cls,
     framed: true,
     size,
-    onSelect: () => open(false),
+    onSelect: () => popup.setOpen(false),
   }) as HTMLElement;
 
-  const disposeFloating = createFloating({
-    open: () => open(),
-    onClose: () => open(false),
+  popup = createPopup({
+    trigger,
     content: menu,
     point: () => point,
     focusOnOpen: true,
@@ -42,7 +42,7 @@ export function ContextMenu(props: ContextMenuProps): Element {
     me.preventDefault();
     point.x = me.clientX;
     point.y = me.clientY;
-    open(true);
+    popup.setOpen(true);
   }) as EventListener);
 
   const disposeKey = listen(trigger, "keydown", ((e: Event) => {
@@ -52,15 +52,9 @@ export function ContextMenu(props: ContextMenuProps): Element {
     const r = (trigger as HTMLElement).getBoundingClientRect();
     point.x = r.left + 8;
     point.y = r.top + 8;
-    open(true);
+    popup.setOpen(true);
   }) as EventListener);
 
-  const root = h("span", { class: "sp-popup-root" }, trigger) as Element;
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
-    disposeContextMenu();
-    disposeKey();
-    disposeFloating();
-  });
-
-  return root;
+  onCleanup(popup.root, disposeContextMenu, disposeKey);
+  return popup.root;
 }

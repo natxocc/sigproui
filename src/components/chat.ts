@@ -1,4 +1,6 @@
 import { h, signal } from "sigpro";
+import { readProp } from "../core/props.ts";
+import { onCleanup } from "../primitives/dom.ts";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
@@ -38,10 +40,10 @@ export function Chat(props: ChatProps | Child = {}, ...children: Child[]): Eleme
   let stickPending = false;
 
   const thresholdOf = (): number =>
-    typeof threshold === "function" ? (threshold as () => number)() : threshold;
+    readProp(threshold);
 
   const typingValue = (): boolean | string | undefined =>
-    typeof typing === "function" ? (typing as () => boolean | string | undefined)() : typing;
+    readProp(typing);
 
   const area = h("div", { class: "sp-chat-area" }, children);
 
@@ -135,7 +137,7 @@ export function Chat(props: ChatProps | Child = {}, ...children: Child[]): Eleme
     // Seed state from whatever is already rendered (e.g. long history at top).
     requestAnimationFrame(onScroll);
 
-    ((el as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
+    onCleanup(el, () => {
       area.removeEventListener("scroll", onScroll);
       area.removeEventListener("wheel", cancelAuto);
       area.removeEventListener("touchmove", cancelAuto);

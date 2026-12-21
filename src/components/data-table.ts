@@ -1,4 +1,6 @@
 import { effect, effectScope, h, signal, unmount, untrack } from "sigpro";
+import { readProp } from "../core/props.ts";
+import { onCleanup } from "../primitives/dom.ts";
 import { locale, t } from "../lang/index.ts";
 import type { Child } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
@@ -248,7 +250,7 @@ export function DataTable<Row = Record<string, unknown>>(
   let viewportEl: HTMLElement | null = null;
 
   const isLoading = () =>
-    typeof loading === "function" ? loading() : !!loading;
+    Boolean(readProp(loading));
   const getRows = (): Row[] =>
     typeof (rowsProp as any) === "function" ? (rowsProp as any)() : (rowsProp as Row[]);
   const keyOf = (row: Row, index: number): string | number =>
@@ -2686,9 +2688,7 @@ export function DataTable<Row = Record<string, unknown>>(
         );
         // Park the persistent content in the detached holder before the old
         // tbody subtree is cleaned, so its reactive scope is not disposed.
-        (
-          (etr as unknown as { _cln?: (() => void)[] })._cln ??= []
-        ).push(() => {
+        onCleanup(etr, () => {
           if (expandInstances.get(rowId) === inst && expandHolder) {
             expandHolder.appendChild(inst.el);
           }
@@ -3120,10 +3120,11 @@ export function DataTable<Row = Record<string, unknown>>(
       else cancelEdit();
     };
     window.addEventListener("keydown", onEditKey);
-    const cleanups = ((root as unknown as { _cln?: (() => void)[] })._cln ??=
-      []);
-    cleanups.push(() => window.removeEventListener("mouseup", onUp));
-    cleanups.push(() => window.removeEventListener("keydown", onEditKey));
+    onCleanup(
+      root,
+      () => window.removeEventListener("mouseup", onUp),
+      () => window.removeEventListener("keydown", onEditKey),
+    );
   }
 
   queueMicrotask(() => {
@@ -3143,13 +3144,11 @@ export function DataTable<Row = Record<string, unknown>>(
         );
       });
       ro.observe(viewportEl);
-      const cleanups = ((root as unknown as { _cln?: (() => void)[] })._cln ??=
-        []);
-      cleanups.push(() => ro.disconnect());
+      onCleanup(root, () => ro.disconnect());
     }
   });
 
-  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(
+  onCleanup(root,
     ...dtCleanups,
     clearExpandInsts,
   );
