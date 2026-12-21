@@ -578,3 +578,90 @@ body {
 .live-playground-example-picker {
   min-width: 14rem;
 }
+
+/* ---- Typing playground -------------------------------------------------- */
+.typing-code {
+  margin: 0;
+  height: 36rem;
+  padding: 1rem;
+  overflow: auto;
+  background: oklch(0.18 0 0);
+  color: oklch(0.92 0 0);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.4 0 0) transparent;
+}
+.typing-code code {
+  font: inherit;
+  white-space: inherit;
+}
+.typing-caret {
+  display: inline-block;
+  width: 0.5ch;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: oklch(0.78 0.14 250);
+  animation: typing-blink 1s steps(1) infinite;
+}
+@keyframes typing-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.typing-playground:not(.is-typing) .typing-caret {
+  display: none;
+}
+.typing-preview {
+  height: 36rem;
+  min-height: 0;
+  padding: 1rem;
+  align-items: stretch;
+  overflow: auto;
+}
+.typing-preview > * {
+  animation: typing-preview-in 0.28s ease;
+}
+@keyframes typing-preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.typing-preview.is-typing {
+  pointer-events: none;
+  user-select: none;
+}
+.typing-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.typing-actions .sp-btn {
+  gap: 0.35rem;
+}
+@media (max-width: 979px) {
+  .typing-code {
+    height: 22rem;
+  }
+  .typing-preview {
+    height: auto;
+    min-height: 24rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-preview > * {
+    animation: none;
+  }
+  .typing-caret {
+    animation: none;
+  }
+}

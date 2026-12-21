@@ -6,7 +6,8 @@ import { layoutPage } from "./layout-page.ts";
 import { langPage } from "./lang-page.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
-import { Playground, highlightJs } from "./live-playground.ts";
+import { Playground, TypingPlayground, highlightJs } from "./live-playground.ts";
+import { typingDemos } from "./typing-demo.ts";
 import pkg from "../package.json";
 
 exposeTags();
@@ -67,6 +68,33 @@ const GitHubIcon = () =>
 
 /* ----------------------------------------------------------------- pages -- */
 
+/** Home live demo: typed build by default, switchable to the editable playground. */
+const liveDemo = (): Element => {
+  const host = div({});
+  function showTyping(): void {
+    mount(
+      () =>
+        TypingPlayground({
+          demos: typingDemos,
+          onEdit: showPlayground,
+        }),
+      host,
+    );
+  }
+  function showPlayground(code: string): void {
+    mount(
+      () =>
+        Playground({
+          examples: [{ id: "acme-dashboard", label: "Acme dashboard", code }],
+          onBack: showTyping,
+        }),
+      host,
+    );
+  }
+  showTyping();
+  return host;
+};
+
 const homePage = section({ class: "demo hero-page" }, [
   div({ class: "hero" }, [
     p({ class: "demo-label", style: "margin-bottom:.75rem; letter-spacing:.08em; text-transform:uppercase;" }, "Pure JS · Powered by SigPro"),
@@ -99,23 +127,9 @@ const homePage = section({ class: "demo hero-page" }, [
     div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "▶ Live by nature"), p({ class: "demo-example-desc" }, "Real code runs in the browser with zero compile step. Edit any example on this site and watch it respond instantly — no REPL sandbox, no build pipeline.")]),
   ]),
   div({ style: "margin-top:1.5rem;" }, [
-    h3({ class: "demo-example-title" }, "Quick look — edit it live"),
-    p({ class: "demo-example-desc" }, "Not a recorded preview: this is actual sigproui code evaluated in real time. No compiler in the loop, no virtual DOM, no framework runtime. That's the SigPro difference."),
-    Playground({
-      examples: [
-        {
-          id: "quick-start",
-          label: "Quick start",
-          code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
-// import "sigproui/theme.css";
-// import "sigproui/components.css";
-// import "sigproui/layout.css";
-// import { Button, toast } from "sigproui";
-
-return Button({ variant: "default", onclick: () => toast("Hello!") }, "Click me");`,
-        },
-      ],
-    }),
+    h3({ class: "demo-example-title" }, "Live build — watch it type itself"),
+    p({ class: "demo-example-desc" }, "Real sigproui code typed live and mounted in your browser, one section at a time. Replay it, then hit Edit to change the code and watch it respond instantly — no compiler in the loop, no virtual DOM, no framework runtime."),
+    liveDemo(),
   ]),
 ]);
 

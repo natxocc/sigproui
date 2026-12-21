@@ -143,6 +143,12 @@ const ICON_RESET = (): Element =>
     h("path", { d: "M3 3v5h5" }),
   );
 
+const ICON_EDIT = (): Element =>
+  ICON(
+    h("path", { d: "M12 20h9" }),
+    h("path", { d: "M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" }),
+  );
+
 const ICON_FULLSCREEN = (): Element =>
   ICON(
     h("path", { d: "M8 3H5a2 2 0 0 0-2 2v3" }),
@@ -183,6 +189,38 @@ const iconButton = (
     ),
   });
 
+/** Shared live-preview runner used by both playground variants. */
+export interface PreviewRunner {
+  /** Evaluates `source` in the shared scope, replacing the mounted result. Returns an error message or null. */
+  run(source: string): string | null;
+  dispose(): void;
+}
+
+export function createPreviewRunner(container: HTMLElement): PreviewRunner {
+  let disposePreview: (() => void) | null = null;
+  const dispose = (): void => {
+    if (disposePreview) {
+      disposePreview();
+      disposePreview = null;
+    }
+  };
+  return {
+    run(source: string): string | null {
+      try {
+        dispose();
+        container.innerHTML = "";
+        const fn = new Function(...SCOPE_KEYS, `"use strict";\n${source}`);
+        disposePreview = mount(() => normalizeResult(fn(...SCOPE_VALUES)), container);
+        return null;
+      } catch (err) {
+        container.innerHTML = "";
+        return err instanceof Error ? err.message : String(err);
+      }
+    },
+    dispose,
+  };
+}
+
 export interface PlaygroundExample {
   id: string;
   label: string;
@@ -192,6 +230,8 @@ export interface PlaygroundExample {
 export interface PlaygroundProps {
   /** Examples available in the picker; the first is selected initially. */
   examples: PlaygroundExample[];
+  /** Optional action shown at the start of the toolbar (e.g. back to a typed demo). */
+  onBack?: () => void;
 }
 
 /**
@@ -199,7 +239,7 @@ export interface PlaygroundProps {
  * auto-run toggle and fullscreen. Embeddable in any page.
  */
 export function Playground(props: PlaygroundProps): Element {
-  const { examples } = props;
+  const { examples, onBack } = props;
   const first = examples[0]!;
   const selected = signal(first.id);
   const codeText = signal(first.code);
@@ -208,27 +248,19 @@ export function Playground(props: PlaygroundProps): Element {
   const autoRun = signal(true);
   const fullscreen = signal(false);
 
-  let disposePreview: (() => void) | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let previewEl!: HTMLElement;
+  const previewEl = h("div", { class: "live-playground-preview" }) as HTMLElement;
+  const preview = createPreviewRunner(previewEl);
 
   const run = (): void => {
     clearTimeout(timer);
     error("");
-    try {
-      if (disposePreview) {
-        disposePreview();
-        disposePreview = null;
-      }
-      previewEl.innerHTML = "";
-      const source = codeText();
-      const fn = new Function(...SCOPE_KEYS, `"use strict";\n${source}`);
-      disposePreview = mount(() => normalizeResult(fn(...SCOPE_VALUES)), previewEl);
-      status("Updated");
-    } catch (err) {
-      previewEl.innerHTML = "";
-      error(err instanceof Error ? err.message : String(err));
+    const message = preview.run(codeText());
+    if (message) {
+      error(message);
       status("Error");
+    } else {
+      status("Updated");
     }
   };
 
@@ -324,8 +356,6 @@ export function Playground(props: PlaygroundProps): Element {
 
   const editorWrap = h("div", { class: "live-playground-editor-wrap" }, [hlPre, editor]);
 
-  previewEl = h("div", { class: "live-playground-preview" }) as HTMLElement;
-
   const examplePicker = Combobox({
     items: examples.map((ex) => ({ value: ex.id, label: ex.label })),
     value: selected,
@@ -342,6 +372,9 @@ export function Playground(props: PlaygroundProps): Element {
     },
   }, [
     h("div", { class: "live-playground-toolbar flex flex-wrap items-center gap-2" }, [
+      ...(onBack
+        ? [Button({ variant: "ghost", size: "sm", onclick: onBack }, "← Live demo")]
+        : []),
       h("label", { class: "playground-label" }, "Example"),
       examplePicker,
       h("div", { class: "live-playground-toolbar-end" }, [
@@ -389,11 +422,323 @@ export function Playground(props: PlaygroundProps): Element {
 
   ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
     clearTimeout(timer);
-    disposePreview?.();
-    disposePreview = null;
+    preview.dispose();
   });
 
   queueMicrotask(run);
+
+  return root;
+}
+
+/* ------------------------------------------------------- Typing playground -- */
+
+export interface TypingChunk {
+  /** Code appended to the snippet, revealed character by character. */
+  code: string;
+  /**
+   * Complete epilogue executed once this chunk finishes, while later chunks
+   * are still hidden. Omit on the final chunk (its `code` is complete).
+   */
+  preview?: string;
+  /** Extra pause after this chunk, in ms (default 400). */
+  pause?: number;
+}
+
+export interface TypingDemo {
+  id: string;
+  label: string;
+  chunks: TypingChunk[];
+}
+
+export interface TypingPlaygroundProps {
+  demos: TypingDemo[];
+  /** Called with the full snippet when the user chooses to edit it. */
+  onEdit?: (code: string) => void;
+}
+
+const TYPING_MIN_CPS = 110;
+const TYPING_TARGET_SECONDS = 13;
+
+const prefersReducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * TypingPlayground — reveals a snippet as if typed, running each completed
+ * chunk in the live preview. Plays once when scrolled into view, with Replay
+ * and an optional Edit action.
+ */
+export function TypingPlayground(props: TypingPlaygroundProps): Element {
+  const { demos, onEdit } = props;
+  const firstDemo = demos[0]!;
+  const selected = signal(firstDemo.id);
+
+  interface Script {
+    chunks: TypingChunk[];
+    fullCode: string;
+    ends: number[];
+    charsPerSecond: number;
+  }
+
+  const makeScript = (demo: TypingDemo): Script => {
+    const ends: number[] = [];
+    let total = 0;
+    for (const chunk of demo.chunks) {
+      total += chunk.code.length;
+      ends.push(total);
+    }
+    return {
+      chunks: demo.chunks,
+      fullCode: demo.chunks.map((chunk) => chunk.code).join(""),
+      ends,
+      charsPerSecond: Math.max(TYPING_MIN_CPS, total / TYPING_TARGET_SECONDS),
+    };
+  };
+
+  let script = makeScript(firstDemo);
+
+  const typing = signal(false);
+  const done = signal(false);
+  const error = signal("");
+
+  const previewEl = h("div", {
+    class: () =>
+      `live-playground-preview typing-preview${typing() ? " is-typing" : ""}`,
+  }) as HTMLElement;
+  const preview = createPreviewRunner(previewEl);
+
+  const codeEl = h("code", {}) as HTMLElement;
+  const codePre = h(
+    "pre",
+    { class: "typing-code", tabindex: "0", "aria-label": "Example code" },
+    codeEl,
+  ) as HTMLElement;
+
+  const renderCode = (text: string): void => {
+    codeEl.innerHTML =
+      (text ? highlightJs(text) : "") +
+      '<span class="typing-caret" aria-hidden="true"></span>';
+    codePre.scrollTop = codePre.scrollHeight;
+  };
+
+  let typedLength = 0;
+  let carry = 0;
+  let rafId = 0;
+  let lastTs = 0;
+  let pauseUntil = 0;
+  let started = false;
+  let observer: IntersectionObserver | undefined;
+
+  const chunkAt = (length: number): number => {
+    const { ends, chunks } = script;
+    for (let i = 0; i < ends.length; i++) {
+      if (length < ends[i]!) return i;
+    }
+    return chunks.length - 1;
+  };
+
+  const runCheckpoint = (index: number, sourceCode: string): void => {
+    const chunk = script.chunks[index]!;
+    const source = chunk.preview ? `${sourceCode}\n${chunk.preview}` : sourceCode;
+    const message = preview.run(source);
+    error(message ?? "");
+  };
+
+  const stopFrames = (): void => {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    lastTs = 0;
+  };
+
+  const finish = (): void => {
+    stopFrames();
+    typedLength = script.fullCode.length;
+    renderCode(script.fullCode);
+    const message = preview.run(script.fullCode);
+    error(message ?? "");
+    typing(false);
+    done(true);
+  };
+
+  const tick = (ts: number): void => {
+    rafId = 0;
+    if (!typing()) return;
+    const dt = lastTs ? Math.min(ts - lastTs, 64) : 16;
+    lastTs = ts;
+
+    if (ts < pauseUntil) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+
+    const index = chunkAt(typedLength);
+    const chunk = script.chunks[index]!;
+    const end = script.ends[index]!;
+    carry += (dt / 1000) * script.charsPerSecond;
+    const step = Math.floor(carry);
+    if (step > 0) {
+      carry -= step;
+      typedLength = Math.min(end, typedLength + step);
+      renderCode(script.fullCode.slice(0, typedLength));
+    }
+
+    if (typedLength >= end) {
+      if (typedLength >= script.fullCode.length) {
+        finish();
+        return;
+      }
+      runCheckpoint(index, script.fullCode.slice(0, typedLength));
+      pauseUntil = ts + (chunk.pause ?? 400);
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const restart = (): void => {
+    stopFrames();
+    started = true;
+    typedLength = 0;
+    carry = 0;
+    pauseUntil = 0;
+    error("");
+    done(false);
+    preview.dispose();
+    previewEl.innerHTML = "";
+
+    if (script.fullCode.length === 0 || prefersReducedMotion()) {
+      finish();
+      return;
+    }
+
+    typing(true);
+    renderCode("");
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const switchDemo = (id: string): void => {
+    if (id === selected()) return;
+    selected(id);
+    script = makeScript(demos.find((demo) => demo.id === id) ?? firstDemo);
+    restart();
+  };
+
+  const resume = (): void => {
+    if (done() || rafId) return;
+    typing(true);
+    lastTs = 0;
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const root = h(
+    "div",
+    {
+      class: () =>
+        `live-playground typing-playground${typing() ? " is-typing" : ""}${
+          done() ? " is-done" : ""
+        }`,
+    },
+    [
+      h(
+        "div",
+        { class: "live-playground-toolbar flex flex-wrap items-center gap-2" },
+        [
+          h("span", { class: "demo-label" }, "Live build"),
+          h(
+            "div",
+            { class: "typing-demos flex flex-wrap items-center gap-1" },
+            demos.map((demo) =>
+              Button(
+                {
+                  size: "sm",
+                  variant: () =>
+                    selected() === demo.id ? "secondary" : "ghost",
+                  onclick: () => switchDemo(demo.id),
+                },
+                demo.label,
+              ),
+            ),
+          ),
+          h("div", { class: "live-playground-toolbar-end" }, [
+            h("span", { class: "demo-label" }, () =>
+              error()
+                ? "Error"
+                : typing()
+                  ? "Typing…"
+                  : done()
+                    ? "Ready — click around"
+                    : "Ready",
+            ),
+            h("div", { class: "typing-actions" }, [
+              Button(
+                { variant: "ghost", size: "sm", onclick: () => restart() },
+                [ICON_RESET(), "Replay"],
+              ),
+              ...(onEdit
+                ? [
+                    Button(
+                      {
+                        variant: "outline",
+                        size: "sm",
+                        onclick: () => onEdit(script.fullCode),
+                      },
+                      [ICON_EDIT(), "Edit"],
+                    ),
+                  ]
+                : []),
+            ]),
+          ]),
+        ],
+      ),
+      h("div", { class: "live-playground-main grid" }, [
+        h("div", { class: "live-playground-pane" }, [
+          h("div", { class: "live-playground-pane-head" }, [
+            h("span", { class: "demo-label" }, "Code (JS)"),
+          ]),
+          codePre,
+        ]),
+        h("div", { class: "live-playground-pane" }, [
+          h("div", { class: "live-playground-pane-head" }, [
+            h("span", { class: "demo-label" }, "Preview"),
+          ]),
+          previewEl,
+          () =>
+            error()
+              ? h("pre", { class: "live-playground-error" }, () => error())
+              : null,
+        ]),
+      ]),
+      h(
+        "p",
+        { class: "live-playground-hint" },
+        "This snippet is typed and mounted live in your browser, one section at a time. Replay it, or hit Edit to change the code and see it respond.",
+      ),
+    ],
+  ) as Element;
+
+  if (typeof IntersectionObserver !== "undefined" && !prefersReducedMotion()) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) {
+          if (!started) restart();
+          else if (!done()) resume();
+        } else if (!done()) {
+          stopFrames();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(root);
+  } else {
+    restart();
+  }
+
+  ((root as unknown as { _cln?: (() => void)[] })._cln ??= []).push(() => {
+    stopFrames();
+    observer?.disconnect();
+    preview.dispose();
+  });
 
   return root;
 }
