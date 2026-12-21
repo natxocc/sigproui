@@ -1,6 +1,6 @@
-import { h } from "@natxocc/sigpro";
+import { h } from "sigpro";
 import { readProp } from "../core/props.ts";
-import type { PropValue } from "@natxocc/sigpro";
+import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 
 export interface ProgressProps {

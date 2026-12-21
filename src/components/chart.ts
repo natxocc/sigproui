@@ -1,5 +1,5 @@
-import { effect, h, signal, untrack } from "@natxocc/sigpro";
-import type { PropValue } from "@natxocc/sigpro";
+import { effect, h, signal, untrack } from "sigpro";
+import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import type { ChartDatum, ChartPointEvent, ChartProps, ChartRect, NormalizedSeries } from "./chart-types.ts";
 import { PALETTE, arcPath, catLabel, clamp, formatNum, lerp, niceMax, normalizeSeries, pieArcs, readData, resolveColor, toNum, yTicks, yTicksRange } from "./chart-utils.ts";

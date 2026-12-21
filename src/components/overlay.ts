@@ -1,6 +1,6 @@
-import { h } from "@natxocc/sigpro";
+import { h } from "sigpro";
 import { t } from "../lang/index.ts";
-import type { Child } from "@natxocc/sigpro";
+import type { Child } from "sigpro";
 import { cn } from "../core/cn.ts";
 import { createDismissLayer } from "../primitives/dismissable.ts";
 import { createFocusTrap } from "../primitives/focus-trap.ts";

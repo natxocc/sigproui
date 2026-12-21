@@ -56,6 +56,7 @@
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "sigpro": "npm:@natxocc/sigpro@^2.1.18"
   }
 }

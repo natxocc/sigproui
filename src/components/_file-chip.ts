@@ -1,4 +1,4 @@
-import { h } from "@natxocc/sigpro";
+import { h } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { formatFileSize } from "../core/format.ts";
 import { t } from "../lang/index.ts";

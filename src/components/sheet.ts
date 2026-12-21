@@ -1,4 +1,4 @@
-import type { Child } from "@natxocc/sigpro";
+import type { Child } from "sigpro";
 import { readProp } from "../core/props.ts";
 import { dialogOverlay } from "./dialog.ts";
 import type { DialogProps } from "./dialog.ts";

@@ -162,7 +162,7 @@ import "sigproui/layout.css";`),
   ]),
   div({ class: "demo-example" }, [
     h3({ class: "demo-example-title" }, "3. Use components"),
-    codeBlock(`import { signal } from "@natxocc/sigpro";
+    codeBlock(`import { signal } from "sigpro";
 import { Button, Input, toast } from "sigproui";
 
 const name = signal("");

@@ -1,6 +1,6 @@
-import { h } from "@natxocc/sigpro";
+import { h } from "sigpro";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "@natxocc/sigpro";
+import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 

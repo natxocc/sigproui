@@ -1,6 +1,6 @@
-import { h, signal } from "@natxocc/sigpro";
+import { h, signal } from "sigpro";
 import { onCleanup } from "../primitives/dom.ts";
-import type { Child, PropValue } from "@natxocc/sigpro";
+import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { watchScroll } from "../core/scroller.ts";
 

@@ -1,5 +1,5 @@
-import { h, signal } from "@natxocc/sigpro";
-import type { Child, PropValue } from "@natxocc/sigpro";
+import { h, signal } from "sigpro";
+import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 
 export interface ResizableProps {

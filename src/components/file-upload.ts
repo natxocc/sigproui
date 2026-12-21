@@ -1,9 +1,9 @@
-import { h, onMount, signal } from "@natxocc/sigpro";
+import { h, onMount, signal } from "sigpro";
 import { readProp } from "../core/props.ts";
 import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
 import { request } from "../helpers/request.ts";
-import type { PropValue } from "@natxocc/sigpro";
+import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { formatFileSize } from "../core/format.ts";
 import { FileChip } from "./_file-chip.ts";

@@ -1,8 +1,8 @@
-import { h, signal } from "@natxocc/sigpro";
+import { h, signal } from "sigpro";
 import { readProp } from "../core/props.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import { Icon } from "./icon.ts";
-import type { Child, PropValue } from "@natxocc/sigpro";
+import type { Child, PropValue } from "sigpro";
 import { mergeClass, cn } from "../core/cn.ts";
 
 export interface MenuItem {

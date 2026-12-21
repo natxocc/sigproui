@@ -1,4 +1,4 @@
-import type { PropValue } from "@natxocc/sigpro";
+import type { PropValue } from "sigpro";
 import { Fab } from "./fab.ts";
 
 export interface ScrollTopProps {

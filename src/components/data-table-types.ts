@@ -1,4 +1,4 @@
-import type { Child, PropValue } from "@natxocc/sigpro";
+import type { Child, PropValue } from "sigpro";
 
 export type DataTableSize = "sm" | "default" | "lg";
 export type DataTableMode = "virtual" | "pagination";

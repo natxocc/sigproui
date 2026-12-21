@@ -1,6 +1,6 @@
-import { h, signal } from "@natxocc/sigpro";
+import { h, signal } from "sigpro";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "@natxocc/sigpro";
+import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { fold } from "../core/text.ts";
 import { uid } from "../primitives/dom.ts";
@@ -261,7 +261,7 @@ export function Command(props: CommandProps): Element {
 }
 
 export interface CommandDialogProps extends CommandProps {
-  open: import("@natxocc/sigpro").PropValue<boolean>;
+  open: import("sigpro").PropValue<boolean>;
   onOpenChange?: (open: boolean) => void;
 }
 

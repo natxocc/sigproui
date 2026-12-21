@@ -1,5 +1,5 @@
-import { effect, h } from "@natxocc/sigpro";
-import type { PropValue } from "@natxocc/sigpro";
+import { effect, h } from "sigpro";
+import type { PropValue } from "sigpro";
 import { useStateValue } from "../core/state.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import {

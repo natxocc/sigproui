@@ -1,9 +1,9 @@
-import { effect, effectScope, h, signal, unmount, untrack } from "@natxocc/sigpro";
+import { effect, effectScope, h, signal, unmount, untrack } from "sigpro";
 import { readProp } from "../core/props.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import { locale, t } from "../lang/index.ts";
 import { dateFormatter } from "../lang/format.ts";
-import type { Child } from "@natxocc/sigpro";
+import type { Child } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";

@@ -1,5 +1,5 @@
-import { signal } from "@natxocc/sigpro";
-import type { PropValue } from "@natxocc/sigpro";
+import { signal } from "sigpro";
+import type { PropValue } from "sigpro";
 
 export interface StateControls<T> {
   /** Reactive read of the current value. */

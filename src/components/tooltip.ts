@@ -1,5 +1,5 @@
-import { effect, h } from "@natxocc/sigpro";
-import type { Child, PropValue } from "@natxocc/sigpro";
+import { effect, h } from "sigpro";
+import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { onCleanup, uid } from "../primitives/dom.ts";

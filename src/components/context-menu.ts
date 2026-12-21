@@ -1,4 +1,4 @@
-import type { PropValue } from "@natxocc/sigpro";
+import type { PropValue } from "sigpro";
 import { onCleanup } from "../primitives/dom.ts";
 import { listen } from "../primitives/floating.ts";
 import { createPopup } from "./_popup.ts";

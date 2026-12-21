@@ -1,5 +1,5 @@
-import { h } from "@natxocc/sigpro";
-import type { PropValue } from "@natxocc/sigpro";
+import { h } from "sigpro";
+import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 
 export interface SkeletonProps {

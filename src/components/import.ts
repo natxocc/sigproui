@@ -1,5 +1,5 @@
-import { h, signal } from "@natxocc/sigpro";
-import type { PropValue } from "@natxocc/sigpro";
+import { h, signal } from "sigpro";
+import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { parseCsv } from "../core/csv.ts";
 import { MissingSheetError, parseXlsx } from "../core/xlsx.ts";
