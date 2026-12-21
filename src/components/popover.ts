@@ -14,6 +14,8 @@ export interface PopoverProps {
   autoFocus?: boolean;
   side?: Side;
   align?: Align;
+  /** Toggle the popup on trigger click (default true). Set false for editable inputs. */
+  toggleOnClick?: boolean;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -34,6 +36,7 @@ export function Popover(props: PopoverProps): Element {
     autoFocus = false,
     side = "bottom",
     align = "center",
+    toggleOnClick = true,
     class: cls,
   } = props;
 
@@ -64,14 +67,8 @@ export function Popover(props: PopoverProps): Element {
     align,
     sideOffset: 6,
     focusOnOpen: autoFocus,
-    toggleOnClick: true,
-    onKeyDown: (e, api) => {
-      if (trigger instanceof HTMLButtonElement) return;
-      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        api.setOpen(true);
-      }
-    },
+    toggleOnClick,
+    ariaHaspopup: "dialog",
   });
 
   return popup.root;

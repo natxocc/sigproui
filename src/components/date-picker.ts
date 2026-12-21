@@ -4,6 +4,7 @@ import { cn, mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
 import { createPopup } from "./_popup.ts";
+import type { PickerTrigger } from "./_picker.ts";
 import { Calendar, CalendarRange, mirrorControlledRange, type DateRange, type WeekStart } from "./calendar.ts";
 import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
@@ -22,17 +23,24 @@ const datePickerStyles = cva("sp-datepicker-trigger", {
   },
 });
 
-interface PickerShellOptions {
+interface PickerShellOptions<T> {
   class?: PropValue<string>;
-  /** Props forwarded to the trigger button. */
+  /** Props forwarded to the default trigger button. */
   rest: Record<string, unknown>;
   /** Extra trigger modifier, e.g. the range variant. */
   triggerClass?: string;
   size?: PropValue<DatePickerSize>;
   /** True while the picker holds no value, so the muted style applies. */
   isPlaceholder: () => boolean;
-  /** Text shown inside the trigger. */
+  /** Text shown inside the default trigger. */
   label: () => string;
+  /** Current picker value, exposed to a trigger builder. */
+  value: () => T;
+  /** Custom trigger element or builder; replaces the default button. */
+  trigger?: PickerTrigger<T>;
+  /** Controlled open state. */
+  open?: PropValue<boolean>;
+  onOpenChange?: (open: boolean) => void;
   /** Builds the popover panel once; `close` closes the popover. */
   panel: (close: () => void) => HTMLElement;
 }
@@ -42,23 +50,31 @@ interface PickerShellOptions {
  * outside-click dismissal and focus restore. Both pickers differ only in the
  * value type and in the panel they render, so their behaviour stays in sync.
  */
-function pickerShell(options: PickerShellOptions): Element {
-  const { class: cls, rest, triggerClass, size, isPlaceholder, label, panel } = options;
+function pickerShell<T>(options: PickerShellOptions<T>): Element {
+  const {
+    class: cls,
+    rest,
+    triggerClass,
+    size,
+    isPlaceholder,
+    label,
+    value,
+    trigger,
+    open,
+    onOpenChange,
+    panel,
+  } = options;
   const popup = createPopup({
-    trigger: (api) =>
-      h(
+    trigger: (api) => {
+      if (typeof trigger === "function") {
+        return trigger({ open: api.open, label, isPlaceholder, value });
+      }
+      if (trigger) return trigger;
+      return h(
         "button",
         {
           type: "button",
           class: mergeClass(datePickerStyles({ size }), mergeClass(triggerClass ?? "", cls)),
-          "aria-haspopup": "dialog",
-          "aria-expanded": () => (api.open() ? "true" : "false"),
-          onkeydown: (e: KeyboardEvent) => {
-            if (e.key === "ArrowDown" && !api.open()) {
-              e.preventDefault();
-              api.setOpen(true);
-            }
-          },
           ...rest,
         },
         [
@@ -72,12 +88,16 @@ function pickerShell(options: PickerShellOptions): Element {
             label,
           ),
         ],
-      ) as HTMLButtonElement,
+      ) as HTMLButtonElement;
+    },
     content: (api) => panel(() => api.setOpen(false)),
+    open,
+    onOpenChange,
     side: "bottom",
     align: "start",
     sideOffset: 6,
     toggleOnClick: true,
+    ariaHaspopup: "dialog",
   });
   return popup.root;
 }
@@ -93,6 +113,11 @@ export interface DatePickerProps {
   /** Show an hour slider (0–23, step 1h) below the calendar; picked dates carry the hour. */
   time?: boolean;
   class?: PropValue<string>;
+  /** Custom trigger element, or builder receiving the open state and formatted label/value. */
+  trigger?: PickerTrigger<Date | null>;
+  /** Controlled open state. */
+  open?: PropValue<boolean>;
+  onOpenChange?: (open: boolean) => void;
   [key: string]: unknown;
 }
 
@@ -107,6 +132,9 @@ export function DatePicker(props: DatePickerProps = {}): Element {
     size,
     time,
     class: cls,
+    trigger,
+    open,
+    onOpenChange,
     ...rest
   } = props;
 
@@ -116,11 +144,15 @@ export function DatePicker(props: DatePickerProps = {}): Element {
     onValueChange ? (v) => v !== null && onValueChange(v) : undefined,
   );
 
-  return pickerShell({
+  return pickerShell<Date | null>({
     class: cls,
     rest,
     size,
+    trigger,
+    open,
+    onOpenChange,
     isPlaceholder: () => state.read() === null,
+    value: () => state.read(),
     label: () =>
       state.read()
         ? formatDate(state.read() as Date, locale, time)
@@ -165,6 +197,11 @@ export interface DatePickerRangeProps {
   /** Show hour sliders (0–23, step 1h) below the calendar — one per endpoint. */
   time?: boolean;
   class?: PropValue<string>;
+  /** Custom trigger element, or builder receiving the open state and formatted label/value. */
+  trigger?: PickerTrigger<DateRange | null>;
+  /** Controlled open state. */
+  open?: PropValue<boolean>;
+  onOpenChange?: (open: boolean) => void;
   [key: string]: unknown;
 }
 
@@ -191,6 +228,9 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
     size,
     time,
     class: cls,
+    trigger,
+    open,
+    onOpenChange,
     ...rest
   } = props;
 
@@ -231,11 +271,15 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
     return !!range && (!!range.from || !!range.to);
   };
 
-  return pickerShell({
+  return pickerShell<DateRange | null>({
     class: cls,
     rest,
     triggerClass: "sp-datepicker-trigger--range",
+    trigger,
+    open,
+    onOpenChange,
     isPlaceholder: () => !hasValue(),
+    value: () => selected(),
     label,
     panel: (close) => {
       const apply = (range: DateRange): void => {
