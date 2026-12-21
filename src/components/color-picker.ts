@@ -3,7 +3,7 @@ import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { DEFAULT_COLOR, normalizeHex } from "../core/color.ts";
 import { useStateValue } from "../core/state.ts";
-import { createPopup } from "./_popup.ts";
+import { createPopup, type PopupApi } from "./_popup.ts";
 import { Color, type ColorProps } from "./color.ts";
 
 export type ColorPickerSize = "sm" | "default" | "lg";
@@ -22,17 +22,22 @@ export function ColorPicker(props: ColorPickerProps): Element {
   const raw = () => state.read() || DEFAULT_COLOR;
   const hex = () => normalizeHex(raw());
 
-  const panel = h(
-    "div",
-    { class: "sp-color-picker-panel", role: "dialog", tabindex: "-1" },
-    Color({
-      value: () => hex() ?? DEFAULT_COLOR,
-      onValueChange: (v: string) => state.write(v),
-      presets: presets as string[] | undefined,
-      mode,
-      size,
-    }),
-  ) as HTMLElement;
+  const panel = (api: PopupApi): HTMLElement =>
+    h(
+      "div",
+      { class: "sp-color-picker-panel", role: "dialog", tabindex: "-1" },
+      Color({
+        value: () => hex() ?? DEFAULT_COLOR,
+        onValueChange: (v: string) => {
+          state.write(v);
+          // Palette mode is a dropdown of final choices: close after picking.
+          if (mode === "palette") api.setOpen(false);
+        },
+        presets: presets as string[] | undefined,
+        mode,
+        size,
+      }),
+    ) as HTMLElement;
 
   const popup = createPopup({
     trigger: (api) =>
