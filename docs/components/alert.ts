@@ -4,7 +4,7 @@ export const alertPage: ComponentPage = {
   id: "alert",
   title: "Alert",
   description:
-    "Inline notices with status variants: info, success, warning, and error.",
+    "Inline notices with status variants, optional accent border, timestamp and custom media (icons or avatars).",
   demos: [
     {
       id: "variants",
@@ -74,12 +74,49 @@ export const alertPage: ComponentPage = {
   }),
 ]);`,
     },
+    {
+      id: "avatar",
+      label: "Avatar media",
+      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+  Alert({
+    title: "Rocío mentioned you",
+    description: "Take a look at the new mockups.",
+    icon: Avatar({ alt: "Rocío", size: "sm" }),
+  }),
+  Alert({
+    variant: "success",
+    title: "Alex approved the PR",
+    icon: Avatar({ alt: "Alex", size: "sm" }),
+  }),
+]);`,
+    },
+    {
+      id: "accent",
+      label: "Accent",
+      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+  Alert({ variant: "info", accent: true, title: "Accent matches the variant" }),
+  Alert({ variant: "warning", accent: true, style: "soft", title: "Soft style keeps the accent" }),
+  Alert({ accent: "#8b5cf6", title: "Custom accent color" }),
+]);`,
+    },
+    {
+      id: "time",
+      label: "Time",
+      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+  Alert({ variant: "success", accent: true, title: "Deploy finished", time: new Date() }),
+  Alert({ variant: "info", title: "Cache warming", time: "2 min ago" }),
+]);`,
+    },
   ],
   props: [
     { name: "variant", type: '"default" | "info" | "success" | "warning" | "error"', default: '"default"', description: "Notice tone." },
     { name: "style", type: '"soft" | "outline"', default: '"default" (omitted)', description:
         "Soft tints the background; outline keeps it transparent with a colored border." },
     { name: "title / description", type: "Child", description: "Notice content." },
-    { name: "icon", type: "Child | null", description: "Replaces the default icon; null hides it." },
+    { name: "time", type: "Child | Date", description:
+        "Right-aligned on the title line. Dates are formatted with the active locale; anything else renders as-is." },
+    { name: "accent", type: "boolean | string", description:
+        "Left accent border. true uses the variant color; a string is any CSS color." },
+    { name: "icon", type: "Child | null", description: "Replaces the default icon (an Avatar works too); null hides it." },
   ],
 };

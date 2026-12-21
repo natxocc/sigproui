@@ -923,7 +923,9 @@
 }
 .sp-alert-icon { margin-top: -0.03rem; flex-shrink: 0; color: var(--muted-foreground); }
 .sp-alert-body { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
-.sp-alert-title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+.sp-alert-header { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.sp-alert-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 0.875rem; font-weight: 600; }
+.sp-alert-time { flex-shrink: 0; margin-left: auto; color: var(--muted-foreground); font-size: 0.75rem; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sp-alert-description { font-size: 0.875rem; line-height: 1.5; color: var(--muted-foreground); }
 .sp-alert--error { border-color: color-mix(in srgb, var(--error) 40%, transparent); background: color-mix(in srgb, var(--error) 6%, var(--card)); color: var(--error); }
 .sp-alert--error .sp-alert-icon,
@@ -949,6 +951,13 @@
 .sp-alert--outline.sp-alert--success { border-color: var(--success); color: color-mix(in srgb, var(--success) 80%, var(--foreground)); }
 .sp-alert--outline.sp-alert--warning { border-color: var(--warning); color: color-mix(in srgb, var(--warning) 65%, var(--foreground)); }
 .sp-alert--outline.sp-alert--error { border-color: var(--error); color: var(--error); }
+/* Accent: thicker left border. Color follows the variant unless overridden inline. */
+.sp-alert--accent { border-left-width: 3px; border-left-color: var(--muted-foreground); }
+.sp-alert--accent.sp-alert--info { border-left-color: var(--info); }
+.sp-alert--accent.sp-alert--success { border-left-color: var(--success); }
+.sp-alert--accent.sp-alert--warning { border-left-color: var(--warning); }
+.sp-alert--accent.sp-alert--error { border-left-color: var(--error); }
+.sp-alert > .sp-avatar { align-self: start; }
 
 /* ---- Message ----------------------------------------------------------------- */
 /* Internal stacking container rendered by Message({ items }). */

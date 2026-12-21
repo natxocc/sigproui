@@ -96,7 +96,7 @@ Component(props?, ...children) → Element
 ### Layout & data
 
 - `Card({title, description, footer}, body…)`.
-- `Alert({variant, style: "soft"|"outline", title, description, icon})`.
+- `Alert({variant, style: "soft"|"outline", title, description, icon, time, accent})`.
 - `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper (size: `sm | default | lg`).
 - `Avatar({src, alt, text, size})`, `AvatarGroup({"aria-label": "Team"}, Avatar(…), Avatar({alt: "", text: "+3"}))` — size: `sm | default | lg`;
   `text` overrides the visible fallback, otherwise initials from `alt` are used.
