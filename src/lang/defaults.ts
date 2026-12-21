@@ -135,6 +135,13 @@ export const en = {
   "sp.fileTooLarge": "\"{name}\" exceeds the maximum size of {max}.",
   "sp.fileInvalidType": "\"{name}\" is not an allowed file type.",
 
+  // Import
+  "sp.importLabel": "Drop a CSV or XLSX file here",
+  "sp.importHint": "CSV or XLSX · first sheet by default",
+  "sp.importUnsupported": "\"{name}\": only CSV and XLSX files are supported.",
+  "sp.importInvalidXlsx": "\"{name}\" could not be read as an Excel workbook.",
+  "sp.importSheetNotFound": "Sheet \"{sheet}\" was not found in \"{name}\".",
+
   // Carousel
   "sp.carousel": "Carousel",
   "sp.previousSlide": "Previous slide",
@@ -313,6 +320,13 @@ export const es: Record<keyof typeof en, string> = {
   "sp.fileTooLarge": "\"{name}\" supera el tamaño máximo de {max}.",
   "sp.fileInvalidType": "\"{name}\" no es un tipo de archivo permitido.",
 
+  // Import
+  "sp.importLabel": "Arrastra un archivo CSV o XLSX aquí",
+  "sp.importHint": "CSV o XLSX · primera hoja por defecto",
+  "sp.importUnsupported": "\"{name}\": solo se admiten archivos CSV y XLSX.",
+  "sp.importInvalidXlsx": "\"{name}\" no se pudo leer como libro de Excel.",
+  "sp.importSheetNotFound": "No se encontró la hoja \"{sheet}\" en \"{name}\".",
+
   // Carousel
   "sp.carousel": "Carrusel",
   "sp.previousSlide": "Diapositiva anterior",
@@ -490,6 +504,13 @@ export const ca: Record<keyof typeof en, string> = {
   // FileUpload
   "sp.fileTooLarge": "\"{name}\" supera la mida màxima de {max}.",
   "sp.fileInvalidType": "\"{name}\" no és un tipus de fitxer permès.",
+
+  // Import
+  "sp.importLabel": "Arrossega un fitxer CSV o XLSX aquí",
+  "sp.importHint": "CSV o XLSX · primera fulla per defecte",
+  "sp.importUnsupported": "\"{name}\": només s'admeten fitxers CSV i XLSX.",
+  "sp.importInvalidXlsx": "\"{name}\" no s'ha pogut llegir com a llibre d'Excel.",
+  "sp.importSheetNotFound": "No s'ha trobat el full \"{sheet}\" a \"{name}\".",
 
   // Carousel
   "sp.carousel": "Carrusel",

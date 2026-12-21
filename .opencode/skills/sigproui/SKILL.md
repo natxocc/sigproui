@@ -75,6 +75,7 @@ Component(props?, ...children) → Element
 - `Slider({value, onValueChange, min, max, step, orientation})`,
   `Progress({value: number|null, max})`.
 - `FileUpload({url?, accept, multiple, maxSize, onFilesChange, onUpload})`.
+- `Import({accept?, sheet?, delimiter?, header?, trim?, ...FileUploadProps, onImport, onError})` — FileUpload wrapper that parses CSV/XLSX into `{headers, data, sheet?, sheets?}`; Excel errors and unknown cell types are omitted. Helpers: `parseCsv(text, opts)`, `parseXlsx(bytes, opts)`, `parseImportFile(file, opts)`.
 - `InputOTP({length=6, value, onValueChange, mode: "numeric"|"alpha"|"alphanumeric", separatorAfter})`.
 - `Badge({value, dot, max, showZero, variant, position}, child)` — count/dot indicator attached to another element.
 - `Join({...attrs}, controls…)` + `Addon(content)` — joins inputs/buttons/addons into one strip with collapsed borders and radii.

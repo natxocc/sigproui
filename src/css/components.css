@@ -381,6 +381,18 @@
 .sp-file-upload-remove:hover { background: var(--accent); color: var(--accent-foreground); }
 .sp-file-upload-remove svg { width: 0.875rem; height: 0.875rem; }
 
+/* ---- Import --------------------------------------------------------------- */
+.sp-import { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.sp-import-error {
+  padding: 0.5rem 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+  border-radius: calc(var(--radius) * 0.8);
+  background: color-mix(in srgb, var(--error) 6%, var(--card));
+  color: var(--error);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
 /* ---- Field / Form ------------------------------------------------------- */
 .sp-form { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
 .sp-form-header { display: flex; flex-direction: column; gap: 0.25rem; }

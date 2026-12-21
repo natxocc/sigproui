@@ -9,6 +9,15 @@ export { cva } from "./core/variants.ts";
 export type { VariantMap, VariantOptions } from "./core/variants.ts";
 export { toISO } from "./core/dates.ts";
 export { formatFileSize } from "./core/format.ts";
+export { parseCsv } from "./core/csv.ts";
+export type { CsvOptions } from "./core/csv.ts";
+export { parseXlsx } from "./core/xlsx.ts";
+export type {
+  ImportData,
+  ImportOptions,
+  ImportRow,
+  ImportValue,
+} from "./core/tabular.ts";
 // i18n state auto-registers its built-in dictionaries on first import.
 export { locale, addLang, t } from "./lang/index.ts";
 export { request, db } from "./helpers/request.ts";
@@ -27,6 +36,8 @@ export type {
   FileUploadProps,
   FileUploadStatus,
 } from "./components/file-upload.ts";
+export { Import, parseImportFile } from "./components/import.ts";
+export type { ImportProps } from "./components/import.ts";
 export { Label } from "./components/label.ts";
 export type { LabelProps } from "./components/label.ts";
 export { Field, FieldGroup } from "./components/field.ts";

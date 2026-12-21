@@ -39,6 +39,7 @@ import { formPage } from "./form.ts";
 import { hoverCardPage } from "./hover-card.ts";
 import { inputPage } from "./input.ts";
 import { iconPage } from "./icon.ts";
+import { importPage } from "./import.ts";
 import { inputOtpPage } from "./input-otp.ts";
 import { joinPage } from "./join.ts";
 import { kanbanPage } from "./kanban.ts";
@@ -126,6 +127,7 @@ export const pages: ComponentPage[] = [
   formPage,
   hoverCardPage,
   iconPage,
+  importPage,
   inputOtpPage,
   inputPage,
   joinPage,
