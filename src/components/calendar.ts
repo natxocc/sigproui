@@ -1,4 +1,4 @@
-import { effect, h, signal } from "sigpro";
+import { effect, h, signal, untrack } from "sigpro";
 import { readProp } from "../core/props.ts";
 import { t } from "../lang/index.ts";
 import type { Child, PropValue } from "sigpro";
@@ -400,8 +400,11 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
   } = props;
 
   const controlled = typeof value === "function";
+  // Untrack the seeding read: initializing state must not subscribe the caller's
+  // reactive scope, or building this component inside a binding that tracks the
+  // value would recreate it (and close any open popup) on every change.
   const selected = signal<DateRange | null>(
-    controlled ? (value as () => DateRange | null)() : (value ?? null),
+    untrack(() => (controlled ? (value as () => DateRange | null)() : (value ?? null))),
   );
   const base = defaultMonth ?? new Date();
   const view = signal(new Date(base.getFullYear(), base.getMonth(), 1));
