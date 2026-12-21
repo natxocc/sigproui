@@ -70,14 +70,18 @@ export function Color(props: ColorProps): Element {
   };
 
   const swatchGrid = h("div", { class: "sp-color-swatches" },
-    presets.map((c) => h("button", {
-      type: "button",
-      class: () => "sp-color-swatch" + (normalizeHex(c) === currentHex() ? " is-active" : ""),
-      style: `background:${c};`,
-      title: c,
-      "aria-label": c,
-      onclick: () => { state.write(normalizeHex(c) ?? c); hexDraft(null); },
-    })),
+    presets.map((c) => {
+      // A "transparent" preset renders as a checkerboard (no-fill) swatch.
+      const none = c.trim().toLowerCase() === "transparent";
+      return h("button", {
+        type: "button",
+        class: () => "sp-color-swatch" + (none ? " is-none" : "") + (normalizeHex(c) === currentHex() ? " is-active" : ""),
+        style: none ? "" : `background:${c};`,
+        title: c,
+        "aria-label": c,
+        onclick: () => { state.write(normalizeHex(c) ?? c); hexDraft(null); },
+      });
+    }),
   );
 
   if (mode === "palette") {

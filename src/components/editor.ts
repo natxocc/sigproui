@@ -270,6 +270,9 @@ const EDITOR_PRESETS = [
   "#22C55E", "#0EA5E9", "#8B5CF6", "#EC4899",
 ];
 
+/** Background picker adds a "no highlight" entry so users can revert to transparent. */
+const EDITOR_BG_PRESETS = ["transparent", ...EDITOR_PRESETS];
+
 /**
  * Editor — lightweight rich-text surface for composing mail/chat/table
  * bodies. contenteditable + toolbar (font family/size, text and background
@@ -1052,7 +1055,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     const picker = ColorPicker({
       size: "sm",
       mode: "palette",
-      presets: EDITOR_PRESETS,
+      presets: kind === "background-color" ? EDITOR_BG_PRESETS : EDITOR_PRESETS,
       class: "sp-editor-color-trigger",
       "aria-label": label,
       value: read,

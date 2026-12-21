@@ -2552,6 +2552,8 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-color-swatch { width: 100%; aspect-ratio: 1; padding:0; border:1px solid color-mix(in oklab, var(--border) 70%, transparent); border-radius: calc(var(--radius) * 0.4); cursor:pointer; }
 .sp-color-swatch:hover { transform: scale(1.08); }
 .sp-color-swatch.is-active { box-shadow: 0 0 0 2px var(--background), 0 0 0 3px var(--ring); }
+/* "transparent" preset: transparency checkerboard instead of a solid fill. */
+.sp-color-swatch.is-none { background-image: linear-gradient(45deg, var(--muted-foreground) 25%, transparent 25%), linear-gradient(-45deg, var(--muted-foreground) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--muted-foreground) 75%), linear-gradient(-45deg, transparent 75%, var(--muted-foreground) 75%); background-size: 0.625rem; }
 /* Palette mode has no intrinsic-width children (all grid tracks are 1fr), so pin the swatch size to keep the shrink-to-fit popover from collapsing. */
 .sp-color--palette .sp-color-swatch { width: calc(1.25rem * var(--sp-color-scale)); height: calc(1.25rem * var(--sp-color-scale)); }
 
