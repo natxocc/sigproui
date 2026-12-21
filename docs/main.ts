@@ -1,6 +1,6 @@
 import { effect, h, mount, signal } from "sigpro";
 import { exposeTags } from "sigpro/tags";
-import { Button, CommandDialog, Select, Toaster, locale } from "../src/index.ts";
+import { Button, CommandDialog, Drawer, Icon, Select, Toaster, locale } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
 import { langPage } from "./lang-page.ts";
@@ -43,6 +43,12 @@ window.addEventListener("hashchange", () => {
 });
 
 const searchOpen = signal(false);
+
+/** Mobile navigation drawer: the sidebar is hidden below 900px. */
+const navOpen = signal(false);
+window.matchMedia("(min-width: 900px)").addEventListener("change", (e) => {
+  if (e.matches) navOpen(false);
+});
 
 /* -------------------------------------------------------------- helpers -- */
 
@@ -206,7 +212,7 @@ const app = (): Element => {
 
   const navList = (list: { id: string; title: string; isNew?: boolean }[]): Element =>
     ul(list.map((entry) =>
-      li(a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : "") }, [
+      li(a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : ""), onclick: () => navOpen(false) }, [
         entry.title,
         entry.isNew ? span({ class: "docs-nav-new" }, "New") : null,
       ]))
@@ -218,8 +224,23 @@ const app = (): Element => {
 
   const mainEntries = [ ...cssEntries, ...langEntries, ...componentEntries ];
 
+  /** Shared navigation content — used by the desktop sidebar and the mobile drawer. */
+  const navSections = (): Element[] => [
+    p({ class: "docs-nav-title" }, "Home"),
+    navList([{ id: "", title: "Overview" }]),
+    p({ class: "docs-nav-title" }, "Get started"),
+    navList([{ id: "get-started", title: "Installation" }]),
+    p({ class: "docs-nav-title" }, "CSS"),
+    navList(cssEntries),
+    p({ class: "docs-nav-title" }, "Language"),
+    navList(langEntries),
+    p({ class: "docs-nav-title" }, "Components"),
+    navList(componentEntries),
+  ];
+
   return div({ class: "docs" }, [
     header({ class: "docs-header flex items-center justify-between" }, [
+      Button({ variant: "ghost", size: "icon", class: "docs-nav-toggle", "aria-label": "Open navigation", onclick: () => navOpen(true) }, Icon({ name: "menu", size: 18 })),
       a({ class: "docs-title", href: "#" }, [h("strong", {}, "sigproui"), span(`v${pkg.version}`), span("· UI for SigPro")]),
       div({ style: "display:flex; gap:.5rem; align-items:center; margin-left:auto;" }, [
         Button({ variant: "outline", size: "sm", onclick: () => searchOpen(true) }, "Search…"),
@@ -242,18 +263,7 @@ const app = (): Element => {
       ]),
     ]),
     div({ class: "docs-body grid gap-8" }, [
-      aside({ class: "docs-nav" }, [
-        p({ class: "docs-nav-title" }, "Home"),
-        navList([{ id: "", title: "Overview" }]),
-        p({ class: "docs-nav-title" }, "Get started"),
-        navList([{ id: "get-started", title: "Installation" }]),
-        p({ class: "docs-nav-title" }, "CSS"),
-        navList(cssEntries),
-        p({ class: "docs-nav-title" }, "Language"),
-        navList(langEntries),
-        p({ class: "docs-nav-title" }, "Components"),
-        navList(componentEntries),
-      ]),
+      aside({ class: "docs-nav" }, navSections()),
       main({ class: "docs-main" }, [
         div({ class: () => (route() === "" ? "" : "hidden") }, homePage),
         div({ class: () => (route() === "get-started" ? "" : "hidden") }, getStartedPage),
@@ -271,6 +281,14 @@ const app = (): Element => {
         ...componentEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
       ],
       onSelect: (v) => { window.location.hash = v; },
+    }),
+    Drawer({
+      open: navOpen,
+      onOpenChange: (v) => navOpen(v),
+      side: "left",
+      title: "Navigation",
+      class: "docs-nav-drawer",
+      children: div({ class: "docs-nav docs-nav--drawer" }, navSections()),
     }),
     Toaster({ position: toastPosition }),
   ]);

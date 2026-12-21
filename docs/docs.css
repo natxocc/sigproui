@@ -35,6 +35,25 @@ body {
   flex: none;
 }
 
+.docs-nav-toggle {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .docs-header {
+    padding: 0.5rem 1rem;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+  .docs-title span:not(:first-child) {
+    display: none;
+  }
+  .docs-nav-toggle {
+    display: inline-flex;
+    margin-right: 0.25rem;
+  }
+}
+
 .docs-body {
   grid-template-columns: minmax(0, 1fr);
   padding: 0 1.5rem;
@@ -118,6 +137,19 @@ body {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   vertical-align: 0.1em;
+}
+
+/* Mobile navigation drawer: the sidebar is hidden below 900px, so its content
+   is reused inside a Drawer panel instead of being sticky/scrollable itself. */
+.docs-nav-drawer .sp-overlay-content {
+  padding: 0.5rem 1.25rem 1.25rem;
+}
+.docs-nav--drawer {
+  display: block;
+  position: static;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
 }
 
 .docs-main {
