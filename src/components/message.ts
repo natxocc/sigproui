@@ -7,8 +7,13 @@ import { Avatar } from "./avatar.ts";
 import type { AvatarProps } from "./avatar.ts";
 import { FileChip } from "./_file-chip.ts";
 import type { FileItem } from "./_file-chip.ts";
+import { Markdown } from "./markdown.ts";
 
 export type MessageAlign = "start" | "end";
+/** How string message content is rendered. "plain" keeps text as-is;
+ * "markdown" renders the lightweight Markdown subset (bold, italic, code,
+ * links, lists…). */
+export type MessageFormat = "plain" | "markdown";
 /** WhatsApp-style delivery ticks: one tick (sent), two grey ticks (delivered),
  * two blue ticks (read). "partial" is the group-chat state where only some
  * members have read it: one grey tick plus one blue tick. */
@@ -60,6 +65,8 @@ export interface MessageProps {
   /** The conversation: one item per message. Always a list — a single message
    * is `items: [ … ]`. Mutating the array (push/splice) re-renders the stack. */
   items?: PropValue<MessageItem[]>;
+  /** How string `content` is rendered: "plain" (default) or "markdown". */
+  format?: PropValue<MessageFormat>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -148,6 +155,15 @@ const messageImage = (image: string | { src: string; alt?: string } | undefined)
 const toArray = (value: Child | Child[] | undefined): Child[] =>
   value == null || value === false ? [] : Array.isArray(value) ? value : [value];
 
+/** Converts string children to Markdown nodes while keeping non-strings and
+ * reactive getters intact. */
+const markdownValue = (value: Child | Child[]): Child | Child[] => {
+  if (typeof value === "string") return Markdown({ content: value });
+  if (Array.isArray(value)) return value.map((v) => markdownValue(v));
+  if (typeof value === "function") return () => markdownValue(value() as Child | Child[]);
+  return value;
+};
+
 /** The visible pill surface of a message, with optional reaction chips. */
 const bubbleSurface = (
   variant: PropValue<MessageVariant> | undefined,
@@ -180,8 +196,9 @@ const bubbleSurface = (
   );
 };
 
-/** Renders one item of the conversation as a `.sp-message` block. */
-const messageNode = (item: MessageItem): Element => {
+/** Renders one item of the conversation as a `.sp-message` block. Shared by
+ * Message and Chat (which adds day separators, grouping and pending states). */
+export const messageNode = (item: MessageItem, format: MessageFormat = "plain"): Element => {
   const side = propGetter(item.align, "start");
   const avatarNode =
     item.avatar != null && item.avatar !== false
@@ -200,7 +217,9 @@ const messageNode = (item: MessageItem): Element => {
 
   const imageNode = messageImage(item.image);
   const filesNode = messageFiles(item.file);
-  const contentChildren = toArray(item.content);
+  const contentChildren = toArray(
+    format === "markdown" ? (markdownValue(item.content) as Child | Child[]) : item.content,
+  );
   /* Media/attachments are block-level: when present, stack them above the text
      in a column. Text-only messages keep the bubble's natural inline flow. */
   let bodyChildren: Child[];
@@ -254,7 +273,7 @@ const messageNode = (item: MessageItem): Element => {
  * splice, replace) re-renders the stack reactively.
  */
 export function Message(props: MessageProps = {}): Element {
-  const { items, class: cls, ...rest } = props as MessageProps;
+  const { items, format, class: cls, ...rest } = props as MessageProps;
   const getItems = (): MessageItem[] => {
     const value = readProp(items);
     return Array.isArray(value) ? value : [];
@@ -262,6 +281,9 @@ export function Message(props: MessageProps = {}): Element {
   return h(
     "div",
     { ...rest, class: mergeClass("sp-message-group", cls) },
-    () => getItems().map(messageNode),
+    () => {
+      const fmt = readProp(format, "plain");
+      return getItems().map((item) => messageNode(item, fmt));
+    },
   );
 }

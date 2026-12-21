@@ -4,78 +4,124 @@ export const chatPage: ComponentPage = {
   id: "chat",
   title: "Chat",
   description:
-    "The complete conversation kit in one component: a scroll area that sticks to the bottom as new messages arrive (and counts what you missed while reading history), a jump-to-latest button with an unread counter, and an optional typing row. Compose the message list yourself with Message; put your composer (Input/Editor) outside, below.",
+    "A complete, controlled conversation component: optional header, message list with day separators and same-author grouping, stick-to-bottom scrolling with a jump-to-latest button and unread counter, typing row, and a composer with attachments and emoji. Pass `items` and update them from `onSend`; Chat never mutates the list itself.",
   demos: [
     {
       id: "conversation",
       label: "Live conversation",
-      code: `// The full kit in action: incoming messages stick to the bottom while you are
-// pinned; scroll up and they get counted by the jump button. Each sender gets
-// an Avatar (initials come from \`alt\`), reactions anchor to the bubble border,
-// and the avatar sits at the bubble's lower edge — Telegram-style.
-const msgs = signal([
-  { from: "Ana", text: "Did you deploy?" },
-  { from: "you", text: "The build is green." },
+      code: `// Controlled chat: Chat renders items and calls onSend with the draft; the
+// parent appends the message. Returning a Promise keeps an optimistic pending
+// bubble visible until it settles (reject to mark it failed with a retry).
+const items = signal([
+  { id: "1", author: "ana", createdAt: new Date(Date.now() - 60000), content: "Did you deploy?" },
+  { id: "2", author: "you", createdAt: new Date(Date.now() - 30000), content: "The **build** is green.", status: "read" },
 ]);
-const count = signal(0);
 const typing = signal(false);
+let seq = 2;
 
-return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
-  Chat({ style: "height:16rem;", threshold: 48, typing },
-    Message({ items: () => msgs().map((m) => {
-      const mine = m.from === "you";
-      return {
-        align: mine ? "end" : "start",
-        variant: mine ? undefined : "secondary",
-        avatar: { alt: m.from, size: "sm" },
-        reactions: !mine && count() % 2 === 0 ? span("👍 1") : null,
-        content: m.text,
-      };
-    }) }),
-  ),
-  div({ class: "flex gap-2" }, [
-    Button({ size: "sm", onclick: () => { count(count() + 1); typing(true); setTimeout(() => { msgs([...msgs(), \`Incoming #\${count()}\`]); typing(false); }, 900); } }, "Receive message"),
-    Button({ size: "sm", variant: "outline", onclick: () => msgs(msgs().slice(1)) }, "Drop oldest"),
+const send = async ({ text }) => {
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  seq++;
+  items([...items(), { id: String(seq), author: "you", createdAt: new Date(), content: text, status: "read" }]);
+  typing(true);
+  setTimeout(() => {
+    seq++;
+    items([...items(), { id: String(seq), author: "ana", createdAt: new Date(), content: "Got it — checking now." }]);
+    typing(false);
+  }, 900);
+};
+
+return Chat({
+  style: "height:22rem; max-width:26rem;",
+  items,
+  me: "you",
+  header: { avatar: { alt: "Ana", size: "sm" }, title: "Ana", subtitle: "Online" },
+  typing,
+  format: "markdown",
+  onSend: send,
+});`,
+    },
+    {
+      id: "readonly",
+      label: "Header & transcript",
+      code: `// editable: false hides the composer for a read-only transcript. Day
+// separators come from createdAt; consecutive messages by the same author are
+// grouped (avatar only on the first one). A custom node replaces the header.
+return Chat({
+  style: "height:22rem; max-width:30rem;",
+  editable: false,
+  me: "you",
+  header: div({ style: "display:flex; align-items:center; gap:.5rem; padding:.6rem .75rem; border-bottom:1px solid var(--border);" }, [
+    span("💬"),
+    strong("Release thread"),
   ]),
-  span({ style: "font-size:.75rem;color:var(--muted-foreground);" },
-    "Scroll up, then receive messages: the jump button counts them. Stay at the bottom and new ones stick automatically."),
-]);`,
+  items: [
+    {
+      id: "1",
+      author: "ana",
+      createdAt: new Date(Date.now() - 86400000),
+      content: "Shipped **v2.1** yesterday — *release notes* in the thread.",
     },
     {
-      id: "avatars",
-      label: "Avatars & reactions",
-      code: `// Avatars anchor to the bottom of each message (level with the bubble's lower
-// edge), not to the header. A one-liner reads as avatar-height = bubble-height;
-// a multi-line message keeps the avatar at its tip, like Telegram. One Message
-// call renders the whole stack from its items list.
-return div({ class: "flex flex-col gap-2 w-full", style: "max-width:30rem;" }, [
-  Message({
-    items: [
-      { align: "start", avatar: { alt: "Rocío López", size: "sm" }, header: "Rocío", time: "10:24", content: "Short one." },
-      { align: "start", avatar: { alt: "Rocío López", size: "sm" }, content: "This reply is long enough to wrap onto several lines, so the bubble grows taller while the avatar stays anchored at its bottom edge — exactly like Telegram does with grouped messages." },
-      { align: "start", avatar: { alt: "Rocío López", size: "sm" }, time: "10:26", reactions: span("👍 2 · ❤️ 1"), content: "Reactions ride on the bubble border." },
-    ],
-  }),
-  Message({ items: [{ align: "end", variant: "tinted", avatar: { text: "YO", size: "sm" }, status: "read", content: "Your own messages can carry an avatar too — or drop it for a cleaner right column." }] }),
-]);`,
+      id: "2",
+      author: "ana",
+      createdAt: new Date(Date.now() - 86000000),
+      content: "Next: review the [changelog](https://example.com/changelog).",
     },
     {
-      id: "typing",
-      label: "Typing row",
-      code: `// typing accepts a boolean (dots only) or a string (dots + visible text).
-return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
-  Chat({ style: "height:10rem;", typing: "Ana is typing…" },
-    Message({ items: [
-      { align: "start", avatar: { text: "A", size: "sm" }, content: "Hey — are you there?" },
-      { align: "end", content: "Yes, writing the reply now." },
-    ] }),
-  ),
-]);`,
+      id: "3",
+      author: "you",
+      createdAt: new Date(Date.now() - 3600000),
+      status: "read",
+      content: "Looks good ✓",
+    },
+  ],
+});`,
+    },
+    {
+      id: "composer",
+      label: "Composer options",
+      code: `// attachments adds the file picker (files are passed to onSend); emoji adds
+// the picker. Enter sends, Shift+Enter inserts a newline; the textarea grows
+// up to 10rem. The draft is cleared once accepted by onSend.
+const items = signal([]);
+let seq = 0;
+return Chat({
+  style: "height:20rem; max-width:26rem;",
+  items,
+  me: "you",
+  attachments: true,
+  emoji: true,
+  placeholder: "Write something…",
+  onSend: ({ text, files }) => {
+    const labels = (files ?? []).map((f) => f.name).join(", ");
+    const content = [text, labels && \`📎 \${labels}\`].filter(Boolean).join("\\n");
+    if (!content) return;
+    seq++;
+    items([...items(), { id: String(seq), author: "you", createdAt: new Date(), content }]);
+  },
+});`,
     },
   ],
   props: [
-    { name: "typing", type: "boolean | string | (() => …)", description: "Typing row under the message list: true shows the bouncing dots (Spinner typing variant), a string shows dots + that text." },
+    { name: "items", type: "ChatItem[] | (() => ChatItem[])", description: "Controlled conversation. Chat never mutates it; append the sent message yourself from onSend. Each item extends MessageItem with id, author and createdAt." },
+    { name: "me", type: "string | (() => string)", description: "Id of the current user. Items whose author matches me align to the end and use the default own-message style." },
+    { name: "header", type: "ChatHeader | Child", description: "Optional header bar. ChatHeader = { avatar?, title?, subtitle?, actions? }; any node gives a fully custom bar." },
+    { name: "typing", type: "boolean | string | (() => …)", description: "Typing row under the message list: true shows the bouncing dots, a string shows dots + that text." },
     { name: "threshold", type: "number | (() => number)", default: "64", description: "Distance (px) from the bottom that still counts as pinned to the latest message." },
-    { name: "Chat children", type: "Child | Child[]", description: "Message list — usually a reactive function child over your messages signal." },
+    { name: "format", type: '"plain" | "markdown"', default: '"plain"', description: "How string message content is rendered." },
+    { name: "placeholder", type: "string | (() => string)", default: 't("sp.typeMessage")', description: "Composer placeholder." },
+    { name: "editable", type: "boolean | (() => boolean)", default: "true", description: "Render the composer. false = read-only transcript." },
+    { name: "disabled", type: "boolean | (() => boolean)", description: "Disable composer controls while keeping them visible." },
+    { name: "showDaySeparators", type: "boolean | (() => boolean)", default: "true", description: "Group messages by day using createdAt." },
+    { name: "showAvatars", type: "boolean | (() => boolean)", default: "true", description: "Show the avatar derived from avatar/author (hidden on grouped continuations)." },
+    { name: "attachments", type: "boolean | (() => boolean)", default: "false", description: "Show the attachment button; selected files are passed to onSend." },
+    { name: "emoji", type: "boolean | (() => boolean)", default: "false", description: "Show the emoji picker button in the composer." },
+    { name: "maxLength", type: "number", description: "Maximum composer length in characters." },
+    { name: "ChatItem", type: "MessageItem & { id, author?, createdAt? }", description: "Message data: id (required), author (sender id, compared with me), createdAt (day separators + default time), plus every MessageItem field: align, avatar, header, time, variant, reactions, status, footer, content, image, file." },
+  ],
+  events: [
+    { name: "onSend", type: "(draft: { text: string; files?: File[] }) => void | Promise<void>", description: "Called when the user submits the composer. A returned Promise keeps the pending bubble visible; rejection shows a retry action." },
+    { name: "onTyping", type: "(typing: boolean) => void", description: "Called when the draft transitions between empty and non-empty (and on send/blur)." },
   ],
 };

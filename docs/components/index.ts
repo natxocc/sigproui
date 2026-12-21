@@ -47,6 +47,7 @@ import { kbdPage } from "./kbd.ts";
 import { knobPage } from "./knob.ts";
 import { labelPage } from "./label.ts";
 import { listPage } from "./list.ts";
+import { markdownPage } from "./markdown.ts";
 import { markerPage } from "./marker.ts";
 import { menubarPage } from "./menubar.ts";
 import { menuPage } from "./menu.ts";
@@ -135,6 +136,7 @@ export const pages: ComponentPage[] = [
   kbdPage,
   knobPage,
   listPage,
+  markdownPage,
   markerPage,
   menubarPage,
   menuPage,

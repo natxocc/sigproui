@@ -3,8 +3,9 @@ import type { ComponentPage } from "../page.ts";
 export const messagePage: ComponentPage = {
   id: "message",
   title: "Message",
+  isModified: true,
   description:
-    "The conversation block, always driven by an items list: one entry per message (avatar, header, timestamp, variant, reactions, delivery ticks, footer, media and attachments). A single message is just items with one entry; mutating the array re-renders the stack. Chat wraps the whole scrolling behavior.",
+    "The conversation block, always driven by an items list: one entry per message (avatar, header, timestamp, variant, reactions, delivery ticks, footer, media and attachments). A single message is just items with one entry; mutating the array re-renders the stack. Use format: \"markdown\" for lightweight Markdown strings, or Chat for a complete controlled conversation with header, composer and scrolling.",
   demos: [
     {
       id: "conversation",
@@ -97,25 +98,29 @@ return div({ class: "flex flex-wrap items-center gap-2" },
       id: "dynamic",
       label: "Dynamic list",
       code: `// items is just data: push/splice/replace the array and the stack re-renders.
-// Wrapped in Chat you also get stick-to-bottom scrolling, the jump-to-latest Fab
-// with an unread counter, and the typing row.
+// Driven by Chat you also get stick-to-bottom scrolling, the jump-to-latest Fab
+// with an unread counter, day separators and the typing row.
 const msgs = signal([
-  { align: "start", avatar: { text: "AN", size: "sm" }, content: "First!" },
+  { id: "1", author: "ana", content: "First!" },
 ]);
 let n = 1;
 
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
-  Chat({ style: "height:14rem;", threshold: 48 },
-    Message({ items: () => msgs() }),
-  ),
+  Chat({ style: "height:14rem;", threshold: 48, items: msgs, me: "you", editable: false }),
   div({ class: "flex gap-2" }, [
-    Button({ size: "sm", onclick: () => { n++; msgs([...msgs(), { align: "end", status: "sent", content: \`Message #\${n}\` }]); } }, "Add"),
+    Button({ size: "sm", onclick: () => { n++; msgs([...msgs(), { id: String(n + 1), author: "you", status: "sent", content: \`Message #\${n}\` }]); } }, "Add"),
     Button({ size: "sm", variant: "outline", onclick: () => msgs(msgs().slice(0, -1)) }, "Remove last"),
   ]),
 ]);`,
     },
   ],
   props: [
+    {
+      name: "format",
+      type: '"plain" | "markdown"',
+      default: '"plain"',
+      description: "Render string content as plain text or as the lightweight Markdown subset (bold, italic, strikethrough, code, links, lists, quotes).",
+    },
     {
       name: "items",
       type: "MessageItem[] | (() => MessageItem[])",

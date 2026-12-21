@@ -111,9 +111,17 @@ export type {
   MessageAlign,
   MessageStatus,
   MessageVariant,
+  MessageFormat,
 } from "./components/message.ts";
+export { Markdown } from "./components/markdown.ts";
+export type { MarkdownProps } from "./components/markdown.ts";
 export { Chat } from "./components/chat.ts";
-export type { ChatProps } from "./components/chat.ts";
+export type {
+  ChatProps,
+  ChatItem,
+  ChatDraft,
+  ChatHeader,
+} from "./components/chat.ts";
 export { List } from "./components/list.ts";
 export type { ListProps, ListItem, ListTag, ListTagInput } from "./components/list.ts";
 export { Fab } from "./components/fab.ts";
