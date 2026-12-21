@@ -74,6 +74,10 @@ return Form({
 );`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Form body (fields and controls) rendered below the header and above the actions; passed positionally.",
+  },
   props: [
     { name: "title / description", type: "Child", description: "Form header." },
     { name: "actions", type: "Child | Child[]", description: "Action buttons at the bottom." },

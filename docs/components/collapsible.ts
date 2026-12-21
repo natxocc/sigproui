@@ -11,12 +11,14 @@ export const collapsiblePage: ComponentPage = {
       code: `const open = signal(false);
 
 return div({ class: "flex flex-col gap-2" }, [
-  Collapsible({
-    open,
-    onOpenChange: (v) => open(v),
-    trigger: "Technical details",
-    children: p("The content is animated and becomes inert while closed."),
-  }),
+  Collapsible(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      trigger: "Technical details",
+    },
+    p("The content is animated and becomes inert while closed."),
+  ),
   p({ class: "demo-desc" }, () => "open = " + open()),
 ]);`,
     },
@@ -24,22 +26,18 @@ return div({ class: "flex flex-col gap-2" }, [
       id: "initial",
       label: "Initially open",
       code: `return div({ class: "flex flex-col gap-2" }, [
-  Collapsible({
-    open: true,
-    trigger: "Initially open",
-    children: p("This region starts expanded."),
-  }),
-  Collapsible({
-    trigger: "Initially closed",
-    children: p("Click the trigger to reveal this content."),
-  }),
+  Collapsible({ open: true, trigger: "Initially open" }, p("This region starts expanded.")),
+  Collapsible({ trigger: "Initially closed" }, p("Click the trigger to reveal this content.")),
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Region revealed when the trigger is toggled; passed positionally after the props object.",
+  },
   props: [
     { name: "open", type: "boolean | (() => boolean)", description: "Controlled state (reactive getter) or initial state." },
     { name: "trigger", type: "Child", description: "Content of the button that opens the region." },
-    { name: "children", type: "Child | Child[]", description: "Collapsible content." },
   ],
   events: [
     { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when opening or closing." },

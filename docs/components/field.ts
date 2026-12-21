@@ -41,6 +41,10 @@ export const fieldPage: ComponentPage = {
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "The control the field wraps (Input, Select, Textarea…). Label, id and aria wiring target the control found here; passed positionally.",
+  },
   props: [
     { name: "label", type: "Child", description: "Label automatically associated with the control." },
     { name: "description", type: "Child", description: "Helper text below the label (aria-describedby)." },

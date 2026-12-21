@@ -90,8 +90,9 @@ return Join({ role: "group" },
 );`,
     },
   ],
-  props: [
-    { name: "Join children", type: "Child[]", description: "Controls/addons to join. Borders and radii are collapsed automatically." },
-    { name: "Addon children", type: "Child[]", description: "Passive text/icon/unit content inside a styled addon box." },
-  ],
+  usage: "Join({ PROPS, EVENTS }, CONTENT) · Addon(CONTENT)",
+  content: {
+    type: "Child[] (Join) · Child[] (Addon)",
+    description: "For Join: controls and addons to join (borders and radii collapse automatically). For Addon: passive text/icon/unit content inside a styled addon box. Passed positionally.",
+  },
 };

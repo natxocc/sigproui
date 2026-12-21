@@ -9,25 +9,29 @@ export const popoverPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `return Popover({
-  trigger: Button({ variant: "outline" }, "Open popover"),
-  autoFocus: true,
-  children: div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
+      code: `return Popover(
+  {
+    trigger: Button({ variant: "outline" }, "Open popover"),
+    autoFocus: true,
+  },
+  div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     Label({ htmlFor: "pop-name" }, "Name"),
     Input({ id: "pop-name", placeholder: "Ada Lovelace" }),
     p({ class: "demo-desc" }, "Content can be interactive."),
   ]),
-});`,
+);`,
     },
     {
       id: "sides",
       label: "Sides",
       code: `const pop = (side) =>
-  Popover({
-    side,
-    trigger: Button({ variant: "outline" }, side),
-    children: p({ class: "demo-desc" }, "Popover on " + side),
-  });
+  Popover(
+    {
+      side,
+      trigger: Button({ variant: "outline" }, side),
+    },
+    p({ class: "demo-desc" }, "Popover on " + side),
+  );
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   pop("top"),
@@ -41,19 +45,24 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
       code: `const open = signal(false);
 
 return div({ class: "flex flex-col gap-2 items-start" }, [
-  Popover({
-    open,
-    onOpenChange: (v) => open(v),
-    trigger: Button({ variant: "outline" }, "Toggle popover"),
-    children: p({ class: "demo-desc" }, "Controlled by a signal."),
-  }),
+  Popover(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      trigger: Button({ variant: "outline" }, "Toggle popover"),
+    },
+    p({ class: "demo-desc" }, "Controlled by a signal."),
+  ),
   p({ class: "demo-desc" }, () => "open = " + open()),
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Panel body rendered inside the floating panel; passed positionally after the props object.",
+  },
   props: [
     { name: "trigger", type: "Element", description: "Anchor element (usually a Button)." },
-    { name: "children", type: "Child | Child[]", description: "Panel content." },
     { name: "open", type: "boolean | (() => boolean)", description: "Controlled open state (reactive getter or value)." },
     { name: "autoFocus", type: "boolean", default: "false", description: "Focuses the first interactive element when opened." },
     { name: "toggleOnClick", type: "boolean", default: "true", description: "Toggle the popup on trigger click. Set false for editable input triggers and open/close from the controlled state." },

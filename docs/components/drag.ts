@@ -34,6 +34,10 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:20rem;" }, [
 ]);`,
     },
   ],
+  content: {
+    type: "Child",
+    description: "Element(s) made draggable and/or a drop target; passed positionally after the props object.",
+  },
   props: [
     { name: "id", type: "string", description: "Id of this draggable/droppable item." },
     { name: "draggable", type: "boolean", default: "true", description: "Enables dragging." },

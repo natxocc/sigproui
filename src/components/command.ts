@@ -268,17 +268,19 @@ export interface CommandDialogProps extends CommandProps {
 /** CommandDialog — Command inside a Dialog; selecting an item closes it. */
 export function CommandDialog(props: CommandDialogProps): Element {
   const { open, onOpenChange, onSelect, ...command } = props;
-  return Dialog({
-    open,
-    onOpenChange,
-    showClose: false,
-    class: "sp-command-dialog",
-    children: Command({
+  return Dialog(
+    {
+      open,
+      onOpenChange,
+      showClose: false,
+      class: "sp-command-dialog",
+    },
+    Command({
       ...command,
       onSelect: (value) => {
         onSelect?.(value);
         onOpenChange?.(false);
       },
     }),
-  });
+  );
 }

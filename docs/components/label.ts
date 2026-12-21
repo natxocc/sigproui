@@ -22,6 +22,10 @@ export const labelPage: ComponentPage = {
 ]);`,
     },
   ],
+  content: {
+    type: "Child",
+    description: "Text rendered inside the <label>; passed positionally.",
+  },
   props: [
     { name: "htmlFor / for", type: "string", description: "Id of the associated control." },
   ],

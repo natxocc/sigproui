@@ -2,7 +2,7 @@ import { h } from "sigpro";
 import { readProp, propGetter } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
-import { isChildArg } from "../core/args.ts";
+import { isChildArg, flattenChildren } from "../core/args.ts";
 
 export type MarkerVariant = "default" | "border" | "separator";
 export type MarkerOrientation = "horizontal" | "vertical";
@@ -15,7 +15,6 @@ export interface MarkerProps {
   orientation?: MarkerOrientation;
   /** Separator is decorative and ignored by assistive tech. */
   decorative?: boolean;
-  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -43,21 +42,13 @@ export function Marker(props: MarkerProps | Child = {}, ...children: Child[]): E
     icon,
     orientation = "horizontal",
     decorative = false,
-    children: propChildren,
     class: cls,
     ...rest
   } = props as MarkerProps;
   const kind = propGetter(variant, "default");
   const internal = (): string =>
     cn("sp-marker", kind() !== "default" && `sp-marker--${kind()}`);
-  const body: Child[] =
-    children.length > 0
-      ? children
-      : Array.isArray(propChildren)
-        ? propChildren
-        : propChildren == null
-          ? []
-          : [propChildren];
+  const body = flattenChildren(children);
 
   const isSeparator = (): boolean => kind() === "separator";
   const role = rest.role;

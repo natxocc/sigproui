@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { flattenChildren } from "../core/args.ts";
 import type { Align, Side } from "../primitives/popper.ts";
 import { createPopup } from "./_popup.ts";
 
@@ -9,7 +10,6 @@ export interface PopoverProps {
   trigger: Element;
   open?: PropValue<boolean>;
   onOpenChange?: (open: boolean) => void;
-  children?: Child | Child[];
   /** Focus the first focusable element inside when opened (default false). */
   autoFocus?: boolean;
   side?: Side;
@@ -24,15 +24,14 @@ export interface PopoverProps {
  * Popover — floating panel anchored to a trigger. Controlled or uncontrolled.
  *
  *   const open = signal(false);
- *   Popover({ trigger: Button({}, "Filtros"), open, onOpenChange: (v) => open(v),
- *             children: p("Contenido") })
+ *   Popover({ trigger: Button({}, "Filtros"), open, onOpenChange: (v) => open(v) },
+ *           p("Contenido"))
  */
-export function Popover(props: PopoverProps): Element {
+export function Popover(props: PopoverProps, ...kids: Child[]): Element {
   const {
     trigger,
     open,
     onOpenChange,
-    children,
     autoFocus = false,
     side = "bottom",
     align = "center",
@@ -47,7 +46,7 @@ export function Popover(props: PopoverProps): Element {
       role: "dialog",
       tabindex: "-1",
     },
-    children,
+    flattenChildren(kids),
   ) as HTMLElement;
 
   if (autoFocus) {

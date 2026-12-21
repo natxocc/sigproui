@@ -73,11 +73,15 @@ return div([
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Window body rendered between the title bar and footer; passed positionally after the props object.",
+  },
   props: [
     { name: "open", type: "boolean | (() => boolean)", description:
         "Open state, usually a signal. A plain boolean is uncontrolled." },
     { name: "title / icon", type: "Child", description: "Title-bar content and optional leading glyph." },
-    { name: "children / footer", type: "Child | Child[]", description: "Window body and optional bottom action bar." },
+    { name: "footer", type: "Child", description: "Optional action bar at the bottom of the window." },
     { name: "defaultPosition / defaultSize", type: "{ x, y } / { width, height }", default: "centered / 560 × 360", description: "Initial geometry in px, clamped to the viewport." },
     { name: "minWidth / minHeight", type: "number", default: "320 / 180", description: "Smallest size the window can be resized to." },
     { name: "margin", type: "number", default: "8", description: "Gap used to fit the initial size inside the viewport." },

@@ -2,7 +2,7 @@ import { h } from "sigpro";
 import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
-import { isChildArg } from "../core/args.ts";
+import { isChildArg, flattenChildren } from "../core/args.ts";
 
 export type AvatarPresence = "online" | "away" | "offline" | (string & {});
 
@@ -84,7 +84,6 @@ export function Avatar(props: AvatarProps = {}): Element {
 }
 
 export interface AvatarGroupProps {
-  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -92,8 +91,8 @@ export interface AvatarGroupProps {
 /** AvatarGroup — overlapping avatars for teams, participants, etc. */
 export function AvatarGroup(props: AvatarGroupProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as AvatarGroupProps; }
-  const { children: propChildren, class: cls, ...rest } = props as AvatarGroupProps;
-  const body = children.length > 0 ? children : (propChildren ?? []);
+  const { class: cls, ...rest } = props as AvatarGroupProps;
+  const body = flattenChildren(children);
   return h(
     "div",
     { role: "group", ...rest, class: mergeClass("sp-avatar-group", cls) },

@@ -2,7 +2,7 @@ import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
-import { isChildArg } from "../core/args.ts";
+import { isChildArg, flattenChildren } from "../core/args.ts";
 
 const auraStyles = cva("sp-aura", {
   variants: {
@@ -28,8 +28,6 @@ export type AuraSize = "sm" | "default" | "lg";
 export interface AuraProps {
   variant?: PropValue<AuraVariant>;
   size?: PropValue<AuraSize>;
-  /** Wrapped element(s). Ignored when positional children are provided. */
-  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -46,13 +44,12 @@ export function Aura(props: AuraProps | Child = {}, ...children: Child[]): Eleme
   const {
     variant = "default",
     size = "default",
-    children: propChildren,
     class: cls,
     ...rest
   } = props as AuraProps;
   return h(
     "div",
     { ...rest, class: mergeClass(auraStyles({ variant, size }), cls) },
-    propChildren ?? children,
+    flattenChildren(children),
   );
 }

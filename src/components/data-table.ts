@@ -2827,7 +2827,7 @@ export function DataTable<Row = Record<string, unknown>>(
       },
       Icon({ name: opts.name, size: 16 }),
     );
-    return Tooltip({ trigger: btn, children: opts.label, side: "bottom" });
+    return Tooltip({ trigger: btn, side: "bottom" }, opts.label);
   };
 
   const batchControls = () => {

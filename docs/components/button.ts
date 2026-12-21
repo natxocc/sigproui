@@ -80,6 +80,10 @@ return Button({
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Label or icon shown inside the button; passed positionally after the props object.",
+  },
   props: [
     { name: "variant", type: '"default" | "secondary" | "info" | "success" | "warning" | "error" | "outline" | "ghost" | "link"', default: '"default"', description: "Visual style of the button." },
     { name: "size", type: '"sm" | "default" | "lg" | "icon"', description: "Height, padding, and typography. Omit for the standard size." },

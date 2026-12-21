@@ -25,7 +25,8 @@ export const kbdPage: ComponentPage = {
 ]);`,
     },
   ],
-  props: [
-    { name: "children", type: "Child", description: "Key or shortcut text." },
-  ],
+  content: {
+    type: "Child",
+    description: "Key or shortcut text rendered inside the <kbd>; passed positionally.",
+  },
 };

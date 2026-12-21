@@ -45,6 +45,10 @@ return div({ class: "w-full", style: "max-width:40rem;" }, [
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Extra elements rendered after the editor surface (e.g. a status bar or custom footer); passed positionally.",
+  },
   props: [
     { name: "value", type: "string | (() => string)", description: "Initial HTML (uncontrolled seed). External getter changes apply while the surface is unfocused." },
     { name: "placeholder", type: "string", description: "Shown via CSS when the surface is empty." },

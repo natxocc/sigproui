@@ -7,6 +7,7 @@ import {
   h4,
   header,
   p,
+  pre,
   section,
   table,
   tbody,
@@ -36,6 +37,14 @@ export interface ComponentEvent {
   description: string;
 }
 
+/** Content slot documentation: what goes inside the component. */
+export interface ComponentContent {
+  /** Accepted content types, passed positionally after the props object. */
+  type: string;
+  /** What the content renders and where it appears. */
+  description: string;
+}
+
 /** Everything a component page file exports. */
 export interface ComponentPage {
   id: string;
@@ -47,6 +56,9 @@ export interface ComponentPage {
   description: string;
   /** Editable demos rendered in the Playground dropdown. */
   demos?: PlaygroundExample[];
+  content?: ComponentContent;
+  /** Usage signature shown in the Content section. Defaults to `<title>({ PROPS, EVENTS }, CONTENT)` for component pages. */
+  usage?: string;
   props?: ComponentProp[];
   events?: ComponentEvent[];
 }
@@ -101,15 +113,43 @@ const eventsTable = (events: ComponentEvent[]): Element =>
     ),
   ]);
 
-const optionsSection = (props: ComponentProp[], events: ComponentEvent[]): Element =>
+const contentTable = (content: ComponentContent): Element =>
+  table({ class: "options-table" }, [
+    thead([
+      tr([
+        th("Type"),
+        th("Description"),
+      ]),
+    ]),
+    tbody([
+      tr([
+        td({ class: "options-type" }, content.type),
+        td(content.description),
+      ]),
+    ]),
+  ]);
+
+const optionsSection = (
+  props: ComponentProp[],
+  events: ComponentEvent[],
+  content: ComponentContent | undefined,
+  usage: string | undefined,
+): Element =>
   div({ class: "demo-options" }, [
     h3({ class: "demo-options-title" }, "Options"),
+    usage ? pre({ class: "demo-usage" }, code(usage)) : null,
     div({ class: "demo-options-section" }, [
       h4({ class: "demo-options-subtitle" }, "Props"),
       props.length > 0
         ? propsTable(props)
         : p({ class: "demo-options-empty" }, "No props."),
     ]),
+    content
+      ? div({ class: "demo-options-section" }, [
+          h4({ class: "demo-options-subtitle" }, "Content"),
+          contentTable(content),
+        ])
+      : null,
     div({ class: "demo-options-section" }, [
       h4({ class: "demo-options-subtitle" }, "Events"),
       events.length > 0
@@ -122,15 +162,20 @@ const optionsSection = (props: ComponentProp[], events: ComponentEvent[]): Eleme
   ]);
 
 /** Renders a component page: header, editable demos and options. */
-export function renderComponentPage(doc: ComponentPage): Element {
+export function renderComponentPage(doc: ComponentPage, isComponent = false): Element {
   const props = doc.props ?? [];
   const events = doc.events ?? [];
+  const usage =
+    doc.usage ??
+    (isComponent
+      ? `${doc.title}({ PROPS, EVENTS }${doc.content ? ", CONTENT" : ""})`
+      : undefined);
   return section({ id: doc.id, class: "demo" }, [
     header({ class: "demo-head" }, [
       h2(doc.title),
       p({ class: "demo-desc" }, doc.description),
     ]),
     doc.demos ? Playground({ examples: doc.demos }) : null,
-    optionsSection(props, events),
+    optionsSection(props, events, doc.content, usage),
   ]);
 }

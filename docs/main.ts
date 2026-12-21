@@ -229,7 +229,7 @@ Theme({ primary: "oklch(0.62 0.2 145)" },
 const app = (): Element => {
   const componentEntries = [...pages]
     .sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }))
-    .map((page) => ({ id: page.id, title: page.title, isNew: page.isNew, isModified: page.isModified, element: renderComponentPage(page) }));
+    .map((page) => ({ id: page.id, title: page.title, isNew: page.isNew, isModified: page.isModified, element: renderComponentPage(page, true) }));
   const cssEntries = [{ id: layoutPage.id, title: layoutPage.title, element: renderComponentPage(layoutPage) }];
   const langEntries = [{ id: langPage.id, title: langPage.title, element: renderComponentPage(langPage) }];
   const helperEntries = [
@@ -320,14 +320,16 @@ const app = (): Element => {
       ],
       onSelect: (v) => { window.location.hash = v; },
     }),
-    Drawer({
-      open: navOpen,
-      onOpenChange: (v) => navOpen(v),
-      side: "left",
-      title: "Navigation",
-      class: "docs-nav-drawer",
-      children: div({ class: "docs-nav docs-nav--drawer" }, navSections()),
-    }),
+    Drawer(
+      {
+        open: navOpen,
+        onOpenChange: (v) => navOpen(v),
+        side: "left",
+        title: "Navigation",
+        class: "docs-nav-drawer",
+      },
+      div({ class: "docs-nav docs-nav--drawer" }, navSections()),
+    ),
     Toaster({ position: toastPosition }),
   ]);
 };

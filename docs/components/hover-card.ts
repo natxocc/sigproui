@@ -9,14 +9,14 @@ export const hoverCardPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `return HoverCard({
-  trigger: Avatar({ alt: "Ada Lovelace" }),
-  children: [
+      code: `return HoverCard(
+  { trigger: Avatar({ alt: "Ada Lovelace" }) },
+  [
     h("strong", {}, "Ada Lovelace"),
     p({ class: "demo-desc" }, "British mathematician, first programmer."),
     Button({ size: "sm", variant: "outline" }, "View profile"),
   ],
-});`,
+);`,
     },
     {
       id: "sides",
@@ -27,26 +27,26 @@ export const hoverCardPage: ComponentPage = {
 ];
 
 return div({ class: "flex flex-wrap items-center gap-4" }, [
-  HoverCard({
-    side: "top",
-    trigger: Button({ variant: "outline" }, "Top"),
-    children: card("Top card"),
-  }),
-  HoverCard({
-    side: "bottom",
-    trigger: Button({ variant: "outline" }, "Bottom"),
-    children: card("Bottom card"),
-  }),
-  HoverCard({
-    side: "right",
-    trigger: Button({ variant: "outline" }, "Right"),
-    children: card("Right card"),
-  }),
+  HoverCard(
+    { side: "top", trigger: Button({ variant: "outline" }, "Top") },
+    card("Top card"),
+  ),
+  HoverCard(
+    { side: "bottom", trigger: Button({ variant: "outline" }, "Bottom") },
+    card("Bottom card"),
+  ),
+  HoverCard(
+    { side: "right", trigger: Button({ variant: "outline" }, "Right") },
+    card("Right card"),
+  ),
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Rich panel content revealed on hover/focus (can be interactive); passed positionally after the props object.",
+  },
   props: [
-    { name: "children", type: "Child | Child[]", description: "Rich content (can be interactive)." },
     { name: "trigger", type: "Element", description: "Element that triggers the card." },
     { name: "side / align", type: "position", default: '"bottom"', description: "Position relative to the trigger." },
     { name: "delay", type: "number", default: "200", description: "Opening delay in ms." },

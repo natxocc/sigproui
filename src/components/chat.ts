@@ -481,9 +481,9 @@ export function Chat(props: ChatProps = {}): Element {
       { type: "button", class: "sp-chat-readby", "aria-label": t("sp.readBy")() },
       label,
     );
-    return Popover({
-      trigger,
-      children: h(
+    return Popover(
+      { trigger },
+      h(
         "div",
         { class: "sp-chat-readby-list" },
         others.map((id) => {
@@ -495,7 +495,7 @@ export function Chat(props: ChatProps = {}): Element {
           ]);
         }),
       ),
-    });
+    );
   };
 
   const updatePending = (change: (list: PendingEntry[]) => PendingEntry[]): void => {
@@ -1061,14 +1061,16 @@ export function Chat(props: ChatProps = {}): Element {
   );
 
   // lightbox
-  const lightboxDialog = Dialog({
-    open: () => !!lightbox(),
-    onOpenChange: (v) => { if (!v) closeLightbox(); },
-    title: () => {
-      const lb = lightbox();
-      return lb ? `${lb.index + 1} / ${lb.images.length}` : "";
+  const lightboxDialog = Dialog(
+    {
+      open: () => !!lightbox(),
+      onOpenChange: (v) => { if (!v) closeLightbox(); },
+      title: () => {
+        const lb = lightbox();
+        return lb ? `${lb.index + 1} / ${lb.images.length}` : "";
+      },
     },
-    children: () => {
+    () => {
       const lb = lightbox();
       if (!lb) return null;
       const img = lb.images[lb.index];
@@ -1083,7 +1085,7 @@ export function Chat(props: ChatProps = {}): Element {
           : null,
       ]);
     },
-  });
+  );
 
   // initial mark-read
   queueMicrotask(() => markReadIfNeeded(activeId()));

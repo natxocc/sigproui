@@ -38,9 +38,11 @@ export const avatarGroupPage: ComponentPage = {
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Avatar components to overlap; set each avatar's size individually. Use Avatar({ text: \"+3\" }) for the count. Passed positionally after the props object.",
+  },
   props: [
-    { name: "children", type: "Child | Child[]", description:
-        "Avatar components; set each avatar's size individually. Use Avatar({ text: \"+3\" }) for the count." },
     { name: "aria-label", type: "string", description: "Accessible name for the group (role=\"group\" by default)." },
   ],
 };

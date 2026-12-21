@@ -883,12 +883,14 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   const views: SchedulerView[] = ["month", "week", "day", "year", "agenda"];
   const viewLabel = (name: SchedulerView): (() => string) => t(name === "month" ? "sp.month" : name === "week" ? "sp.week" : name === "day" ? "sp.day" : name === "year" ? "sp.year" : "sp.agenda");
 
-  const detailWinbox = Winbox({
-    open: () => detailOpen(),
-    onOpenChange: (o) => { detailOpen(o); if (!o) selected(null); },
-    title: () => selected()?._title || t("sp.newEvent")(),
-    defaultSize: { width: 360, height: 280 },
-    children: () => {
+  const detailWinbox = Winbox(
+    {
+      open: () => detailOpen(),
+      onOpenChange: (o) => { detailOpen(o); if (!o) selected(null); },
+      title: () => selected()?._title || t("sp.newEvent")(),
+      defaultSize: { width: 360, height: 280 },
+    },
+    () => {
       const ev = selected();
       if (!ev) return null;
       const cal = ev.calendarId ? findCalendar(ev.calendarId) : undefined;
@@ -910,7 +912,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         ]) : null,
       ].filter(Boolean) as Child[]);
     },
-  });
+  );
 
   const confirmDialog = Dialog({
     open: () => !!confirmMove(),
@@ -946,11 +948,17 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     tagDraft([...tagDraft(), { label, color: newTagColor() }]);
     newTagName("");
   };
-  const tagsDialog = Dialog({
-    open: () => tagsDialogOpen(),
-    onOpenChange: (o) => { if (!o) tagsDialogOpen(false); },
-    title: t("sp.manageTags"),
-    children: () => h("div", { class: "sp-scheduler-manage" }, [
+  const tagsDialog = Dialog(
+    {
+      open: () => tagsDialogOpen(),
+      onOpenChange: (o) => { if (!o) tagsDialogOpen(false); },
+      title: t("sp.manageTags"),
+      footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
+        Button({ variant: "outline", onclick: () => tagsDialogOpen(false) }, t("sp.cancel")),
+        Button({ onclick: () => { setTagDefs(tagDraft()); tagsDialogOpen(false); } }, t("sp.save")),
+      ]),
+    },
+    () => h("div", { class: "sp-scheduler-manage" }, [
       h("div", { class: "sp-scheduler-manage-list" }, () => tagDraft().map((def, i) => h("div", { class: "sp-scheduler-manage-row" }, [
         Input({ value: () => tagDraft()[i]?.label ?? "", oninput: (e: any) => { const val = (e.target as HTMLInputElement).value; tagDraft(tagDraft().map((d, j) => (j === i ? { ...d, label: val } : d))); } }),
         ColorPicker({ value: () => tagDraft()[i]?.color ?? "#3b82f6", onValueChange: (c: string) => tagDraft(tagDraft().map((d, j) => (j === i ? { ...d, color: c } : d))) }),
@@ -962,11 +970,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         Button({ variant: "outline", size: "sm", onclick: addDraftTag }, t("sp.add")),
       ]),
     ]),
-    footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
-      Button({ variant: "outline", onclick: () => tagsDialogOpen(false) }, t("sp.cancel")),
-      Button({ onclick: () => { setTagDefs(tagDraft()); tagsDialogOpen(false); } }, t("sp.save")),
-    ]),
-  });
+  );
 
   // ---- tools: manage calendars (local overrides; onCalendarUpdate for persistence) ----
   const calNameDraft = signal<Record<string, string>>({});
@@ -997,11 +1001,17 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     calOverrides(next);
     calendarsDialogOpen(false);
   };
-  const calendarsDialog = Dialog({
-    open: () => calendarsDialogOpen(),
-    onOpenChange: (o) => { if (!o) calendarsDialogOpen(false); },
-    title: t("sp.manageCalendars"),
-    children: () => h("div", { class: "sp-scheduler-manage" }, [
+  const calendarsDialog = Dialog(
+    {
+      open: () => calendarsDialogOpen(),
+      onOpenChange: (o) => { if (!o) calendarsDialogOpen(false); },
+      title: t("sp.manageCalendars"),
+      footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
+        Button({ variant: "outline", onclick: () => calendarsDialogOpen(false) }, t("sp.cancel")),
+        Button({ onclick: applyCalendarOverrides }, t("sp.save")),
+      ]),
+    },
+    () => h("div", { class: "sp-scheduler-manage" }, [
       h("div", { class: "sp-scheduler-manage-list" }, () => getCalendars().map((c) => h("div", { class: "sp-scheduler-manage-row" }, [
         c.readOnly
           ? [
@@ -1017,11 +1027,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
             ],
       ]))),
     ]),
-    footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
-      Button({ variant: "outline", onclick: () => calendarsDialogOpen(false) }, t("sp.cancel")),
-      Button({ onclick: applyCalendarOverrides }, t("sp.save")),
-    ]),
-  });
+  );
 
   // ---- tools: visible-calendar filter + launcher popover ----
   const toggleCalendarVisible = (id: string) => {
@@ -1030,13 +1036,15 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     const next = cur ? (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]) : all.filter((x) => x !== id);
     visibleCalState.write(next.length === all.length ? undefined : next);
   };
-  const toolsPopover = Popover({
-    trigger: Button({ variant: "ghost", size: "icon", "aria-label": t("sp.tools")() }, Icon({ name: "settings", size: 16 })),
-    open: () => toolsOpen(),
-    onOpenChange: (o) => toolsOpen(o),
-    align: "end",
-    class: "sp-scheduler-tools-popover",
-    children: () => h("div", { class: "sp-scheduler-tools-panel" }, [
+  const toolsPopover = Popover(
+    {
+      trigger: Button({ variant: "ghost", size: "icon", "aria-label": t("sp.tools")() }, Icon({ name: "settings", size: 16 })),
+      open: () => toolsOpen(),
+      onOpenChange: (o) => toolsOpen(o),
+      align: "end",
+      class: "sp-scheduler-tools-popover",
+    },
+    () => h("div", { class: "sp-scheduler-tools-panel" }, [
       h("div", { class: "sp-scheduler-tools-section" }, [
         h("div", { class: "sp-scheduler-tools-heading" }, t("sp.tags")),
         Button({ variant: "outline", size: "sm", onclick: openTagsDialog }, t("sp.manageTags")),
@@ -1060,14 +1068,20 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         }),
       ]),
     ]),
-  });
+  );
 
-  const editorWinbox = Winbox({
-    open: () => editorOpen(),
-    onOpenChange: (o) => { if (!o) closeEditor(); else editorOpen(true); },
-    title: () => (editing() ? t("sp.editEvent")() : t("sp.newEvent")()),
-    defaultSize: { width: 460, height: 560 },
-    children: () => {
+  const editorWinbox = Winbox(
+    {
+      open: () => editorOpen(),
+      onOpenChange: (o) => { if (!o) closeEditor(); else editorOpen(true); },
+      title: () => (editing() ? t("sp.editEvent")() : t("sp.newEvent")()),
+      defaultSize: { width: 460, height: 560 },
+      footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
+        Button({ variant: "outline", onclick: closeEditor }, t("sp.cancel")),
+        Button({ onclick: saveEditor, disabled: () => !draftTitle().trim() }, t("sp.save")),
+      ]),
+    },
+    () => {
       const calList = getCalendars();
       return h("div", { class: "sp-scheduler-form" }, [
         h("label", { class: "sp-scheduler-field" }, [
@@ -1116,11 +1130,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         ]) : null,
       ].filter(Boolean) as Child[]);
     },
-    footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
-      Button({ variant: "outline", onclick: closeEditor }, t("sp.cancel")),
-      Button({ onclick: saveEditor, disabled: () => !draftTitle().trim() }, t("sp.save")),
-    ]),
-  });
+  );
 
   return h("div", { ...rest, class: mergeClass("sp-scheduler", cls) }, [
     Toolbar({ class: "sp-scheduler-toolbar" }, [

@@ -25,6 +25,10 @@ return div({ class: "flex flex-wrap items-center gap-2" },
 ]);`,
     },
   ],
+  content: {
+    type: "Child",
+    description: "Label shown inside the tag; passed positionally.",
+  },
   props: [
     { name: "variant", type: '"default" | "secondary" | "info" | "success" | "warning" | "error" | "outline"', default: '"default"', description: "Visual style." },
   ],

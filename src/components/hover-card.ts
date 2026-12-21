@@ -1,14 +1,13 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { flattenChildren } from "../core/args.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import { bindHover } from "../primitives/hover.ts";
 import type { Align, Side } from "../primitives/popper.ts";
 import { createPopup } from "./_popup.ts";
 
 export interface HoverCardProps {
-  /** Rich content revealed on hover/focus. */
-  children: Child | Child[];
   /** Anchor element (usually a Button). */
   trigger: Element;
   side?: Side;
@@ -22,9 +21,8 @@ export interface HoverCardProps {
  * HoverCard — rich preview panel for links/avatars. Unlike Tooltip it can
  * contain interactive content; focus moving into the card keeps it open.
  */
-export function HoverCard(props: HoverCardProps): Element {
+export function HoverCard(props: HoverCardProps, ...kids: Child[]): Element {
   const {
-    children,
     trigger,
     side = "bottom",
     align = "center",
@@ -35,7 +33,7 @@ export function HoverCard(props: HoverCardProps): Element {
   const panel = h(
     "div",
     { class: mergeClass("sp-hovercard", cls), tabindex: "-1" },
-    children,
+    flattenChildren(kids),
   ) as HTMLElement;
 
   const popup = createPopup({

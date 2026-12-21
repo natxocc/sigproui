@@ -66,6 +66,10 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Extra content rendered inside the button after the arrow (e.g. a badge or counter); passed positionally.",
+  },
   props: [
     { name: "direction", type: '"up" | "down" | (() => …)', default: '"up"', description: "Arrow direction. Ignored in scrollTop mode (always up)." },
     { name: "visible", type: "boolean | (() => boolean)", default: "true", description: "Show/hide with a fade + slide transition. Hidden fabs are removed from the accessibility tree and tab order." },

@@ -9,26 +9,24 @@ export const tooltipPage: ComponentPage = {
       id: "basic",
       label: "Basic",
       code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
-  Tooltip({
-    trigger: Button({ size: "icon", "aria-label": "Save" }, "💾"),
-    children: "Save changes",
-  }),
-  Tooltip({
-    trigger: Button({ variant: "outline" }, "Delete"),
-    children: "Delete permanently",
-    side: "right",
-  }),
+  Tooltip(
+    { trigger: Button({ size: "icon", "aria-label": "Save" }, "💾") },
+    "Save changes",
+  ),
+  Tooltip(
+    { trigger: Button({ variant: "outline" }, "Delete"), side: "right" },
+    "Delete permanently",
+  ),
 ]);`,
     },
     {
       id: "sides",
       label: "Sides",
       code: `const tip = (side) =>
-  Tooltip({
-    side,
-    trigger: Button({ variant: "outline" }, side),
-    children: "Tooltip on the " + side,
-  });
+  Tooltip(
+    { side, trigger: Button({ variant: "outline" }, side) },
+    "Tooltip on the " + side,
+  );
 
 return div({ class: "flex flex-wrap items-center gap-2 p-8" }, [
   tip("top"),
@@ -41,21 +39,22 @@ return div({ class: "flex flex-wrap items-center gap-2 p-8" }, [
       id: "delay",
       label: "Delay",
       code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
-  Tooltip({
-    trigger: Button({ variant: "outline" }, "No delay"),
-    children: "Appears instantly",
-    delay: 0,
-  }),
-  Tooltip({
-    trigger: Button({ variant: "outline" }, "Slow"),
-    children: "Appears after 600ms",
-    delay: 600,
-  }),
+  Tooltip(
+    { trigger: Button({ variant: "outline" }, "No delay"), delay: 0 },
+    "Appears instantly",
+  ),
+  Tooltip(
+    { trigger: Button({ variant: "outline" }, "Slow"), delay: 600 },
+    "Appears after 600ms",
+  ),
 ]);`,
     },
   ],
+  content: {
+    type: "Child",
+    description: "Tooltip text; passed positionally after the props object.",
+  },
   props: [
-    { name: "children", type: "Child", description: "Text shown by the tooltip." },
     { name: "trigger", type: "Element", description: "Element that triggers the tooltip on hover/focus." },
     { name: "side", type: '"top" | "bottom" | "left" | "right"', default: '"top"', description: "Position relative to the trigger." },
     { name: "delay", type: "number", default: "120", description: "Opening delay in ms." },

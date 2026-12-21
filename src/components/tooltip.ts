@@ -1,14 +1,13 @@
 import { effect, h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { flattenChildren } from "../core/args.ts";
 import { onCleanup, uid } from "../primitives/dom.ts";
 import { bindHover } from "../primitives/hover.ts";
 import type { Side } from "../primitives/popper.ts";
 import { createPopup } from "./_popup.ts";
 
 export interface TooltipProps {
-  /** Content of the tooltip. */
-  children: Child;
   /** Anchor element (usually a Button). */
   trigger: Element;
   side?: Side;
@@ -20,15 +19,14 @@ export interface TooltipProps {
 /**
  * Tooltip — short text shown on hover/focus. Wired with `aria-describedby`.
  */
-export function Tooltip(props: TooltipProps): Element {
-  const { children, trigger, side = "top", delay = 120, class: cls } =
-    props;
+export function Tooltip(props: TooltipProps, ...kids: Child[]): Element {
+  const { trigger, side = "top", delay = 120, class: cls } = props;
   const id = uid("sp-tooltip");
 
   const panel = h(
     "div",
     { class: mergeClass("sp-tooltip", cls), role: "tooltip", id },
-    children,
+    flattenChildren(kids),
   ) as HTMLElement;
 
   const popup = createPopup({

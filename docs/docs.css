@@ -351,6 +351,19 @@ body {
   font-size: 0.82rem;
   color: var(--muted-foreground);
 }
+.demo-usage {
+  margin: 0 0 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--muted);
+  overflow-x: auto;
+  font-size: 0.82rem;
+}
+.demo-usage code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
 .options-table {
   width: 100%;
   border-collapse: collapse;

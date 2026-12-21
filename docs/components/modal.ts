@@ -60,11 +60,14 @@ return div([
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Modal body rendered between the header and footer; passed positionally after the props object.",
+  },
   props: [
     { name: "open", type: "boolean | (() => boolean)", description: "Open state, usually a signal." },
     { name: "title / description", type: "Child", description: "Accessible dialog header." },
     { name: "footer", type: "Child", description: "Action buttons." },
-    { name: "children", type: "Child | Child[]", description: "Body content." },
     { name: "fullwidth", type: "boolean", default: "false", description: "Stretches the modal to the viewport width, keeping margins." },
     { name: "fullscreen", type: "boolean", default: "false", description: "Takes over the whole screen." },
   ],

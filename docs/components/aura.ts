@@ -44,11 +44,13 @@ export const auraPage: ComponentPage = {
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Element(s) wrapped by the light frame; the frame radius follows cards, alerts, buttons and inputs. Passed positionally after the props object.",
+  },
   props: [
     { name: "variant", type: '"default" | "glow" | "dual"', default: '"default"', description:
         "Rotating beam (default), pulsing radial glow, or two opposite beams." },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Thickness of the light frame." },
-    { name: "children", type: "Child | Child[]", description:
-        "The wrapped element(s), positional or via props. The frame radius follows cards, alerts, buttons and inputs." },
   ],
 };

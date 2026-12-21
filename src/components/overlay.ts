@@ -29,7 +29,7 @@ export interface OverlayOptions {
   title?: Child;
   description?: Child;
   footer?: Child;
-  children?: Child | Child[];
+  content?: Child | Child[];
   panelClass?: string;
 }
 
@@ -94,7 +94,7 @@ export function createOverlay(options: OverlayOptions): Element {
         handle,
         closeBtn,
         header,
-        h("div", { class: "sp-overlay-content" }, options.children),
+        h("div", { class: "sp-overlay-content" }, options.content),
         options.footer
           ? h("div", { class: "sp-overlay-footer" }, options.footer)
           : null,

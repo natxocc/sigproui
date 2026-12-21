@@ -50,6 +50,10 @@ return div({ class: "grid gap-4" }, [
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Subtree whose design tokens are scoped by the Theme wrapper; passed positionally.",
+  },
   props: [
     {
       name: "primary",
@@ -70,11 +74,6 @@ return div({ class: "grid gap-4" }, [
       name: "class",
       type: "string | (() => string)",
       description: "Extra class(es) merged with the internal sp-theme class.",
-    },
-    {
-      name: "children",
-      type: "Child | Child[]",
-      description: "Content whose tokens are scoped, positional or as children.",
     },
   ],
 };

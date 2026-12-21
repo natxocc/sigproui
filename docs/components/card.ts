@@ -54,9 +54,12 @@ export const cardPage: ComponentPage = {
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Card body rendered between the header (title/description) and footer; passed positionally.",
+  },
   props: [
     { name: "title / description", type: "Child", description: "Card header." },
-    { name: "children (positional)", type: "Child | Child[]", description: "Body; passed after the props object." },
     { name: "footer", type: "Child | Child[]", description: "Footer with actions." },
   ],
 };

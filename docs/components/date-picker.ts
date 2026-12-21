@@ -109,12 +109,14 @@ const date = signal(null);
 
 return div([
   Button({ onclick: () => open(true) }, "Open Dialog"),
-  Dialog({
-    open,
-    onOpenChange: (v) => open(v),
-    title: "Pick a date",
-    footer: Button({ variant: "outline", onclick: () => open(false) }, "Close"),
-    children: div({ class: "flex flex-col gap-3 items-start" }, [
+  Dialog(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      title: "Pick a date",
+      footer: Button({ variant: "outline", onclick: () => open(false) }, "Close"),
+    },
+    div({ class: "flex flex-col gap-3 items-start" }, [
       DatePicker({
         value: date,
         onValueChange: (d) => date(d),
@@ -122,7 +124,7 @@ return div([
       }),
       p({ class: "demo-desc" }, () => "Selected: " + (date() ? date().toDateString() : "none")),
     ]),
-  }),
+  ),
 ]);`,
     },
   ],

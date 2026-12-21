@@ -47,6 +47,10 @@ return div({ class: "flex flex-wrap items-center gap-3" }, [
 ]);`,
     },
   ],
+  content: {
+    type: "—",
+    description: "No content slot: the glyph comes from name / registerIcon().",
+  },
   props: [
     { name: "name", type: "IconName | (() => IconName)", description: "Registered icon name. Built-ins autocomplete; custom names are plain strings." },
     { name: "size", type: 'number | "sm" | "default" | "lg" | (() => …)', default: '"default"', description: "Pixel size, or the canonical scale (sm 16 · default 24 · lg 32)." },

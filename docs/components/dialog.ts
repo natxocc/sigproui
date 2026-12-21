@@ -13,17 +13,19 @@ export const dialogPage: ComponentPage = {
 
 return div([
   Button({ onclick: () => open(true) }, "Open dialog"),
-  Dialog({
-    open,
-    onOpenChange: (v) => open(v),
-    title: "Save changes?",
-    description: "This action will update your profile.",
-    footer: [
-      Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
-      Button({ onclick: () => open(false) }, "Save"),
-    ],
-    children: p("Dialog content…"),
-  }),
+  Dialog(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      title: "Save changes?",
+      description: "This action will update your profile.",
+      footer: [
+        Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
+        Button({ onclick: () => open(false) }, "Save"),
+      ],
+    },
+    p("Dialog content…"),
+  ),
 ]);`,
     },
     {
@@ -36,16 +38,18 @@ const date = signal(null);
 
 return div([
   Button({ onclick: () => open(true) }, "Open dialog"),
-  Dialog({
-    open,
-    onOpenChange: (v) => open(v),
-    title: "Save changes?",
-    description: "This action will update your profile.",
-    footer: [
-      Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
-      Button({ onclick: () => open(false) }, "Save"),
-    ],
-    children: div({ class: "flex flex-col gap-3 items-start" }, [
+  Dialog(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      title: "Save changes?",
+      description: "This action will update your profile.",
+      footer: [
+        Button({ variant: "outline", onclick: () => open(false) }, "Cancel"),
+        Button({ onclick: () => open(false) }, "Save"),
+      ],
+    },
+    div({ class: "flex flex-col gap-3 items-start" }, [
       p("Popup layers stay above the dialog."),
       Combobox({
         value: fruit,
@@ -67,7 +71,7 @@ return div([
         onclick: () => toast({ title: "Toast from dialog", description: "The popup layers should stay above the dialog." }),
       }, "Show toast"),
     ]),
-  }),
+  ),
 ]);`,
     },
     {
@@ -79,24 +83,28 @@ const full = signal(false);
 return div({ class: "flex flex-wrap gap-2" }, [
   Button({ variant: "outline", onclick: () => wide(true) }, "Full width"),
   Button({ variant: "outline", onclick: () => full(true) }, "Fullscreen"),
-  Dialog({
-    open: wide,
-    onOpenChange: (v) => wide(v),
-    fullwidth: true,
-    title: "Full width",
-    description: "Stretches to the viewport width, keeping margins.",
-    footer: Button({ variant: "outline", onclick: () => wide(false) }, "Close"),
-    children: p("Wide content."),
-  }),
-  Dialog({
-    open: full,
-    onOpenChange: (v) => full(v),
-    fullscreen: true,
-    title: "Fullscreen",
-    description: "Takes over the whole screen.",
-    footer: Button({ onclick: () => full(false) }, "Close"),
-    children: p("Fullscreen content."),
-  }),
+  Dialog(
+    {
+      open: wide,
+      onOpenChange: (v) => wide(v),
+      fullwidth: true,
+      title: "Full width",
+      description: "Stretches to the viewport width, keeping margins.",
+      footer: Button({ variant: "outline", onclick: () => wide(false) }, "Close"),
+    },
+    p("Wide content."),
+  ),
+  Dialog(
+    {
+      open: full,
+      onOpenChange: (v) => full(v),
+      fullscreen: true,
+      title: "Fullscreen",
+      description: "Takes over the whole screen.",
+      footer: Button({ onclick: () => full(false) }, "Close"),
+    },
+    p("Fullscreen content."),
+  ),
 ]);`,
     },
     {
@@ -106,19 +114,25 @@ return div({ class: "flex flex-wrap gap-2" }, [
 
 return div([
   Button({ onclick: () => open(true) }, "Open dialog"),
-  Dialog({
-    open,
-    onOpenChange: (v) => open(v),
-    dismissible: false,
-    showClose: false,
-    title: "Action required",
-    description: "Escape and backdrop clicks are disabled.",
-    footer: Button({ onclick: () => open(false) }, "Understood"),
-    children: p("Use the footer button to close."),
-  }),
+  Dialog(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      dismissible: false,
+      showClose: false,
+      title: "Action required",
+      description: "Escape and backdrop clicks are disabled.",
+      footer: Button({ onclick: () => open(false) }, "Understood"),
+    },
+    p("Use the footer button to close."),
+  ),
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Dialog body rendered between the header and footer; passed positionally after the props object.",
+  },
   props: [
     { name: "open", type: "boolean | (() => boolean)", description: "Open state, usually a signal." },
     { name: "title / description", type: "Child", description: "Accessible dialog header (aria-labelledby/describedby)." },
@@ -127,7 +141,6 @@ return div([
     { name: "showClose", type: "boolean", default: "true", description: "Shows the X in the corner." },
     { name: "fullwidth", type: "boolean", default: "false", description: "Stretches the panel to the viewport width, keeping margins." },
     { name: "fullscreen", type: "boolean", default: "false", description: "Takes over the whole screen (no margins, border or radius)." },
-    { name: "children", type: "Child | Child[]", description: "Body content." },
     { name: "closeLabel", type: "string", description: "Accessible label for the close button." },
   ],
   events: [

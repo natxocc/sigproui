@@ -98,11 +98,13 @@ const open = signal(false);
 
 return div([
   Button({ variant: "outline", onclick: () => open(true) }, "Open drawer"),
-  Drawer({
-    open,
-    onOpenChange: (v) => open(v),
-    title: "Menu",
-    children: Menu({
+  Drawer(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      title: "Menu",
+    },
+    Menu({
       items: [
         { label: "Home", onSelect: () => { toast("Home"); open(false); } },
         {
@@ -114,7 +116,7 @@ return div([
         },
       ],
     }),
-  }),
+  ),
 ]);`,
     },
   ],

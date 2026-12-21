@@ -13,14 +13,16 @@ export const drawerPage: ComponentPage = {
 
 return div([
   Button({ variant: "outline", onclick: () => open(true) }, "Open drawer"),
-  Drawer({
-    open,
-    onOpenChange: (v) => open(v),
-    title: "Settings",
-    description: "Side panel.",
-    footer: Button({ variant: "outline", onclick: () => open(false) }, "Close"),
-    children: p("Panel content."),
-  }),
+  Drawer(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      title: "Settings",
+      description: "Side panel.",
+      footer: Button({ variant: "outline", onclick: () => open(false) }, "Close"),
+    },
+    p("Panel content."),
+  ),
 ]);`,
     },
     {
@@ -33,14 +35,16 @@ return div({ class: "flex flex-wrap gap-2" }, [
     Button({ variant: "outline", onclick: () => open(side) }, side),
   ),
   ...["left", "right", "top", "bottom"].map((side) =>
-    Drawer({
-      open: () => open() === side,
-      onOpenChange: (v) => { if (!v) open(null); },
-      side,
-      title: side + " drawer",
-      description: "Slides in from the " + side + " edge.",
-      children: p("Panel content."),
-    }),
+    Drawer(
+      {
+        open: () => open() === side,
+        onOpenChange: (v) => { if (!v) open(null); },
+        side,
+        title: side + " drawer",
+        description: "Slides in from the " + side + " edge.",
+      },
+      p("Panel content."),
+    ),
   ),
 ]);`,
     },
@@ -51,22 +55,28 @@ return div({ class: "flex flex-wrap gap-2" }, [
 
 return div([
   Button({ variant: "outline", onclick: () => open(true) }, "Open wide drawer"),
-  Drawer({
-    open,
-    onOpenChange: (v) => open(v),
-    side: "right",
-    fullwidth: true,
-    title: "Full width drawer",
-    children: p("The panel stretches across the viewport."),
-  }),
+  Drawer(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      side: "right",
+      fullwidth: true,
+      title: "Full width drawer",
+    },
+    p("The panel stretches across the viewport."),
+  ),
 ]);`,
     },
   ],
+  usage: "Drawer({ PROPS, EVENTS }, CONTENT) · Sheet({ PROPS, EVENTS }, CONTENT)",
+  content: {
+    type: "Child | Child[]",
+    description: "Panel body rendered between the header and footer; passed positionally after the props object (also on the Sheet alias).",
+  },
   props: [
     { name: "open", type: "boolean | (() => boolean)", description: "Open state, usually a signal." },
     { name: "side", type: '"left" | "right" | "top" | "bottom"', default: '"left"', description: "Edge from which the panel enters." },
     { name: "title / description", type: "Child", description: "Panel header." },
-    { name: "children", type: "Child | Child[]", description: "Panel content." },
     { name: "footer", type: "Child", description: "Actions at the bottom of the panel." },
     { name: "dismissible / showClose", type: "boolean", default: "true", description: "Close by clicking outside / close button." },
     { name: "fullwidth / fullscreen", type: "boolean", default: "false", description: "Stretch the panel or take over the viewport." },

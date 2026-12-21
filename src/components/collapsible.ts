@@ -1,6 +1,7 @@
 import { h } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
+import { flattenChildren } from "../core/args.ts";
 import { useStateValue } from "../core/state.ts";
 import { Icon } from "./icon.ts";
 import { uid } from "../primitives/dom.ts";
@@ -9,14 +10,13 @@ export interface CollapsibleProps {
   open?: PropValue<boolean>;
   onOpenChange?: (open: boolean) => void;
   trigger?: Child;
-  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
 /** Collapsible — disclosure region built from a trigger and a panel. */
-export function Collapsible(props: CollapsibleProps): Element {
-  const { open, onOpenChange, trigger, children, class: cls, ...rest } = props;
+export function Collapsible(props: CollapsibleProps, ...kids: Child[]): Element {
+  const { open, onOpenChange, trigger, class: cls, ...rest } = props;
   const state = useStateValue<boolean>(open, false, onOpenChange);
   const id = uid("sp-collapsible");
 
@@ -54,7 +54,7 @@ export function Collapsible(props: CollapsibleProps): Element {
           "aria-labelledby": `${id}-trigger`,
           inert: () => !state.read(),
         },
-        h("div", { class: "sp-collapsible-inner" }, children),
+        h("div", { class: "sp-collapsible-inner" }, flattenChildren(kids)),
       ),
     ],
   );

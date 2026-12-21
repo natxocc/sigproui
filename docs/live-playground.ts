@@ -171,23 +171,25 @@ const iconButton = (
   onclick: () => void,
   options: { active?: () => boolean } = {},
 ): Element =>
-  Tooltip({
-    children: tooltip,
-    trigger: Button(
-      {
-        variant: options.active
-          ? () => (options.active!() ? "secondary" : "ghost")
-          : "ghost",
-        size: "icon",
-        "aria-label": tooltip,
-        onclick,
-        ...(options.active
-          ? { "aria-pressed": () => (options.active!() ? "true" : "false") }
-          : {}),
-      },
-      icon,
-    ),
-  });
+  Tooltip(
+    {
+      trigger: Button(
+        {
+          variant: options.active
+            ? () => (options.active!() ? "secondary" : "ghost")
+            : "ghost",
+          size: "icon",
+          "aria-label": tooltip,
+          onclick,
+          ...(options.active
+            ? { "aria-pressed": () => (options.active!() ? "true" : "false") }
+            : {}),
+        },
+        icon,
+      ),
+    },
+    tooltip,
+  );
 
 /** Shared live-preview runner used by both playground variants. */
 export interface PreviewRunner {

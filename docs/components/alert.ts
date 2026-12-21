@@ -109,6 +109,10 @@ export const alertPage: ComponentPage = {
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Main notice body rendered under the optional title/description; passed positionally.",
+  },
   props: [
     { name: "variant", type: '"default" | "info" | "success" | "warning" | "error"', default: '"default"', description: "Notice tone." },
     { name: "style", type: '"soft" | "outline"', default: '"default" (omitted)', description:

@@ -96,17 +96,16 @@ return Toolbar({ role: "toolbar", "aria-label": "Filters", class: "items-center"
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Controls, nested Toolbar groups or Marker separators rendered in the row; wraps to new lines when space is tight. Passed positionally after the props object.",
+  },
   props: [
     {
       name: "group",
       type: "boolean",
       default: "false",
       description: "Render as a nested cluster that wraps as a unit and inherits the toolbar gap.",
-    },
-    {
-      name: "children",
-      type: "Child | Child[]",
-      description: "Controls, nested Toolbar groups or Marker separators. Wraps to new lines when space is tight.",
     },
     {
       name: "class",

@@ -40,7 +40,7 @@ Component(props?, ...children) → Element
 - DOM events/attrs pass through: `onclick`, `oninput`, `type`, `id`, `style`,
   `"aria-label"`.
 - `class` merges with the internal classes (string or getter).
-- Content slots use `children` (positional or prop). Anchor elements use `trigger`.
+- Content is passed positionally after the props object (`Comp({ ...props }, CONTENT)`). Anchor elements use `trigger`.
 - Size scale is canonical `sm | default | lg` (omit `default`). Exceptions: `Button` also accepts `icon`; `Knob.size` is a number (px).
 - Do not re-declare native HTML attrs that are only forwarded via `...rest`. Type only props the component consumes/normalizes (state, slots, variants, callbacks, a11y transforms).
 - Mount once and let getters update: `mount(() => App(), "#app")`. Do not
@@ -184,16 +184,16 @@ Component(props?, ...children) → Element
 ### Overlays & feedback
 
 - `Dialog({open, onOpenChange, title, description, footer, dismissible,
-  showClose, fullwidth?, fullscreen?}, children)` — `Modal` is the
+  showClose, fullwidth?, fullscreen?}, content)` — `Modal` is the
   non-dismissible variant.
 - `Winbox({open, title, footer, defaultPosition, defaultSize, draggable,
   resizable, minimizable, maximizable, closable}, content)` — non-blocking
   floating window (no backdrop, focus trap or scroll lock), portaled to
   `<body>` and clamped so its title bar never leaves the viewport.
 - `Drawer({side: "left"|"right"|"top"|"bottom", ...DialogProps})`, defaulting to left (the `Sheet` alias defaults to right).
-- `Popover({trigger, children, open, onOpenChange, side, align})` — `children` is the panel content.
-- `Tooltip({trigger, children, side, delay})` — `children` is the tooltip text, `trigger` is the anchor element.
-- `HoverCard({trigger, children, side, align, delay})` — `children` is the panel content, `trigger` is the anchor element.
+- `Popover({trigger, open, onOpenChange, side, align}, content)` — `content` (positional) is the panel content.
+- `Tooltip({trigger, side, delay}, content)` — `content` (positional) is the tooltip text, `trigger` is the anchor element.
+- `HoverCard({trigger, side, align, delay}, content)` — `content` (positional) is the panel content, `trigger` is the anchor element.
 - `DropdownMenu({trigger, items, side, align})`,
   `ContextMenu({trigger, items})`, `Menu({items, framed})` — `MenuEntry`:
   `{label, onSelect, shortcut, disabled, checked, separator, children}`.

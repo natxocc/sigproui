@@ -967,7 +967,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   const actions: ToolAction[] = [...stateActions, ...plainActions];
 
   const withTooltip = (trigger: Element, label: PropValue<string>): Element =>
-    Tooltip({ trigger, children: label });
+    Tooltip({ trigger }, label);
 
   const makeToolButtonEl = (opts: {
     icon: string;

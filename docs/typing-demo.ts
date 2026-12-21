@@ -21,20 +21,22 @@ const dashboard: TypingDemo = {
 const collapsed = signal(true);
 
 const shell = (children) =>
-  Sidebar({
-    class: "w-full",
-    header: "Acme",
-    items: [
-      { label: "Overview", icon: "🏠", active: true },
-      { label: "Projects", icon: "📁" },
-      { label: "Team", icon: "👥" },
-      { label: "Settings", icon: "⚙️" },
-    ],
-    collapsed,
-    onCollapsedChange: (value) => collapsed(value),
-    footer: Button({ variant: "ghost", size: "sm" }, "Log out"),
-    children: div({ class: "flex flex-col gap-3" }, children),
-  });
+  Sidebar(
+    {
+      class: "w-full",
+      header: "Acme",
+      items: [
+        { label: "Overview", icon: "🏠", active: true },
+        { label: "Projects", icon: "📁" },
+        { label: "Team", icon: "👥" },
+        { label: "Settings", icon: "⚙️" },
+      ],
+      collapsed,
+      onCollapsedChange: (value) => collapsed(value),
+      footer: Button({ variant: "ghost", size: "sm" }, "Log out"),
+    },
+    div({ class: "flex flex-col gap-3" }, children),
+  );
 
 `,
       preview: "return shell([]);",

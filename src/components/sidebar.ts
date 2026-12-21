@@ -2,6 +2,7 @@ import { h } from "sigpro";
 import { t } from "../lang/index.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { flattenChildren } from "../core/args.ts";
 import { useStateValue } from "../core/state.ts";
 
 export interface SidebarItem {
@@ -17,21 +18,18 @@ export interface SidebarProps {
   footer?: Child;
   collapsed?: PropValue<boolean>;
   onCollapsedChange?: (collapsed: boolean) => void;
-  /** Main content rendered next to the sidebar. */
-  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
 /** Sidebar — collapsible navigation layout with header/footer slots. */
-export function Sidebar(props: SidebarProps): Element {
+export function Sidebar(props: SidebarProps, ...kids: Child[]): Element {
   const {
     items,
     header,
     footer,
     collapsed,
     onCollapsedChange,
-    children,
     class: cls,
     ...rest
   } = props;
@@ -92,6 +90,6 @@ export function Sidebar(props: SidebarProps): Element {
         footer ? h("div", { class: "sp-sidebar-footer" }, footer) : null,
       ],
     ),
-    h("main", { class: "sp-sidebar-main" }, children),
+    h("main", { class: "sp-sidebar-main" }, flattenChildren(kids)),
   ]);
 }

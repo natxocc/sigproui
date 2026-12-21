@@ -1,3 +1,4 @@
+import type { Child } from "sigpro";
 import { readProp } from "../core/props.ts";
 import { dialogOverlay } from "./dialog.ts";
 import type { DialogProps } from "./dialog.ts";
@@ -17,18 +18,22 @@ export type SheetProps = DrawerProps;
  * Drawer — panel that slides in from an edge (default: left). The bottom
  * side shows a drag handle.
  */
-export function Drawer(props: DrawerProps): Element {
+export function Drawer(props: DrawerProps, ...kids: Child[]): Element {
   const side = props.side ?? "left";
   const variant: OverlayVariant =
     side === "bottom" ? "drawer" : (`sheet-${side}` as OverlayVariant);
-  return dialogOverlay(props, {
-    variant,
-    role: "dialog",
-    panelClass: readProp(props.class),
-  });
+  return dialogOverlay(
+    props,
+    {
+      variant,
+      role: "dialog",
+      panelClass: readProp(props.class),
+    },
+    kids,
+  );
 }
 
 /** Sheet — alias of Drawer (defaults to right side). */
-export function Sheet(props: DrawerProps): Element {
-  return Drawer({ side: "right", ...props });
+export function Sheet(props: DrawerProps, ...kids: Child[]): Element {
+  return Drawer({ side: "right", ...props }, ...kids);
 }

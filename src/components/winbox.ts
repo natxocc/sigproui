@@ -1,6 +1,7 @@
 import { effect, h, signal, unmount } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { flattenChildren } from "../core/args.ts";
 import { clamp } from "../core/math.ts";
 import { animateIn } from "../primitives/animation.ts";
 import { uid, onCleanup } from "../primitives/dom.ts";
@@ -23,8 +24,6 @@ export interface WinboxProps {
   title?: Child;
   /** Small glyph shown before the title. */
   icon?: Child;
-  /** Window body. Ignored when positional children are provided. */
-  children?: Child | Child[];
   /** Actions rendered in the bottom bar. */
   footer?: Child;
   /** Initial position in px; defaults to centered. */
@@ -134,11 +133,10 @@ const raise = (el: HTMLElement): void => {
  * The window is portaled to <body> and clamped so at least part of its title
  * bar always stays on screen, even after moving or resizing it to an extreme.
  */
-export function Winbox(props: WinboxProps, ...children: Child[]): Element {
+export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
   const {
     title,
     icon: titleIcon,
-    children: propChildren,
     footer,
     defaultPosition,
     defaultSize,
@@ -570,7 +568,7 @@ export function Winbox(props: WinboxProps, ...children: Child[]): Element {
       h(
         "div",
         { class: "sp-winbox-body" },
-        children.length > 0 ? children : propChildren,
+        flattenChildren(kids),
       ),
       footer ? h("div", { class: "sp-winbox-footer" }, footer) : null,
       ...(resizable

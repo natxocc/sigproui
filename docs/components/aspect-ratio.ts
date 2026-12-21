@@ -41,6 +41,10 @@ return div({ class: "flex flex-wrap gap-4" },
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Element kept at the fixed ratio (image, video, placeholder or any component); passed positionally.",
+  },
   props: [
     { name: "ratio", type: "number", default: "16 / 9", description: "Width divided by height." },
   ],

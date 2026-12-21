@@ -181,18 +181,22 @@ return div([
     Button({ onclick: () => open(true) }, "Open Dialog"),
     Button({ variant: "outline", onclick: () => openTime(true) }, "Open Dialog (with time)"),
   ]),
-  Dialog({
-    open,
-    onOpenChange: (v) => open(v),
-    title: "Pick a range",
-    children: pickerBody(range, false, () => open(false)),
-  }),
-  Dialog({
-    open: openTime,
-    onOpenChange: (v) => openTime(v),
-    title: "Pick a range (with time)",
-    children: pickerBody(rangeTime, true, () => openTime(false)),
-  }),
+  Dialog(
+    {
+      open,
+      onOpenChange: (v) => open(v),
+      title: "Pick a range",
+    },
+    pickerBody(range, false, () => open(false)),
+  ),
+  Dialog(
+    {
+      open: openTime,
+      onOpenChange: (v) => openTime(v),
+      title: "Pick a range (with time)",
+    },
+    pickerBody(rangeTime, true, () => openTime(false)),
+  ),
 ]);`,
     },
   ],

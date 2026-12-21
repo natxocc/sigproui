@@ -38,6 +38,10 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
 ]);`,
     },
   ],
+  content: {
+    type: "Child",
+    description: "Label or icon rendered inside the toggle button; passed positionally.",
+  },
   props: [
     { name: "pressed", type: "boolean | (() => boolean)", description: "Controlled (reactive getter) or initial state." },
     { name: "variant", type: '"default" | "outline"', default: '"default"', description: "Visual style." },

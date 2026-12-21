@@ -3,7 +3,7 @@ import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
-import { isChildArg } from "../core/args.ts";
+import { isChildArg, flattenChildren } from "../core/args.ts";
 import { uid } from "../primitives/dom.ts";
 import { Icon } from "./icon.ts";
 
@@ -19,7 +19,6 @@ export interface TraceItem {
 export interface TraceProps {
   /** Rows rendered by the trace list. */
   items?: TraceItem[];
-  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -33,7 +32,6 @@ interface TraceLineProps {
   title?: Child;
   /** Secondary text after the title (counts, durations…). */
   description?: Child;
-  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -46,7 +44,6 @@ export interface TraceCollapsibleProps {
   title?: Child;
   description?: Child;
   status?: PropValue<TraceStatus>;
-  children?: Child | Child[];
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -57,18 +54,6 @@ const statusOf = (
   if (status === undefined) return undefined;
   return readProp(status);
 };
-
-const childList = (
-  positional: Child[],
-  fromProps: Child | Child[] | undefined,
-): Child[] =>
-  positional.length > 0
-    ? positional
-    : Array.isArray(fromProps)
-      ? fromProps
-      : fromProps == null
-        ? []
-        : [fromProps];
 
 const CHEVRON = (): Element =>
   Icon({ name: "chevron-right", size: 14, class: "sp-trace-chevron" });
@@ -92,8 +77,8 @@ const traceDescription = (content: Child): Element =>
  */
 export function Trace(props: TraceProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as TraceProps; }
-  const { items, children: propChildren, class: cls, ...rest } = props as TraceProps;
-  const body = childList(children, propChildren);
+  const { items, class: cls, ...rest } = props as TraceProps;
+  const body = flattenChildren(children);
   const rows = (items ?? []).map((item) =>
     TraceLine({
       icon: item.icon,
@@ -117,11 +102,10 @@ function TraceLine(props: TraceLineProps | Child = {}, ...children: Child[]): El
     icon,
     title,
     description,
-    children: propChildren,
     class: cls,
     ...rest
   } = props as TraceLineProps;
-  const body = childList(children, propChildren);
+  const body = flattenChildren(children);
   const titleContent =
     title != null
       ? title
@@ -161,13 +145,12 @@ export function TraceCollapsible(props: TraceCollapsibleProps | Child = {}, ...c
     title,
     description,
     status,
-    children: propChildren,
     class: cls,
     ...rest
   } = props as TraceCollapsibleProps;
   const state = useStateValue<boolean>(open, defaultOpen, onOpenChange);
   const base = uid("sp-trace");
-  const detail = childList(children, propChildren);
+  const detail = flattenChildren(children);
 
   const trigger = h(
     "button",

@@ -36,9 +36,12 @@ export const fieldGroupPage: ComponentPage = {
 ]);`,
     },
   ],
+  content: {
+    type: "Child | Child[]",
+    description: "Fields to lay out in the configured columns; passed positionally.",
+  },
   props: [
     { name: "columns", type: "1 | 2 | 3 | (() => 1 | 2 | 3)", default: "1", description:
         "Column count; 2 and 3 collapse to one column on narrow screens." },
-    { name: "children", type: "Child | Child[]", description: "Fields to lay out." },
   ],
 };

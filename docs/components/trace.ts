@@ -53,6 +53,11 @@ return div({ class: "w-full max-w-104" }, [
 ]);`,
     },
   ],
+  usage: "Trace({ PROPS, EVENTS }, CONTENT) · TraceCollapsible({ PROPS, EVENTS }, CONTENT)",
+  content: {
+    type: "Child | Child[]",
+    description: "For Trace: custom rows rendered after items (e.g. TraceCollapsible). For TraceCollapsible: expandable detail content. Passed positionally after the props object.",
+  },
   props: [
     { name: "items", type: "TraceItem[]", description: "One entry per trace line.", of: [
         { name: "icon", type: "Child", description: "Leading marker content; defaults to a status dot." },
@@ -60,14 +65,12 @@ return div({ class: "w-full max-w-104" }, [
         { name: "description", type: "Child", description: "Secondary, quieter line under the title." },
         { name: "status", type: '"running" | "error" | "pending"', description: "Drives the marker's color and pulse." },
       ] },
-    { name: "children", type: "Child | Child[]", description:
-        "Custom rows/trace children (e.g. TraceCollapsible) when not using items." },
     { name: "icon / title / description", type: "Child", description:
         "TraceItem fields: decorative icon, truncating title, and secondary text (durations, counts…)." },
     { name: "status", type: '"running" | "error" | "pending" | (() => …)', description:
         "Item status: running shimmers, error turns red, pending dims." },
-    { name: "TraceCollapsible", type: "{ open?, defaultOpen?, icon?, title?, description?, status?, children? }", description:
-        "Row that expands its children as detail; trigger and content are built automatically." },
+    { name: "TraceCollapsible", type: "{ open?, defaultOpen?, icon?, title?, description?, status?, content? }", description:
+        "Row that expands its content as detail; trigger and body are built automatically." },
   ],
   events: [
     { name: "onOpenChange", type: "(open: boolean) => void", description:

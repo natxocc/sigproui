@@ -1,6 +1,7 @@
 import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
+import { flattenChildren } from "../core/args.ts";
 import { createDnd } from "../core/dnd.ts";
 import type { DragMove } from "../core/dnd.ts";
 
@@ -16,7 +17,6 @@ export interface DragProps {
   disabled?: boolean;
   onDrop?: (move: DragMove) => void;
   class?: PropValue<string>;
-  children?: Child;
   [key: string]: unknown;
 }
 
@@ -34,12 +34,11 @@ export function Drag(props: DragProps, ...kids: Child[]): Element {
     disabled = false,
     onDrop,
     class: cls,
-    children,
     ...rest
   } = props;
 
   const dragging = signal(false);
-  const content = kids.length > 0 ? kids : children;
+  const body = flattenChildren(kids);
   const dnd = createDnd({
     id,
     canDrag: draggable && !disabled,
@@ -57,6 +56,6 @@ export function Drag(props: DragProps, ...kids: Child[]): Element {
       class: mergeClass(() => cn("sp-drag", dragging() && "is-dragging"), cls),
       "data-drag-id": id,
     },
-    content,
+    body,
   );
 }

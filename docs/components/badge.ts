@@ -62,6 +62,10 @@ return div({ class: "flex items-center gap-8 p-4" }, [
 ]);`,
     },
   ],
+  content: {
+    type: "Child",
+    description: "Anchor element the badge is attached to (usually a Button or Avatar). Single positional child: Badge({ value: 3 }, Button(...)).",
+  },
   props: [
     { name: "value", type: "number | string | Child | (() => Child)", description: "Count/text to show." },
     { name: "dot", type: "boolean", default: "false", description: "Show a small dot instead of the value." },
