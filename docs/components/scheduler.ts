@@ -74,10 +74,16 @@ const calendars = signal([
   { id: "holidays", name: "Holidays", color: "oklch(0.7 0.16 155)", readOnly: true },
 ]);
 
+// Tag catalog: colored tags paint the event side accent (border-left).
+const tagDefs = signal([
+  { label: "Meeting", color: "#ef4444" },
+  { label: "Personal", color: "#22c55e" },
+]);
+
 const events = signal([
-  { id: "1", title: "Team standup", calendarId: "work", start: new Date(y, m, d, 9, 0), end: new Date(y, m, d, 9, 30) },
-  { id: "2", title: "Design review", calendarId: "work", start: new Date(y, m, d, 12, 0), end: new Date(y, m, d, 13, 30), color: "oklch(0.68 0.17 40)" },
-  { id: "3", title: "Dinner", calendarId: "family", start: new Date(y, m, d + 1, 20, 0), end: new Date(y, m, d + 1, 21, 30) },
+  { id: "1", title: "Team standup", calendarId: "work", tags: [{ label: "Meeting", color: "#ef4444" }], start: new Date(y, m, d, 9, 0), end: new Date(y, m, d, 9, 30) },
+  { id: "2", title: "Design review", calendarId: "work", tags: [{ label: "Meeting", color: "#ef4444" }], start: new Date(y, m, d, 12, 0), end: new Date(y, m, d, 13, 30) },
+  { id: "3", title: "Dinner", calendarId: "family", tags: [{ label: "Personal", color: "#22c55e" }], start: new Date(y, m, d + 1, 20, 0), end: new Date(y, m, d + 1, 21, 30) },
   { id: "4", title: "Bank holiday", calendarId: "holidays", start: new Date(y, m, d + 3), allDay: true },
 ]);
 
@@ -90,6 +96,8 @@ const upsert = (ev) => {
 return Scheduler({
   events,
   calendars,
+  tags: tagDefs,
+  onTagsChange: (tags) => tagDefs(tags),
   calendarId: "work",
   onRangeChange: (range) => console.log("visible range", range),
   onEventSave: upsert,
@@ -179,7 +187,9 @@ return Scheduler({
     { name: "agendaDays", type: "number", default: "30", description: "Number of days shown in agenda view." },
     { name: "snapMinutes", type: "number", default: "30", description: "Snap step (minutes) for create, drag and resize." },
     { name: "defaultDuration", type: "number", default: "60", description: "Duration (minutes) of an event created with a single click." },
-    { name: "fields", type: "SchedulerEventField[]", description: "Editor fields to show (description, calendar, color, tags; phase 2/3 names are reserved)." },
+    { name: "fields", type: "SchedulerEventField[]", description: "Editor fields to show (description, calendar, tags; color and phase 2/3 names are reserved)." },
+    { name: "tags", type: "CalendarEventTag[] | (() => CalendarEventTag[])", description: "Tag catalog ({ label, color? }) offered as toggle buttons in the event editor. Defaults to built-in presets." },
+    { name: "visibleCalendars", type: "string[] | undefined | (() => …)", description: "Ids of calendars currently visible; undefined = all. Driven by the tools menu filter." },
     { name: "editable", type: "boolean | (() => boolean)", default: "true", description: "Enables edit mode (create, drag with confirmation, resize, edit/delete)." },
     { name: "locale", type: "string", description: "Locale for labels and date formatting." },
   ],
@@ -187,6 +197,9 @@ return Scheduler({
     { name: "onViewChange", type: "(view: SchedulerView) => void", description: "Called when the view changes." },
     { name: "onDateChange", type: "(date: Date) => void", description: "Called when the current date changes." },
     { name: "onCalendarChange", type: "(id: string) => void", description: "Called when the calendar picker changes." },
+    { name: "onCalendarUpdate", type: "(calendar: CalendarInfo) => void", description: "Called when a non-read-only calendar is renamed or recolored in the tools menu (persist it in your adapter)." },
+    { name: "onTagsChange", type: "(tags: CalendarEventTag[]) => void", description: "Called when the tag catalog changes in the manage-tags dialog." },
+    { name: "onVisibleCalendarsChange", type: "(ids: string[] | undefined) => void", description: "Called when the visible-calendar filter changes (undefined = all)." },
     { name: "onRangeChange", type: "(range: SchedulerRange) => void", description: "Called with the visible window (start inclusive, end exclusive) when view/date changes; use it to load events for the range." },
     { name: "onEventClick", type: "(event: CalendarEvent) => void", description: "Called when an event is clicked." },
     { name: "onSlotClick", type: "(start: Date, end: Date) => void", description: "Called when an empty slot/cell is clicked." },

@@ -39,6 +39,10 @@ export const en = {
   "sp.readOnly": "Read only",
   "sp.tags": "Tags",
   "sp.addTag": "Add tag",
+  "sp.tools": "Tools",
+  "sp.manageTags": "Manage tags",
+  "sp.manageCalendars": "Manage calendars",
+  "sp.visibleCalendars": "Visible calendars",
 
   // Task
   "sp.task.status.pending": "Pending",
@@ -219,6 +223,10 @@ export const es: Record<keyof typeof en, string> = {
   "sp.readOnly": "Solo lectura",
   "sp.tags": "Etiquetas",
   "sp.addTag": "Añadir etiqueta",
+  "sp.tools": "Herramientas",
+  "sp.manageTags": "Gestionar etiquetas",
+  "sp.manageCalendars": "Gestionar calendarios",
+  "sp.visibleCalendars": "Calendarios visibles",
 
   // Task
   "sp.task.status.pending": "Pendiente",
@@ -399,6 +407,10 @@ export const ca: Record<keyof typeof en, string> = {
   "sp.readOnly": "Només lectura",
   "sp.tags": "Etiquetes",
   "sp.addTag": "Afegeix etiqueta",
+  "sp.tools": "Eines",
+  "sp.manageTags": "Gestiona les etiquetes",
+  "sp.manageCalendars": "Gestiona els calendaris",
+  "sp.visibleCalendars": "Calendaris visibles",
 
   // Task
   "sp.task.status.pending": "Pendent",

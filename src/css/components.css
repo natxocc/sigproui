@@ -3141,8 +3141,8 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-scheduler-daynum:hover { background: var(--accent); }
 .sp-scheduler-cell-events { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
 .sp-scheduler-more { font-size: 0.68rem; color: var(--muted-foreground); padding: 0 0.2rem; }
-.sp-scheduler-event { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-width: 0; padding: 0.15rem 0.35rem; border: 0; border-left: 3px solid var(--sp-event-color, var(--primary)); border-radius: calc(var(--radius) * 0.35); background: color-mix(in oklch, var(--sp-event-color, var(--primary)) 14%, transparent); color: var(--foreground); font: inherit; font-size: 0.72rem; line-height: 1.2; text-align: left; cursor: pointer; overflow: hidden; }
-.sp-scheduler-event:hover { background: color-mix(in oklch, var(--sp-event-color, var(--primary)) 22%, transparent); }
+.sp-scheduler-event { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-width: 0; padding: 0.15rem 0.35rem; border: 0; border-left: 3px solid var(--sp-tag-accent, transparent); border-radius: calc(var(--radius) * 0.35); background: color-mix(in oklch, var(--sp-cal-bg, var(--primary)) 14%, transparent); color: var(--foreground); font: inherit; font-size: 0.72rem; line-height: 1.2; text-align: left; cursor: pointer; overflow: hidden; }
+.sp-scheduler-event:hover { background: color-mix(in oklch, var(--sp-cal-bg, var(--primary)) 22%, transparent); }
 .sp-scheduler-event.is-dragging { opacity: 0.45; }
 .sp-scheduler-event-time { flex: 0 0 auto; color: var(--muted-foreground); font-size: 0.67rem; }
 .sp-scheduler-event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3188,11 +3188,20 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-scheduler-check { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; white-space: nowrap; }
 .sp-scheduler-form .sp-input, .sp-scheduler-form .sp-textarea, .sp-scheduler-form .sp-datepicker, .sp-scheduler-form .sp-select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .sp-scheduler-event-detail-desc { font-size: 0.8rem; color: var(--muted-foreground); white-space: pre-wrap; }
-.sp-scheduler-tag-chip { display: inline-flex; align-items: center; gap: 0.15rem; }
-.sp-scheduler-tag-x { border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; padding: 0 0.15rem; font: inherit; line-height: 1; }
-.sp-scheduler-tag-x:hover { color: var(--foreground); }
-.sp-scheduler-tag-preset { border: 0; background: transparent; padding: 0; cursor: pointer; }
-.sp-scheduler-tags--presets { margin-top: 0.15rem; }
+.sp-scheduler-tag-toggle { border: 0; background: transparent; padding: 0; cursor: pointer; border-radius: calc(var(--radius) * 0.35); }
+.sp-scheduler-tag-toggle.is-active { outline: 2px solid var(--sp-tag-color, var(--primary)); outline-offset: 1px; }
+.sp-scheduler-toolbar-end { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+.sp-scheduler-tools-popover { min-width: 14rem; padding: 0.6rem; }
+.sp-scheduler-tools-panel { display: flex; flex-direction: column; gap: 0.6rem; min-width: 13rem; }
+.sp-scheduler-tools-section { display: flex; flex-direction: column; gap: 0.3rem; }
+.sp-scheduler-tools-heading { font-size: 0.72rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.02em; }
+.sp-scheduler-tools-sep { height: 1px; background: var(--border); }
+.sp-scheduler-manage { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; width: 100%; }
+.sp-scheduler-manage-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.sp-scheduler-manage-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.sp-scheduler-manage-row .sp-input { flex: 1 1 auto; min-width: 0; }
+.sp-scheduler-manage-name { display: inline-flex; align-items: center; gap: 0.4rem; flex: 1 1 auto; min-width: 0; font-size: 0.85rem; }
+.sp-scheduler-manage-swatch { width: 0.7rem; height: 0.7rem; border-radius: 999px; background: var(--primary); flex: 0 0 auto; }
 
 /* Year view */
 .sp-scheduler-year { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; padding: 1rem; }
@@ -3227,8 +3236,8 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-scheduler-agenda-daynum { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
 .sp-scheduler-agenda-month { font-size: 0.75rem; color: var(--muted-foreground); }
 .sp-scheduler-agenda-items { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-.sp-scheduler-agenda-item { display: flex; align-items: flex-start; gap: 0.75rem; width: 100%; padding: 0.45rem 0.6rem; border: 0; border-left: 3px solid var(--sp-event-color, var(--primary)); border-radius: calc(var(--radius) * 0.4); background: color-mix(in oklch, var(--sp-event-color, var(--primary)) 10%, transparent); color: var(--foreground); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
-.sp-scheduler-agenda-item:hover { background: color-mix(in oklch, var(--sp-event-color, var(--primary)) 18%, transparent); }
+.sp-scheduler-agenda-item { display: flex; align-items: flex-start; gap: 0.75rem; width: 100%; padding: 0.45rem 0.6rem; border: 0; border-left: 3px solid var(--sp-tag-accent, transparent); border-radius: calc(var(--radius) * 0.4); background: color-mix(in oklch, var(--sp-cal-bg, var(--primary)) 10%, transparent); color: var(--foreground); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.sp-scheduler-agenda-item:hover { background: color-mix(in oklch, var(--sp-cal-bg, var(--primary)) 18%, transparent); }
 .sp-scheduler-agenda-time { flex: 0 0 auto; min-width: 7.5rem; font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; }
 .sp-scheduler-agenda-title { min-width: 0; font-size: 0.84rem; font-weight: 500; }
 

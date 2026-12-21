@@ -14,6 +14,7 @@ import { DatePickerRange } from "./date-picker.ts";
 import { ColorPicker } from "./color-picker.ts";
 import { Checkbox } from "./checkbox.ts";
 import { Select } from "./select.ts";
+import { Popover } from "./popover.ts";
 import { Tag } from "./tag.ts";
 import { Icon } from "./icon.ts";
 
@@ -23,6 +24,8 @@ export type SchedulerView = "month" | "week" | "day" | "year" | "agenda";
 export interface CalendarEventTag {
   label: string;
   variant?: "default" | "secondary" | "info" | "success" | "warning" | "error" | "outline";
+  /** Custom CSS color. Tags with a color paint the event side accent (border-left). */
+  color?: string;
 }
 
 export type CalendarEventStatus = "confirmed" | "tentative" | "cancelled";
@@ -118,9 +121,19 @@ export interface SchedulerProps {
   events?: PropValue<CalendarEvent[]>;
   /** Calendars available to the user (name, color, permissions). */
   calendars?: PropValue<CalendarInfo[]>;
+  /** Called when a calendar is renamed or recolored (editable, non-read-only calendars). */
+  onCalendarUpdate?: (calendar: CalendarInfo) => void;
   /** Default calendar for new events. */
   calendarId?: PropValue<string>;
   onCalendarChange?: (id: string) => void;
+  /** Tag catalog (label + color) offered in the event editor. Defaults to built-in presets. */
+  tags?: PropValue<CalendarEventTag[]>;
+  /** Called when the tag catalog changes (manage-tags dialog). */
+  onTagsChange?: (tags: CalendarEventTag[]) => void;
+  /** Ids of calendars currently visible. `undefined` = all visible. */
+  visibleCalendars?: PropValue<string[] | undefined>;
+  /** Called when the visible-calendar filter changes. */
+  onVisibleCalendarsChange?: (ids: string[] | undefined) => void;
   /** Fallback IANA time zone for new events. */
   timeZone?: string;
   /** 0 = Sunday … 6 = Saturday. */
@@ -156,6 +169,14 @@ type NormEvent = CalendarEvent & { _start: Date; _end: Date; _title: string; _de
 const asDate = (v: Date | string): Date => (v instanceof Date ? new Date(v) : new Date(v));
 const snap = (mins: number, step: number): number => Math.round(mins / step) * step;
 const toTitle = (v: Child): string => typeof v === "string" || typeof v === "number" ? String(v) : "";
+
+/** Built-in tag catalog used when no `tags` prop is provided. */
+const DEFAULT_TAG_DEFS: CalendarEventTag[] = [
+  { label: "Meeting", color: "#ef4444" },
+  { label: "Personal", color: "#22c55e" },
+  { label: "Work", color: "#3b82f6" },
+  { label: "Important", color: "#f59e0b" },
+];
 
 const monthLabel = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { month: "long", year: "numeric" }).format(d);
 const monthShort = (d: Date, loc?: string): string => new Intl.DateTimeFormat(loc ?? appLocale(), { month: "long" }).format(d);
@@ -227,8 +248,13 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     onDateChange,
     events,
     calendars,
+    onCalendarUpdate,
     calendarId,
     onCalendarChange,
+    tags: tagDefsProp,
+    onTagsChange,
+    visibleCalendars,
+    onVisibleCalendarsChange,
     timeZone,
     weekStartsOn = 1,
     locale,
@@ -256,6 +282,8 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     undefined,
     onCalendarChange ? (id) => { if (id !== undefined) onCalendarChange(id); } : undefined,
   );
+  const tagDefsState = useStateValue<CalendarEventTag[]>(tagDefsProp, DEFAULT_TAG_DEFS, onTagsChange);
+  const visibleCalState = useStateValue<string[] | undefined>(visibleCalendars, undefined, onVisibleCalendarsChange);
 
   // dialogs / editor state
   const selected = signal<NormEvent | null>(null);
@@ -264,14 +292,16 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   const editing = signal<CalendarEvent | null>(null);
   const draftTitle = signal("");
   const draftDescription = signal("");
-  const draftColor = signal("#3b82f6");
   const draftAllDay = signal(false);
   const draftRange = signal<{ from: Date | null; to: Date | null }>({ from: null, to: null });
   const draftTags = signal<string[]>([]);
-  const draftTagInput = signal("");
   const draftCalendarId = signal<string | undefined>(undefined);
   const draftTimeZone = signal<string | undefined>(undefined);
-  const draftColorTouched = signal(false);
+  const toolsOpen = signal(false);
+  const tagsDialogOpen = signal(false);
+  const calendarsDialogOpen = signal(false);
+  /** Local (client-side) overrides for calendar name/color, keyed by calendar id. */
+  const calOverrides = signal<Record<string, { name?: string; color?: string }>>({});
   const confirmMove = signal<{ ev: NormEvent; start: Date; end: Date } | null>(null);
   let suppressClickUntil = 0;
   const dragGhost = signal<{ evId: string; dayKey: string; startMin: number; endMin: number } | null>(null);
@@ -280,12 +310,14 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   const monthDrag = signal<{ evId: string; dayKey: string } | null>(null);
 
   const getEvents = (): NormEvent[] => {
+    const vis = visibleCalState.read();
     const raw = readProp(events, []);
-    return normalizeEvents(raw);
+    const filtered = vis ? raw.filter((ev) => !ev.calendarId || vis.includes(ev.calendarId)) : raw;
+    return normalizeEvents(filtered);
   };
   const getCalendars = (): CalendarInfo[] => {
-    const raw = readProp(calendars, []);
-    return raw;
+    const ov = calOverrides();
+    return readProp(calendars, []).map((c) => (ov[c.id] ? { ...c, ...ov[c.id] } : c));
   };
   const findCalendar = (id?: string): CalendarInfo | undefined =>
     id ? getCalendars().find((c) => c.id === id) : undefined;
@@ -307,8 +339,9 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     const cal = defaultCalendar();
     return !cal?.readOnly;
   };
-  const resolveEventColor = (ev: { color?: string; calendarId?: string }): string | undefined =>
-    ev.color || findCalendar(ev.calendarId)?.color;
+  /** Color of the first tag with a color, used as the event side accent. */
+  const tagAccent = (ev: { tags?: CalendarEventTag[] }): string | undefined =>
+    ev.tags?.find((tg) => tg.color)?.color;
   const showField = (field: SchedulerEventField): boolean =>
     (fields ?? ["description", "calendar", "color", "tags"]).includes(field);
   const step = (): number => Math.max(1, snapMinutes);
@@ -371,12 +404,9 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     draftDescription(toTitle(base.description) || "");
     draftCalendarId(base.calendarId ?? cal?.id);
     draftTimeZone(base.timeZone ?? timeZone ?? cal?.timeZone);
-    draftColor(base.color || cal?.color || "#3b82f6");
-    draftColorTouched(!!base.color);
     draftAllDay(base.allDay ?? !!base.fromMonth);
     draftRange({ from: new Date(base.start), to: new Date(base.end) });
     draftTags((base.tags || []).map((tg) => tg.label));
-    draftTagInput("");
     detailOpen(false);
     editorOpen(true);
   };
@@ -391,7 +421,11 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     const from = r.from;
     const to = r.to || (draftAllDay() ? endOfDay(from) : new Date(from.getTime() + defaultDuration * 60 * 1000));
     const prev = editing();
-    const tags = draftTags().map((label) => ({ label, variant: "secondary" as const }));
+    const defs = tagDefsState.read();
+    const tags: CalendarEventTag[] = draftTags().map((label) => {
+      const def = defs.find((d) => d.label === label);
+      return { label, color: def?.color, variant: "secondary" as const };
+    });
     const ev: CalendarEvent = {
       ...(prev ?? {}),
       id: prev?.id || `ev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -400,7 +434,6 @@ export function Scheduler(props: SchedulerProps = {}): Element {
       start: draftAllDay() ? startOfDay(from) : from,
       end: draftAllDay() ? endOfDay(startOfDay(to)) : to,
       allDay: draftAllDay(),
-      color: draftColorTouched() ? draftColor() : undefined,
       tags,
       calendarId: draftCalendarId(),
       timeZone: draftTimeZone(),
@@ -460,12 +493,14 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     window.addEventListener("pointerup", onUp);
   };
 
-  const eventColorStyle = (ev: { color?: string; calendarId?: string }): string => {
-    const color = resolveEventColor(ev);
-    return color ? `--sp-event-color:${color};` : "";
+  /** CSS vars for an event block: background comes from the calendar, side accent from the first colored tag. */
+  const eventVars = (ev: { tags?: CalendarEventTag[]; calendarId?: string }): string => {
+    const calBg = findCalendar(ev.calendarId)?.color;
+    const accent = tagAccent(ev);
+    return [calBg ? `--sp-cal-bg:${calBg};` : "", accent ? `--sp-tag-accent:${accent};` : ""].join("");
   };
   const tagsRow = (ev: { tags?: CalendarEventTag[] }): Element | null =>
-    ev.tags && ev.tags.length ? h("div", { class: "sp-scheduler-tags" }, ev.tags.map((tg) => Tag({ variant: tg.variant || "secondary" }, tg.label))) : null;
+    ev.tags && ev.tags.length ? h("div", { class: "sp-scheduler-tags" }, ev.tags.map((tg) => Tag({ variant: tg.variant || "secondary", color: tg.color }, tg.label))) : null;
 
   const openEventDetail = (ev: NormEvent) => {
     selected(ev);
@@ -477,7 +512,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     h("button", {
       type: "button",
       class: cn("sp-scheduler-event", compact && "is-compact", ev.allDay && "is-allday"),
-      style: eventColorStyle(ev),
+      style: eventVars(ev),
       onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
       onpointerdown: (e: PointerEvent) => startMonthDrag(ev, e),
       title: ev._title || undefined,
@@ -578,7 +613,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
               ]),
               h("div", { class: "sp-scheduler-cell-events", style: `padding-top:${laneCount * 1.55}rem;` }, [
                 ...visible.map((ev) => eventChip(ev, true)),
-                ghostEv ? h("div", { class: "sp-scheduler-event is-compact is-ghost", style: eventColorStyle(ghostEv) }, [h("span", { class: "sp-scheduler-event-title" }, ghostEv.title)]) : null,
+                ghostEv ? h("div", { class: "sp-scheduler-event is-compact is-ghost", style: eventVars(ghostEv) }, [h("span", { class: "sp-scheduler-event-title" }, ghostEv.title)]) : null,
                 more > 0 ? h("div", { class: "sp-scheduler-more" }, `+${more}`) : null,
               ].filter(Boolean) as Child[]),
             ]);
@@ -594,7 +629,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
             return h("button", {
               type: "button",
               class: "sp-scheduler-event sp-scheduler-event--span",
-              style: `left:calc(${left}% + 2px);width:calc(${width}% - 4px);top:${2.1 + lane * 1.55}rem;${eventColorStyle(ev)}`,
+              style: `left:calc(${left}% + 2px);width:calc(${width}% - 4px);top:${2.1 + lane * 1.55}rem;${eventVars(ev)}`,
               onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
               onpointerdown: (e: PointerEvent) => startMonthDrag(ev, e),
               title: ev._title || undefined,
@@ -771,7 +806,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
                 const total = (endHour + 1 - startHour) * 60;
                 const top = ((topMin - minMin) / total) * 100;
                 const height = Math.max(((botMin - topMin) / total) * 100, 2.5);
-                return h("div", { class: cn("sp-scheduler-event is-placed", g && "is-ghost"), style: `top:${top}%;height:${height}%;${eventColorStyle(ev)}`,
+                return h("div", { class: cn("sp-scheduler-event is-placed", g && "is-ghost"), style: `top:${top}%;height:${height}%;${eventVars(ev)}`,
                   onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
                   onpointerdown: (e: PointerEvent) => { if (canEditEvent(ev)) startMoveEvent(e, ev, day, (e.currentTarget as HTMLElement).parentElement as HTMLElement); },
                   title: ev._title || undefined,
@@ -834,7 +869,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
             h("span", { class: "sp-scheduler-agenda-month" }, new Intl.DateTimeFormat(locale ?? appLocale(), { month: "long", year: "numeric" }).format(day)),
           ]),
         ]),
-        h("div", { class: "sp-scheduler-agenda-items" }, items.map((ev) => h("button", { type: "button", class: cn("sp-scheduler-agenda-item", ev.allDay && "is-allday"), style: eventColorStyle(ev), onclick: () => openEventDetail(ev) }, [
+        h("div", { class: "sp-scheduler-agenda-items" }, items.map((ev) => h("button", { type: "button", class: cn("sp-scheduler-agenda-item", ev.allDay && "is-allday"), style: eventVars(ev), onclick: () => openEventDetail(ev) }, [
           h("span", { class: "sp-scheduler-agenda-time" }, ev.allDay ? t("sp.allDay") : `${fmtTime(ev._start, locale)}${ev.end ? ` – ${fmtTime(ev._end, locale)}` : ""}`),
           h("span", { class: "sp-scheduler-agenda-title" }, ev.title),
           tagsRow(ev),
@@ -854,8 +889,8 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     children: () => {
       const ev = selected();
       if (!ev) return null;
-      const color = resolveEventColor(ev);
       const cal = ev.calendarId ? findCalendar(ev.calendarId) : undefined;
+      const color = tagAccent(ev) ?? cal?.color;
       return h("div", { class: "sp-scheduler-event-detail" }, [
         h("div", { class: "sp-scheduler-event-detail-head" }, [
           h("span", { class: "sp-scheduler-event-dot", style: color ? `background:${color};` : "" }),
@@ -886,12 +921,144 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     ]),
   });
 
-  const addTagFromInput = () => {
-    const v = draftTagInput().trim();
-    if (!v) return;
-    if (!draftTags().includes(v)) draftTags([...draftTags(), v]);
-    draftTagInput("");
+  const toggleTag = (label: string) => {
+    draftTags(draftTags().includes(label) ? draftTags().filter((x) => x !== label) : [...draftTags(), label]);
   };
+
+  /** Tag catalog mutations (manage-tags dialog): update locally and notify via onTagsChange. */
+  const setTagDefs = (next: CalendarEventTag[]) => tagDefsState.write(next);
+
+  // ---- tools: manage tags ----
+  const tagDraft = signal<CalendarEventTag[]>([]);
+  const newTagName = signal("");
+  const newTagColor = signal("#3b82f6");
+  const openTagsDialog = () => {
+    toolsOpen(false);
+    tagDraft(tagDefsState.read().map((d) => ({ ...d })));
+    newTagName("");
+    tagsDialogOpen(true);
+  };
+  const addDraftTag = () => {
+    const label = newTagName().trim();
+    if (!label || tagDraft().some((d) => d.label === label)) return;
+    tagDraft([...tagDraft(), { label, color: newTagColor() }]);
+    newTagName("");
+  };
+  const tagsDialog = Dialog({
+    open: () => tagsDialogOpen(),
+    onOpenChange: (o) => { if (!o) tagsDialogOpen(false); },
+    title: t("sp.manageTags"),
+    children: () => h("div", { class: "sp-scheduler-manage" }, [
+      h("div", { class: "sp-scheduler-manage-list" }, () => tagDraft().map((def, i) => h("div", { class: "sp-scheduler-manage-row" }, [
+        Input({ value: () => tagDraft()[i]?.label ?? "", oninput: (e: any) => { const val = (e.target as HTMLInputElement).value; tagDraft(tagDraft().map((d, j) => (j === i ? { ...d, label: val } : d))); } }),
+        ColorPicker({ value: () => tagDraft()[i]?.color ?? "#3b82f6", onValueChange: (c: string) => tagDraft(tagDraft().map((d, j) => (j === i ? { ...d, color: c } : d))) }),
+        Button({ variant: "ghost", size: "icon", "aria-label": t("sp.delete")(), onclick: () => tagDraft(tagDraft().filter((_, j) => j !== i)) }, "×"),
+      ]))),
+      h("div", { class: "sp-scheduler-manage-row" }, [
+        Input({ value: () => newTagName(), oninput: (e: any) => newTagName((e.target as HTMLInputElement).value), placeholder: t("sp.addTag")(), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); addDraftTag(); } } }),
+        ColorPicker({ value: () => newTagColor(), onValueChange: (c: string) => newTagColor(c) }),
+        Button({ variant: "outline", size: "sm", onclick: addDraftTag }, t("sp.add")),
+      ]),
+    ]),
+    footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
+      Button({ variant: "outline", onclick: () => tagsDialogOpen(false) }, t("sp.cancel")),
+      Button({ onclick: () => { setTagDefs(tagDraft()); tagsDialogOpen(false); } }, t("sp.save")),
+    ]),
+  });
+
+  // ---- tools: manage calendars (local overrides; onCalendarUpdate for persistence) ----
+  const calNameDraft = signal<Record<string, string>>({});
+  const calColorDraft = signal<Record<string, string>>({});
+  const openCalendarsDialog = () => {
+    toolsOpen(false);
+    const names: Record<string, string> = {};
+    const colors: Record<string, string> = {};
+    for (const c of getCalendars()) { names[c.id] = c.name; if (c.color) colors[c.id] = c.color!; }
+    calNameDraft(names);
+    calColorDraft(colors);
+    calendarsDialogOpen(true);
+  };
+  const applyCalendarOverrides = () => {
+    const names = calNameDraft();
+    const colors = calColorDraft();
+    const ov = calOverrides();
+    const next: Record<string, { name?: string; color?: string }> = { ...ov };
+    for (const c of readProp(calendars, [])) {
+      const patch: { name?: string; color?: string } = {};
+      if (names[c.id] !== undefined && names[c.id] !== c.name) patch.name = names[c.id];
+      if (colors[c.id] !== undefined && colors[c.id] !== c.color) patch.color = colors[c.id];
+      if (Object.keys(patch).length) {
+        next[c.id] = { ...next[c.id], ...patch };
+        onCalendarUpdate?.({ ...c, ...patch });
+      }
+    }
+    calOverrides(next);
+    calendarsDialogOpen(false);
+  };
+  const calendarsDialog = Dialog({
+    open: () => calendarsDialogOpen(),
+    onOpenChange: (o) => { if (!o) calendarsDialogOpen(false); },
+    title: t("sp.manageCalendars"),
+    children: () => h("div", { class: "sp-scheduler-manage" }, [
+      h("div", { class: "sp-scheduler-manage-list" }, () => getCalendars().map((c) => h("div", { class: "sp-scheduler-manage-row" }, [
+        c.readOnly
+          ? [
+              h("span", { class: "sp-scheduler-manage-name" }, [
+                c.color ? h("span", { class: "sp-scheduler-manage-swatch", style: `background:${c.color};` }) : null,
+                c.name,
+              ]),
+              Tag({ variant: "outline" }, t("sp.readOnly")()),
+            ]
+          : [
+              Input({ value: () => calNameDraft()[c.id] ?? c.name, oninput: (e: any) => { const val = (e.target as HTMLInputElement).value; calNameDraft({ ...calNameDraft(), [c.id]: val }); } }),
+              ColorPicker({ value: () => calColorDraft()[c.id] ?? c.color ?? "#3b82f6", onValueChange: (col: string) => calColorDraft({ ...calColorDraft(), [c.id]: col }) }),
+            ],
+      ]))),
+    ]),
+    footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
+      Button({ variant: "outline", onclick: () => calendarsDialogOpen(false) }, t("sp.cancel")),
+      Button({ onclick: applyCalendarOverrides }, t("sp.save")),
+    ]),
+  });
+
+  // ---- tools: visible-calendar filter + launcher popover ----
+  const toggleCalendarVisible = (id: string) => {
+    const all = getCalendars().map((c) => c.id);
+    const cur = visibleCalState.read();
+    const next = cur ? (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]) : all.filter((x) => x !== id);
+    visibleCalState.write(next.length === all.length ? undefined : next);
+  };
+  const toolsPopover = Popover({
+    trigger: Button({ variant: "ghost", size: "icon", "aria-label": t("sp.tools")() }, Icon({ name: "settings", size: 16 })),
+    open: () => toolsOpen(),
+    onOpenChange: (o) => toolsOpen(o),
+    align: "end",
+    class: "sp-scheduler-tools-popover",
+    children: () => h("div", { class: "sp-scheduler-tools-panel" }, [
+      h("div", { class: "sp-scheduler-tools-section" }, [
+        h("div", { class: "sp-scheduler-tools-heading" }, t("sp.tags")),
+        Button({ variant: "outline", size: "sm", onclick: openTagsDialog }, t("sp.manageTags")),
+      ]),
+      h("div", { class: "sp-scheduler-tools-section" }, [
+        h("div", { class: "sp-scheduler-tools-heading" }, t("sp.calendar")),
+        Button({ variant: "outline", size: "sm", onclick: openCalendarsDialog }, t("sp.manageCalendars")),
+      ]),
+      h("div", { class: "sp-scheduler-tools-sep" }),
+      h("div", { class: "sp-scheduler-tools-section" }, [
+        h("div", { class: "sp-scheduler-tools-heading" }, t("sp.visibleCalendars")),
+        Select({
+          multiple: true,
+          items: getCalendars().map((c) => ({ value: c.id, label: c.readOnly ? `${c.name} · ${t("sp.readOnly")()}` : c.name })),
+          value: () => visibleCalState.read() ?? getCalendars().map((c) => c.id),
+          onValueChange: (val: unknown) => {
+            const ids = (Array.isArray(val) ? val : [val]).map(String);
+            const all = getCalendars();
+            visibleCalState.write(ids.length === all.length ? undefined : ids);
+          },
+        }),
+      ]),
+    ]),
+  });
 
   const editorWinbox = Winbox({
     open: () => editorOpen(),
@@ -915,9 +1082,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
             items: calList.map((c) => ({ value: c.id, label: c.readOnly ? `${c.name} · ${t("sp.readOnly")()}` : c.name, disabled: !!c.readOnly })),
             value: () => draftCalendarId() ?? calList[0]?.id ?? "",
             onValueChange: (val: unknown) => {
-              const id = String(Array.isArray(val) ? val[0] : val);
-              draftCalendarId(id);
-              if (!draftColorTouched()) draftColor(findCalendar(id)?.color || "#3b82f6");
+              draftCalendarId(String(Array.isArray(val) ? val[0] : val));
             },
           }),
         ]) : null,
@@ -930,24 +1095,22 @@ export function Scheduler(props: SchedulerProps = {}): Element {
             ? DatePickerRange({ value: () => draftRange(), onValueChange: (r: any) => draftRange(r) })
             : DatePickerRange({ value: () => draftRange(), onValueChange: (r: any) => draftRange(r), time: true }),
         ]),
-        showField("color") ? h("div", { class: "sp-scheduler-field-row" }, [
-          h("label", { class: "sp-scheduler-field sp-scheduler-field--grow" }, [h("span", { class: "sp-scheduler-label" }, "Color"), ColorPicker({ value: () => draftColor(), onValueChange: (c: string) => { draftColorTouched(true); draftColor(c); } })]),
-        ]) : null,
         showField("tags") ? h("div", { class: "sp-scheduler-field" }, [
           h("span", { class: "sp-scheduler-label" }, t("sp.tags")),
-          h("div", { class: "sp-scheduler-tags" }, () => draftTags().map((tag) =>
-            h("span", { class: "sp-scheduler-tag-chip" }, [
-              Tag({ variant: "secondary" }, tag),
-              h("button", { type: "button", class: "sp-scheduler-tag-x", "aria-label": "Remove tag", onclick: () => draftTags(draftTags().filter((x) => x !== tag)) }, "×"),
-            ])
-          )),
-          h("div", { class: "sp-scheduler-field-row" }, [
-            Input({ value: () => draftTagInput(), oninput: (e: any) => draftTagInput((e.target as HTMLInputElement).value), placeholder: t("sp.addTag")(), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); addTagFromInput(); } } }),
-            Button({ variant: "outline", size: "sm", onclick: addTagFromInput }, t("sp.add")),
-          ]),
-          h("div", { class: "sp-scheduler-tags sp-scheduler-tags--presets" }, ["Meeting", "Personal", "Work", "Important"].map((p) =>
-            h("button", { type: "button", class: "sp-scheduler-tag-preset", onclick: () => { if (!draftTags().includes(p)) draftTags([...draftTags(), p]); } }, Tag({ variant: "outline" }, p))
-          )),
+          tagDefsState.read().length
+            ? h("div", { class: "sp-scheduler-tags sp-scheduler-tags--toggle" }, () =>
+                tagDefsState.read().map((def) => {
+                  const active = draftTags().includes(def.label);
+                  return h("button", {
+                    type: "button",
+                    class: cn("sp-scheduler-tag-toggle", active && "is-active"),
+                    style: def.color ? `--sp-tag-color:${def.color};` : "",
+                    "aria-pressed": active ? "true" : "false",
+                    onclick: () => toggleTag(def.label),
+                  }, Tag({ variant: active ? "default" : "outline", color: def.color }, def.label));
+                })
+              )
+            : null,
         ]) : null,
       ].filter(Boolean) as Child[]);
     },
@@ -965,8 +1128,11 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         Button({ variant: "ghost", size: "icon", onclick: goNext, "aria-label": t("sp.next")() }, "›"),
         h("div", { class: "sp-scheduler-title" }, headerTitle),
       ]),
-      h("div", { class: "sp-scheduler-views" }, [
-        ...views.map((name) => Button({ variant: () => (viewState.read() === name ? "default" : "outline"), size: "sm", onclick: () => viewState.write(name) }, viewLabel(name))),
+      h("div", { class: "sp-scheduler-toolbar-end" }, [
+        h("div", { class: "sp-scheduler-views" }, [
+          ...views.map((name) => Button({ variant: () => (viewState.read() === name ? "default" : "outline"), size: "sm", onclick: () => viewState.write(name) }, viewLabel(name))),
+        ]),
+        toolsPopover,
       ]),
     ]),
     h("div", { class: "sp-scheduler-body" }, () => {
@@ -980,5 +1146,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     detailWinbox,
     confirmDialog,
     editorWinbox,
+    tagsDialog,
+    calendarsDialog,
   ]);
 }
