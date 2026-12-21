@@ -252,7 +252,8 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
         weekStartsOn,
         time,
         size,
-        defaultMonth: selected()?.from ?? undefined,
+        // Untracked seed read: construction must not subscribe the caller's scope.
+        defaultMonth: untrack(() => selected()?.from) ?? undefined,
       });
 
       const presetColumn =

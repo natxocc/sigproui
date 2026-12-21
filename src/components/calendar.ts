@@ -318,7 +318,8 @@ export function Calendar(props: CalendarProps = {}): Element {
   const view = signal(new Date(base.getFullYear(), base.getMonth(), 1));
 
   // Hour of day for the picked date; follows external value changes too.
-  const hour = signal(selected.read()?.getHours() ?? 0);
+  // Untracked seed read: construction must not subscribe the caller's scope.
+  const hour = signal(untrack(() => selected.read()?.getHours() ?? 0));
   if (time) {
     effect(() => {
       const v = selected.read();
@@ -410,9 +411,10 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
   const view = signal(new Date(base.getFullYear(), base.getMonth(), 1));
   const hovered = signal<Date | null>(null);
 
-  // Hour of day per endpoint; follows external value changes too.
-  const fromHour = signal(selected()?.from?.getHours() ?? 0);
-  const toHour = signal(selected()?.to?.getHours() ?? 0);
+  // Hour of day per endpoint; follows external value changes too. Seed reads are
+  // untracked: construction must not subscribe the caller's reactive scope.
+  const fromHour = signal(untrack(() => selected()?.from?.getHours() ?? 0));
+  const toHour = signal(untrack(() => selected()?.to?.getHours() ?? 0));
   if (time) {
     effect(() => {
       const from = selected()?.from;
