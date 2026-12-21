@@ -7,7 +7,16 @@ export { cn, mergeClass } from "./core/cn.ts";
 export type { ClassValue, ReactiveClass } from "./core/cn.ts";
 export { cva } from "./core/variants.ts";
 export type { VariantMap, VariantOptions } from "./core/variants.ts";
-export { toISO } from "./core/dates.ts";
+export {
+  toISO,
+  startOfDay,
+  endOfDay,
+  addDays,
+  addMonths,
+  addYears,
+  sameDay,
+  startOfWeek,
+} from "./core/dates.ts";
 export { formatFileSize } from "./core/format.ts";
 export { parseCsv } from "./core/csv.ts";
 export type { CsvOptions } from "./core/csv.ts";
@@ -18,8 +27,22 @@ export type {
   ImportRow,
   ImportValue,
 } from "./core/tabular.ts";
+export { normalizeHex, DEFAULT_COLOR } from "./core/color.ts";
+export { fold } from "./core/text.ts";
+export { clamp } from "./core/math.ts";
+export { readProp, propGetter } from "./core/props.ts";
+export { useStateValue } from "./core/state.ts";
+export type { StateControls } from "./core/state.ts";
+export { isChildArg } from "./core/args.ts";
 // i18n state auto-registers its built-in dictionaries on first import.
 export { locale, addLang, t } from "./lang/index.ts";
+export {
+  dateFormatter,
+  formatWith,
+  formatDate,
+  formatHour,
+  formatDateTime,
+} from "./lang/format.ts";
 export { request, db } from "./helpers/request.ts";
 
 // Components — forms & basics
@@ -200,6 +223,7 @@ export type {
   DateRange,
   WeekStart,
 } from "./components/calendar.ts";
+export type { PickerTrigger, PickerTriggerState } from "./components/_picker.ts";
 export { DatePicker, DatePickerRange } from "./components/date-picker.ts";
 export type {
   DatePickerProps,
