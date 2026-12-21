@@ -5,7 +5,7 @@ export const emojiPage: ComponentPage = {
   title: "Emoji",
   isNew: true,
   description:
-    "Emoji grid over a curated dataset (~680 entries) with a fixed top row of the most frequently used emojis (usage persisted in localStorage). Inline panel; use EmojiPicker for a trigger + popup.",
+    "Emoji grid over the 50 most commonly used emojis, with a fixed top row of the most frequently used ones (usage persisted in localStorage). Inline panel; use EmojiPicker for a trigger + popup.",
   demos: [
     {
       id: "panel",

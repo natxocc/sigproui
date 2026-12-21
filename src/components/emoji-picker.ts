@@ -32,6 +32,8 @@ export interface EmojiPickerProps {
   rows?: PropValue<number>;
   /** Anchor element (usually a Button or an Input). Default: icon button. */
   trigger?: Element;
+  /** Extra classes on the default 😀 trigger button (ignored when `trigger` is passed). */
+  triggerClass?: PropValue<string>;
   /** Close the popup after picking one emoji (default true). Set false to pick several; it then closes on outside click. */
   autoClose?: PropValue<boolean>;
   /** Controlled open state. */
@@ -44,7 +46,6 @@ export interface EmojiPickerProps {
 }
 
 const STORE_KEY = "sigproui:emoji-frequent";
-const FREQUENT_MAX = 24;
 const CELL_REM = 1.65;
 /** Cells rendered up front and per scroll batch (the dataset is ~680). */
 const INITIAL_CELLS = 120;
@@ -89,11 +90,13 @@ export function Emoji(props: EmojiProps = {}): Element {
       emoji,
     );
 
-  // Top FREQUENT_MAX by usage, padded with defaults so the row is never empty.
+  // Top `columns` by usage (default 10), padded with defaults so the row is
+  // never empty and always fits one grid row: no horizontal scrollbar.
   const frequentRow = (): Element[] => {
+    const limit = Math.max(1, readProp(columns) ?? 10);
     const top = Object.entries(counts()).sort((a, b) => b[1] - a[1]).map(([e]) => e);
-    for (const d of DEFAULT_FREQUENT) if (top.length < FREQUENT_MAX && !top.includes(d)) top.push(d);
-    return top.slice(0, FREQUENT_MAX).map((e) => cell(e));
+    for (const d of DEFAULT_FREQUENT) if (top.length < limit && !top.includes(d)) top.push(d);
+    return top.slice(0, limit).map((e) => cell(e));
   };
 
   const gridStyle = (): string => {
@@ -112,11 +115,11 @@ export function Emoji(props: EmojiProps = {}): Element {
   const sentinel = h("div", { class: "sp-emoji-sentinel", "aria-hidden": "true" });
   const initial = lazy ? emojiData.slice(0, INITIAL_CELLS) : emojiData;
   let rendered = initial.length;
-  const gridChildren: Element[] = initial.map((entry) => cell(entry.e, true));
+  const gridChildren: Element[] = initial.map((entry) => cell(entry, true));
   if (rendered < emojiData.length) gridChildren.push(sentinel);
   const grid = h(
     "div",
-    { class: "sp-emoji-grid", role: "listbox", style: gridStyle },
+    { class: "sp-emoji-grid", role: "listbox" },
     gridChildren,
   ) as HTMLElement;
 
@@ -124,14 +127,14 @@ export function Emoji(props: EmojiProps = {}): Element {
     if (rendered >= emojiData.length) return;
     const frag = document.createDocumentFragment();
     for (const entry of emojiData.slice(rendered, rendered + CHUNK_CELLS)) {
-      frag.appendChild(cell(entry.e, true));
+      frag.appendChild(cell(entry, true));
     }
     rendered = Math.min(rendered + CHUNK_CELLS, emojiData.length);
     grid.insertBefore(frag, sentinel);
     if (rendered >= emojiData.length) sentinel.remove();
   };
 
-  if (lazy) {
+  if (lazy && rendered < emojiData.length) {
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -149,7 +152,7 @@ export function Emoji(props: EmojiProps = {}): Element {
 
   return h(
     "div",
-    { ...rest, class: mergeClass("sp-emoji-picker", cls) },
+    { ...rest, class: mergeClass("sp-emoji-picker", cls), style: gridStyle },
     [
       h("div", { class: "sp-emoji-frequent" }, frequentRow),
       grid,
@@ -166,6 +169,7 @@ export function Emoji(props: EmojiProps = {}): Element {
 export function EmojiPicker(props: EmojiPickerProps = {}): Element {
   const {
     trigger,
+    triggerClass,
     autoClose = true,
     open,
     onOpenChange,
@@ -178,10 +182,14 @@ export function EmojiPicker(props: EmojiPickerProps = {}): Element {
   const emit = onSelect ?? onPick;
 
   const popup = createPopup({
-    trigger: trigger ?? Button({ variant: "outline", size: "icon" }, "😀"),
+    trigger:
+      trigger ??
+      Button({ variant: "outline", size: "icon", class: triggerClass }, "😀"),
     content: (api) =>
       Emoji({
         ...rest,
+        role: "dialog",
+        tabindex: "-1",
         onSelect: (e) => {
           emit?.(e);
           if (readProp(autoClose, true)) api.setOpen(false);
@@ -193,6 +201,7 @@ export function EmojiPicker(props: EmojiPickerProps = {}): Element {
     align,
     sideOffset: 6,
     toggleOnClick: true,
+    ariaHaspopup: "dialog",
   });
   return popup.root;
 }

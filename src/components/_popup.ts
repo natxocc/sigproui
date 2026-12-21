@@ -1,4 +1,4 @@
-import { h } from "sigpro";
+import { effect, h } from "sigpro";
 import type { PropValue } from "sigpro";
 import { useStateValue } from "../core/state.ts";
 import { onCleanup } from "../primitives/dom.ts";
@@ -41,6 +41,12 @@ export interface PopupOptions {
   setup?: (api: PopupApi, els: { trigger: Element; content: HTMLElement }) => void | (() => void);
   /** Wrap the trigger in `span.sp-popup-root` (default true). */
   wrap?: boolean;
+  /**
+   * Sets `aria-haspopup` on the trigger and keeps `aria-expanded` in sync with
+   * the open state (e.g. "dialog", "menu", "listbox"). Omit to leave the
+   * trigger's ARIA attributes untouched.
+   */
+  ariaHaspopup?: string;
 }
 
 export interface PopupHandle extends PopupApi {
@@ -96,6 +102,15 @@ export function createPopup(options: PopupOptions): PopupHandle {
   });
 
   const cleanups: (() => void)[] = [disposeFloating];
+  if (options.ariaHaspopup) {
+    const haspopup = options.ariaHaspopup;
+    cleanups.push(
+      effect(() => {
+        trigger.setAttribute("aria-haspopup", haspopup);
+        trigger.setAttribute("aria-expanded", api.open() ? "true" : "false");
+      }),
+    );
+  }
   if (options.toggleOnClick) {
     cleanups.push(
       listen(trigger, "click", () => {
@@ -109,6 +124,35 @@ export function createPopup(options: PopupOptions): PopupHandle {
     cleanups.push(
       listen(trigger, "keydown", ((e: Event) =>
         handler(e as KeyboardEvent, api)) as EventListener),
+    );
+  } else if (options.toggleOnClick) {
+    // Default keyboard opening for non-button triggers (and ArrowDown on any
+    // trigger). Typing controls keep Enter/Space so text entry is not hijacked.
+    cleanups.push(
+      listen(trigger, "keydown", ((e: Event) => {
+        const ke = e as KeyboardEvent;
+        const target = ke.target instanceof Element ? ke.target : null;
+        const editable =
+          trigger instanceof HTMLInputElement ||
+          trigger instanceof HTMLTextAreaElement ||
+          trigger instanceof HTMLSelectElement ||
+          (trigger instanceof HTMLElement && trigger.isContentEditable) ||
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement ||
+          (target instanceof HTMLElement && target.isContentEditable);
+        if (ke.key === "ArrowDown") {
+          ke.preventDefault();
+          if (options.canOpen && !options.canOpen()) return;
+          api.setOpen(true);
+          return;
+        }
+        if (ke.key !== "Enter" && ke.key !== " ") return;
+        if (trigger instanceof HTMLButtonElement || editable) return;
+        ke.preventDefault();
+        if (options.canOpen && !options.canOpen()) return;
+        api.setOpen(true);
+      }) as EventListener),
     );
   }
 

@@ -46,7 +46,9 @@ return Field(
   props: [
     { name: "onSelect", type: "(emoji: string) => void", description: "Called with the picked emoji character." },
     { name: "onPick", type: "(emoji: string) => void", description: "Deprecated alias of onSelect." },
-    { name: "trigger", type: "Element", description: "Anchor element (usually a Button or an Input). Default: an icon button with 😀." },
+    { name: "trigger", type: "Element", description: "Anchor element (usually a Button or an Input). Default: an icon button with 😀. Aria attributes (aria-haspopup/aria-expanded) and keyboard opening are wired automatically." },
+    { name: "triggerClass", type: "string | (() => string)", description: "Extra classes on the default 😀 trigger button; ignored when trigger is passed." },
+    { name: "class", type: "string | (() => string)", description: "Extra classes on the Emoji panel (not the trigger; use triggerClass for the default button)." },
     { name: "autoClose", type: "boolean | (() => boolean)", default: "true", description: "Close the popup after picking one emoji. Set false to pick several; it then closes on outside click or Escape." },
     { name: "open", type: "boolean | (() => boolean)", description: "Controlled open state." },
     { name: "columns", type: "number | (() => number)", description: "Forwarded to the Emoji panel: visible grid columns." },
