@@ -401,6 +401,7 @@ return DataTable({
 });`,
     },
   ],
+  usage: "DataTable({ PROPS, EVENTS }) · DataGrid({ PROPS, EVENTS })",
   props: [
     { name: "rows", type: "Row[] | (() => Row[])", description: "Data rows. Pass an array or a getter/signal for reactive updates. Row shape is defined by your columns (key) and rowKey." },
     { name: "columns", type: "DataTableColumn<Row>[]", description: "Column definitions.", of: [

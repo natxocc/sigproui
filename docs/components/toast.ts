@@ -9,7 +9,7 @@ export const toastPage: ComponentPage = {
   id: "toast",
   title: "Toast",
   description:
-    "Stacked vertically in the corner. With a duration they show a progress bar; persistent keeps them pinned until closed.",
+    "Stacked vertically in the corner. With a duration they show a progress bar; persistent keeps them pinned until closed. Mount `Toaster({ position, style, class })` once at the app root.",
   demos: [
     {
       id: "variants",
@@ -146,6 +146,7 @@ return Button({
 }, "Show toast");`,
     },
   ],
+  usage: "toast({ PROPS, EVENTS }) · Toaster({ PROPS })",
   props: [
     { name: "title / description", type: "string | Child", description: "Main and secondary content of the toast." },
     { name: "variant", type: '"default" | "info" | "success" | "warning" | "error"', default: '"default"', description: "Visual tone. Colored variants paint a light Alert-like tinted background." },
@@ -154,9 +155,6 @@ return Button({
     { name: "duration", type: "number", default: "4000", description: "Ms before closing; 0 keeps it pinned." },
     { name: "persistent", type: "boolean", default: "false", description: "Does not close automatically." },
     { name: "action", type: "{ label: string; onClick: () => void }", description: "Extra button (e.g. Undo); runs and closes." },
-    { name: "Toaster()", type: "Element", description: "Mounts the toast stack once, at the app root." },
-    { name: "Toaster() position", type: '"top-left" | "top-right" | "bottom-left" | "bottom-right"', default: '"bottom-right"', description: "Corner where the whole toast stack is pinned (set once)." },
-    { name: "Toaster() style / class", type: '"outline" / string', description: "Default style and extra classes for the toast container." },
   ],
   events: [
     { name: "action.onClick", type: "() => void", description: "Runs before the toast is dismissed." },

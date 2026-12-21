@@ -4,7 +4,7 @@ export const iconPage: ComponentPage = {
   id: "icon",
   title: "Icon",
   description:
-    "Inline SVG icons that inherit the text color. The built-in set is adapted from Lucide (ISC); registerIcon() accepts the inner markup of any other library (Tabler, Phosphor, Heroicons, Material…).",
+    "Inline SVG icons that inherit the text color. The built-in set is adapted from Lucide (ISC); `registerIcon(name, markup, { fill?, viewBox? })` registers or overrides icons from any library (Tabler, Phosphor, Heroicons, Material…), and `iconNames()` lists them.",
   demos: [
     {
       id: "gallery",
@@ -47,15 +47,9 @@ return div({ class: "flex flex-wrap items-center gap-3" }, [
 ]);`,
     },
   ],
-  content: {
-    type: "—",
-    description: "No content slot: the glyph comes from name / registerIcon().",
-  },
   props: [
     { name: "name", type: "IconName | (() => IconName)", description: "Registered icon name. Built-ins autocomplete; custom names are plain strings." },
     { name: "size", type: 'number | "sm" | "default" | "lg" | (() => …)', default: '"default"', description: "Pixel size, or the canonical scale (sm 16 · default 24 · lg 32)." },
     { name: "strokeWidth", type: "number | (() => number)", default: "2", description: "Stroke width for stroke-based artwork." },
-    { name: "registerIcon(name, markup, opts?)", type: "function", description: "Register (or override) an icon from any library: pass the inner markup of its <svg>. opts: { fill?: boolean; viewBox?: string }." },
-    { name: "iconNames()", type: "() => string[]", description: "All registered icon names — handy for galleries and pickers." },
   ],
 };

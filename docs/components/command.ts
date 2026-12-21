@@ -64,6 +64,7 @@ return div({ class: "w-full max-w-104" }, [
 ]);`,
     },
   ],
+  usage: "Command({ PROPS, EVENTS }) · CommandDialog({ PROPS, EVENTS })",
   props: [
     { name: "items", type: "CommandItem[] | (() => CommandItem[])", description: "One entry per row; rows sharing a group are headed by it. Pass a getter/signal to swap the list reactively.", of: [
         { name: "value", type: "string", description: "Value reported by onSelect / the command's onValueChange." },

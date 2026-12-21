@@ -101,6 +101,7 @@ return div({ class: "flex flex-wrap gap-6 items-start" }, [
 ]);`,
     },
   ],
+  usage: "Calendar({ PROPS, EVENTS }) · CalendarRange({ PROPS, EVENTS })",
   props: [
     { name: "value", type: "Date | null | (() => …)", description: "Controlled or initial date (CalendarRange uses DateRange | null)." },
     { name: "defaultMonth", type: "Date", description: "Month shown initially (defaults to today)." },

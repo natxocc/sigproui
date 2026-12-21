@@ -40,17 +40,17 @@ mount(
 );
 ```
 
-Components are just functions: `Button({ variant: "outline" }, "Cancel")` returns an element you can nest, store in a signal or return from another component. The first argument can be props or content (like `h()` in SigPro), so when there are no props you can skip the object: `Button("Cancel")`. Any prop accepts a reactive getter (a signal read as `() => value`), so the DOM stays in sync automatically.
+Components are just functions: `Button({ variant: "outline" }, "Cancel")` returns an element you can nest, store in a signal or return from another component. Content is passed positionally after the props object (`Popover({ trigger }, content)`). Components with dual mode (like `h()` in SigPro) also accept content as the first argument when there are no props: `Button("Cancel")`, `Card(p("Hi"))`. Any prop accepts a reactive getter (a signal read as `() => value`), so the DOM stays in sync automatically.
 
 ## Components
 
-69 modules exporting 80+ components, grouped by purpose:
+90+ components across 92 modules, grouped by purpose:
 
-- **Forms & basics** — Button, Input, Textarea, FileUpload, Import (CSV/XLSX to JSON), Label, Field / FieldGroup, Form, Checkbox, Switch, RadioGroup, Toggle, Slider, Select, Combobox, InputOTP, Progress, Spinner, Kbd, Badge, Marker, Skeleton
-- **Controls & extras** — Knob, Rating, ColorPicker / Color, Steps, SpeedDial, Fab (with scroll-aware back-to-top mode), SplitButton, Join / Addon
+- **Forms & basics** — Button, Input, Textarea, FileUpload, Import (CSV/XLSX to JSON), Label, Field / FieldGroup, Form, Checkbox, Switch, RadioGroup, Toggle, Slider, Select, Combobox, InputOTP, Progress, Spinner, Kbd, Badge, Tag, Marker, Skeleton, Editor
+- **Controls & extras** — Icon, Emoji / EmojiPicker, Knob, Rating, ColorPicker / Color, Steps, SpeedDial, Fab (with scroll-aware back-to-top mode), ScrollTop, SplitButton, Join / Addon
 - **Feedback & overlays** — Dialog / Modal, Drawer (Sheet alias), Winbox (non-blocking floating window), Popover, DropdownMenu, ContextMenu, Menu, Menubar, Tooltip, HoverCard, Command / CommandDialog, toast / Toaster
-- **Layout & data** — Card, Alert, Aura, Message, Markdown, Chat, List, Kanban, Avatar / AvatarGroup, AspectRatio, Table, DataTable (DataGrid alias), Chart, Tabs, Accordion, Collapsible, Tree, Breadcrumb, Pagination, Resizable, Sidebar, Nav, NavigationMenu, Carousel, Dock, Toolbar
-- **Dates** — Calendar / CalendarRange, DatePicker / DatePickerRange
+- **Layout & data** — Theme, Card, Alert, Aura, Message, Markdown, Chat, List, Kanban, Avatar / AvatarGroup, AspectRatio, Table, DataTable (DataGrid alias), Chart, Tabs, Accordion, Collapsible, Tree, Breadcrumb, Pagination, Resizable, Sidebar, Nav, NavigationMenu, Carousel, Dock, Toolbar, Drag
+- **Dates** — Calendar / CalendarRange, DatePicker / DatePickerRange, Scheduler
 - **Trace** — Trace and TraceCollapsible for reasoning/tool steps
 
 Core utilities are exported too (`cn`, `mergeClass`, `cva`, `toISO`) for building your own components with the same conventions. `toISO(date)` serializes a `Date` to a `YYYY-MM-DD` string in the local timezone (unlike `Date#toISOString()`, which is UTC and may shift the day). Helpers `request` / `db` (fetch wrapper) and i18n (`locale`, `addLang`, `t`) are exported as well.

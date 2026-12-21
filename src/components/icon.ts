@@ -1,8 +1,7 @@
 import { h, signal } from "sigpro";
 import { readProp, propGetter } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
-import { isChildArg } from "../core/args.ts";
 import { builtinIcons } from "./icon-data.ts";
 
 /** Names of the built-in (Lucide-adapted) icons — autocomplete-friendly. */
@@ -89,9 +88,8 @@ export interface IconProps {
  *
  *   Icon({ name: "folder", size: 20 })
  */
-export function Icon(props: IconProps | Child = {}, ...children: Child[]): Element {
-  if (isChildArg(props)) { children.unshift(props as Child); props = {} as IconProps; }
-  const { name, size, strokeWidth = 2, class: cls, ...rest } = props as IconProps;
+export function Icon(props: IconProps = {}): Element {
+  const { name, size, strokeWidth = 2, class: cls, ...rest } = props;
   const nameOf = propGetter(name as PropValue<string> | undefined, "");
   // Accessible when the caller labels it; decorative (hidden) otherwise.
   const labelled = "aria-label" in rest || "role" in rest;

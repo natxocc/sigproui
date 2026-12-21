@@ -30,7 +30,7 @@ Peer dependency: `sigpro`.
 Component(props?, ...children) → Element
 ```
 
-- The first argument is props **or** content (same rule as SigPro's `h()`): when there are no props, skip the object — `Button("Save")`, `Card(p("Hi"))`. Use the object only when passing props: `Button({ variant: "error" }, "Delete")`.
+- Content is passed positionally after the props object: `Button({ variant: "error" }, "Delete")`, `Popover({ trigger }, content)`. Components with dual mode (`Button`, `Card`, `Field`, `Form`…) also accept content as the first argument when there are no props — `Button("Save")`, `Card(p("Hi"))`.
 - Children: strings, Elements, arrays, `null`, nested arrays.
 - Reactive props: pass the signal/getter, not its value: `value: name`,
   `disabled: () => busy()`. `value: name()` freezes the value.
@@ -175,7 +175,8 @@ Component(props?, ...children) → Element
   (every field accepts reactive values; `file` entries use `FileItem`, with
   `MessageFile` kept as an alias). A single message is items with one entry;
   mutating the array re-renders the stack. An item without avatar/header is a bubble.
-- `Chat({typing?, threshold?}, messages…)` — the full conversation kit: scroll area that sticks to the bottom as new content arrives; when scrolled up it counts what was added and shows a jump-to-latest Fab with an unread badge. Pass the message list as a reactive function child; put your composer outside, below.
+- `Markdown({content})` — renders a small, safe Markdown subset (headings, paragraphs, emphasis, code, lists, quotes, links) as DOM nodes; raw HTML is shown as text. Reactive `content` getters re-render.
+- `Chat({items, me?, authors?, channels?, activeChannel?, onSelectChannel?, onMarkRead?, header?, typing?, threshold?, format?, placeholder?, editable?, disabled?, attachments?, emoji?, onSend?, onTyping?})` — the full conversation kit: controlled message list, optional channel sidebar, header, reply/quote, read receipts, shared files, attachments, emoji and composer. Append messages from `onSend`; Chat never mutates `items`. Put your composer outside, below.
 - `Spinner({variant: "typing"})` — three bouncing dots for chat typing rows (`role="status"`); `label` is aria-only in every variant.
 - `Fab({direction?, visible?, label?}, children?)` — circular floating arrow button primitive (ScrollTop and Chat's jump button are built on it). No position of its own; place it via class/styles.
 - `Trace({items: [{icon, title, description, status}]})`,
