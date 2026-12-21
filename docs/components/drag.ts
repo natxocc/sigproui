@@ -3,6 +3,7 @@ import type { ComponentPage } from "../page.ts";
 export const dragPage: ComponentPage = {
   id: "drag",
   title: "Drag",
+  isModified: true,
   description:
     "Small drag-and-drop wrapper built on the shared native DnD base. Use reorderById()/moveTreeItem() for one-line updates; Tree and List use the same createDnd() base internally.",
   demos: [

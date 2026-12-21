@@ -10,6 +10,7 @@ const itemsCode = `const items = [
 export const comboboxPage: ComponentPage = {
   id: "combobox",
   title: "Combobox",
+  isModified: true,
   description:
     "Select with search: type to filter (case- and accent-insensitive) and press Enter to choose. Supports multiple selection, creatable values and remote search via onSearch.",
   demos: [

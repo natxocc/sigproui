@@ -3,6 +3,7 @@ import type { ComponentPage } from "../page.ts";
 export const datePickerRangePage: ComponentPage = {
   id: "date-picker-range",
   title: "DatePickerRange",
+  isModified: true,
   description:
     "Click the start date and then the end date; hovering previews the range. On narrow screens the presets move to a scrollable top row.",
   demos: [

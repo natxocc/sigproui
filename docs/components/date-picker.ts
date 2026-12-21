@@ -3,6 +3,7 @@ import type { ComponentPage } from "../page.ts";
 export const datePickerPage: ComponentPage = {
   id: "date-picker",
   title: "DatePicker",
+  isModified: true,
   description:
     "Field that shows the date and opens the calendar. weekStartsOn chooses the first day of the week (0 = Sunday … 6 = Saturday).",
   demos: [

@@ -37,6 +37,7 @@ const columnsCode = `const columns = [
 export const dataTablePage: ComponentPage = {
   id: "data-table",
   title: "DataTable",
+  isModified: true,
   description:
     "Virtualized data grid (also exported as DataGrid): Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with sigproui controls, configurable pinned columns, autofit, multilevel grouping tree, master-detail expandable rows (nested tables), fixed header, keyboard navigation, semantic per-cell colors (cellStyle) and CSV/XLSX export.",
   demos: [

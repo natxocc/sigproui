@@ -42,6 +42,8 @@ export interface ComponentPage {
   title: string;
   /** Marks the component as new since the last release — shows a "New" badge in the sidebar. */
   isNew?: boolean;
+  /** Marks the component as modified since the last release — shows a "Mod" badge in the sidebar. */
+  isModified?: boolean;
   description: string;
   /** Editable demos rendered in the Playground dropdown. */
   demos?: PlaygroundExample[];

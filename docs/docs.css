@@ -138,6 +138,19 @@ body {
   text-transform: uppercase;
   vertical-align: 0.1em;
 }
+.docs-nav-mod {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: color-mix(in srgb, var(--warning) 70%, var(--foreground));
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 0.1em;
+}
 
 /* Mobile navigation drawer: the sidebar is hidden below 900px, so its content
    is reused inside a Drawer panel instead of being sticky/scrollable itself. */

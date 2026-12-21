@@ -3,6 +3,7 @@ import type { ComponentPage } from "../page.ts";
 export const alertPage: ComponentPage = {
   id: "alert",
   title: "Alert",
+  isModified: true,
   description:
     "Inline notices with status variants, optional accent border, timestamp and custom media (icons or avatars).",
   demos: [

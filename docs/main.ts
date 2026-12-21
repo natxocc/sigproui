@@ -220,15 +220,16 @@ Theme({ primary: "oklch(0.62 0.2 145)" },
 const app = (): Element => {
   const componentEntries = [...pages]
     .sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }))
-    .map((page) => ({ id: page.id, title: page.title, isNew: page.isNew, element: renderComponentPage(page) }));
+    .map((page) => ({ id: page.id, title: page.title, isNew: page.isNew, isModified: page.isModified, element: renderComponentPage(page) }));
   const cssEntries = [{ id: layoutPage.id, title: layoutPage.title, element: renderComponentPage(layoutPage) }];
   const langEntries = [{ id: langPage.id, title: langPage.title, element: renderComponentPage(langPage) }];
 
-  const navList = (list: { id: string; title: string; isNew?: boolean }[]): Element =>
+  const navList = (list: { id: string; title: string; isNew?: boolean; isModified?: boolean }[]): Element =>
     ul(list.map((entry) =>
       li(a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : ""), onclick: () => navOpen(false) }, [
         entry.title,
         entry.isNew ? span({ class: "docs-nav-new" }, "New") : null,
+        entry.isModified ? span({ class: "docs-nav-mod" }, "Mod") : null,
       ]))
     ));
 

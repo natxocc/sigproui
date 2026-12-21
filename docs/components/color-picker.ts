@@ -3,6 +3,7 @@ import type { ComponentPage } from "../page.ts";
 export const colorPickerPage: ComponentPage = {
   id: "color-picker",
   title: "ColorPicker",
+  isModified: true,
   description: "Color picker: trigger dot + popover around the Color panel. Panel props (value, presets, mode…) are forwarded to Color; see Color for the panel itself.",
   demos: [
     {

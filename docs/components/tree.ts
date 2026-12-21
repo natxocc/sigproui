@@ -44,6 +44,7 @@ const projectItems = `const items = [
 export const treePage: ComponentPage = {
   id: "tree",
   title: "Tree",
+  isModified: true,
   description:
     "Nested, collapsible tree with optional tri-state checkboxes and a built-in quick search that filters and highlights labels.",
   demos: [
