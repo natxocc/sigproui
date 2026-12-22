@@ -48,10 +48,10 @@ export const fieldPage: ComponentPage = {
   props: [
     { name: "label", type: "Child", description: "Label automatically associated with the control." },
     { name: "description", type: "Child", description: "Helper text below the label (aria-describedby)." },
-    { name: "error", type: "Child", description: "Error message; marks the control as invalid." },
+    { name: "error", type: "Child", description: "Error message; marks the control as invalid. Accepts a getter for signal-driven validation." },
     { name: "required", type: "boolean", description: "Adds * to the label and required to the control." },
-    { name: "float", type: "boolean", description: "Floating label inside the control." },
+    { name: "float", type: "boolean", description: "Floating label inside the control. Does not override a user-provided placeholder." },
     { name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "Layout of label and control." },
-    { name: "id / htmlFor", type: "string", description: "Explicit control id / label association; otherwise generated automatically." },
+    { name: "id / htmlFor", type: "string", description: "Explicit control id / label association; otherwise generated automatically. `htmlFor` wins when both are given." },
   ],
 };

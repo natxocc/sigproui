@@ -66,9 +66,9 @@ Component(props?, ...children) → Element
 - `Field({label, description, error, required, float, orientation}, control)` —
   label, id, aria-describedby/invalid/required and floating label are wired
   automatically.
-- `FieldGroup({columns: 1|2|3 | (() => 1|2|3), class}, fields…)` — stacks fields
-  vertically or lays them out in 2/3 columns; columns collapse to one below
-  40rem. For semantic grouping, use SigPro `fieldset()`/`legend()` directly.
+- `FieldGroup({legend?, columns: 1|2|3 | (() => 1|2|3), class}, fields…)` —
+  stacks fields vertically or lays them out in 2/3 columns; columns collapse to
+  one below 40rem. With `legend` renders a semantic `<fieldset><legend>` group.
 - `Form({title, description, actions, onsubmit}, fields…)`.
 - `Checkbox({checked, onCheckedChange, indeterminate, disabled})`,
   `Switch({checked, onCheckedChange})`,
