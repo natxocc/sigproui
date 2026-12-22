@@ -49,13 +49,15 @@
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "bun run build",
     "docs": "bun run scripts/serve-docs.ts",
-    "tunnel": "bun run scripts/tunnel.ts"
+    "build:docs": "bun run scripts/build-docs.ts"
   },
   "peerDependencies": {
     "sigpro": "^2.1.0"
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
     "@types/bun": "latest",
+    "happy-dom": "^21.0.4",
     "typescript": "^5.9.3"
   }
 }
