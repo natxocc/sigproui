@@ -470,6 +470,19 @@
 @media (max-width: 40rem) {
   .sp-field-group[data-columns] { grid-template-columns: 1fr; }
 }
+.sp-field-group--legend {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.8);
+  min-width: 0;
+}
+.sp-field-group-legend {
+  padding-inline: 0.35rem;
+  font-size: var(--sp-control-font);
+  font-weight: 600;
+  color: var(--foreground);
+}
 /* ---- Tag (status label) ------------------------------------------------- */
 .sp-tag {
   display: inline-flex;

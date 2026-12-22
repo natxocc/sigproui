@@ -1,9 +1,10 @@
-import { h } from "sigpro";
+import { h, effect } from "sigpro";
 import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { uid } from "../primitives/dom.ts";
+import { Label } from "./label.ts";
 
 export type FieldOrientation = "vertical" | "horizontal";
 
@@ -12,7 +13,7 @@ export interface FieldProps {
   label?: Child;
   /** Helper text below the control. */
   description?: Child;
-  /** Error message below the control; also marks the control invalid. */
+  /** Error message below the control; also marks the control invalid. Reactive when a getter. */
   error?: Child;
   required?: boolean;
   /** Floating label inside the control (inputs, textareas, selects…). */
@@ -20,13 +21,15 @@ export interface FieldProps {
   orientation?: PropValue<FieldOrientation>;
   /** Id for the field control. Generated automatically when omitted. */
   id?: string;
-  /** Explicit id to associate the label with an existing control. */
+  /** Explicit id to associate the label with an existing control. Wins over `id`. */
   htmlFor?: string;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
 
 export interface FieldGroupProps {
+  /** Semantic group title. Present → <fieldset><legend>; absent → plain layout div. */
+  legend?: Child;
   /** Responsive column count. */
   columns?: PropValue<1 | 2 | 3>;
   class?: PropValue<string>;
@@ -60,6 +63,15 @@ function findControl(nodes: Child[]): HTMLElement | null {
   return null;
 }
 
+/** True when an error value is present (non-empty string, node or array). */
+function hasError(error: Child | undefined): boolean {
+  if (error == null || error === false) return false;
+  if (typeof error === "function") return true; // reactive getter: wired via effect
+  if (Array.isArray(error)) return error.length > 0;
+  if (typeof error === "string") return error.length > 0;
+  return true;
+}
+
 /**
  * Field — label + control with optional description, error and floating label.
  *
@@ -68,6 +80,9 @@ function findControl(nodes: Child[]): HTMLElement | null {
  *
  * Select, Combobox and DatePicker also work: their trigger gets linked to the
  * label automatically.
+ *
+ * One Field wraps one labelable control; for a named group of controls use
+ * FieldGroup({ legend }). `htmlFor` wins over `id` when both are given.
  */
 export function Field(props: FieldProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as FieldProps; }
@@ -101,11 +116,21 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
     labelFor = id;
   }
 
+  const errorProvided = hasError(error);
   const descId = description ? uid("sp-field-desc") : undefined;
-  const errId = error ? uid("sp-field-error") : undefined;
+  const errId = errorProvided ? uid("sp-field-error") : undefined;
+
+  // Error presence drives aria-invalid / invalid styling. With a getter it is
+  // reactive: an effect keeps the control and the wrapper in sync.
+  const errorActive = (): boolean => hasError(readProp(error as PropValue<Child>));
+  const invalidGetter = errorProvided
+    ? (typeof error === "function" ? errorActive : () => hasError(error))
+    : undefined;
+
   const described = [descId, errId].filter(Boolean).join(" ");
 
   if (control) {
+    control.setAttribute("data-sp-control", "");
     if (described) {
       const current = control.getAttribute("aria-describedby");
       control.setAttribute(
@@ -113,7 +138,6 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
         current ? `${current} ${described}` : described,
       );
     }
-    if (error) control.setAttribute("aria-invalid", "true");
     if (required) {
       control.setAttribute("aria-required", "true");
       if (
@@ -124,14 +148,17 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
         control.required = true;
       }
     }
-    if (
-      float &&
-      (control instanceof HTMLInputElement ||
-        control instanceof HTMLTextAreaElement)
-    ) {
-      // The floating label occupies the control's top edge, so the input
-      // must not show a placeholder (the label would overlap it).
-      control.placeholder = " ";
+    if (float) {
+      control.setAttribute("data-float", "");
+      if (
+        (control instanceof HTMLInputElement ||
+          control instanceof HTMLTextAreaElement) &&
+        !control.hasAttribute("placeholder")
+      ) {
+        // The floating label occupies the control's top edge, so an input
+        // without placeholder must not show one (the label would overlap).
+        control.placeholder = " ";
+      }
     }
   }
 
@@ -139,53 +166,50 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
     readProp(orientation);
   const horizontal = (): boolean => side() === "horizontal" && !float;
 
-  const labelNode = label ? (
-    h(
-      "label",
-      {
-        class: "sp-label sp-field-label",
-        for: labelFor,
-      },
-      [
-        label,
-        required
-          ? h(
-              "span",
-              { class: "sp-field-required", "aria-hidden": "true" },
-              "*",
-            )
-          : null,
-      ],
-    )
-  ) : null;
+  const labelNode = label
+    ? Label(
+        { class: "sp-field-label", htmlFor: labelFor },
+        [
+          label,
+          required
+            ? h(
+                "span",
+                { class: "sp-field-required", "aria-hidden": "true" },
+                "*",
+              )
+            : null,
+        ],
+      )
+    : null;
 
   const controlNode = h("div", { class: "sp-field-control" }, children);
 
   const descriptionNode = description
     ? h("p", { class: "sp-field-description", id: descId }, description)
     : null;
-  const errorNode = error
+  const errorNode = errorProvided
     ? h(
         "p",
         { class: "sp-field-error", id: errId, role: "alert" },
-        error,
+        error as Child,
       )
     : null;
 
-  return h(
+  const root = h(
     "div",
     {
       ...rest,
       class: mergeClass(
-        cn(
-          "sp-field",
-          horizontal() && "sp-field--horizontal",
-          float && "sp-field--float",
-          !!error && "sp-field--invalid",
-        ),
+        () =>
+          cn(
+            "sp-field",
+            horizontal() && "sp-field--horizontal",
+            float && "sp-field--float",
+            invalidGetter?.() && "sp-field--invalid",
+          ),
         cls,
       ),
-      "data-invalid": error ? "true" : undefined,
+      "data-invalid": invalidGetter ? () => (invalidGetter() ? "true" : undefined) : undefined,
     },
     float
       ? [
@@ -203,25 +227,52 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
           errorNode,
         ],
   );
+
+  // Reactive error: keep aria-invalid on the control in sync when `error`
+  // is a getter (signal-driven validation).
+  if (control && invalidGetter) {
+    effect(() => {
+      if (invalidGetter()) control.setAttribute("aria-invalid", "true");
+      else control.removeAttribute("aria-invalid");
+    });
+  }
+
+  return root;
 }
 
-/** FieldGroup — stacks fields and optionally lays them out in columns. */
+/** FieldGroup — groups fields: layout columns and, with `legend`, semantic grouping. */
 export function FieldGroup(props: FieldGroupProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as FieldGroupProps; }
-  const { columns, class: cls, ...rest } = props as FieldGroupProps;
+  const { legend, columns, class: cls, ...rest } = props as FieldGroupProps;
   const cols = (): string | undefined => {
     const value = readProp(columns);
     return value ? String(value) : undefined;
   };
 
+  const classGetter = mergeClass(
+    () => cn("sp-field-group", legend != null && "sp-field-group--legend"),
+    cls,
+  );
+
+  if (legend != null) {
+    return h(
+      "fieldset",
+      {
+        ...rest,
+        class: classGetter,
+        "data-columns": cols,
+      },
+      [h("legend", { class: "sp-field-group-legend" }, legend), ...children],
+    );
+  }
+
   return h(
     "div",
     {
       ...rest,
-      class: mergeClass("sp-field-group", cls),
+      class: classGetter,
       "data-columns": cols,
     },
     children,
   );
 }
-
