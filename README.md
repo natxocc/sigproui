@@ -1,4 +1,4 @@
-# sigproui
+# SigProUI
 
 ![sigproui demo dashboard](./hero.png)
 
