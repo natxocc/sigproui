@@ -2,17 +2,17 @@
 
 ![sigproui demo dashboard](./hero.png)
 
-Self-styling UI component library for [SigPro](https://github.com/natxocc/sigpro) — reactive, accessible and framework-free.
+Self-styling UI component library for [SigPro](https://github.com/natxocc/sigpro) — the tiny reactive runtime for plain JavaScript and TypeScript. SigPro gives you signals for state, `h()` for DOM nodes and `mount()` for the lifecycle, with no virtual DOM, no compiler, no bundler and no framework runtime. `sigproui` builds on it: accessible components that are plain functions returning DOM elements, styled out of the box and reactive through SigPro getters.
 
 - **Reactive by design.** Components are plain functions that return DOM elements; state lives in SigPro signals and the DOM updates itself. No virtual DOM, no compiler, no runtime CSS framework.
 - **Self-styling.** Every component ships its own styles under `sp-` prefixed classes. Consumers never write class names to make a component look right — they pass props.
-- **Zero CSS frameworks.** No Tailwind dependency. Theming is done with plain CSS custom properties (oklch colors), with light and dark themes out of the box.
+- **Zero CSS frameworks.** No Tailwind dependency. Everything is themed with plain CSS custom properties, with light and dark themes out of the box.
 - **TypeScript-first.** Every prop set has an exported interface (`ButtonProps`, `DialogProps`, …) so editors autocomplete everything.
 - **Accessible.** Interactive components follow WAI-ARIA patterns: roles, keyboard navigation, focus management and reduced-motion support.
 
 ## Installation
 
-`sigproui` peer-depends on `sigpro@^2.0.0`:
+`sigproui` peer-depends on `sigpro`:
 
 ```bash
 bun add sigproui sigpro
@@ -21,7 +21,7 @@ bun add sigproui sigpro
 
 ## Quick start
 
-Import the components you need, import the stylesheets once, and mount your app:
+Import the components you need, load the stylesheets once, and mount an app with SigPro:
 
 ```ts
 import { signal, mount } from "sigpro";
@@ -46,7 +46,7 @@ Components are just functions: `Button({ variant: "outline" }, "Cancel")` return
 
 ## Components
 
-90+ components across 92 modules, grouped by purpose:
+90+ components, grouped by purpose:
 
 - **Forms & basics** — Button, Input, Textarea, FileUpload, Import (CSV/XLSX to JSON), Label, Field / FieldGroup, Form, Checkbox, Switch, RadioGroup, Toggle, ToggleGroup, Slider, Select, Combobox, InputOTP, Progress, Spinner, Kbd, Badge, Tag, Marker, Separator, Skeleton, Editor
 - **Controls & extras** — Icon, Emoji / EmojiPicker, Knob, Rating, ColorPicker / Color, Steps, SpeedDial, Fab (with scroll-aware back-to-top mode), ScrollTop, ScrollArea, SplitButton, Join / Addon
@@ -57,31 +57,11 @@ Components are just functions: `Button({ variant: "outline" }, "Cancel")` return
 
 Core utilities are exported too (`cn`, `mergeClass`, `cva`, `toISO`) for building your own components with the same conventions. `toISO(date)` serializes a `Date` to a `YYYY-MM-DD` string in the local timezone (unlike `Date#toISOString()`, which is UTC and may shift the day). Helpers `request` / `db` (fetch wrapper) and i18n (`locale`, `addLang`, `t`) are exported as well.
 
+Thanks to SigPro's philosophy — no compiler, no bundler, no virtual DOM — the live docs run examples straight from plain modules in the browser: edit any example and watch the result update on the spot, no refresh needed. Every component's props, variants and examples: [sigproui.natxocc.com](https://sigproui.natxocc.com).
+
 ## Theming
 
-All visuals derive from CSS custom properties defined in `theme.css`. Override them in your own stylesheet to rebrand everything at once:
-
-```css
-:root {
-  --primary: oklch(0.62 0.19 259); /* brand color */
-  --radius: 0.75rem; /* corner rounding everywhere */
-}
-.dark {
-  /* dark-mode overrides; toggle the class on <html> */
-}
-```
-
-Motion and sizing are tokens as well: `--sp-anim-duration`, `--sp-control-height*` and `--sp-spacing` (the base step for the optional layout utilities).
-
-## Development
-
-```bash
-bun install
-bun run typecheck        # tsc --noEmit
-bun run scripts/serve-docs.ts   # docs gallery on http://localhost:4173
-```
-
-The docs site (`docs/`) is itself built with sigproui + SigPro and doubles as the reference for every component's props, variants and examples.
+Theming is plain CSS and not tied to any ecosystem — no Tailwind config, no CSS-in-JS runtime, no build step. Every aspect of the look and feel (brand colors, corner rounding, motion, control sizes, spacing, light and dark palettes) comes from CSS custom properties, so rebranding the whole library is just a matter of overriding them in your own stylesheet. Toggle the `dark` class on `<html>` to switch between light and dark themes.
 
 ## License
 
