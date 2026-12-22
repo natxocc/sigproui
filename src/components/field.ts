@@ -155,9 +155,13 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
           control instanceof HTMLTextAreaElement) &&
         !control.hasAttribute("placeholder")
       ) {
-        // The floating label occupies the control's top edge, so an input
-        // without placeholder must not show one (the label would overlap).
+        // No user placeholder: default to a blank one so the floating label
+        // takes its place as the resting state (CSS :placeholder-shown).
         control.placeholder = " ";
+      } else if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) {
+        // User-provided placeholder acts as the resting label; hide the
+        // floating label while it is shown so they don't overlap (CSS).
+        control.setAttribute("data-user-placeholder", "");
       }
     }
   }

@@ -449,7 +449,8 @@
     top var(--sp-anim-duration) var(--sp-anim-ease-out),
     transform var(--sp-anim-duration) var(--sp-anim-ease-out),
     font-size var(--sp-anim-duration) var(--sp-anim-ease-out),
-    color var(--sp-anim-duration) var(--sp-anim-ease-out);
+    color var(--sp-anim-duration) var(--sp-anim-ease-out),
+    opacity var(--sp-anim-duration) var(--sp-anim-ease-out);
 }
 .sp-field--float .sp-field-control:has(:is(input, textarea, select, button):focus) .sp-field-label,
 .sp-field--float .sp-field-control:has(input:not(:placeholder-shown)) .sp-field-label,
@@ -463,6 +464,9 @@
 .sp-field--float .sp-field-control .sp-select-placeholder,
 .sp-field--float .sp-field-control .sp-combobox-placeholder,
 .sp-field--float .sp-field-control .sp-datepicker-placeholder { color: transparent; }
+/* User-provided placeholder doubles as the resting label: hide the floating
+   label while that placeholder is shown so they don't overlap. */
+.sp-field--float .sp-field-control:has([data-user-placeholder]:placeholder-shown:not(:focus)) .sp-field-label { opacity: 0; }
 
 .sp-field-group { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .sp-field-group[data-columns="2"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1011,6 +1015,14 @@
 .sp-alert--accent.sp-alert--warning { border-left-color: var(--warning); }
 .sp-alert--accent.sp-alert--error { border-left-color: var(--error); }
 .sp-alert > .sp-avatar { align-self: start; }
+
+/* ---- Empty ----------------------------------------------------------------- */
+.sp-empty { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 2.5rem 1.5rem; text-align: center; }
+.sp-empty-media { display: flex; align-items: center; justify-content: center; color: var(--muted-foreground); }
+.sp-empty-title { font-size: 1rem; font-weight: 600; color: var(--foreground); }
+.sp-empty-description { max-width: 40ch; font-size: 0.875rem; line-height: 1.5; color: var(--muted-foreground); }
+.sp-empty-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+.sp-empty--outline { border: 1px dashed var(--border); border-radius: var(--radius); }
 
 /* ---- Message ----------------------------------------------------------------- */
 /* Internal stacking container rendered by Message({ items }). */

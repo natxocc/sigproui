@@ -67,12 +67,15 @@ describe("Field", () => {
     const control = f.querySelector("input") as HTMLInputElement;
     expect(control.placeholder).toBe("you@email.com");
     expect(control.getAttribute("data-float")).not.toBeNull();
+    // Marks the user placeholder so CSS can hide the resting floating label.
+    expect(control.hasAttribute("data-user-placeholder")).toBe(true);
   });
 
   test("float defaults the placeholder when the user provided none", () => {
     const f = Field({ label: "Email", float: true }, Input()) as unknown as HTMLElement;
     const control = f.querySelector("input") as HTMLInputElement;
     expect(control.placeholder).toBe(" ");
+    expect(control.hasAttribute("data-user-placeholder")).toBe(false);
   });
 
   test("required marks the control and adds the asterisk", () => {
