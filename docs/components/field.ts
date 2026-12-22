@@ -33,6 +33,21 @@ export const fieldPage: ComponentPage = {
 ]);`,
     },
     {
+      id: "validation",
+      label: "Error ownership",
+      code: `const password = signal("");
+const error = computed(() =>
+  password().length === 0 ? null : password().length < 8 ? "At least 8 characters." : null
+);
+
+return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
+  p({ class: "demo-desc" },
+    "Field owns the error: message, aria-invalid and invalid styling in one place. " +
+    "The control stays dumb — no invalid prop needed. Use Input({ invalid }) only for standalone inputs."),
+  Field({ label: "Password", error: () => error() }, Input({ type: "password", bind: password })),
+]);`,
+    },
+    {
       id: "horizontal",
       label: "Horizontal",
       code: `return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
@@ -48,7 +63,7 @@ export const fieldPage: ComponentPage = {
   props: [
     { name: "label", type: "Child", description: "Label automatically associated with the control." },
     { name: "description", type: "Child", description: "Helper text below the label (aria-describedby)." },
-    { name: "error", type: "Child", description: "Error message; marks the control as invalid. Accepts a getter for signal-driven validation." },
+    { name: "error", type: "Child | (() => Child)", description: "Error message; marks the control as invalid. Accepts a getter for signal-driven validation. When the control is wrapped in a Field, Field({ error }) is the error owner — don't also pass `invalid` to the control." },
     { name: "required", type: "boolean", description: "Adds * to the label and required to the control." },
     { name: "float", type: "boolean", description: "Floating label inside the control. Does not override a user-provided placeholder." },
     { name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "Layout of label and control." },

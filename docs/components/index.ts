@@ -32,6 +32,7 @@ import { dropdownMenuPage } from "./dropdown-menu.ts";
 import { editorPage } from "./editor.ts";
 import { emojiPage } from "./emoji.ts";
 import { emojiPickerPage } from "./emoji-picker.ts";
+import { emptyPage } from "./empty.ts";
 import { fabPage } from "./fab.ts";
 import { fieldPage } from "./field.ts";
 import { fieldGroupPage } from "./field-group.ts";
@@ -126,6 +127,7 @@ export const pages: ComponentPage[] = [
   editorPage,
   emojiPage,
   emojiPickerPage,
+  emptyPage,
   fabPage,
   fieldPage,
   fieldGroupPage,

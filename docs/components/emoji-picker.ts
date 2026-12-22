@@ -30,6 +30,19 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
 ]);`,
     },
     {
+      id: "custom-trigger",
+      label: "Custom trigger",
+      code: `const picked = signal("");
+
+return div({ class: "flex flex-col gap-2 items-start" }, [
+  EmojiPicker({
+    trigger: Button({ variant: "secondary" }, "Add emoji"),
+    onSelect: (e) => picked(e),
+  }),
+  p({ class: "demo-desc" }, () => picked() ? "Picked: " + picked() : "Click the button."),
+]);`,
+    },
+    {
       id: "field",
       label: "In a Field",
       code: `const text = signal("");

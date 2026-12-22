@@ -62,10 +62,13 @@ Component(props?, ...children) → Element
   secondary info success warning error outline ghost link`; size: `sm | default | lg | icon`
   (omit or `default` for standard; `icon` is square icon-only). Native attrs like `disabled`, `type`, `onclick` pass through `...rest`.
 - `Input({type, value, invalid, size: "sm"|"default"|"lg", icon?, passwordToggle?, ...attrs})`, `Textarea({rows, value, invalid})`,
-  `Label({htmlFor})`.
+  `Label({htmlFor})`. `invalid` is for standalone controls; inside a `Field`,
+  the error belongs to `Field({ error })` — don't pass both.
 - `Field({label, description, error, required, float, orientation}, control)` —
   label, id, aria-describedby/invalid/required and floating label are wired
-  automatically.
+  automatically. `error` is the single source of truth for the invalid state
+  (message + aria-invalid + styling); accepts a getter for signal-driven
+  validation.
 - `FieldGroup({legend?, columns: 1|2|3 | (() => 1|2|3), class}, fields…)` —
   stacks fields vertically or lays them out in 2/3 columns; columns collapse to
   one below 40rem. With `legend` renders a semantic `<fieldset><legend>` group.
@@ -104,6 +107,7 @@ Component(props?, ...children) → Element
 
 - `Card({title, description, footer}, body…)`.
 - `Alert({variant, style: "soft"|"outline", title, description, icon, time, accent})`.
+- `Empty({icon, title, description, action, variant: "default"|"outline"})` — empty-state block (media + title + description + actions); title defaults to the i18n message, `null` hides it. Positional children render below the action row.
 - `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper (size: `sm | default | lg`).
 - `Avatar({src, alt, text, size})`, `AvatarGroup({"aria-label": "Team"}, Avatar(…), Avatar({alt: "", text: "+3"}))` — size: `sm | default | lg`;
 - `Item({leading, title, subtitle, description, meta, icons, tags, trailing, unread, selected, disabled, interactive})` — composable row primitive (notifications, inbox, activity, file rows). `List` renders it internally.

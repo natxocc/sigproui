@@ -45,7 +45,7 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   props: [
     { name: "type", type: "string", default: '"text"', description: "Native input type (text, email, password…)." },
     { name: "size", type: '"sm" | "default" | "lg"', description: "Height and typography. Omit for the standard size." },
-    { name: "invalid", type: "boolean | (() => boolean)", description: "Marks the field as invalid (style + aria-invalid)." },
+    { name: "invalid", type: "boolean | (() => boolean)", description: "Marks the field as invalid (style + aria-invalid). For inputs wrapped in a Field, prefer Field({ error }) — it owns the error (message + aria-invalid + styling) and passing both would double-write aria-invalid." },
     { name: "icon", type: "Child", description: "Leading icon inside the input." },
     { name: "passwordToggle", type: "boolean", description: "Shows a visibility toggle for password inputs." },
     { name: "value", type: "string | (() => string)", description: "Controlled or initial value." },
