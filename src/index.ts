@@ -146,6 +146,8 @@ export { Card } from "./components/card.ts";
 export type { CardProps } from "./components/card.ts";
 export { Alert } from "./components/alert.ts";
 export type { AlertProps, AlertStyle, AlertVariant } from "./components/alert.ts";
+export { Empty } from "./components/empty.ts";
+export type { EmptyProps, EmptyVariant } from "./components/empty.ts";
 export { Aura } from "./components/aura.ts";
 export type { AuraProps, AuraSize, AuraVariant } from "./components/aura.ts";
 export { Message } from "./components/message.ts";
