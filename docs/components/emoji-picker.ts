@@ -24,7 +24,7 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
 
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
   Join(
-    Input({ value: text, placeholder: "Type or pick emojis…", oninput: (e) => text(e.target.value) }),
+    Input({ bind: text, placeholder: "Type or pick emojis…" }), // sigpro-native two-way binding
     EmojiPicker({ autoClose: false, onSelect: (e) => text(text() + e) }),
   ),
 ]);`,
@@ -37,7 +37,7 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
 return Field(
   { label: "Message", description: "Input with an emoji picker." },
   Join(
-    Input({ value: text, oninput: (e) => text(e.target.value) }),
+    Input({ bind: text }), // sigpro-native two-way binding
     EmojiPicker({ autoClose: false, onSelect: (e) => text(text() + e) }),
   ),
 );`,

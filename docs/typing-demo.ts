@@ -209,8 +209,7 @@ const composer = () =>
     Input({
       size: "sm",
       placeholder: "Write a message…",
-      value: draft,
-      oninput: (e) => draft(e.target.value),
+      bind: draft, // sigpro-native two-way binding
     }),
     Button({ size: "sm", onclick: send }, "Send"),
   ]);

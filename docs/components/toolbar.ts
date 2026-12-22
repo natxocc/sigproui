@@ -69,8 +69,7 @@ return Toolbar({ role: "toolbar", "aria-label": "Filters", class: "items-center"
   Toolbar({ group: true }, [
     Input({
       placeholder: "Search…",
-      value: query,
-      oninput: (e) => query(e.target.value),
+      bind: query, // sigpro-native two-way binding
       style: "width: 12rem",
     }),
   ]),

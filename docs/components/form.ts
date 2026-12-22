@@ -26,13 +26,11 @@ return Form({
 },
   FieldGroup({ columns: 2 },
     Field({ label: "Name", required: true }, Input({
-      value: name,
-      oninput: (e) => name(e.target.value),
+      bind: name, // sigpro-native two-way binding
     })),
     Field({ label: "Email", description: "We don't share your email." }, Input({
       type: "email",
-      value: email,
-      oninput: (e) => email(e.target.value),
+      bind: email, // sigpro-native two-way binding
     })),
     Field({ label: "Department" }, Select({
       value: department,
@@ -55,8 +53,7 @@ return Form({
     })),
   ),
   Field({ label: "Bio", float: true }, Textarea({
-    value: bio,
-    oninput: (e) => bio(e.target.value),
+    bind: bio, // sigpro-native two-way binding
   })),
 );`,
     },

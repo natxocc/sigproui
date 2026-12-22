@@ -13,9 +13,8 @@ export const colorHelperPage: ComponentPage = {
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Input({
-    value: raw,
+    bind: raw, // sigpro-native two-way binding
     placeholder: "#7C3AED",
-    oninput: (e) => raw(e.target.value),
   }),
   p(() => "normalizeHex: " + (normalizeHex(raw()) ?? "null (invalid)")),
   p({ class: "demo-desc" }, () => "DEFAULT_COLOR = " + DEFAULT_COLOR),

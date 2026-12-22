@@ -29,14 +29,13 @@ export const inputPage: ComponentPage = {
 ]);`,
     },
     {
-      id: "controlled",
-      label: "Controlled",
+      id: "bind",
+      label: "Two-way bind",
       code: `const name = signal("Ada");
 
 return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Input({
-    value: name,
-    oninput: (e) => name(e.target.value),
+    bind: name, // sigpro-native two-way binding
     placeholder: "Your name",
   }),
   p({ class: "demo-desc" }, () => "value = " + name()),
@@ -50,6 +49,7 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     { name: "icon", type: "Child", description: "Leading icon inside the input." },
     { name: "passwordToggle", type: "boolean", description: "Shows a visibility toggle for password inputs." },
     { name: "value", type: "string | (() => string)", description: "Controlled or initial value." },
+    { name: "bind", type: "Signal<string>", description: "Two-way binding to a signal (sigpro-native, forwarded to h())." },
     { name: "placeholder, disabled, id…", type: "Native attributes", description: "Any <input> attribute is forwarded." },
   ],
 };
