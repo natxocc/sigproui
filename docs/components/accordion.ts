@@ -36,7 +36,7 @@ return Accordion({ value: "q1", items });`,
       label: "Multiple",
       code: `${itemsCode}
 
-return Accordion({ type: "multiple", value: ["q1", "q2"], items });`,
+return Accordion({ multiple: true, value: ["q1", "q2"], items });`,
     },
     {
       id: "sizes",
@@ -66,12 +66,12 @@ return Accordion({ type: "multiple", value: ["q1", "q2"], items });`,
         { name: "content", type: "Child", description: "Panel body, rendered when expanded." },
         { name: "disabled", type: "boolean", default: "false", description: "Non-expandable row." },
       ] },
-    { name: "type", type: '"single" | "multiple"', default: '"single"', description: "One or several sections open at a time." },
+    { name: "multiple", type: "boolean", default: "false", description: "Allow several sections open at a time (value becomes string[])." },
     { name: "collapsible", type: "boolean", default: "true", description: "In single mode, allows closing the open section." },
     { name: "size", type: '"sm" | "default" | "lg"', description: "Trigger height and typography. Omit for the standard size." },
-    { name: "value", type: "string | string[] | null | (() => …)", description: "Controlled state (reactive getter) or initial value." },
+    { name: "value", type: "string | null | (() => …) (single) · string[] | (() => …) (multiple)", description: "Controlled state (reactive getter) or initial value." },
   ],
   events: [
-    { name: "onValueChange", type: "(value: string | string[] | null) => void", description: "Called when the open section(s) change." },
+    { name: "onValueChange", type: "(value: string | null) => void (single) · (value: string[]) => void (multiple)", description: "Called when the open section(s) change." },
   ],
 };

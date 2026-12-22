@@ -7,12 +7,12 @@ import { isChildArg } from "../core/args.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { Toolbar } from "./toolbar.ts";
-import { Marker } from "./marker.ts";
+import { Separator } from "./separator.ts";
 import { ColorPicker } from "./color-picker.ts";
 import { Icon } from "./icon.ts";
 import { Menu, type MenuEntry } from "./menu.ts";
 import { Select } from "./select.ts";
-import { Toggle } from "./toggle.ts";
+import { ToggleGroup } from "./toggle-group.ts";
 import { Tooltip } from "./tooltip.ts";
 import { t } from "../lang/index.ts";
 
@@ -995,21 +995,29 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     disabled?: () => boolean;
   }): Element => withTooltip(makeToolButtonEl(opts), opts.label);
 
-  const makeStateToggle = (action: ToolAction): Element =>
-    withTooltip(
-      Toggle(
-        {
-          size: "sm",
-          class: "sp-editor-tool",
-          "aria-label": action.label,
-          pressed: () => !!(action.state && cmdStates()[action.state]),
-          onPressedChange: () => action.run(),
-          onmousedown: (e: MouseEvent) => e.preventDefault(),
-        },
-        Icon({ name: action.icon, size: 16 }),
-      ),
-      action.label,
-    );
+  const stateValues = (): string[] =>
+    stateActions.filter((a) => a.state && cmdStates()[a.state]).map((a) => a.id);
+
+  const stateGroup = ToggleGroup({
+    multiple: true,
+    class: "sp-editor-state-group",
+    itemClass: "sp-editor-tool",
+    items: stateActions.map((action) => ({
+      value: action.id,
+      label: Icon({ name: action.icon, size: 16 }),
+      ariaLabel: action.label,
+      tooltip: action.label,
+    })),
+    value: stateValues,
+    onmousedown: (e: MouseEvent) => e.preventDefault(),
+    onValueChange: (values) => {
+      const current = new Set(stateValues());
+      const changed =
+        values.find((v) => !current.has(v)) ??
+        stateValues().find((v) => !values.includes(v));
+      if (changed) stateActions.find((a) => a.id === changed)?.run();
+    },
+  });
 
   /* font family / size selects */
 
@@ -1271,8 +1279,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   const printButton = makeToolButton({ icon: "printer", label: t("sp.print"), onclick: () => printDocument() });
 
   const sep = (): Element =>
-    Marker({
-      variant: "separator",
+    Separator({
       orientation: "vertical",
       decorative: true,
       "aria-hidden": "true",
@@ -1291,7 +1298,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       sep(),
       Toolbar({ group: true }, [textColorPicker, backgroundPicker]),
       sep(),
-      Toolbar({ group: true }, stateActions.map(makeStateToggle)),
+      stateGroup,
       sep(),
       Toolbar({ group: true }, [
         ...plainActions.slice(0, 4).map((action) =>

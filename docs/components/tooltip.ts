@@ -58,5 +58,6 @@ return div({ class: "flex flex-wrap items-center gap-2 p-8" }, [
     { name: "trigger", type: "Element", description: "Element that triggers the tooltip on hover/focus." },
     { name: "side", type: '"top" | "bottom" | "left" | "right"', default: '"top"', description: "Position relative to the trigger." },
     { name: "delay", type: "number", default: "120", description: "Opening delay in ms." },
+    { name: "sideOffset", type: "number", default: "6", description: "Distance from the trigger in px." },
   ],
 };

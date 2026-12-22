@@ -76,7 +76,7 @@ return div({ class: "flex flex-wrap items-center gap-4 p-12" }, [
         { name: "label", type: "string", description: "Option text (also used for typeahead)." },
         { name: "disabled", type: "boolean", default: "false", description: "Non-selectable option." },
       ] },
-    { name: "value", type: "string | string[] | null | (() => …)", description: "Controlled selection (reactive getter) or initial selection." },
+    { name: "value", type: "string | null | (() => …) (single) · string[] | null | (() => …) (multiple)", description: "Controlled selection (reactive getter) or initial selection." },
     { name: "multiple", type: "boolean", default: "false", description: "Allow selecting multiple values (value/onValueChange use string[])." },
     { name: "placeholder", type: "string", description: "Text when there is no selection." },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Control size." },
@@ -84,6 +84,6 @@ return div({ class: "flex flex-wrap items-center gap-4 p-12" }, [
     { name: "disabled", type: "boolean | (() => boolean)", description: "Disables the select." },
   ],
   events: [
-    { name: "onValueChange", type: "(value: string | string[]) => void", description: "Called when the selection changes (string[] in multiple mode)." },
+    { name: "onValueChange", type: "(value: string) => void (single) · (value: string[]) => void (multiple)", description: "Called when the selection changes." },
   ],
 };

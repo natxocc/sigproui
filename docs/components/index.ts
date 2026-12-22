@@ -22,6 +22,7 @@ import { dataTablePage } from "./data-table.ts";
 import { datePickerPage } from "./date-picker.ts";
 import { datePickerRangePage } from "./date-picker-range.ts";
 import { schedulerPage } from "./scheduler.ts";
+import { scrollAreaPage } from "./scroll-area.ts";
 import { scrollTopPage } from "./scroll-top.ts";
 import { dialogPage } from "./dialog.ts";
 import { dockPage } from "./dock.ts";
@@ -65,6 +66,7 @@ import { resizablePage } from "./resizable.ts";
 import { colorPage } from "./color.ts";
 import { colorPickerPage } from "./color-picker.ts";
 import { selectPage } from "./select.ts";
+import { separatorPage } from "./separator.ts";
 import { sidebarPage } from "./sidebar.ts";
 import { skeletonPage } from "./skeleton.ts";
 import { sliderPage } from "./slider.ts";
@@ -80,6 +82,7 @@ import { textareaPage } from "./textarea.ts";
 import { themePage } from "./theme.ts";
 import { toastPage } from "./toast.ts";
 import { togglePage } from "./toggle.ts";
+import { toggleGroupPage } from "./toggle-group.ts";
 import { tooltipPage } from "./tooltip.ts";
 import { toolbarPage } from "./toolbar.ts";
 import { tracePage } from "./trace.ts";
@@ -113,6 +116,7 @@ export const pages: ComponentPage[] = [
   datePickerPage,
   datePickerRangePage,
   schedulerPage,
+  scrollAreaPage,
   scrollTopPage,
   dialogPage,
   dockPage,
@@ -154,6 +158,7 @@ export const pages: ComponentPage[] = [
   ratingPage,
   resizablePage,
   selectPage,
+  separatorPage,
   sidebarPage,
   skeletonPage,
   sliderPage,
@@ -169,6 +174,7 @@ export const pages: ComponentPage[] = [
   themePage,
   toastPage,
   togglePage,
+  toggleGroupPage,
   toolbarPage,
   tooltipPage,
   tracePage,

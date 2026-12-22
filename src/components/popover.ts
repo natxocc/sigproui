@@ -14,6 +14,8 @@ export interface PopoverProps {
   autoFocus?: boolean;
   side?: Side;
   align?: Align;
+  /** Distance from the trigger in px (default 6). */
+  sideOffset?: number;
   /** Toggle the popup on trigger click (default true). Set false for editable inputs. */
   toggleOnClick?: boolean;
   class?: PropValue<string>;
@@ -35,6 +37,7 @@ export function Popover(props: PopoverProps, ...kids: Child[]): Element {
     autoFocus = false,
     side = "bottom",
     align = "center",
+    sideOffset = 6,
     toggleOnClick = true,
     class: cls,
   } = props;
@@ -64,7 +67,7 @@ export function Popover(props: PopoverProps, ...kids: Child[]): Element {
     onOpenChange,
     side,
     align,
-    sideOffset: 6,
+    sideOffset,
     focusOnOpen: autoFocus,
     toggleOnClick,
     ariaHaspopup: "dialog",

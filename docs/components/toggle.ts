@@ -11,7 +11,7 @@ export const togglePage: ComponentPage = {
       code: `return div({ class: "flex flex-wrap items-center gap-3" }, [
   Toggle({}, "★ Default"),
   Toggle({ variant: "outline" }, "★ Outline"),
-  Toggle({ pressed: true }, "★ Pressed"),
+  Toggle({ checked: true }, "★ Checked"),
   Toggle({ disabled: true }, "★ Disabled"),
 ]);`,
     },
@@ -19,9 +19,9 @@ export const togglePage: ComponentPage = {
       id: "sizes",
       label: "Sizes",
       code: `return div({ class: "flex flex-wrap items-center gap-3" }, [
-  Toggle({ size: "sm", pressed: true }, "★ Small"),
-  Toggle({ pressed: true }, "★ Default"),
-  Toggle({ size: "lg", pressed: true }, "★ Large"),
+  Toggle({ size: "sm", checked: true }, "★ Small"),
+  Toggle({ checked: true }, "★ Default"),
+  Toggle({ size: "lg", checked: true }, "★ Large"),
 ]);`,
     },
     {
@@ -31,10 +31,10 @@ export const togglePage: ComponentPage = {
 
 return div({ class: "flex flex-col gap-2 items-start" }, [
   Toggle({
-    pressed: favorite,
-    onPressedChange: (v) => favorite(v),
+    checked: favorite,
+    onCheckedChange: (v) => favorite(v),
   }, "★ Favorite"),
-  p({ class: "demo-desc" }, () => "pressed = " + favorite()),
+  p({ class: "demo-desc" }, () => "checked = " + favorite()),
 ]);`,
     },
   ],
@@ -43,12 +43,12 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     description: "Label or icon rendered inside the toggle button; passed positionally.",
   },
   props: [
-    { name: "pressed", type: "boolean | (() => boolean)", description: "Controlled (reactive getter) or initial state." },
+    { name: "checked", type: "boolean | (() => boolean)", description: "Controlled (reactive getter) or initial state." },
     { name: "variant", type: '"default" | "outline"', default: '"default"', description: "Visual style." },
     { name: "size", type: '"sm" | "default" | "lg"', description: "Button size." },
     { name: "disabled", type: "boolean | (() => boolean)", description: "Disables interaction." },
   ],
   events: [
-    { name: "onPressedChange", type: "(pressed: boolean) => void", description: "Called when the state changes." },
+    { name: "onCheckedChange", type: "(checked: boolean) => void", description: "Called when the state changes." },
   ],
 };

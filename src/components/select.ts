@@ -17,12 +17,8 @@ export interface SelectItem {
   disabled?: boolean;
 }
 
-export interface SelectProps {
+interface SelectSharedProps {
   items: SelectItem[];
-  value?: PropValue<string | string[] | null>;
-  onValueChange?(value: string | string[]): void;
-  /** Allow selecting multiple values. */
-  multiple?: boolean;
   placeholder?: string;
   disabled?: PropValue<boolean>;
   size?: PropValue<SelectSize>;
@@ -30,6 +26,20 @@ export interface SelectProps {
   side?: "top" | "bottom";
   [key: string]: unknown;
 }
+
+export interface SelectSingleProps extends SelectSharedProps {
+  multiple?: false;
+  value?: PropValue<string | null>;
+  onValueChange?: (value: string) => void;
+}
+
+export interface SelectMultipleProps extends SelectSharedProps {
+  multiple: true;
+  value?: PropValue<string[] | null>;
+  onValueChange?: (value: string[]) => void;
+}
+
+export type SelectProps = SelectSingleProps | SelectMultipleProps;
 
 const CHECK_SVG = (): Element =>
   Icon({ name: "check", size: 16, class: "sp-select-check" });
@@ -68,7 +78,9 @@ export function Select(props: SelectProps): Element {
   const { state, currentArray, isSelected, hasValue, toggle } = createSelection({
     value: value as any,
     multiple,
-    onValueChange,
+    onValueChange: onValueChange as
+      | ((value: string | string[]) => void)
+      | undefined,
   });
   const menuId = uid("sp-select");
   let popup!: ReturnType<typeof createPopup>;
@@ -103,7 +115,7 @@ export function Select(props: SelectProps): Element {
   const menu = h(
     "ul",
     {
-      class: "sp-select-menu",
+      class: "sp-select-menu sp-scroll-area",
       role: "listbox",
       id: menuId,
       tabindex: "-1",

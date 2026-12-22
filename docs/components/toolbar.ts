@@ -4,7 +4,7 @@ export const toolbarPage: ComponentPage = {
   id: "toolbar",
   title: "Toolbar",
   description:
-    "Horizontal layout row for actions and controls with wrapping and nested clusters. Use Marker separators between clusters.",
+    "Horizontal layout row for actions and controls with wrapping and nested clusters. Use Separator dividers between clusters.",
   demos: [
     {
       id: "basic",
@@ -24,7 +24,7 @@ return div({ class: "flex flex-col gap-3" }, [
       id: "groups",
       label: "Groups & separators",
       code: `const last = signal("");
-const sep = () => Marker({ variant: "separator", orientation: "vertical", decorative: true });
+const sep = () => Separator({ orientation: "vertical", decorative: true });
 
 return div({ class: "flex flex-col gap-3" }, [
   Toolbar({ role: "toolbar", "aria-label": "Editor actions" }, [
@@ -63,7 +63,7 @@ return div({ style: "width:100%;max-width:22rem;padding:1rem;border:1px solid va
       label: "With controls",
       code: `const query = signal("");
 const mode = signal("all");
-const sep = () => Marker({ variant: "separator", orientation: "vertical", decorative: true });
+const sep = () => Separator({ orientation: "vertical", decorative: true });
 
 return Toolbar({ role: "toolbar", "aria-label": "Filters", class: "items-center" }, [
   Toolbar({ group: true }, [
@@ -98,7 +98,7 @@ return Toolbar({ role: "toolbar", "aria-label": "Filters", class: "items-center"
   ],
   content: {
     type: "Child | Child[]",
-    description: "Controls, nested Toolbar groups or Marker separators rendered in the row; wraps to new lines when space is tight. Passed positionally after the props object.",
+    description: "Controls, nested Toolbar groups or Separator dividers rendered in the row; wraps to new lines when space is tight. Passed positionally after the props object.",
   },
   props: [
     {

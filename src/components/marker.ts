@@ -1,20 +1,15 @@
 import { h } from "sigpro";
-import { readProp, propGetter } from "../core/props.ts";
+import { propGetter } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg, flattenChildren } from "../core/args.ts";
 
-export type MarkerVariant = "default" | "border" | "separator";
-export type MarkerOrientation = "horizontal" | "vertical";
+export type MarkerVariant = "default" | "border";
 
 export interface MarkerProps {
   variant?: PropValue<MarkerVariant>;
   /** Decorative icon shown before the content. */
   icon?: Child;
-  /** Orientation for `variant: "separator"`. Default "horizontal". */
-  orientation?: MarkerOrientation;
-  /** Separator is decorative and ignored by assistive tech. */
-  decorative?: boolean;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -30,18 +25,16 @@ const markerContent = (children: Child): Element =>
   h("span", { class: "sp-marker-content" }, children);
 
 /**
- * Marker — inline conversation note, status row or horizontal/vertical separator.
+ * Marker — inline conversation note or bordered status row.
  *
  *   Marker({ icon: "✓" }, "Explored 4 files")
- *   Marker({ variant: "separator" }, "Today")
+ *   Marker({ variant: "border" }, "Today")
  */
 export function Marker(props: MarkerProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as MarkerProps; }
   const {
     variant = "default",
     icon,
-    orientation = "horizontal",
-    decorative = false,
     class: cls,
     ...rest
   } = props as MarkerProps;
@@ -50,25 +43,13 @@ export function Marker(props: MarkerProps | Child = {}, ...children: Child[]): E
     cn("sp-marker", kind() !== "default" && `sp-marker--${kind()}`);
   const body = flattenChildren(children);
 
-  const isSeparator = (): boolean => kind() === "separator";
-  const role = rest.role;
-  const ariaOrientation = rest["aria-orientation"];
-
-  const attrs = {
-    ...rest,
-    class: mergeClass(internal, cls),
-    "data-variant": kind,
-    "data-orientation": orientation,
-    role: () => (isSeparator() && !decorative ? "separator" : role),
-    "aria-orientation": () => {
-      if (!isSeparator()) return ariaOrientation;
-      return decorative ? undefined : orientation;
-    },
-  };
-
   const iconNode =
     icon != null && icon !== false ? markerIcon(icon) : null;
   const contentNode = body.length > 0 ? markerContent(body) : null;
 
-  return h("div", attrs, [iconNode, contentNode]);
+  return h("div", {
+    ...rest,
+    class: mergeClass(internal, cls),
+    "data-variant": kind,
+  }, [iconNode, contentNode]);
 }

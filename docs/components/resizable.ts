@@ -18,7 +18,7 @@ export const resizablePage: ComponentPage = {
 
 return div({ class: "w-full max-w-136" }, [
   Resizable({
-    direction: "horizontal",
+    orientation: "horizontal",
     defaultSize: 40,
     first: pane("Panel A", "var(--muted)"),
     second: pane("Panel B", "var(--accent)"),
@@ -32,7 +32,7 @@ return div({ class: "w-full max-w-136" }, [
 
 return div({ class: "w-full max-w-136" }, [
   Resizable({
-    direction: "vertical",
+    orientation: "vertical",
     defaultSize: 40,
     first: pane("Top", "var(--accent)"),
     second: pane("Bottom", "var(--card)"),
@@ -46,13 +46,13 @@ return div({ class: "w-full max-w-136" }, [
 
 return div({ class: "w-full max-w-136" }, [
   Resizable({
-    direction: "horizontal",
+    orientation: "horizontal",
     defaultSize: 35,
     min: 20,
     max: 80,
     first: pane("Sidebar", "var(--muted)"),
     second: Resizable({
-      direction: "vertical",
+      orientation: "vertical",
       defaultSize: 40,
       min: 20,
       max: 80,
@@ -65,7 +65,7 @@ return div({ class: "w-full max-w-136" }, [
   ],
   props: [
     { name: "first / second", type: "Child", description: "Content of each panel." },
-    { name: "direction", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Axis of the separator." },
+    { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Layout axis." },
     { name: "defaultSize", type: "number", default: "50", description: "Initial percentage of the first panel." },
     { name: "min / max", type: "number", default: "15 / 85", description: "Limits for the first panel." },
   ],

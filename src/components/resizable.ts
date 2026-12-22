@@ -5,7 +5,8 @@ import { cn, mergeClass } from "../core/cn.ts";
 export interface ResizableProps {
   first: Child;
   second: Child;
-  direction?: "horizontal" | "vertical";
+  /** Layout axis. Default "horizontal". */
+  orientation?: "horizontal" | "vertical";
   /** Initial size of the first panel as a percentage (default 50). */
   defaultSize?: number;
   min?: number;
@@ -22,7 +23,7 @@ export function Resizable(props: ResizableProps): Element {
   const {
     first,
     second,
-    direction = "horizontal",
+    orientation = "horizontal",
     defaultSize = 50,
     min = 15,
     max = 85,
@@ -45,7 +46,7 @@ export function Resizable(props: ResizableProps): Element {
   const handle = h("div", {
     class: "sp-resizable-handle",
     role: "separator",
-    "aria-orientation": direction === "horizontal" ? "vertical" : "horizontal",
+    "aria-orientation": orientation === "horizontal" ? "vertical" : "horizontal",
     "aria-valuenow": () => Math.round(size()),
     "aria-valuemin": min,
     "aria-valuemax": max,
@@ -59,7 +60,7 @@ export function Resizable(props: ResizableProps): Element {
       if (!handleEl.hasPointerCapture(e.pointerId)) return;
       const rect = root.getBoundingClientRect();
       const ratio =
-        direction === "horizontal"
+        orientation === "horizontal"
           ? (e.clientX - rect.left) / rect.width
           : (e.clientY - rect.top) / rect.height;
       size(clamp(ratio * 100));
@@ -70,9 +71,9 @@ export function Resizable(props: ResizableProps): Element {
     onkeydown: (e: KeyboardEvent) => {
       const step = e.shiftKey ? 10 : 2;
       const back =
-        direction === "horizontal" ? "ArrowLeft" : "ArrowUp";
+        orientation === "horizontal" ? "ArrowLeft" : "ArrowUp";
       const forward =
-        direction === "horizontal" ? "ArrowRight" : "ArrowDown";
+        orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
       if (e.key === back) {
         e.preventDefault();
         size(clamp(size() - step));
@@ -88,7 +89,7 @@ export function Resizable(props: ResizableProps): Element {
     {
       ...rest,
       class: mergeClass(
-        cn("sp-resizable", direction === "vertical" && "sp-resizable--vertical"),
+        cn("sp-resizable", orientation === "vertical" && "sp-resizable--vertical"),
         cls,
       ),
     },

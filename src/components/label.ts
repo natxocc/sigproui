@@ -6,7 +6,6 @@ import { isChildArg } from "../core/args.ts";
 export interface LabelProps {
   class?: PropValue<string>;
   htmlFor?: PropValue<string>;
-  for?: string;
   [key: string]: unknown;
 }
 

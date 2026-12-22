@@ -14,6 +14,8 @@ export interface HoverCardProps {
   align?: Align;
   /** Open delay in ms (default 200). */
   delay?: number;
+  /** Distance from the trigger in px (default 8). */
+  sideOffset?: number;
   class?: PropValue<string>;
 }
 
@@ -27,6 +29,7 @@ export function HoverCard(props: HoverCardProps, ...kids: Child[]): Element {
     side = "bottom",
     align = "center",
     delay = 200,
+    sideOffset = 8,
     class: cls,
   } = props;
 
@@ -41,7 +44,7 @@ export function HoverCard(props: HoverCardProps, ...kids: Child[]): Element {
     content: panel,
     side,
     align,
-    sideOffset: 8,
+    sideOffset,
     focusOnOpen: false,
   });
 

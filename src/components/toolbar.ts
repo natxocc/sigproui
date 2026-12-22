@@ -12,9 +12,9 @@ export interface ToolbarProps {
 
 /**
  * Horizontal layout toolbar with wrapping and gap. Add `group: true` for a
- * nested cluster of controls; use `Marker({ variant: "separator",
- * orientation: "vertical", decorative: true })` between clusters. Pass
- * `role="toolbar"` / `aria-label` yourself; rest attributes go to the container.
+ * nested cluster of controls; use `Separator({ orientation: "vertical",
+ * decorative: true })` between clusters. Pass `role="toolbar"` / `aria-label`
+ * yourself; rest attributes go to the container.
  */
 export function Toolbar(
   props: ToolbarProps = {},

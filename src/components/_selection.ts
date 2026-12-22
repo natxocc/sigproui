@@ -15,7 +15,7 @@ export interface SelectionControls {
   currentArray: () => string[];
   isSelected: (value: string) => boolean;
   hasValue: () => boolean;
-  /** Toggles one value in multiple mode. */
+  /** Toggles one value: selects/deselects in single mode, adds/removes in multiple mode. */
   toggle: (value: string) => void;
 }
 
@@ -33,8 +33,8 @@ export function createSelection(options: SelectionOptions): SelectionControls {
       ? (v) => {
           if (multiple) {
             emit(Array.isArray(v) ? v : v == null ? [] : [String(v)]);
-          } else if (v != null && !Array.isArray(v)) {
-            emit(v as string);
+          } else if (!Array.isArray(v)) {
+            emit(v == null ? "" : v);
           }
         }
       : undefined,
@@ -50,6 +50,10 @@ export function createSelection(options: SelectionOptions): SelectionControls {
   const hasValue = (): boolean =>
     multiple ? currentArray().length > 0 : state.read() != null;
   const toggle = (value: string): void => {
+    if (!multiple) {
+      state.write(state.read() === value ? null : value);
+      return;
+    }
     const cur = currentArray();
     state.write(
       cur.includes(value)

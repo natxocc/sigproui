@@ -67,6 +67,7 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     { name: "autoFocus", type: "boolean", default: "false", description: "Focuses the first interactive element when opened." },
     { name: "toggleOnClick", type: "boolean", default: "true", description: "Toggle the popup on trigger click. Set false for editable input triggers and open/close from the controlled state." },
     { name: "side / align", type: '"top" | "bottom" | "left" | "right" and alignment', description: "Position relative to the trigger." },
+    { name: "sideOffset", type: "number", default: "6", description: "Distance from the trigger in px." },
   ],
   events: [
     { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the panel opens or closes." },

@@ -24,8 +24,8 @@ export type ToggleVariant = "default" | "outline";
 export type ToggleSize = "sm" | "default" | "lg";
 
 export interface ToggleProps {
-  pressed?: PropValue<boolean>;
-  onPressedChange?: (pressed: boolean) => void;
+  checked?: PropValue<boolean>;
+  onCheckedChange?: (checked: boolean) => void;
   variant?: PropValue<ToggleVariant>;
   size?: PropValue<ToggleSize>;
   class?: PropValue<string>;
@@ -37,8 +37,8 @@ export interface ToggleProps {
 export function Toggle(props: ToggleProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as ToggleProps; }
   const {
-    pressed,
-    onPressedChange,
+    checked,
+    onCheckedChange,
     variant = "default",
     size,
     class: cls,
@@ -46,7 +46,7 @@ export function Toggle(props: ToggleProps | Child = {}, ...children: Child[]): E
     ...rest
   } = props as ToggleProps;
   const userClick = (props as any).onclick as ((e: MouseEvent) => void) | undefined;
-  const state = useStateValue(pressed, false, onPressedChange);
+  const state = useStateValue(checked, false, onCheckedChange);
 
   return h(
     "button",

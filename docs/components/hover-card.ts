@@ -50,5 +50,6 @@ return div({ class: "flex flex-wrap items-center gap-4" }, [
     { name: "trigger", type: "Element", description: "Element that triggers the card." },
     { name: "side / align", type: "position", default: '"bottom"', description: "Position relative to the trigger." },
     { name: "delay", type: "number", default: "200", description: "Opening delay in ms." },
+    { name: "sideOffset", type: "number", default: "8", description: "Distance from the trigger in px." },
   ],
 };

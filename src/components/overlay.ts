@@ -7,6 +7,7 @@ import { createFocusTrap } from "../primitives/focus-trap.ts";
 import { uid, onCleanup } from "../primitives/dom.ts";
 import { createPortal } from "../primitives/portal.ts";
 import { Icon } from "./icon.ts";
+import { ScrollArea } from "./scroll-area.ts";
 
 export type OverlayVariant =
   | "dialog"
@@ -94,7 +95,7 @@ export function createOverlay(options: OverlayOptions): Element {
         handle,
         closeBtn,
         header,
-        h("div", { class: "sp-overlay-content" }, options.content),
+        ScrollArea({ class: "sp-overlay-content" }, options.content),
         options.footer
           ? h("div", { class: "sp-overlay-footer" }, options.footer)
           : null,

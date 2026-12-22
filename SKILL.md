@@ -35,8 +35,13 @@ Component(props?, ...children) → Element
 - Reactive props: pass the signal/getter, not its value: `value: name`,
   `disabled: () => busy()`. `value: name()` freezes the value.
 - Controlled state: getter + callback (`value`/`onValueChange`,
-  `checked`/`onCheckedChange`, `open`/`onOpenChange`). A plain value is an
-  uncontrolled seed (internal state).
+  `checked`/`onCheckedChange`, `open`/`onOpenChange`). The callback always mirrors
+  the prop name: `prop` → `onPropChange`; user actions use `onSelect`/`onClick`.
+  A plain value is an uncontrolled seed (internal state).
+- Boolean props on root components accept `PropValue<boolean>`; the same
+  field inside item objects is a plain `boolean`.
+- Selection mode is `multiple?: boolean` (default false); single/multiple
+  `value` and `onValueChange` types narrow accordingly (discriminated unions).
 - DOM events/attrs pass through: `onclick`, `oninput`, `type`, `id`, `style`,
   `"aria-label"`.
 - `class` merges with the internal classes (string or getter).
@@ -57,7 +62,7 @@ Component(props?, ...children) → Element
   secondary info success warning error outline ghost link`; size: `sm | default | lg | icon`
   (omit or `default` for standard; `icon` is square icon-only). Native attrs like `disabled`, `type`, `onclick` pass through `...rest`.
 - `Input({type, value, invalid, size: "sm"|"default"|"lg", icon?, passwordToggle?, ...attrs})`, `Textarea({rows, value, invalid})`,
-  `Label({htmlFor | for})`.
+  `Label({htmlFor})`.
 - `Field({label, description, error, required, float, orientation}, control)` —
   label, id, aria-describedby/invalid/required and floating label are wired
   automatically.
@@ -68,8 +73,8 @@ Component(props?, ...children) → Element
 - `Checkbox({checked, onCheckedChange, indeterminate, disabled})`,
   `Switch({checked, onCheckedChange})`,
   `RadioGroup({items: [{value, label}], value, onValueChange})`.
-- `Toggle({pressed, onPressedChange, variant, size}, child)` — size: `sm | default | lg` (omit for standard). For a toggle group, compose with `Join(...)`.
-- `Select({items: [{value, label}], value, onValueChange, placeholder})` — a
+- `Toggle({checked, onCheckedChange, variant, size}, child)` — size: `sm | default | lg` (omit for standard). For joined single/multiple groups use `ToggleGroup({items: [{value, label?, disabled?, ariaLabel?, tooltip?}], multiple?: boolean, value, onValueChange, variant?, size?, disabled?, itemClass?})` — controlled `value` is `string | null` (single, emits `""` on deselect) or `string[]` (multiple); arrow keys move roving focus, disabled items are skipped.
+- `Select({items: [{value, label}], value, onValueChange, placeholder, multiple?})` — a
   custom listbox, not a native `<select>`.
 - `Combobox({items, value, onValueChange, creatable, onCreate})`.
 - `Slider({value, onValueChange, min, max, step, orientation})`,
@@ -82,7 +87,7 @@ Component(props?, ...children) → Element
 - `Knob({value, onValueChange, min, max, step, size?, label?, disabled?})` — rotary numeric control (`size` is px).
 - `Rating({value, onValueChange, max=5, clearable=true, size?, icon?, disabled?})` — star/icon rating.
 - `ColorPicker({value, onValueChange, presets?, mode?: "full"|"palette", size?})` / `Color(...)` — color trigger + base panel; `mode: "palette"` renders only the preset grid; `size` scales trigger and popup panel.
-- `Steps({items: [{label, description?, icon?, color?, disabled?}], value, orientation})` — step progress indicator.
+- `Steps({items: [{label, description?, icon?, color?, disabled?}], value, onValueChange?, orientation})` — step progress indicator; passing `onValueChange` makes enabled steps clickable.
 - `SpeedDial({actions: [{icon, label, onClick?, disabled?}], icon?, open?, onOpenChange?, direction})` — floating quick actions.
 - `ScrollTop({threshold=400})` — back-to-top FAB; appears past the threshold (window or containing scroller) and smooth-scrolls to top on click.
 - `SplitButton({label, onClick?, items, variant, size, disabled?, side?, align?, sideOffset?})` — primary button + dropdown menu; the menu matches the button group width and follows its `size`.
@@ -91,8 +96,9 @@ Component(props?, ...children) → Element
 - `Editor({value?, placeholder?, toolbar=true, sanitize=true, onValueChange, onInsertFile})` — lightweight rich-text surface (contenteditable + execCommand toolbar: bold/italic/underline/strike/lists/quote/code/link/image/clear). Paste and drag & drop are sanitized through a tag allowlist (`sanitizeHtml(html)` is exported for your own use); image files embed as data URIs unless `onInsertFile(file) => src` returns an upload URL. `value` seeds the surface (external getter changes apply while unfocused).
 - `Emoji({onSelect, columns?, rows?})` / `EmojiPicker({trigger?, autoClose?, open?, onOpenChange?, side?, align?, ...EmojiProps})` — emoji grid over the 50 most common emojis with a fixed top row of most-frequently-used emojis (usage persisted in localStorage; `emojiData` exported as `string[]`). `Emoji` is the base panel (inline, Popover/Dialog); `EmojiPicker` is trigger + popup, closing after a pick unless `autoClose: false`. `onPick` is a deprecated alias of `onSelect`.
 - `Kbd`, `Spinner({size, label})` (size: `sm | default | lg`), `Skeleton`,
-  `Marker({variant: "default"|"border"|"separator", icon, orientation, decorative}, …)` —
-  inline note/status row or separator.
+  `Marker({variant: "default"|"border", icon}, …)` — inline note or bordered row,
+  `Separator({orientation: "horizontal"|"vertical", decorative}, label?)` —
+  divider with optional centered label (content passed positionally).
 
 ### Layout & data
 
@@ -144,10 +150,10 @@ Component(props?, ...children) → Element
   (dependency-free OOXML writer); `downloadXlsx(filename, opts)` triggers the
   browser download. Rows can be objects (keyed by column key) or value arrays;
   numbers/booleans/Dates become typed cells.
-- `Kanban({title?, columns: [{id, title?, cards?: [{id, title?, description?, tags?, avatar?, footer?, disabled?}], color?, class?}], draggable?, editable?, onMove?, onColumnsChange?})` — horizontal board of columns; cards drag on the shared native DnD base (same `createDnd` semantics as List/Tree): drop a card on another to place it before/after, or on empty column space to append. `onMove` resolves `{fromId, toColumnId, toIndex}` — apply with the exported `moveKanbanCard(columns, move)`. `column.color` (any CSS color) renders as a 15% tint of the track. `editable: true`: the board header (`title`) gains an add-group button and a bulk-rename toggle (all column titles become inputs at once — Enter commits them in one change, Escape cancels); each column gets a delete button and a soft-palette `ColorPicker` (first swatch clears the tint); columns reorder by dragging their headers. Plain array prop → board owns state; getter prop → controlled via `onColumnsChange`.
+- `Kanban({title?, columns, draggable?, editable?, archivable?, confirmDelete?, onMove?, onCardClick?, searchable?, filterable?, query?, onQueryChange?, filters?, onFiltersChange?, collapsible?, onColumnsChange?})` — horizontal board of columns. Cards are `{id, title?, description?, tags?, avatar?, assignees?, dueDate?, priority?, checklist?, comments?, attachments?, cover?, footer?, disabled?, archived?}` (Deck-like metadata: assignee avatars, overdue dates, priority dot, checklist progress, counters, cover image). Columns are `{id, title?, cards?, color?, wipLimit?, archived?, class?}`; `wipLimit` shows count/limit and blocks drops into full columns. Cards drag on the shared native DnD base (auto-scroll near edges) plus long-press touch drag fallback, and move with keyboard Shift+Arrow keys while focused (live announcements); `onMove` resolves `{fromId, toColumnId, toIndex}` — apply with `moveKanbanCard(columns, move)`. `archivable: true` hides archived cards/columns and adds an archive dialog (restore) plus archive buttons; delete actions use a confirmation dialog unless `confirmDelete: false`. `editable` column headers get a ⋯ actions menu (rename inline, WIP limit editor, duplicate, archive cards, archive column, delete) plus color picker and drag reordering. `onCardClick(card, column, event)` makes cards focusable/clickable (Enter/Space included) and pairs with `KanbanCardDetail({card, open, onOpenChange, onUpdate?, editable?, onDelete?, confirmDelete?, currentUser?: AvatarProps, footer?})` — a Dialog that edits title, description (Markdown), priority, due date, cover, labels, assignees and checklist CRUD (add/edit/remove/reorder); when `onUpdate` is passed fields are editable and it also renders/edits `attachments` (FileItem[] via file picker) and `comments` (KanbanComment[] with author/time, currentUser stamps new comments); without `onUpdate` it is read-only. Helpers: `addKanbanCard(columns, columnId, card, index?)`, `updateKanbanCard(columns, cardId, patch)`, `removeKanbanCard(columns, cardId)`, `kanbanChecklistStats(checklist)`. `searchable` adds text search; `filterable` adds label/assignee/priority/due filters (state controllable via `query`/`filters` + onChange); `collapsible` adds column collapse buttons. `column.color` tints the track. `editable: true`: inline "+ Add card" per column, hover edit/delete card buttons, board header add-group/bulk-rename controls, column delete/soft-palette `ColorPicker` and drag reordering. Plain array → board owns state; getter → controlled via `onColumnsChange`.
 - `Tabs({items: [{value, label, content, disabled?, closable?}], variant:
   "default"|"line"|"boxed", value, onValueChange, closable, onClose})`.
-- `Accordion({items: [{value, title, content}], type: "single"|"multiple",
+- `Accordion({items: [{value, title, content}], multiple?: boolean,
   collapsible, size: "sm"|"lg", value, onValueChange})`.
 - `Collapsible({open, onOpenChange, trigger}, content)`.
 - `Tree({items: [{id, label, children?, disabled?}], checkable, checked, onCheckedChange,
@@ -164,13 +170,14 @@ Component(props?, ...children) → Element
   (targets with a `children` array accept it).
 - `Breadcrumb({items: [{label, href}], separator})`,
   `Pagination({page, pageCount, onPageChange, siblings, size: "sm"|"lg"})`.
-- `Resizable({first, second, direction, defaultSize, min, max})`,
+- `Resizable({first, second, orientation, defaultSize, min, max})`,
   `Carousel({slides, label, showControls, showDots})`.
-- `Sidebar({items, header, footer, collapsed, onCollapsedChange}, main)`,
+- `Sidebar({items, header, footer, collapsed, onCollapsedChange, onSelect}, main)` — collapsible layout (`<aside>` + `<main>`); items are `{label, href?, icon?, active?, disabled?, badge?, onSelect?(event)}` (`items` also accepts a reactive getter). `onSelect(item, index, event)` fires for any enabled item after the item's own `onSelect(event)`; call `preventDefault()` on an item link to handle SPA navigation, and `active` sets `aria-current="page"`. `onCollapsedChange` reports the toggle.
   `Nav({start, center, end, sticky?})` — put any components in each slot; scroll-aware by default (sticky on; compacts once scrolled and shows a reading-progress line along the bottom edge).
   `NavigationMenu({items})`, `Menubar({menus})`.
 - `Dock({items: [{label, icon, href?, onSelect?, disabled?, badge?, color?}], side?, fixed?, offset?, magnify?, baseSize?, maxSize?, range?, onSelect})` — macOS-style launcher with pointer magnification. `side: "bottom"|"top"|"left"|"right"` anchors it; `fixed: true` keeps it visible on scroll (viewport). Without `side` it's inline.
-- `Toolbar({group?, ...attrs}, ...children)` — horizontal flex row with wrapping and gap. `group: true` renders a nested cluster that wraps as a unit and inherits the toolbar gap; separate clusters with `Marker({variant: "separator", orientation: "vertical", decorative: true})`. Forward `role="toolbar"` and `aria-label` yourself; rest attributes pass to the container.
+- `ScrollArea({orientation: "vertical"|"horizontal"|"both", ...attrs}, content…)` — scrollable viewport with a thin, theme-aware scrollbar; constrain its size via class/style (e.g. height).
+- `Toolbar({group?, ...attrs}, ...children)` — horizontal flex row with wrapping and gap. `group: true` renders a nested cluster that wraps as a unit and inherits the toolbar gap; separate clusters with `Separator({orientation: "vertical", decorative: true})`. Forward `role="toolbar"` and `aria-label` yourself; rest attributes pass to the container.
 - `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal, points?, colors?, formatY?, formatX?, onSelect?})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
 - `Message({items, format?, live?, autoScroll?})` — conversation stack, always
   list-driven: each item is `{kind?, align?, authorId?, showAvatar?, showHeader?,
@@ -191,7 +198,7 @@ Component(props?, ...children) → Element
   scrollable Message pinned to the newest item.
 - `Markdown({content})` — renders a small, safe Markdown subset (headings, paragraphs, emphasis, code, lists, quotes, links) as DOM nodes; raw HTML is shown as text. Reactive `content` getters re-render.
 - `Spinner({variant: "typing"})` — three bouncing dots for chat typing rows (`role="status"`); `label` is aria-only in every variant.
-- `Fab({direction?, visible?, label?}, children?)` — circular floating arrow button primitive (ScrollTop is built on it). No position of its own; place it via class/styles.
+- `Fab({direction?, visible?, label?, scrollTop?}, children?)` — circular floating arrow button primitive (ScrollTop is built on it). No position of its own; place it via class/styles. `scrollTop: true | number` switches to back-to-top mode; `ScrollTop({threshold=400})` is the ready-made variant of that mode (same threshold semantics, different prop name).
 - `Trace({items: [{icon, title, description, status}]})`,
   `TraceCollapsible({open, defaultOpen, onOpenChange, icon, title, description, status}, detail)` — agent/console logs; status: `running | error | pending`.
 

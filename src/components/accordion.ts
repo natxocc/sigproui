@@ -23,16 +23,27 @@ export interface AccordionItem {
   disabled?: boolean;
 }
 
-export interface AccordionProps {
+interface AccordionSharedProps {
   items: AccordionItem[];
-  type?: "single" | "multiple";
   collapsible?: boolean;
   size?: PropValue<AccordionSize>;
-  value?: PropValue<string | null> | PropValue<string[]>;
-  onValueChange?: (value: string | string[] | null) => void;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
+
+export interface AccordionSingleProps extends AccordionSharedProps {
+  multiple?: false;
+  value?: PropValue<string | null>;
+  onValueChange?: (value: string | null) => void;
+}
+
+export interface AccordionMultipleProps extends AccordionSharedProps {
+  multiple: true;
+  value?: PropValue<string[]>;
+  onValueChange?: (value: string[]) => void;
+}
+
+export type AccordionProps = AccordionSingleProps | AccordionMultipleProps;
 
 const CHEVRON = (): Element =>
   Icon({ name: "chevron-down", size: 16, class: "sp-accordion-chevron" });
@@ -41,7 +52,7 @@ const CHEVRON = (): Element =>
 export function Accordion(props: AccordionProps): Element {
   const {
     items,
-    type = "single",
+    multiple = false,
     collapsible = true,
     size,
     value,
@@ -49,15 +60,18 @@ export function Accordion(props: AccordionProps): Element {
     class: cls,
     ...rest
   } = props;
+  const emit = onValueChange as
+    | ((value: string | string[] | null) => void)
+    | undefined;
 
   let isOpen: (v: string) => boolean;
   let toggle: (v: string) => void;
 
-  if (type === "multiple") {
+  if (multiple) {
     const state = useStateValue<string[]>(
       value as PropValue<string[]>,
       [],
-      (v) => onValueChange?.(v),
+      (v) => emit?.(v),
     );
     isOpen = (v) => state.read().includes(v);
     toggle = (v) => {
@@ -68,7 +82,7 @@ export function Accordion(props: AccordionProps): Element {
     const state = useStateValue<string | null>(
       value as PropValue<string | null>,
       null,
-      (v) => onValueChange?.(v),
+      (v) => emit?.(v),
     );
     isOpen = (v) => state.read() === v;
     toggle = (v) => {

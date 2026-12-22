@@ -82,8 +82,12 @@ export { Marker } from "./components/marker.ts";
 export type {
   MarkerProps,
   MarkerVariant,
-  MarkerOrientation,
 } from "./components/marker.ts";
+export { Separator } from "./components/separator.ts";
+export type {
+  SeparatorProps,
+  SeparatorOrientation,
+} from "./components/separator.ts";
 export { Badge } from "./components/badge.ts";
 export type { BadgeProps, BadgeVariant, BadgePosition } from "./components/badge.ts";
 export { Tag } from "./components/tag.ts";
@@ -100,12 +104,30 @@ export { RadioGroup } from "./components/radio-group.ts";
 export type { RadioGroupProps, RadioItem } from "./components/radio-group.ts";
 export { Toggle } from "./components/toggle.ts";
 export type { ToggleProps, ToggleVariant, ToggleSize } from "./components/toggle.ts";
+export { ToggleGroup } from "./components/toggle-group.ts";
+export type {
+  ToggleGroupProps,
+  ToggleGroupSingleProps,
+  ToggleGroupMultipleProps,
+  ToggleGroupItem,
+} from "./components/toggle-group.ts";
+export { ScrollArea } from "./components/scroll-area.ts";
+export type {
+  ScrollAreaProps,
+  ScrollAreaOrientation,
+} from "./components/scroll-area.ts";
 export { Progress } from "./components/progress.ts";
 export type { ProgressProps } from "./components/progress.ts";
 export { Slider } from "./components/slider.ts";
 export type { SliderProps } from "./components/slider.ts";
 export { Select } from "./components/select.ts";
-export type { SelectProps, SelectItem, SelectSize } from "./components/select.ts";
+export type {
+  SelectProps,
+  SelectSingleProps,
+  SelectMultipleProps,
+  SelectItem,
+  SelectSize,
+} from "./components/select.ts";
 export { Dialog, Modal } from "./components/dialog.ts";
 export type { DialogProps } from "./components/dialog.ts";
 export { Drawer, Sheet } from "./components/sheet.ts";
@@ -174,7 +196,13 @@ export type { TableProps, TableColumn } from "./components/table.ts";
 export { Tabs } from "./components/tabs.ts";
 export type { TabsProps, TabItem } from "./components/tabs.ts";
 export { Accordion } from "./components/accordion.ts";
-export type { AccordionProps, AccordionItem, AccordionSize } from "./components/accordion.ts";
+export type {
+  AccordionProps,
+  AccordionSingleProps,
+  AccordionMultipleProps,
+  AccordionItem,
+  AccordionSize,
+} from "./components/accordion.ts";
 export { Collapsible } from "./components/collapsible.ts";
 export type { CollapsibleProps } from "./components/collapsible.ts";
 export { Tree } from "./components/tree.ts";
@@ -336,5 +364,29 @@ export { createDnd, dropPosition, reorder, reorderById, moveTreeItem, isDescenda
 export type { DropPosition, DragMove, TreeNodeLike, DndOptions, DndHandlers } from "./core/dnd.ts";
 export { Drag } from "./components/drag.ts";
 export type { DragProps } from "./components/drag.ts";
-export { Kanban, moveKanbanCard } from "./components/kanban.ts";
-export type { KanbanProps, KanbanColumn, KanbanCard, KanbanMove } from "./components/kanban.ts";
+export {
+  Kanban,
+  moveKanbanCard,
+  addKanbanCard,
+  updateKanbanCard,
+  removeKanbanCard,
+  kanbanChecklistStats,
+  kanbanAttachmentsCount,
+  kanbanCommentsCount,
+} from "./components/kanban.ts";
+export type {
+  KanbanProps,
+  KanbanColumn,
+  KanbanCard,
+  KanbanMove,
+  KanbanChecklist,
+  KanbanChecklistItem,
+  KanbanChecklistProgress,
+  KanbanPriority,
+  KanbanFilters,
+  KanbanDueFilter,
+  KanbanComment,
+  KanbanAttachment,
+} from "./components/kanban.ts";
+export { KanbanCardDetail } from "./components/kanban-card-detail.ts";
+export type { KanbanCardDetailProps } from "./components/kanban-card-detail.ts";

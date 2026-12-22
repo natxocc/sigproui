@@ -13,6 +13,8 @@ export interface TooltipProps {
   side?: Side;
   /** Open delay in ms (default 120). */
   delay?: number;
+  /** Distance from the trigger in px (default 6). */
+  sideOffset?: number;
   class?: PropValue<string>;
 }
 
@@ -20,7 +22,7 @@ export interface TooltipProps {
  * Tooltip — short text shown on hover/focus. Wired with `aria-describedby`.
  */
 export function Tooltip(props: TooltipProps, ...kids: Child[]): Element {
-  const { trigger, side = "top", delay = 120, class: cls } = props;
+  const { trigger, side = "top", delay = 120, sideOffset = 6, class: cls } = props;
   const id = uid("sp-tooltip");
 
   const panel = h(
@@ -33,7 +35,7 @@ export function Tooltip(props: TooltipProps, ...kids: Child[]): Element {
     trigger,
     content: panel,
     side,
-    sideOffset: 6,
+    sideOffset,
     focusOnOpen: false,
   });
 

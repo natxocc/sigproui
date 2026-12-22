@@ -60,34 +60,33 @@ export const joinPage: ComponentPage = {
       label: "Toggle group (single)",
       code: `const align = signal("left");
 
-return Join({ role: "group" },
-  Toggle({
-    pressed: () => align() === "left",
-    onPressedChange: () => align(align() === "left" ? null : "left"),
-  }, "Left"),
-  Toggle({
-    pressed: () => align() === "center",
-    onPressedChange: () => align(align() === "center" ? null : "center"),
-  }, "Center"),
-  Toggle({
-    pressed: () => align() === "right",
-    onPressedChange: () => align(align() === "right" ? null : "right"),
-  }, "Right"),
-);`,
+return ToggleGroup({
+  variant: "outline",
+  items: [
+    { value: "left", label: "Left" },
+    { value: "center", label: "Center" },
+    { value: "right", label: "Right" },
+  ],
+  value: align,
+  onValueChange: (v) => align(v),
+});`,
     },
     {
       id: "toggle-multiple",
       label: "Toggle group (multiple)",
       code: `const on = signal(["bold"]);
 
-const toggle = (v) =>
-  on(on().includes(v) ? on().filter((x) => x !== v) : [...on(), v]);
-
-return Join({ role: "group" },
-  Toggle({ pressed: () => on().includes("bold"), onPressedChange: () => toggle("bold") }, "Bold"),
-  Toggle({ pressed: () => on().includes("italic"), onPressedChange: () => toggle("italic") }, "Italic"),
-  Toggle({ pressed: () => on().includes("underline"), onPressedChange: () => toggle("underline") }, "Underline"),
-);`,
+return ToggleGroup({
+  multiple: true,
+  variant: "outline",
+  items: [
+    { value: "bold", label: "Bold" },
+    { value: "italic", label: "Italic" },
+    { value: "underline", label: "Underline" },
+  ],
+  value: on,
+  onValueChange: (v) => on(v),
+});`,
     },
   ],
   usage: "Join({ PROPS, EVENTS }, CONTENT) · Addon(CONTENT)",
