@@ -10,6 +10,7 @@ import { createFocusTrap } from "../primitives/focus-trap.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import { createPortal } from "../primitives/portal.ts";
 import { Icon } from "./icon.ts";
+import { pagerArrow, pagerDots } from "./_pager.ts";
 
 export interface ViewerImage {
   src: string;
@@ -241,29 +242,19 @@ export function Viewer(props: ViewerProps): Element {
     imgEl.addEventListener("pointerup", onPointerUp);
     imgEl.addEventListener("pointercancel", onPointerUp);
 
-    // Position dots: one per image, clickable; hidden when there are fewer
-    // than two images.
-    const dotsEl = h("div", { class: "sp-viewer-dots" });
-    let lastDotCount = -1;
-    const stopDots = effect(() => {
-      const len = imagesOf().length;
-      if (len !== lastDotCount) {
-        lastDotCount = len;
-        dotsEl.replaceChildren(
-          ...Array.from({ length: len }, (_, i) =>
-            h("button", {
-              type: "button",
-              class: "sp-viewer-dot",
-              "aria-label": `${i + 1} / ${len}`,
-              onclick: () => idxState.write(i),
-            }),
-          ),
-        );
-      }
-      const active = len ? mod(idxState.read(), len) : -1;
-      [...dotsEl.children].forEach((dot, i) =>
-        dot.classList.toggle("is-active", i === active),
-      );
+    // Position dots: one per image, clickable; hidden when there is a
+    // single image. Shared part with Carousel (geometry in CSS).
+    const dotsEl = pagerDots({
+      count: () => imagesOf().length,
+      index: () => {
+        const len = imagesOf().length;
+        return len ? mod(idxState.read(), len) : 0;
+      },
+      onSelect: (i) => idxState.write(i),
+      label: (i, count) => `${i + 1} / ${count}`,
+      class: "sp-viewer-dots",
+      dotClass: "sp-viewer-dot",
+      hideWhenSingle: true,
     });
 
     const toolbar = h(
@@ -280,18 +271,20 @@ export function Viewer(props: ViewerProps): Element {
       ],
     );
 
-    const prevBtn = iconButton(
-      "chevron-left",
-      () => t("sp.previous")(),
-      () => go(-1),
-      "sp-viewer-nav sp-viewer-nav--prev",
-    );
-    const nextBtn = iconButton(
-      "chevron-right",
-      () => t("sp.next")(),
-      () => go(1),
-      "sp-viewer-nav sp-viewer-nav--next",
-    );
+    const prevBtn = pagerArrow({
+      dir: "left",
+      onSelect: () => go(-1),
+      label: () => t("sp.previous")(),
+      class: "sp-viewer-btn sp-viewer-nav sp-viewer-nav--prev",
+      size: 18,
+    });
+    const nextBtn = pagerArrow({
+      dir: "right",
+      onSelect: () => go(1),
+      label: () => t("sp.next")(),
+      class: "sp-viewer-btn sp-viewer-nav sp-viewer-nav--next",
+      size: 18,
+    });
 
     // Counter + caption are driven reactively from the current index.
     const stopCounter = effect(() => {
@@ -303,7 +296,7 @@ export function Viewer(props: ViewerProps): Element {
       captionEl.textContent = image?.caption ?? "";
       captionEl.style.display = image?.caption ? "" : "none";
     });
-    contentStops = [stopDots, stopCounter];
+    contentStops = [stopCounter];
 
     const onKeydown = (e: KeyboardEvent): void => {
       if (e.key === "ArrowRight") go(1);

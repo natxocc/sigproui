@@ -1,8 +1,8 @@
 import { h, signal } from "sigpro";
 import type { Child, PropValue } from "sigpro";
-import { cn, mergeClass } from "../core/cn.ts";
+import { mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
-import { Icon } from "./icon.ts";
+import { pagerArrow, pagerDots } from "./_pager.ts";
 
 export interface CarouselProps {
   slides: Child[];
@@ -13,9 +13,6 @@ export interface CarouselProps {
   class?: PropValue<string>;
   [key: string]: unknown;
 }
-
-const ARROW = (dir: "left" | "right"): Element =>
-  Icon({ name: dir === "left" ? "chevron-left" : "chevron-right", size: 16 });
 
 /** Carousel — scroll-snap style slider with arrows, dots and arrow keys. */
 export function Carousel(props: CarouselProps): Element {
@@ -43,29 +40,21 @@ export function Carousel(props: CarouselProps): Element {
     slides.map((slide) => h("div", { class: "sp-carousel-slide" }, slide)),
   );
 
-  const prev = h(
-    "button",
-    {
-      type: "button",
-      class: "sp-carousel-arrow sp-carousel-arrow--prev",
-      "aria-label": t("sp.previousSlide"),
-      disabled: () => index() === 0,
-      onclick: () => go(index() - 1),
-    },
-    ARROW("left"),
-  );
+  const prev = pagerArrow({
+    dir: "left",
+    onSelect: () => go(index() - 1),
+    label: () => t("sp.previousSlide")(),
+    class: "sp-carousel-arrow sp-carousel-arrow--prev",
+    disabled: () => index() === 0,
+  });
 
-  const next = h(
-    "button",
-    {
-      type: "button",
-      class: "sp-carousel-arrow sp-carousel-arrow--next",
-      "aria-label": t("sp.nextSlide"),
-      disabled: () => index() === slides.length - 1,
-      onclick: () => go(index() + 1),
-    },
-    ARROW("right"),
-  );
+  const next = pagerArrow({
+    dir: "right",
+    onSelect: () => go(index() + 1),
+    label: () => t("sp.nextSlide")(),
+    class: "sp-carousel-arrow sp-carousel-arrow--next",
+    disabled: () => index() === slides.length - 1,
+  });
 
   return h(
     "div",
@@ -91,20 +80,14 @@ export function Carousel(props: CarouselProps): Element {
       showControls ? prev : null,
       showControls ? next : null,
       showDots
-        ? h(
-            "div",
-            { class: "sp-carousel-dots" },
-            () =>
-              slides.map((_, i) =>
-                h("button", {
-                  type: "button",
-                  class: () => cn("sp-carousel-dot", index() === i && "is-active"),
-                  "aria-label": `Ir a la diapositiva ${i + 1}`,
-                  "aria-current": index() === i ? "true" : undefined,
-                  onclick: () => go(i),
-                }),
-              ),
-          )
+        ? pagerDots({
+            count: () => slides.length,
+            index,
+            onSelect: (i) => go(i),
+            label: (i) => `Ir a la diapositiva ${i + 1}`,
+            class: "sp-carousel-dots",
+            dotClass: "sp-carousel-dot",
+          })
         : null,
     ],
   );

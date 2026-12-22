@@ -21,6 +21,9 @@ describe("Viewer", () => {
 
     const counter = panel.querySelector(".sp-viewer-counter")!;
     expect(counter.textContent).toBe("1 / 3");
+    const dots = panel.querySelectorAll(".sp-pager-dot.sp-viewer-dot");
+    expect(dots.length).toBe(3);
+    expect(dots[0]!.className).toContain("is-active");
     const img = panel.querySelector(".sp-viewer-img") as HTMLImageElement;
     expect(img.getAttribute("src")).toBe("a.jpg");
 
