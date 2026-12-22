@@ -96,11 +96,22 @@ export function Viewer(props: ViewerProps): Element {
   const downloadCurrent = (): void => {
     const image = currentOf();
     if (!image?.src) return;
-    const a = h("a", {
-      href: image.src,
-      download: image.alt || image.src.split("/").pop() || "image",
-    }) as HTMLAnchorElement;
-    a.click();
+    const name =
+      image.alt || image.src.split("?")[0]!.split("/").pop() || "image";
+    // Fetch → blob keeps the download attribute meaningful even cross-origin;
+    // if the fetch fails (CORS/offline) fall back to opening in a new tab
+    // instead of navigating the page away from the viewer.
+    fetch(image.src)
+      .then((res) => res.blob())
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = h("a", { href: url, download: name }) as HTMLAnchorElement;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      })
+      .catch(() => window.open(image.src, "_blank", "noopener"));
   };
 
   // On every index change: reset the view transform and preload neighbours.
@@ -119,10 +130,12 @@ export function Viewer(props: ViewerProps): Element {
 
   const root = h("div", { class: "sp-viewer-root" }) as HTMLElement;
   let activePanel: HTMLElement | null = null;
+  /** Effect stops from the last buildContent() run, released on close. */
+  let contentStops: (() => void)[] = [];
 
   const buildContent = (): HTMLElement => {
     const imgEl = h("img", {
-      class: "sp-viewer-img",
+      class: () => cn("sp-viewer-img", zoom() > MIN_ZOOM && "is-zoomed"),
       src: () => currentOf()?.src ?? "",
       alt: () => currentOf()?.alt ?? "",
       draggable: "false",
@@ -149,22 +162,28 @@ export function Viewer(props: ViewerProps): Element {
         Icon({ name, size: 18 }),
       );
 
-    // --- Wheel / double-click zoom (needs non-passive wheel listener). ---
+    // --- Wheel zoom (non-passive) + single-click toggle (in/out). ---
     const onWheel = (e: WheelEvent): void => {
       e.preventDefault();
       setZoom(zoom() * (e.deltaY < 0 ? 1.2 : 1 / 1.2));
     };
-    const onDblClick = (): void => {
-      if (zoom() === MIN_ZOOM) setZoom(2);
-      else resetView();
+    // A click toggles zoom: in at 1×, back to 1× when zoomed. Suppressed after
+    // a pan drag or a pinch gesture (handled via pointer tracking below).
+    const onClick = (e: MouseEvent): void => {
+      if (multi || !downPos) return;
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      if (zoom() > MIN_ZOOM) resetView();
+      else setZoom(2);
     };
     imgEl.addEventListener("wheel", onWheel, { passive: false });
-    imgEl.addEventListener("dblclick", onDblClick);
+    imgEl.addEventListener("click", onClick);
 
     // --- Pointer gestures: pan when zoomed, swipe to navigate, pinch zoom. ---
     const pointers = new Map<number, { x: number; y: number }>();
     let panStart: { x: number; y: number; px: number; py: number } | null = null;
     let swipeStart: { x: number; y: number } | null = null;
+    let downPos: { x: number; y: number } | null = null;
+    let multi = false;
     let pinchStart = 0;
     let pinchZoomStart = MIN_ZOOM;
 
@@ -176,13 +195,16 @@ export function Viewer(props: ViewerProps): Element {
     const onPointerDown = (e: PointerEvent): void => {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1) {
+        downPos = { x: e.clientX, y: e.clientY };
+        multi = false;
         if (zoom() > MIN_ZOOM) {
           panStart = { x: e.clientX, y: e.clientY, px: panX(), py: panY() };
         } else {
           swipeStart = { x: e.clientX, y: e.clientY };
         }
         imgEl.setPointerCapture?.(e.pointerId);
-      } else if (pointers.size === 2) {
+      } else {
+        multi = true;
         panStart = null;
         swipeStart = null;
         pinchStart = distance();
@@ -219,19 +241,36 @@ export function Viewer(props: ViewerProps): Element {
     imgEl.addEventListener("pointerup", onPointerUp);
     imgEl.addEventListener("pointercancel", onPointerUp);
 
-    const teardownImage = (): void => {
-      imgEl.removeEventListener("wheel", onWheel);
-      imgEl.removeEventListener("dblclick", onDblClick);
-      imgEl.removeEventListener("pointerdown", onPointerDown);
-      imgEl.removeEventListener("pointermove", onPointerMove);
-      imgEl.removeEventListener("pointerup", onPointerUp);
-      imgEl.removeEventListener("pointercancel", onPointerUp);
-    };
+    // Position dots: one per image, clickable; hidden when there are fewer
+    // than two images.
+    const dotsEl = h("div", { class: "sp-viewer-dots" });
+    let lastDotCount = -1;
+    const stopDots = effect(() => {
+      const len = imagesOf().length;
+      if (len !== lastDotCount) {
+        lastDotCount = len;
+        dotsEl.replaceChildren(
+          ...Array.from({ length: len }, (_, i) =>
+            h("button", {
+              type: "button",
+              class: "sp-viewer-dot",
+              "aria-label": `${i + 1} / ${len}`,
+              onclick: () => idxState.write(i),
+            }),
+          ),
+        );
+      }
+      const active = len ? mod(idxState.read(), len) : -1;
+      [...dotsEl.children].forEach((dot, i) =>
+        dot.classList.toggle("is-active", i === active),
+      );
+    });
 
     const toolbar = h(
       "div",
       { class: "sp-viewer-toolbar" },
       [
+        dotsEl,
         iconButton("zoom-out", () => t("sp.zoomOut")(), () => setZoom(zoom() / 1.5)),
         iconButton("zoom-in", () => t("sp.zoomIn")(), () => setZoom(zoom() * 1.5)),
         iconButton("maximize", () => t("sp.resetZoom")(), resetView),
@@ -245,17 +284,17 @@ export function Viewer(props: ViewerProps): Element {
       "chevron-left",
       () => t("sp.previous")(),
       () => go(-1),
-      "sp-viewer-nav--prev",
+      "sp-viewer-nav sp-viewer-nav--prev",
     );
     const nextBtn = iconButton(
       "chevron-right",
       () => t("sp.next")(),
       () => go(1),
-      "sp-viewer-nav--next",
+      "sp-viewer-nav sp-viewer-nav--next",
     );
 
     // Counter + caption are driven reactively from the current index.
-    effect(() => {
+    const stopCounter = effect(() => {
       const list = imagesOf();
       const image = currentOf();
       counterEl.textContent = list.length
@@ -264,6 +303,7 @@ export function Viewer(props: ViewerProps): Element {
       captionEl.textContent = image?.caption ?? "";
       captionEl.style.display = image?.caption ? "" : "none";
     });
+    contentStops = [stopDots, stopCounter];
 
     const onKeydown = (e: KeyboardEvent): void => {
       if (e.key === "ArrowRight") go(1);
@@ -330,6 +370,8 @@ export function Viewer(props: ViewerProps): Element {
       });
 
       return () => {
+        contentStops.forEach((stop) => stop());
+        contentStops = [];
         dismiss();
         trap.deactivate();
         body.style.overflow = previousOverflow;

@@ -4,7 +4,7 @@ export const viewerPage: ComponentPage = {
   id: "viewer",
   title: "Viewer",
   description:
-    "Image lightbox: navigate with arrows or swipe, zoom with wheel / pinch / double-click, pan, rotate and download.",
+    "Image lightbox: navigate with arrows, keys or swipe; click the image to zoom in/out (plus wheel, pinch, drag-to-pan), rotate and download.",
   demos: [
     {
       id: "basic",

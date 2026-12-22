@@ -37,7 +37,9 @@ describe("Viewer", () => {
     // Zoom keys
     panel.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true }));
     expect((img as HTMLElement).style.transform).toContain("scale");
+    expect(img.className).toContain("is-zoomed");
     panel.dispatchEvent(new KeyboardEvent("keydown", { key: "0", bubbles: true }));
+    expect(img.className).not.toContain("is-zoomed");
 
     // Escape closes
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
