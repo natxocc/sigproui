@@ -5,7 +5,7 @@ export const kanbanPage: ComponentPage = {
   title: "Kanban",
   isModified: true,
   description:
-    "Horizontal board of columns with draggable cards, built on the shared native DnD base (createDnd) plus a long-press touch drag fallback. Cards support labels, assignees, due dates, priority, checklists, comments/attachments, covers and avatars. Optional search/filter toolbar, per-column WIP limits (drops into full columns are rejected), collapsible columns, keyboard card moving (Shift+arrows + live announcements) and edge auto-scroll while dragging. With editable: true each column can add cards inline, hover actions edit/delete cards, and columns have an actions menu (rename, WIP limit, duplicate, archive cards, archive, delete with confirmation). archivable: true adds archive/restore for cards and columns. onCardClick opens a KanbanCardDetail dialog; moveKanbanCard(), addKanbanCard(), updateKanbanCard() and removeKanbanCard() apply changes immutably.",
+    "Horizontal board of columns with draggable cards, built on the shared native DnD base (createDnd) plus a long-press touch drag fallback. Cards support labels, assignees (KanbanUser records with id/name/avatar/props), dates, type, estimate, checklist, comments/attachments, covers, avatars and activity history. Optional search/filter toolbar, sorting (manual/title/priority/due), swimlanes (assignee/priority/label), per-column WIP limits, collapsible columns, keyboard card moving and edge auto-scroll. With editable: true each column has a rich quick-add composer, clicking a card or its edit action opens the built-in full card editor (KanbanCardDetail) wired to the board, cards can be duplicated/archived/deleted, and columns have an actions menu. archivable: true adds archive/restore; selectable: true adds bulk actions; undoable: true adds undo/redo. permissions maps app roles to capabilities (add/edit/delete/move card, columns, archive, bulk, comments). batch: true keeps a baseline, shows Save/Discard in the board bar and calls onSave({ columns, baseline, changes }) with a net delta computed by diffKanbanBoards() — optional autoSave and onDirtyChange are supported; requests always stay in the app. moveKanbanCard(), addKanbanCard(), updateKanbanCard(), removeKanbanCard(), duplicateKanbanCard(), sortKanbanCards() and addKanbanActivity() apply changes immutably.",
   demos: [
     {
       id: "board",
@@ -57,6 +57,94 @@ return div({ class: "w-full" }, [
     editable: true,
     archivable: true,
     onMove: (move) => cols(moveKanbanCard(cols(), move)),
+    onColumnsChange: (next) => cols(next),
+  }),
+]);`,
+    },
+    {
+      id: "advanced",
+      label: "Advanced board: bulk actions, undo, sorting & swimlanes",
+      code: `// editable opens the built-in full card editor on click/edit; selectable adds
+// checkboxes + bulk actions (move, label, priority, archive, delete);
+// undoable adds undo/redo; sortable adds a toolbar sort selector; swimlanes
+// groups the board into lanes by assignee, priority or label. With a plain
+// columns array the board applies moves itself; with a signal use onMove.
+const cols = signal([
+  { id: "todo", title: "To do", cards: [
+    { id: "a", title: "Fix login", type: "bug", priority: "urgent", estimate: 3, tags: [{ label: "backend", variant: "error" }], assignees: [{ text: "Ana" }] },
+    { id: "b", title: "Write docs", type: "story", priority: "medium", estimate: 2, assignees: [{ text: "Sam" }] },
+  ]},
+  { id: "done", title: "Done", cards: [] },
+]);
+
+return div({ class: "w-full" }, [
+  Kanban({
+    title: "Team board",
+    columns: cols,
+    draggable: true,
+    editable: true,
+    selectable: true,
+    undoable: true,
+    sortable: true,
+    swimlanes: "assignee",
+    currentUser: { text: "You", alt: "You" },
+    onMove: (move) => cols(moveKanbanCard(cols(), move)),
+    onColumnsChange: (next) => cols(next),
+  }),
+]);`,
+    },
+    {
+      id: "batch-users",
+      label: "Users, roles & batch persistence",
+      code: `// users are app-owned KanbanUser records with id/name/avatar/extra props;
+// permissions are capabilities mapped from the current role (backend still
+// enforces real security). batch: true shows Save/Discard only while dirty and
+// hands onSave the final columns, baseline and net delta to persist in one
+// request/transaction. autoSave is optional.
+const users = [
+  { id: "u1", name: "Ana", src: "/avatars/ana.png" },
+  { id: "u2", name: "Sam", presence: "online" },
+];
+const role = "editor"; // map your auth role to capabilities
+const permissions = {
+  editCard: role !== "viewer",
+  moveCard: role !== "viewer",
+  deleteCard: role === "admin",
+  addCard: role !== "viewer",
+  bulk: role !== "viewer",
+  manageColumns: role !== "viewer",
+  archive: role !== "viewer",
+  comments: role !== "viewer",
+};
+const cols = signal([
+  { id: "todo", title: "To do", cards: [
+    { id: "a", title: "Fix login", type: "bug", priority: "urgent", assignees: [users[0]] },
+  ]},
+  { id: "done", title: "Done", cards: [] },
+]);
+
+return div({ class: "w-full" }, [
+  Kanban({
+    title: "Team board",
+    columns: cols,
+    draggable: true,
+    editable: true,
+    selectable: true,
+    sortable: true,
+    users,
+    currentUser: users[1],
+    permissions,
+    batch: true,
+    onDirtyChange: (dirty) => console.log("dirty", dirty),
+    onMove: (move) => cols(moveKanbanCard(cols(), move)),
+    onSave: async ({ changes }) => {
+      // Your single batch request / SQL transaction here:
+      await fetch("/api/boards/1/batch", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ changes }),
+      });
+    },
     onColumnsChange: (next) => cols(next),
   }),
 ]);`,
@@ -193,13 +281,19 @@ return div({ class: "w-full" }, [
         { name: "description", type: "Child", description: "Muted preview text, clamped to three lines (plain or Markdown inside KanbanCardDetail)." },
         { name: "tags", type: "Array<string | { label, variant? }>", description: "Small labels rendered as Tag components (same shape as List tags)." },
         { name: "avatar", type: "AvatarProps | Child", description: "Avatar data or a custom node shown before the title." },
-        { name: "assignees", type: "AvatarProps[]", description: "Multiple assignees rendered as an overlapping AvatarGroup in the card metadata row." },
+        { name: "assignees", type: "KanbanUser[]", description: "Multiple assignees rendered as an overlapping AvatarGroup. KanbanUser = AvatarProps + id? + name?, preserving your DB user id and extra props for filters/swimlanes/pickers." },
         { name: "dueDate", type: "Date | string | number", description: "Due date shown with a calendar icon; overdue dates are highlighted in the error colour." },
         { name: "priority", type: '"low" | "medium" | "high" | "urgent"', description: "Priority dot/label in the card metadata row." },
         { name: "checklist", type: "KanbanChecklist | KanbanChecklistItem[]", description: "Summary { done, total } or full item list ({ id?, label, done? }); renders a progress count and an interactive checklist in KanbanCardDetail when onUpdate is provided." },
-        { name: "comments", type: "number | KanbanComment[]", description: "Comment count shown on the card, or full list ({ id?, author?, text, time? }) rendered and editable in KanbanCardDetail." },
+        { name: "comments", type: "number | KanbanComment[]", description: "Comment count shown on the card, or full list ({ id?, author?, text, time?, edited? }) rendered with Markdown and editable (add/edit/delete) in KanbanCardDetail." },
         { name: "attachments", type: "number | KanbanAttachment[]", description: "Attachment count shown on the card, or full list of FileItem entries ({ name, size?, mime?, href? }) rendered and editable in KanbanCardDetail." },
         { name: "cover", type: "string", description: "Cover image URL rendered at the top of the card (and in KanbanCardDetail)." },
+        { name: "type", type: '"task" | "bug" | "story" | "epic"', description: "Card kind badge; editable in KanbanCardDetail." },
+        { name: "estimate", type: "number", description: "Story points / estimate shown on the card and edited in KanbanCardDetail." },
+        { name: "startDate", type: "Date | string | number", description: "Start date edited in KanbanCardDetail." },
+        { name: "parentId", type: "string", description: "Parent card id (hierarchy metadata)." },
+        { name: "dependsOn", type: "string[]", description: "Ids of cards this card depends on." },
+        { name: "activity", type: "KanbanActivity[]", description: "Activity/history trail ({ text, time?, author? }) shown in KanbanCardDetail; moveKanbanCard() and addKanbanActivity() can append entries." },
         { name: "footer", type: "Child", description: "Extra content at the bottom of the card (actions, progress…)." },
         { name: "disabled", type: "boolean", description: "Card cannot be dragged; dims the card." },
         { name: "archived", type: "boolean", description: "Hides the card from active columns; shown in the archive dialog when archivable is enabled." },
@@ -219,12 +313,33 @@ return div({ class: "w-full" }, [
     { name: "collapsible", type: "boolean", default: "false", description: "Adds a collapse/expand button to each column header; collapsed columns shrink to a narrow rail." },
     { name: "archivable", type: "boolean", default: "false", description: "Enables archive/restore for cards and columns, archive buttons in card actions and column menu, and an archive dialog in the board header." },
     { name: "confirmDelete", type: "boolean", default: "true", description: "Ask for confirmation before deleting a card or column (also available on KanbanCardDetail)." },
-    { name: "editable", type: "boolean", default: "false", description: "Board editing mode: quick add card per column, inline edit/delete/archive card actions, board header add-group and bulk-rename controls, column actions menu (rename, WIP limit, duplicate, archive cards/column, delete), color picker and column reordering. With a plain columns array the board manages its own state; with a getter it is controlled." },
-    { name: "onColumnsChange", type: "(next: KanbanColumn[]) => void", description: "Called with the proposed columns after any structural or inline card edit. In controlled mode, apply it to your own source." },
+    { name: "cardEditor", type: "boolean", default: "editable", description: "Built-in full card editor: clicking a card or its edit action opens KanbanCardDetail wired to the board (updates, delete, comments, attachments/upload, activity). Set false to keep the legacy inline title editor." },
+    { name: "currentUser", type: "KanbanUser", description: "Author attached to new comments in the built-in editor." },
+    { name: "users", type: "KanbanUser[] | (() => KanbanUser[])", description: "App-owned user list for the detail assignee picker (no fetching or user management inside Kanban)." },
+    { name: "permissions", type: "KanbanPermissions", description: "Capability-based permissions mapped from your roles: editCard/addCard/deleteCard/moveCard/archive (boolean or per-card/column predicate), bulk, comments, manageColumns, createColumn, deleteColumn. Defaults to all true." },
+    { name: "batch", type: "boolean", default: "false", description: "Batch mode: keeps a baseline snapshot, tracks dirty state and shows Save/Discard in the board header bar. No requests are made internally." },
+    { name: "onSave", type: "(payload: KanbanSavePayload) => void | Promise<void>", description: "Batch save callback receiving { columns, baseline, changes } where changes is the net delta from diffKanbanBoards(). A rejected promise keeps the board dirty and shows the error/Retry." },
+    { name: "autoSave", type: "boolean | number", default: "false", description: "Optional batch auto-save; true uses ~800 ms debounce, a number sets the delay in ms." },
+    { name: "onDirtyChange", type: "(dirty: boolean) => void", description: "Notifies when batch dirty state changes." },
+    { name: "onDiscard", type: "() => void", description: "Called when the user discards batch changes back to the baseline." },
+    { name: "onCardUpdate", type: "(cardId, patch) => void", description: "Called after a patch is applied by the built-in card editor." },
+    { name: "onUpload", type: "(files: File[]) => FileItem[] | Promise<FileItem[]>", description: "Optional upload handler used by the built-in card editor attachments section." },
+    { name: "onFileDrop", type: "(files: File[], columnId: string) => void", description: "Files dropped onto a column body (editable boards)." },
+    { name: "selectable", type: "boolean", default: "false", description: "Adds card checkboxes, a select-all control and a bulk action bar: move to column, add label, set priority, archive, delete and clear." },
+    { name: "sortable", type: "boolean", default: "false", description: "Adds a toolbar sort selector (manual, title, priority, due date). Sorting reorders cards in the board state so it persists through onColumnsChange." },
+    { name: "undoable", type: "boolean", default: "false", description: "Shows undo/redo buttons in the board header and records board edits (including moves) in a 50-step internal history." },
+    { name: "swimlanes", type: '"assignee" | "priority" | "label" | "none" | (() => ...)', description: "Renders the board grouped into swimlanes; with the prop set a toolbar selector lets the user switch grouping at runtime." },
+    { name: "onSwimlanesChange", type: "(by) => void", description: "Swimlane grouping changed from the toolbar selector." },
+    { name: "editable", type: "boolean", default: "false", description: "Board editing mode: rich quick-add card composer per column (title + description), built-in full card editor, duplicate/delete/archive card actions, board header add-group and bulk-rename controls, column actions menu (rename, WIP limit, duplicate, archive cards/column, delete), color picker and column reordering. With a plain columns array the board manages its own state (and applies moves automatically); with a getter it is controlled." },
+    { name: "onColumnsChange", type: "(next: KanbanColumn[]) => void", description: "Called with the proposed columns after any structural, card or bulk edit. In controlled mode, apply it to your own source." },
   ],
   events: [
     { name: "onMove", type: "(move: KanbanMove) => void", description: "Card dropped or keyboard-moved to a new position; apply with moveKanbanCard()." },
-    { name: "onCardClick", type: "(card: KanbanCard, column: KanbanColumn, event: MouseEvent | KeyboardEvent) => void", description: "Card activated; open KanbanCardDetail or your own dialog." },
+    { name: "onCardClick", type: "(card: KanbanCard, column: KanbanColumn, event: MouseEvent | KeyboardEvent) => void", description: "Card activated; open KanbanCardDetail or your own dialog (takes precedence over the built-in card editor for normal clicks)." },
+    { name: "onCardUpdate", type: "(cardId: string, patch: Partial<KanbanCard>) => void", description: "Built-in card editor applied a patch." },
+    { name: "onSave", type: "(payload: KanbanSavePayload) => void | Promise<void>", description: "Batch mode save request; payload contains the final columns, baseline and net changes." },
+    { name: "onDirtyChange", type: "(dirty: boolean) => void", description: "Batch dirty state changed." },
+    { name: "onSwimlanesChange", type: "(by: KanbanSwimlaneBy | 'none') => void", description: "Swimlane grouping selector changed." },
     { name: "onQueryChange", type: "(query: string) => void", description: "Search text changed in the toolbar." },
     { name: "onFiltersChange", type: "(filters: KanbanFilters) => void", description: "A toolbar filter changed; the argument is the complete next filter object." },
     { name: "onColumnsChange", type: "(next: KanbanColumn[]) => void", description: "Proposed columns after add/edit/delete/reorder operations." },

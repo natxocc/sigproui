@@ -1,4 +1,4 @@
-import { h, signal } from "sigpro";
+import { effect, h, signal } from "sigpro";
 import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
@@ -21,158 +21,96 @@ import { Tag } from "./tag.ts";
 import type { ListTagInput } from "./list.ts";
 import type { FileItem } from "./_file-chip.ts";
 import { Button } from "./button.ts";
+import { Checkbox } from "./checkbox.ts";
 import { Icon } from "./icon.ts";
 import { ColorPicker } from "./color-picker.ts";
-import { Dialog } from "./dialog.ts";
 import { DropdownMenu } from "./dropdown-menu.ts";
+import { Select } from "./select.ts";
+import { Tooltip } from "./tooltip.ts";
+import { Winbox } from "./winbox.ts";
+import { KanbanCardDetail } from "./kanban-card-detail.ts";
 import type { MenuEntry } from "./menu.ts";
 
-/** Checklist item shown on a card; toggling calls the board `onUpdate` /
- * `KanbanCardDetail` callback when present. */
-export interface KanbanChecklistItem {
-  id?: string;
-  label: Child;
-  done?: boolean;
-}
+import {
+  addKanbanActivity,
+  addKanbanCard,
+  cardsOf,
+  diffKanbanBoards,
+  duplicateKanbanCard,
+  kanbanAttachmentsCount,
+  kanbanBoardsEqual,
+  kanbanChecklistStats,
+  kanbanCommentsCount,
+  kanbanPriorityRank,
+  kanbanUserAvatar,
+  kanbanUserKey,
+  kanbanUserName,
+  moveKanbanCard,
+  parseKanbanDate as parseDueDate,
+  removeKanbanCard,
+  sortKanbanCards,
+  updateKanbanCard,
+} from "./kanban-model.ts";
+import type {
+  KanbanActivity,
+  KanbanAttachment,
+  KanbanCard,
+  KanbanCardType,
+  KanbanChange,
+  KanbanChecklist,
+  KanbanChecklistItem,
+  KanbanChecklistProgress,
+  KanbanColumn,
+  KanbanComment,
+  KanbanDueFilter,
+  KanbanFilters,
+  KanbanMove,
+  KanbanPermissions,
+  KanbanPriority,
+  KanbanSavePayload,
+  KanbanSort,
+  KanbanSwimlaneBy,
+  KanbanUser,
+} from "./kanban-model.ts";
 
-/** Compact checklist summary (used for read-only cards). */
-export interface KanbanChecklistProgress {
-  done: number;
-  total: number;
-}
-
-export type KanbanChecklist = KanbanChecklistProgress | KanbanChecklistItem[];
-export type KanbanPriority = "low" | "medium" | "high" | "urgent";
-export type KanbanDueFilter = "" | "overdue" | "today" | "week";
-
-export interface KanbanFilters {
-  label?: string;
-  assignee?: string;
-  priority?: KanbanPriority | "";
-  due?: KanbanDueFilter;
-}
-
-/** One comment shown in `KanbanCardDetail` (and counted on the card). */
-export interface KanbanComment {
-  id?: string;
-  author?: AvatarProps | Child;
-  text: Child;
-  time?: Child | Date;
-}
-
-export type KanbanAttachment = FileItem;
-
-/** One card of a Kanban column. Visual fields accept normal Child content. */
-export interface KanbanCard {
-  /** Stable id used for drag and drop; unique across the whole board. */
-  id: string;
-  /** Card title. */
-  title?: Child;
-  /** Muted preview text, clamped to three lines. */
-  description?: Child;
-  /** Small labels rendered as `Tag`s (same shape as List tags). */
-  tags?: ListTagInput[];
-  /** Avatar data (`AvatarProps`) or a custom node shown before the title. */
-  avatar?: AvatarProps | Child;
-  /** Multiple assignees shown as an overlapping avatar group. */
-  assignees?: AvatarProps[];
-  /** Due date; overdue dates are highlighted on the card. */
-  dueDate?: Date | string | number;
-  /** Checklist progress object or full list of items. */
-  checklist?: KanbanChecklist;
-  /** Comment count or full comment list (count shown on the card, list in
-   * `KanbanCardDetail`). */
-  comments?: number | KanbanComment[];
-  /** Attachment count or full attachment list (count shown on the card, list
-   * in `KanbanCardDetail`). */
-  attachments?: number | KanbanAttachment[];
-  /** Cover image URL rendered at the top of the card. */
-  cover?: string;
-  priority?: KanbanPriority;
-  /** Extra content at the bottom of the card (actions, progress…). */
-  footer?: Child;
-  disabled?: boolean;
-  /** Hidden from active columns; shown in the archive dialog when archivable. */
-  archived?: boolean;
-}
-
-/** One column (lane) of the board. */
-export interface KanbanColumn {
-  /** Stable id; unique across the whole board. */
-  id: string;
-  /** Column header text. */
-  title?: Child;
-  cards?: KanbanCard[];
-  /** Background tint for the column track (any CSS color), rendered as a
-   *  15% mix over transparent — soft in light and dark themes alike. */
-  color?: string;
-  /** Maximum number of cards; drops that would exceed it are rejected and the
-   * counter shows `count/limit` (red when over). */
-  wipLimit?: number;
-  /** Hidden from the board; can be restored from the archive dialog. */
-  archived?: boolean;
-  class?: PropValue<string>;
-}
-
-/** Where a dragged card landed. `toIndex` is the insertion index within the
- * target column **after** removing the card from its source column — apply it
- * directly (see `moveKanbanCard`). */
-export interface KanbanMove {
-  /** Dragged card id. */
-  fromId: string;
-  /** Column where the card was dropped. */
-  toColumnId: string;
-  /** Insertion index within the target column. */
-  toIndex: number;
-}
-
-export interface KanbanProps {
-  /** Columns rendered on the board. Replacing it re-renders the board. */
-  columns?: PropValue<KanbanColumn[]>;
-  /** Board title, shown in the board header (left). The header also hosts the
-   * editing controls when `editable` is true. */
-  title?: Child;
-  /** Enables drag-and-drop of cards between and within columns. */
-  draggable?: boolean;
-  /** Called when a card is dropped at a new position. */
-  onMove?: (move: KanbanMove) => void;
-  /** Called when a card is activated (click, Enter or Space) — typically opens
-   * a `KanbanCardDetail` / Dialog. */
-  onCardClick?: (card: KanbanCard, column: KanbanColumn, event: MouseEvent | KeyboardEvent) => void;
-  /** Show a search input in the board toolbar. */
-  searchable?: boolean;
-  /** Show filter controls (label, assignee, priority, due date) in the toolbar. */
-  filterable?: boolean;
-  /** Search text (controlled getter); with a plain string acts as seed. */
-  query?: PropValue<string>;
-  onQueryChange?: (query: string) => void;
-  /** Active filters (controlled getter); with a plain object acts as seed. */
-  filters?: PropValue<KanbanFilters>;
-  onFiltersChange?: (filters: KanbanFilters) => void;
-  /** Enable per-column collapse buttons. */
-  collapsible?: boolean;
-  /** Enable archive/restore for cards and columns (archive dialog in header). */
-  archivable?: boolean;
-  /** Ask before deleting a card or column (default true). */
-  confirmDelete?: boolean;
-  /**
-   * Board editing mode: the board header gains an "add group" button and a
-   * bulk-rename toggle (all column titles become inputs at once — Enter
-   * commits them in a single change, Escape cancels); each column gets a
-   * delete button and a soft-palette color picker; columns can be reordered
-   * by dragging their headers. With a plain `columns` array the board manages
-   * its own state; with a getter it is controlled — every structural change
-   * goes through `onColumnsChange`.
-   */
-  editable?: boolean;
-  /** Called with the proposed columns after any structural edit (editable). */
-  onColumnsChange?: (next: KanbanColumn[]) => void;
-  class?: PropValue<string>;
-  [key: string]: unknown;
-}
-
-const cardsOf = (col: KanbanColumn): KanbanCard[] =>
-  Array.isArray(col.cards) ? col.cards : [];
+export type {
+  KanbanActivity,
+  KanbanAttachment,
+  KanbanCard,
+  KanbanCardType,
+  KanbanChange,
+  KanbanChecklist,
+  KanbanChecklistItem,
+  KanbanChecklistProgress,
+  KanbanColumn,
+  KanbanComment,
+  KanbanDueFilter,
+  KanbanFilters,
+  KanbanMove,
+  KanbanPermissions,
+  KanbanPriority,
+  KanbanSavePayload,
+  KanbanSort,
+  KanbanSwimlaneBy,
+  KanbanUser,
+};
+export {
+  addKanbanActivity,
+  addKanbanCard,
+  diffKanbanBoards,
+  duplicateKanbanCard,
+  kanbanAttachmentsCount,
+  kanbanBoardsEqual,
+  kanbanChecklistStats,
+  kanbanCommentsCount,
+  kanbanUserAvatar,
+  kanbanUserKey,
+  kanbanUserName,
+  moveKanbanCard,
+  removeKanbanCard,
+  sortKanbanCards,
+  updateKanbanCard,
+};
 
 const renderTag = (tag: ListTagInput): Element =>
   typeof tag === "string"
@@ -219,38 +157,6 @@ const stripColPrefix = (id: string): string =>
 const NEUTRAL = "#FFFFFF";
 const SOFT_PRESETS = [NEUTRAL, "#BFDBFE", "#BBF7D0", "#FDE68A", "#FECACA", "#DDD6FE", "#A5F3FC"];
 
-/** Number of attachments on a card (list length or numeric count). */
-export function kanbanAttachmentsCount(card: KanbanCard): number {
-  if (Array.isArray(card.attachments)) return card.attachments.length;
-  return typeof card.attachments === "number" ? card.attachments : 0;
-}
-
-/** Number of comments on a card (list length or numeric count). */
-export function kanbanCommentsCount(card: KanbanCard): number {
-  if (Array.isArray(card.comments)) return card.comments.length;
-  return typeof card.comments === "number" ? card.comments : 0;
-}
-
-/** Resolve a card checklist into `{ done, total }` counts (or null). */
-export function kanbanChecklistStats(
-  checklist: KanbanChecklist | undefined,
-): KanbanChecklistProgress | null {
-  if (!checklist) return null;
-  if (Array.isArray(checklist)) {
-    const total = checklist.length;
-    if (total === 0) return null;
-    const done = checklist.filter((item) => item.done === true).length;
-    return { done, total };
-  }
-  return checklist.total > 0 ? checklist : null;
-}
-
-const parseDueDate = (value: Date | string | number | undefined): Date | null => {
-  if (value == null) return null;
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
-
 const priorityLabel = (priority: KanbanPriority): (() => string) => {
   const key =
     priority === "low"
@@ -282,72 +188,81 @@ const COMMENT_SVG = (): Element =>
     }),
   );
 
-/** Apply a KanbanMove to columns. Returns new columns (original untouched). */
-export function moveKanbanCard(columns: KanbanColumn[], move: KanbanMove): KanbanColumn[] {
-  const next = columns.map((col) => ({ ...col, cards: cardsOf(col).slice() }));
-  let card: KanbanCard | undefined;
-  for (const col of next) {
-    const i = col.cards!.findIndex((x) => x.id === move.fromId);
-    if (i >= 0) {
-      card = col.cards!.splice(i, 1)[0];
-      break;
-    }
-  }
-  if (!card) return columns;
-  const target = next.find((col) => col.id === move.toColumnId);
-  if (!target) return columns;
-  const idx = Math.max(0, Math.min(move.toIndex, target.cards!.length));
-  target.cards!.splice(idx, 0, card);
-  return next;
-}
+const tip = (
+  trigger: Element,
+  label: Child,
+  side: "top" | "bottom" | "left" | "right" = "top",
+): Element => Tooltip({ trigger, side }, label);
 
-/** Insert a card into a column (at the end by default). Returns new columns. */
-export function addKanbanCard(
-  columns: KanbanColumn[],
-  columnId: string,
-  card: KanbanCard,
-  index?: number,
-): KanbanColumn[] {
-  const target = columns.find((col) => col.id === columnId);
-  if (!target) return columns;
-  const cards = cardsOf(target).slice();
-  const at = index == null ? cards.length : Math.max(0, Math.min(index, cards.length));
-  cards.splice(at, 0, card);
-  return columns.map((col) => (col.id === columnId ? { ...col, cards } : col));
-}
-
-/** Patch a card by id anywhere on the board. Returns new columns. */
-export function updateKanbanCard(
-  columns: KanbanColumn[],
-  cardId: string,
-  patch: Partial<KanbanCard>,
-): KanbanColumn[] {
-  let changed = false;
-  const next = columns.map((col) => {
-    const cards = cardsOf(col);
-    if (!cards.some((card) => card.id === cardId)) return col;
-    changed = true;
-    return {
-      ...col,
-      cards: cards.map((card) => (card.id === cardId ? { ...card, ...patch } : card)),
-    };
-  });
-  return changed ? next : columns;
-}
-
-/** Remove a card by id anywhere on the board. Returns new columns. */
-export function removeKanbanCard(
-  columns: KanbanColumn[],
-  cardId: string,
-): KanbanColumn[] {
-  let changed = false;
-  const next = columns.map((col) => {
-    const cards = cardsOf(col);
-    if (!cards.some((card) => card.id === cardId)) return col;
-    changed = true;
-    return { ...col, cards: cards.filter((card) => card.id !== cardId) };
-  });
-  return changed ? next : columns;
+export interface KanbanProps {
+  /** Columns rendered on the board. Replacing it re-renders the board. */
+  columns?: PropValue<KanbanColumn[]>;
+  /** Board title, shown in the board header (left). */
+  title?: Child;
+  /** Enables drag-and-drop of cards between and within columns. */
+  draggable?: boolean;
+  /** Called when a card is dropped at a new position. */
+  onMove?: (move: KanbanMove) => void;
+  /** Called when a card is activated (click, Enter or Space). */
+  onCardClick?: (card: KanbanCard, column: KanbanColumn, event: MouseEvent | KeyboardEvent) => void;
+  /** Show a search input in the board toolbar. */
+  searchable?: boolean;
+  /** Show filter controls (label, assignee, priority, due date) in the toolbar. */
+  filterable?: boolean;
+  /** Search text (controlled getter); with a plain string acts as seed. */
+  query?: PropValue<string>;
+  onQueryChange?: (query: string) => void;
+  /** Active filters (controlled getter); with a plain object acts as seed. */
+  filters?: PropValue<KanbanFilters>;
+  onFiltersChange?: (filters: KanbanFilters) => void;
+  /** Enable per-column collapse buttons. */
+  collapsible?: boolean;
+  /** Enable archive/restore for cards and columns (archive dialog in header). */
+  archivable?: boolean;
+  /** Ask before deleting a card or column (default true). */
+  confirmDelete?: boolean;
+  /** Built-in full card editor dialog (default true when `editable`). Clicking
+   * a card or its edit action opens `KanbanCardDetail` wired to the board. */
+  cardEditor?: boolean;
+  /** Author attached to new comments (and uploads) in the built-in editor. */
+  currentUser?: KanbanUser;
+  /** Optional list of users for the assignee picker (app-owned; no fetching). */
+  users?: PropValue<KanbanUser[]>;
+  /** Capability-based permissions derived from the app's roles. */
+  permissions?: KanbanPermissions;
+  /** Batch edit mode: keeps a baseline, tracks dirty state and shows
+   * Save/Discard controls in the board bar. Network calls stay in `onSave`. */
+  batch?: boolean;
+  /** Called by batch mode with the final columns, baseline and net delta. */
+  onSave?: (payload: KanbanSavePayload) => void | Promise<void>;
+  /** Optional auto-save (true defaults to ~800 ms debounce; pass ms to tune). */
+  autoSave?: boolean | number;
+  /** Called when batch dirty state changes. */
+  onDirtyChange?: (dirty: boolean) => void;
+  /** Called when the user discards batch changes. */
+  onDiscard?: () => void;
+  /** Called after a card patch is applied by the built-in editor. */
+  onCardUpdate?: (cardId: string, patch: Partial<KanbanCard>) => void;
+  /** Optional upload handler used by the built-in card editor. */
+  onUpload?: (files: File[]) => FileItem[] | Promise<FileItem[]>;
+  /** Files dropped onto a column body (editable boards). */
+  onFileDrop?: (files: File[], columnId: string) => void;
+  /** Add checkboxes to cards and a bulk action bar (move, label, priority,
+   * archive, delete). */
+  selectable?: boolean;
+  /** Show a sort selector in the toolbar (manual, title, priority, due). */
+  sortable?: boolean;
+  /** Show undo/redo buttons and record board edits in an internal history. */
+  undoable?: boolean;
+  /** Swimlanes view: group the board into lanes by assignee, priority or label. */
+  swimlanes?: PropValue<KanbanSwimlaneBy | "none">;
+  onSwimlanesChange?: (by: KanbanSwimlaneBy | "none") => void;
+  /** Board editing mode: structural column edits, inline card composer, etc. */
+  editable?: boolean;
+  /** Called with the proposed columns after any structural or card edit. */
+  onColumnsChange?: (next: KanbanColumn[]) => void;
+  class?: PropValue<string>;
+  [key: string]: unknown;
 }
 
 /**
@@ -383,6 +298,23 @@ export function Kanban(props: KanbanProps = {}): Element {
     collapsible = false,
     archivable = false,
     confirmDelete = true,
+    cardEditor,
+    currentUser,
+    users,
+    permissions,
+    batch = false,
+    onSave,
+    autoSave = false,
+    onDirtyChange,
+    onDiscard,
+    onCardUpdate,
+    onUpload,
+    onFileDrop,
+    selectable = false,
+    sortable = false,
+    undoable = false,
+    swimlanes,
+    onSwimlanesChange,
     onColumnsChange,
     class: cls,
     ...rest
@@ -412,7 +344,7 @@ export function Kanban(props: KanbanProps = {}): Element {
   const queryState = useStateValue<string>(query, "", onQueryChange);
   const filtersState = useStateValue<KanbanFilters>(filters, {}, onFiltersChange);
   const pendingDelete = signal<{
-    kind: "card" | "column";
+    kind: "card" | "column" | "selection";
     id: string;
     title: string;
   } | null>(null);
@@ -421,10 +353,168 @@ export function Kanban(props: KanbanProps = {}): Element {
   const renameDraft = signal("");
   const editingWip = signal<string | null>(null);
   const wipDraft = signal("");
+  const addDescriptionDraft = signal("");
+  const detailCardId = signal<string | null>(null);
+  const selection = signal<Set<string>>(new Set());
+  const bulkTarget = signal("");
+  const bulkLabel = signal("");
+  const bulkPriority = signal<KanbanPriority | "">("");
+  const sortMode = signal<KanbanSort>("manual");
+  const undoStack = signal<KanbanColumn[][]>([]);
+  const redoStack = signal<KanbanColumn[][]>([]);
+  const batchBaseline = signal<KanbanColumn[]>(getColumns());
+  const batchEdited = signal(false);
+  const batchSaving = signal(false);
+  const batchError = signal<string | null>(null);
+  const swimlanesState = useStateValue<KanbanSwimlaneBy | "none">(
+    swimlanes,
+    "none",
+    onSwimlanesChange,
+  );
+  const showSwimlanes = swimlanes !== undefined;
+  const builtinEditor = cardEditor ?? editable;
+  const canMove = draggable && (typeof onMove === "function" || !state.controlled);
 
-  /* ---- structural edits (editable boards) -------------------------------- */
+  /* ---- permissions --------------------------------------------------------- */
 
-  const commit = (next: KanbanColumn[]): void => state.write(next);
+  const evalPerm = (
+    rule: boolean | ((...args: any[]) => boolean) | undefined,
+    ...args: any[]
+  ): boolean => (typeof rule === "function" ? rule(...args) : rule ?? true);
+  const permEditCard = (card: KanbanCard, col: KanbanColumn): boolean =>
+    evalPerm(permissions?.editCard, card, col);
+  const permAddCard = (col: KanbanColumn): boolean =>
+    evalPerm(permissions?.addCard, col);
+  const permDeleteCard = (card: KanbanCard, col: KanbanColumn): boolean =>
+    evalPerm(permissions?.deleteCard, card, col);
+  const permMoveCard = (card: KanbanCard, col: KanbanColumn): boolean =>
+    canMove && evalPerm(permissions?.moveCard, card, col);
+  const permArchiveCard = (card: KanbanCard, col: KanbanColumn): boolean =>
+    evalPerm(permissions?.archive, card, col);
+  const permBulk = permissions?.bulk ?? true;
+  const permManageColumns = permissions?.manageColumns ?? true;
+  const permCreateColumn = permissions?.createColumn ?? true;
+  const permDeleteColumn = (col: KanbanColumn): boolean =>
+    evalPerm(permissions?.deleteColumn, col);
+  const selectableEnabled = selectable && permBulk;
+
+  /* ---- batch persistence -------------------------------------------------- */
+
+  const batchDirty = (): boolean =>
+    batch && batchEdited() && !kanbanBoardsEqual(batchBaseline(), getColumns());
+  const markEdited = (): void => {
+    if (!batch) return;
+    batchEdited(true);
+    batchError(null);
+  };
+
+  /* ---- history & edits ---------------------------------------------------- */
+
+  const pushHistory = (): void => {
+    if (!undoable) return;
+    undoStack([...undoStack(), getColumns()].slice(-50));
+    redoStack([]);
+  };
+
+  const commit = (next: KanbanColumn[]): void => {
+    pushHistory();
+    markEdited();
+    state.write(next);
+  };
+
+  const undo = (): void => {
+    const stack = undoStack();
+    if (stack.length === 0) return;
+    const prev = stack[stack.length - 1]!;
+    redoStack([...redoStack(), getColumns()].slice(-50));
+    undoStack(stack.slice(0, -1));
+    markEdited();
+    state.write(prev);
+    selection(new Set());
+  };
+
+  const redo = (): void => {
+    const stack = redoStack();
+    if (stack.length === 0) return;
+    const next = stack[stack.length - 1]!;
+    undoStack([...undoStack(), getColumns()].slice(-50));
+    redoStack(stack.slice(0, -1));
+    markEdited();
+    state.write(next);
+    selection(new Set());
+  };
+
+  const emitMove = (move: KanbanMove, activityText?: string): void => {
+    pushHistory();
+    markEdited();
+    if (!state.controlled) {
+      const activity = activityText
+        ? { text: activityText, time: new Date() }
+        : undefined;
+      state.write(moveKanbanCard(getColumns(), move, activity));
+    }
+    onMove?.(move);
+  };
+
+  const saveBatch = (): void | Promise<void> => {
+    if (!batch || batchSaving()) return;
+    const savedColumns = getColumns();
+    const payload: KanbanSavePayload = {
+      columns: savedColumns,
+      baseline: batchBaseline(),
+      changes: diffKanbanBoards(batchBaseline(), savedColumns),
+    };
+    const succeeded = (): void => {
+      batchBaseline(savedColumns);
+      batchEdited(!kanbanBoardsEqual(savedColumns, getColumns()));
+      batchError(null);
+    };
+    const failed = (error: unknown): void => {
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : typeof error === "string" && error
+            ? error
+            : t("sp.saveFailed")();
+      batchError(message);
+    };
+    if (typeof onSave !== "function") {
+      succeeded();
+      return;
+    }
+    try {
+      const result = onSave(payload);
+      if (result && typeof (result as Promise<void>).then === "function") {
+        batchSaving(true);
+        return Promise.resolve(result)
+          .then(succeeded)
+          .catch(failed)
+          .finally(() => batchSaving(false));
+      }
+      succeeded();
+    } catch (error) {
+      failed(error);
+    }
+  };
+
+  const discardBatch = (): void => {
+    if (!batch || batchSaving()) return;
+    state.write(batchBaseline());
+    batchEdited(false);
+    batchError(null);
+    selection(new Set());
+    undoStack([]);
+    redoStack([]);
+    onDiscard?.();
+  };
+
+  const patchCard = (
+    cardId: string,
+    patch: Partial<KanbanCard>,
+  ): void => {
+    commit(updateKanbanCard(getColumns(), cardId, patch));
+    onCardUpdate?.(cardId, patch);
+  };
 
   const addColumn = (): void => {
     commit([...getColumns(), { id: uid("sp-kanban-col"), title: t("sp.newGroup")() }]);
@@ -498,6 +588,7 @@ export function Kanban(props: KanbanProps = {}): Element {
   const startAddCard = (columnId: string): void => {
     addingColumn(columnId);
     addDraft("");
+    addDescriptionDraft("");
     requestAnimationFrame(() =>
       boardRoot?.querySelector<HTMLInputElement>(".sp-kanban-add-input")?.focus(),
     );
@@ -506,15 +597,18 @@ export function Kanban(props: KanbanProps = {}): Element {
   const cancelAddCard = (): void => {
     addingColumn(null);
     addDraft("");
+    addDescriptionDraft("");
   };
 
   const commitAddCard = (columnId: string): void => {
     const title = addDraft().trim();
     if (!title) return;
+    const description = addDescriptionDraft().trim();
     commit(
       addKanbanCard(getColumns(), columnId, {
         id: uid("sp-kanban-card"),
         title,
+        ...(description ? { description } : {}),
       }),
     );
     cancelAddCard();
@@ -537,6 +631,24 @@ export function Kanban(props: KanbanProps = {}): Element {
     const title = editDraft().trim();
     if (title) commit(updateKanbanCard(getColumns(), cardId, { title }));
     cancelEditCard();
+  };
+
+  const duplicateCard = (cardId: string): void => {
+    commit(duplicateKanbanCard(getColumns(), cardId, uid("sp-kanban-card")));
+  };
+
+  const openCardDetail = (cardId: string): void => {
+    detailCardId(cardId);
+  };
+
+  const detailCard = (): KanbanCard | null => {
+    const id = detailCardId();
+    if (!id) return null;
+    for (const col of getColumns()) {
+      const found = cardsOf(col).find((card) => card.id === id);
+      if (found) return found;
+    }
+    return null;
   };
 
   const deleteCard = (cardId: string): void => {
@@ -571,7 +683,17 @@ export function Kanban(props: KanbanProps = {}): Element {
     const pending = pendingDelete();
     if (!pending) return;
     if (pending.kind === "card") deleteCard(pending.id);
-    else deleteColumn(pending.id);
+    else if (pending.kind === "column") deleteColumn(pending.id);
+    else {
+      const ids = new Set(pending.id.split(","));
+      commit(
+        getColumns().map((col) => ({
+          ...col,
+          cards: cardsOf(col).filter((card) => !ids.has(card.id)),
+        })),
+      );
+      clearSelection();
+    }
     pendingDelete(null);
   };
 
@@ -586,6 +708,222 @@ export function Kanban(props: KanbanProps = {}): Element {
 
   const restoreCard = (cardId: string): void => {
     commit(updateKanbanCard(getColumns(), cardId, { archived: false }));
+  };
+
+  /* ---- selection, bulk actions & sorting ---------------------------------- */
+
+  const existingCardIds = (): Set<string> => {
+    const ids = new Set<string>();
+    for (const col of getColumns()) {
+      for (const card of cardsOf(col)) ids.add(card.id);
+    }
+    return ids;
+  };
+
+  const selectedIds = (): string[] => {
+    const ids = existingCardIds();
+    return Array.from(selection()).filter((id) => ids.has(id));
+  };
+
+  const toggleSelected = (cardId: string, checked?: boolean): void => {
+    const next = new Set(selection());
+    const on = checked ?? !next.has(cardId);
+    if (on) next.add(cardId);
+    else next.delete(cardId);
+    selection(next);
+  };
+
+  const clearSelection = (): void => {
+    selection(new Set());
+  };
+
+  const selectAll = (): void => {
+    const ids = selectedIds();
+    const all = Array.from(existingCardIds());
+    selection(new Set(ids.length === all.length ? [] : all));
+  };
+
+  const selectedBy = (
+    rule: (card: KanbanCard, col: KanbanColumn) => boolean,
+  ): Set<string> => {
+    const selected = new Set(selectedIds());
+    const allowed = new Set<string>();
+    for (const col of getColumns()) {
+      for (const card of cardsOf(col)) {
+        if (selected.has(card.id) && rule(card, col)) allowed.add(card.id);
+      }
+    }
+    return allowed;
+  };
+
+  const bulkMove = (): void => {
+    const targetId = bulkTarget();
+    const ids = selectedBy((card, col) =>
+      evalPerm(permissions?.moveCard, card, col),
+    );
+    if (!targetId || ids.size === 0) return;
+    const target = getColumns().find((col) => col.id === targetId);
+    if (!target) return;
+    const moving: KanbanCard[] = [];
+    const stripped = getColumns().map((col) => ({
+      ...col,
+      cards: cardsOf(col).filter((card) => {
+        if (!ids.has(card.id)) return true;
+        moving.push(card);
+        return false;
+      }),
+    }));
+    const next = stripped.map((col) =>
+      col.id === targetId ? { ...col, cards: [...cardsOf(col), ...moving] } : col,
+    );
+    commit(next);
+    clearSelection();
+  };
+
+  const bulkArchive = (): void => {
+    const ids = selectedBy((card, col) => permArchiveCard(card, col));
+    if (ids.size === 0) return;
+    const next = getColumns().map((col) => ({
+      ...col,
+      cards: cardsOf(col).map((card) =>
+        ids.has(card.id) ? { ...card, archived: true } : card,
+      ),
+    }));
+    commit(next);
+    clearSelection();
+  };
+
+  const bulkDelete = (): void => {
+    const ids = Array.from(selectedBy((card, col) => permDeleteCard(card, col)));
+    if (ids.length === 0) return;
+    if (confirmDelete) {
+      pendingDelete({
+        kind: "selection",
+        id: ids.join(","),
+        title: String(ids.length),
+      });
+      return;
+    }
+    const set = new Set(ids);
+    commit(
+      getColumns().map((col) => ({
+        ...col,
+        cards: cardsOf(col).filter((card) => !set.has(card.id)),
+      })),
+    );
+    clearSelection();
+  };
+
+  const bulkAddLabel = (): void => {
+    const label = bulkLabel().trim();
+    const ids = selectedBy((card, col) => permEditCard(card, col));
+    if (!label || ids.size === 0) return;
+    const next = getColumns().map((col) => ({
+      ...col,
+      cards: cardsOf(col).map((card) => {
+        if (!ids.has(card.id)) return card;
+        const tags = card.tags ?? [];
+        if (tags.some((tag) => tagLabel(tag) === label)) return card;
+        return { ...card, tags: [...tags, label] };
+      }),
+    }));
+    commit(next);
+    bulkLabel("");
+  };
+
+  const bulkSetPriority = (priority: KanbanPriority | ""): void => {
+    bulkPriority(priority);
+    const ids = selectedBy((card, col) => permEditCard(card, col));
+    if (ids.size === 0) return;
+    const next = getColumns().map((col) => ({
+      ...col,
+      cards: cardsOf(col).map((card) =>
+        ids.has(card.id)
+          ? { ...card, priority: priority || undefined }
+          : card,
+      ),
+    }));
+    commit(next);
+  };
+
+  const applySort = (mode: KanbanSort): void => {
+    sortMode(mode);
+    if (mode === "manual") return;
+    commit(sortKanbanCards(getColumns(), mode));
+  };
+
+  /* ---- swimlanes ----------------------------------------------------------- */
+
+  type Swimlane = { key: string; label: string; match: (card: KanbanCard) => boolean };
+
+  const cardLabels = (card: KanbanCard): string[] =>
+    (card.tags ?? []).map(tagLabel).filter(Boolean);
+
+  const swimlaneList = (): Swimlane[] => {
+    const by = swimlanesState.read();
+    if (by === "none") return [];
+    if (by === "assignee") {
+      const users = new Map<string, string>();
+      for (const col of getColumns()) {
+        for (const card of activeCards(col)) {
+          for (const assignee of card.assignees ?? []) {
+            const key = kanbanUserKey(assignee);
+            const name = kanbanUserName(assignee);
+            if (key) users.set(key, name || key);
+          }
+        }
+      }
+      return [
+        ...Array.from(users.entries())
+          .sort((a, b) => a[1].localeCompare(b[1]))
+          .map(([key, label]) => ({
+            key,
+            label,
+            match: (card: KanbanCard) =>
+              (card.assignees ?? []).some(
+                (assignee) => kanbanUserKey(assignee) === key,
+              ),
+          })),
+        {
+          key: "__unassigned__",
+          label: t("sp.unassigned")(),
+          match: (card: KanbanCard) => (card.assignees ?? []).length === 0,
+        },
+      ];
+    }
+    if (by === "priority") {
+      const values: KanbanPriority[] = ["urgent", "high", "medium", "low"];
+      return [
+        ...values.map((priority) => ({
+          key: priority,
+          label: priorityLabel(priority)(),
+          match: (card: KanbanCard) => card.priority === priority,
+        })),
+        {
+          key: "__none__",
+          label: t("sp.noPriority")(),
+          match: (card: KanbanCard) => !card.priority,
+        },
+      ];
+    }
+    const labels = new Set<string>();
+    for (const col of getColumns()) {
+      for (const card of activeCards(col)) {
+        for (const label of cardLabels(card)) labels.add(label);
+      }
+    }
+    return [
+      ...Array.from(labels).sort().map((label) => ({
+        key: label,
+        label,
+        match: (card: KanbanCard) => cardLabels(card).includes(label),
+      })),
+      {
+        key: "__unlabeled__",
+        label: t("sp.unlabeled")(),
+        match: (card: KanbanCard) => cardLabels(card).length === 0,
+      },
+    ];
   };
 
   const archiveColumn = (colId: string): void => {
@@ -731,6 +1069,13 @@ export function Kanban(props: KanbanProps = {}): Element {
     return null;
   };
 
+  const canMoveCardId = (id: string): boolean => {
+    const loc = locate(id);
+    if (!loc) return false;
+    const card = cardsOf(loc.col).find((c) => c.id === id);
+    return !!card && permMoveCard(card, loc.col);
+  };
+
   // Card drops must not bubble into the column body drop zone — but column
   // reordering drags must keep bubbling up to the track (which marks before/after).
   const stopCardDrag = (e: DragEvent): void => {
@@ -752,7 +1097,10 @@ export function Kanban(props: KanbanProps = {}): Element {
         childText(card.title),
         childText(card.description),
         ...(card.tags ?? []).map(tagLabel),
-        ...(card.assignees ?? []).map((a) => a.text ?? a.alt ?? ""),
+        ...(card.assignees ?? []).flatMap((a) => [
+          kanbanUserName(a),
+          kanbanUserKey(a),
+        ]),
       ]
         .join(" ")
         .toLowerCase();
@@ -763,8 +1111,14 @@ export function Kanban(props: KanbanProps = {}): Element {
       if (!(card.tags ?? []).some((tag) => tagLabel(tag) === f.label)) return false;
     }
     if (f.assignee) {
-      const names = (card.assignees ?? []).map((a) => a.text ?? a.alt ?? "");
-      if (!names.includes(f.assignee)) return false;
+      const matchesUser = (card.assignees ?? []).some(
+        (a) =>
+          kanbanUserKey(a) === f.assignee ||
+          kanbanUserName(a) === f.assignee ||
+          a.text === f.assignee ||
+          a.alt === f.assignee,
+      );
+      if (!matchesUser) return false;
     }
     if (f.priority && card.priority !== f.priority) return false;
     if (f.due) {
@@ -783,8 +1137,21 @@ export function Kanban(props: KanbanProps = {}): Element {
     return true;
   };
 
-  const visibleCards = (col: KanbanColumn): KanbanCard[] =>
-    activeCards(col).filter(cardMatches);
+  const visibleCards = (
+    col: KanbanColumn,
+    laneMatch?: (card: KanbanCard) => boolean,
+  ): KanbanCard[] =>
+    activeCards(col).filter(
+      (card) => cardMatches(card) && (!laneMatch || laneMatch(card)),
+    );
+
+  const findCardById = (id: string): KanbanCard | undefined => {
+    for (const col of getColumns()) {
+      const found = cardsOf(col).find((card) => card.id === id);
+      if (found) return found;
+    }
+    return undefined;
+  };
 
   const allLabels = (): string[] => {
     const set = new Set<string>();
@@ -799,17 +1166,20 @@ export function Kanban(props: KanbanProps = {}): Element {
     return Array.from(set).sort();
   };
 
-  const allAssignees = (): string[] => {
-    const set = new Set<string>();
+  const allAssignees = (): Array<{ value: string; label: string }> => {
+    const users = new Map<string, string>();
     for (const col of getColumns()) {
       for (const card of activeCards(col)) {
         for (const assignee of card.assignees ?? []) {
-          const name = assignee.text ?? assignee.alt ?? "";
-          if (name) set.add(name);
+          const key = kanbanUserKey(assignee);
+          const name = kanbanUserName(assignee);
+          if (key) users.set(key, name || key);
         }
       }
     }
-    return Array.from(set).sort();
+    return Array.from(users.entries())
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   };
 
   const setFilter = <K extends keyof KanbanFilters>(
@@ -833,18 +1203,14 @@ export function Kanban(props: KanbanProps = {}): Element {
     placeholderKey: string,
     options: () => Array<{ value: string; label: string }>,
   ): Element =>
-    h(
-      "select",
-      {
-        class: "sp-input sp-kanban-filter",
-        value,
-        onchange: (event: Event) => onChange((event.target as HTMLSelectElement).value),
-      },
-      () => [
-        h("option", { value: "" }, t(placeholderKey)),
-        ...options().map((option) => h("option", { value: option.value }, option.label)),
-      ],
-    );
+    Select({
+      items: () => [{ value: "", label: t(placeholderKey)() }, ...options()],
+      value: () => value() || "",
+      onValueChange: (next: string) => onChange(next),
+      placeholder: t(placeholderKey)(),
+      size: "sm",
+      class: "sp-kanban-filter",
+    });
 
   /* ---- WIP limits & announcements --------------------------------------------- */
 
@@ -948,7 +1314,7 @@ export function Kanban(props: KanbanProps = {}): Element {
       dragKey(null);
       touchCardId = null;
       dragging = false;
-      if (!fromId || !onMove || !target || target.id === fromId) return;
+      if (!fromId || !canMove || !target || target.id === fromId) return;
       if (target.kind === "card") {
         const targetLoc = locate(target.id);
         if (!targetLoc || exceedsWip(targetLoc.col, fromId)) return;
@@ -957,27 +1323,28 @@ export function Kanban(props: KanbanProps = {}): Element {
         if (source && source.col.id === targetLoc.col.id && source.index < toIndex) {
           toIndex -= 1;
         }
-        onMove({ fromId, toColumnId: targetLoc.col.id, toIndex });
-        announce(
-          t("sp.cardMoved", {
-            card: childText(card.title) || card.id,
-            column: columnTitle(targetLoc.col),
-          })(),
-        );
+        const message = t("sp.cardMoved", {
+          card: childText(card.title) || card.id,
+          column: columnTitle(targetLoc.col),
+        })();
+        emitMove({ fromId, toColumnId: targetLoc.col.id, toIndex }, message);
+        announce(message);
       } else {
         const targetCol = getColumns().find((c) => c.id === target.id);
         if (!targetCol || exceedsWip(targetCol, fromId)) return;
-        onMove({
-          fromId,
-          toColumnId: targetCol.id,
-          toIndex: cardsOf(targetCol).length,
-        });
-        announce(
-          t("sp.cardMoved", {
-            card: childText(card.title) || card.id,
-            column: columnTitle(targetCol),
-          })(),
+        const message = t("sp.cardMoved", {
+          card: childText(card.title) || card.id,
+          column: columnTitle(targetCol),
+        })();
+        emitMove(
+          {
+            fromId,
+            toColumnId: targetCol.id,
+            toIndex: cardsOf(targetCol).length,
+          },
+          message,
         );
+        announce(message);
       }
     };
 
@@ -1056,13 +1423,15 @@ export function Kanban(props: KanbanProps = {}): Element {
     const dnd = draggable
       ? createDnd({
           id: card.id,
-          canDrag: !card.disabled,
+          canDrag: !card.disabled && permMoveCard(card, col),
           canDrop: true,
-          // Reject column-reorder drags and drops into full WIP columns.
-          canAccept: (from) => !isColDragId(from) && !exceedsWip(col, from),
+          // Reject column-reorder drags, forbidden moves and full WIP columns.
+          canAccept: (from) =>
+            !isColDragId(from) && !exceedsWip(col, from) && canMoveCardId(from),
           onDragChange: (v) => dragKey(v ? card.id : null),
           onDrop: (move) => {
-            if (!onMove) return;
+            if (!canMove) return;
+            dragKey(null);
             const target = locate(move.toId);
             if (!target) return;
             if (exceedsWip(target.col, move.fromId)) return;
@@ -1070,13 +1439,15 @@ export function Kanban(props: KanbanProps = {}): Element {
             // Same-column moves shift indices once the card is removed.
             const source = locate(move.fromId);
             if (source && source.col.id === target.col.id && source.index < toIndex) toIndex -= 1;
-            onMove({ fromId: move.fromId, toColumnId: target.col.id, toIndex });
-            announce(
-              t("sp.cardMoved", {
-                card: childText(card.title) || card.id,
-                column: columnTitle(target.col),
-              })(),
+            const message = t("sp.cardMoved", {
+              card: childText(card.title) || card.id,
+              column: columnTitle(target.col),
+            })();
+            emitMove(
+              { fromId: move.fromId, toColumnId: target.col.id, toIndex },
+              message,
             );
+            announce(message);
           },
         })
       : undefined;
@@ -1090,8 +1461,9 @@ export function Kanban(props: KanbanProps = {}): Element {
       dnd.ondrop = (e: DragEvent) => { inner(e); stopCardDrag(e); };
     }
 
-    const clickable = typeof onCardClick === "function";
-    const keyboardMove = draggable && typeof onMove === "function";
+    const openOnClick = typeof onCardClick === "function" || (editable && builtinEditor);
+    const clickable = openOnClick;
+    const keyboardMove = draggable && canMove && permMoveCard(card, col);
     const focusable = clickable || keyboardMove;
     const editing = editingCard() === card.id;
     const attrs: Record<string, unknown> = {
@@ -1100,8 +1472,10 @@ export function Kanban(props: KanbanProps = {}): Element {
           "sp-kanban-card",
           dragKey() === card.id && "is-dragging",
           clickable && "is-clickable",
+          selectableEnabled && selection().has(card.id) && "is-selected",
         ),
       "data-kanban-card-id": card.id,
+      ...(card.priority ? { "data-priority": card.priority } : {}),
       ...(dnd ?? {}),
     };
     if (card.disabled) attrs["aria-disabled"] = "true";
@@ -1111,7 +1485,8 @@ export function Kanban(props: KanbanProps = {}): Element {
         attrs.role = "button";
         attrs.onclick = (event: MouseEvent) => {
           if (Date.now() - lastTouchDragAt < 350) return;
-          onCardClick?.(card, col, event);
+          if (onCardClick) onCardClick(card, col, event);
+          else openCardDetail(card.id);
         };
       }
       attrs.onkeydown = (event: KeyboardEvent) => {
@@ -1132,39 +1507,44 @@ export function Kanban(props: KanbanProps = {}): Element {
             const nextIndex = location.index + (event.key === "ArrowDown" ? 1 : -1);
             if (nextIndex < 0 || nextIndex >= list.length) return;
             event.preventDefault();
-            onMove!({
-              fromId: card.id,
-              toColumnId: location.col.id,
-              toIndex: nextIndex,
-            });
-            announce(
-              t("sp.cardMoved", {
-                card: childText(card.title) || card.id,
-                column: columnTitle(location.col),
-              })(),
+            const message = t("sp.cardMoved", {
+              card: childText(card.title) || card.id,
+              column: columnTitle(location.col),
+            })();
+            emitMove(
+              {
+                fromId: card.id,
+                toColumnId: location.col.id,
+                toIndex: nextIndex,
+              },
+              message,
             );
+            announce(message);
             return;
           }
           const colIndex = cols.findIndex((c) => c.id === location.col.id);
           const target = cols[colIndex + (event.key === "ArrowRight" ? 1 : -1)];
           if (!target || exceedsWip(target, card.id)) return;
           event.preventDefault();
-          onMove!({
-            fromId: card.id,
-            toColumnId: target.id,
-            toIndex: cardsOf(target).length,
-          });
-          announce(
-            t("sp.cardMoved", {
-              card: childText(card.title) || card.id,
-              column: columnTitle(target),
-            })(),
+          const message = t("sp.cardMoved", {
+            card: childText(card.title) || card.id,
+            column: columnTitle(target),
+          })();
+          emitMove(
+            {
+              fromId: card.id,
+              toColumnId: target.id,
+              toIndex: cardsOf(target).length,
+            },
+            message,
           );
+          announce(message);
           return;
         }
         if (clickable && (event.key === "Enter" || event.key === " ")) {
           event.preventDefault();
-          onCardClick?.(card, col, event);
+          if (onCardClick) onCardClick(card, col, event);
+          else openCardDetail(card.id);
         }
       };
     }
@@ -1179,6 +1559,22 @@ export function Kanban(props: KanbanProps = {}): Element {
         : null;
 
     const stopAction = (event: Event): void => event.stopPropagation();
+
+    const selectNode = selectableEnabled
+      ? h(
+          "span",
+          { class: "sp-kanban-card-select" },
+          Checkbox({
+            size: "sm",
+            checked: () => selection().has(card.id),
+            onCheckedChange: (checked: boolean) => toggleSelected(card.id, checked),
+            onclick: stopAction,
+            onpointerdown: stopAction,
+            draggable: false,
+            "aria-label": t("sp.selectCard"),
+          }),
+        )
+      : null;
 
     const titleNode = editing
       ? h("input", {
@@ -1203,59 +1599,88 @@ export function Kanban(props: KanbanProps = {}): Element {
 
     const actionChildren: Element[] = [];
     if ((editable || archivable) && !editing) {
-      if (editable) {
+      if (editable && permEditCard(card, col)) {
         actionChildren.push(
-          Button(
-            {
-              variant: "ghost",
-              size: "icon",
-              class: "sp-kanban-card-action",
-              draggable: false,
-              "aria-label": t("sp.editCard"),
-              title: t("sp.editCard"),
-              onpointerdown: stopAction,
-              onclick: (event: MouseEvent) => {
-                event.stopPropagation();
-                startEditCard(card);
+          tip(
+            Button(
+              {
+                variant: "ghost",
+                size: "icon",
+                class: "sp-kanban-card-action",
+                draggable: false,
+                "aria-label": t("sp.editCard"),
+                onpointerdown: stopAction,
+                onclick: (event: MouseEvent) => {
+                  event.stopPropagation();
+                  if (builtinEditor) openCardDetail(card.id);
+                  else startEditCard(card);
+                },
               },
-            },
-            Icon({ name: "pencil", size: "sm" }),
+              Icon({ name: "pencil", size: "sm" }),
+            ),
+            t("sp.editCard"),
           ),
-          Button(
-            {
-              variant: "ghost",
-              size: "icon",
-              class: "sp-kanban-card-action",
-              draggable: false,
-              "aria-label": t("sp.deleteCard"),
-              title: t("sp.deleteCard"),
-              onpointerdown: stopAction,
-              onclick: (event: MouseEvent) => {
-                event.stopPropagation();
-                requestDeleteCard(card);
+          tip(
+            Button(
+              {
+                variant: "ghost",
+                size: "icon",
+                class: "sp-kanban-card-action",
+                draggable: false,
+                "aria-label": t("sp.duplicate"),
+                onpointerdown: stopAction,
+                onclick: (event: MouseEvent) => {
+                  event.stopPropagation();
+                  duplicateCard(card.id);
+                },
               },
-            },
-            Icon({ name: "trash-2", size: "sm" }),
+              Icon({ name: "copy", size: "sm" }),
+            ),
+            t("sp.duplicate"),
           ),
         );
       }
-      if (archivable) {
+      if (editable && permDeleteCard(card, col)) {
         actionChildren.push(
-          Button(
-            {
-              variant: "ghost",
-              size: "icon",
-              class: "sp-kanban-card-action",
-              draggable: false,
-              "aria-label": t("sp.archive"),
-              title: t("sp.archive"),
-              onpointerdown: stopAction,
-              onclick: (event: MouseEvent) => {
-                event.stopPropagation();
-                archiveCard(card.id);
+          tip(
+            Button(
+              {
+                variant: "ghost",
+                size: "icon",
+                class: "sp-kanban-card-action",
+                draggable: false,
+                "aria-label": t("sp.deleteCard"),
+                onpointerdown: stopAction,
+                onclick: (event: MouseEvent) => {
+                  event.stopPropagation();
+                  requestDeleteCard(card);
+                },
               },
-            },
-            Icon({ name: "archive", size: "sm" }),
+              Icon({ name: "trash-2", size: "sm", class: "sp-kanban-trash" }),
+            ),
+            t("sp.deleteCard"),
+          ),
+        );
+      }
+      if (archivable && permArchiveCard(card, col)) {
+        actionChildren.push(
+          tip(
+            Button(
+              {
+                variant: "ghost",
+                size: "icon",
+                class: "sp-kanban-card-action",
+                draggable: false,
+                "aria-label": t("sp.archive"),
+                onpointerdown: stopAction,
+                onclick: (event: MouseEvent) => {
+                  event.stopPropagation();
+                  archiveCard(card.id);
+                },
+              },
+              Icon({ name: "archive", size: "sm" }),
+            ),
+            t("sp.archive"),
           ),
         );
       }
@@ -1274,9 +1699,14 @@ export function Kanban(props: KanbanProps = {}): Element {
         ]),
       );
     }
-    if (hasTitle || avatarNode || actionsNode) {
+    if (hasTitle || avatarNode || actionsNode || selectNode) {
       content.push(
-        h("div", { class: "sp-kanban-card-head" }, [avatarNode, titleNode, actionsNode]),
+        h("div", { class: "sp-kanban-card-head" }, [
+          selectNode,
+          avatarNode,
+          titleNode,
+          actionsNode,
+        ]),
       );
     }
     if (card.description != null && card.description !== false) {
@@ -1289,87 +1719,139 @@ export function Kanban(props: KanbanProps = {}): Element {
     const stats = kanbanChecklistStats(card.checklist);
     const due = parseDueDate(card.dueDate);
     const meta: Child[] = [];
+    if (card.type && card.type !== "task") {
+      const variant =
+        card.type === "bug"
+          ? "error"
+          : card.type === "story"
+            ? "success"
+            : card.type === "epic"
+              ? "info"
+              : "outline";
+      meta.push(
+        tip(
+          Tag(
+            {
+              variant,
+              class: "sp-kanban-card-type",
+              "data-type": card.type,
+            },
+            t(`sp.cardType_${card.type}`),
+          ),
+          t("sp.cardType"),
+        ),
+      );
+    }
+    if (card.estimate != null) {
+      meta.push(
+        tip(
+          h(
+            "span",
+            {
+              class: "sp-kanban-card-meta-item sp-kanban-card-estimate",
+            },
+            `${card.estimate} ${t("sp.points")()}`,
+          ),
+          t("sp.estimate"),
+        ),
+      );
+    }
     if (card.priority) {
       meta.push(
-        h(
-          "span",
-          {
-            class: "sp-kanban-card-meta-item sp-kanban-card-priority",
-            "data-priority": card.priority,
-            title: t("sp.priority"),
-          },
-          priorityLabel(card.priority),
+        tip(
+          h(
+            "span",
+            {
+              class: "sp-kanban-card-meta-item sp-kanban-card-priority",
+              "data-priority": card.priority,
+            },
+            priorityLabel(card.priority),
+          ),
+          t("sp.priority"),
         ),
       );
     }
     if (due) {
       meta.push(
-        h(
-          "span",
-          {
-            class: () =>
-              cn(
-                "sp-kanban-card-meta-item sp-kanban-card-due",
-                due.getTime() < Date.now() && "is-overdue",
-              ),
-            title: t("sp.dueDate"),
-          },
-          [Icon({ name: "calendar", size: 13 }), formatDate(due)],
+        tip(
+          h(
+            "span",
+            {
+              class: () =>
+                cn(
+                  "sp-kanban-card-meta-item sp-kanban-card-due",
+                  due.getTime() < Date.now() && "is-overdue",
+                ),
+            },
+            [Icon({ name: "calendar", size: 13 }), formatDate(due)],
+          ),
+          t("sp.dueDate"),
         ),
       );
     }
     if (card.assignees && card.assignees.length > 0) {
       meta.push(
-        h(
-          "span",
-          {
-            class: "sp-kanban-card-meta-item sp-kanban-card-assignees",
-            title: t("sp.assignees"),
-          },
-          AvatarGroup(
-            {},
-            ...card.assignees.map((assignee) =>
-              Avatar({ ...assignee, size: assignee.size ?? "sm" }),
+        tip(
+          h(
+            "span",
+            {
+              class: "sp-kanban-card-meta-item sp-kanban-card-assignees",
+            },
+            AvatarGroup(
+              {},
+              ...card.assignees.map((assignee) =>
+                Avatar({
+                  ...kanbanUserAvatar(assignee),
+                  size: assignee.size ?? "sm",
+                }),
+              ),
             ),
           ),
+          t("sp.assignees"),
         ),
       );
     }
     if (stats) {
       meta.push(
-        h(
-          "span",
-          {
-            class: "sp-kanban-card-meta-item sp-kanban-card-checklist",
-            title: t("sp.checklist"),
-          },
-          [Icon({ name: "list", size: 13 }), `${stats.done}/${stats.total}`],
+        tip(
+          h(
+            "span",
+            {
+              class: "sp-kanban-card-meta-item sp-kanban-card-checklist",
+            },
+            [Icon({ name: "list", size: 13 }), `${stats.done}/${stats.total}`],
+          ),
+          t("sp.checklist"),
         ),
       );
     }
     const attachmentCount = kanbanAttachmentsCount(card);
     if (attachmentCount > 0) {
       meta.push(
-        h(
-          "span",
-          {
-            class: "sp-kanban-card-meta-item",
-            title: t("sp.attachments"),
-          },
-          [Icon({ name: "paperclip", size: 13 }), String(attachmentCount)],
+        tip(
+          h(
+            "span",
+            {
+              class: "sp-kanban-card-meta-item",
+            },
+            [Icon({ name: "paperclip", size: 13 }), String(attachmentCount)],
+          ),
+          t("sp.attachments"),
         ),
       );
     }
     const commentCount = kanbanCommentsCount(card);
     if (commentCount > 0) {
       meta.push(
-        h(
-          "span",
-          {
-            class: "sp-kanban-card-meta-item",
-            title: t("sp.comments"),
-          },
-          [COMMENT_SVG(), String(commentCount)],
+        tip(
+          h(
+            "span",
+            {
+              class: "sp-kanban-card-meta-item",
+            },
+            [COMMENT_SVG(), String(commentCount)],
+          ),
+          t("sp.comments"),
         ),
       );
     }
@@ -1382,28 +1864,76 @@ export function Kanban(props: KanbanProps = {}): Element {
     }
 
     const el = h("div", attrs, content) as HTMLElement;
-    if (draggable && !card.disabled) attachTouchDrag(el, card);
+    if (draggable && !card.disabled && permMoveCard(card, col)) attachTouchDrag(el, card);
     return el;
   };
 
   /* ---- columns ------------------------------------------------------------------ */
 
   const addCardNode = (col: KanbanColumn): Element | null => {
-    if (!editable) return null;
+    if (!editable || !permAddCard(col)) return null;
     if (addingColumn() === col.id) {
       const stopAction = (event: Event): void => event.stopPropagation();
-      return h("div", { class: "sp-kanban-add" }, [
-        h("input", {
-          class: "sp-input sp-kanban-add-input",
-          type: "text",
-          placeholder: t("sp.addCard"),
-          value: () => addDraft(),
+      return h("div", { class: "sp-kanban-add sp-kanban-add-form" }, [
+        h("div", { class: "sp-kanban-add-row" }, [
+          h("input", {
+            class: "sp-input sp-kanban-add-input",
+            type: "text",
+            placeholder: t("sp.addCard"),
+            value: () => addDraft(),
+            draggable: false,
+            onclick: stopAction,
+            onpointerdown: stopAction,
+            oninput: (event: Event) => addDraft((event.target as HTMLInputElement).value),
+            onkeydown: (event: KeyboardEvent) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                commitAddCard(col.id);
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                cancelAddCard();
+              }
+            },
+          }),
+          tip(
+            Button(
+              {
+                variant: "ghost",
+                size: "icon",
+                draggable: false,
+                "aria-label": t("sp.add"),
+                onclick: () => commitAddCard(col.id),
+              },
+              Icon({ name: "check", size: "sm" }),
+            ),
+            t("sp.add"),
+          ),
+          tip(
+            Button(
+              {
+                variant: "ghost",
+                size: "icon",
+                draggable: false,
+                "aria-label": t("sp.cancel"),
+                onclick: cancelAddCard,
+              },
+              Icon({ name: "x", size: "sm" }),
+            ),
+            t("sp.cancel"),
+          ),
+        ]),
+        h("textarea", {
+          class: "sp-input sp-kanban-add-desc",
+          rows: "2",
+          placeholder: t("sp.descriptionOptional"),
+          value: () => addDescriptionDraft(),
           draggable: false,
           onclick: stopAction,
           onpointerdown: stopAction,
-          oninput: (event: Event) => addDraft((event.target as HTMLInputElement).value),
+          oninput: (event: Event) =>
+            addDescriptionDraft((event.target as HTMLTextAreaElement).value),
           onkeydown: (event: KeyboardEvent) => {
-            if (event.key === "Enter") {
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
               event.preventDefault();
               commitAddCard(col.id);
             } else if (event.key === "Escape") {
@@ -1412,28 +1942,6 @@ export function Kanban(props: KanbanProps = {}): Element {
             }
           },
         }),
-        Button(
-          {
-            variant: "ghost",
-            size: "icon",
-            draggable: false,
-            "aria-label": t("sp.add"),
-            title: t("sp.add"),
-            onclick: () => commitAddCard(col.id),
-          },
-          Icon({ name: "check", size: "sm" }),
-        ),
-        Button(
-          {
-            variant: "ghost",
-            size: "icon",
-            draggable: false,
-            "aria-label": t("sp.cancel"),
-            title: t("sp.cancel"),
-            onclick: cancelAddCard,
-          },
-          Icon({ name: "x", size: "sm" }),
-        ),
       ]);
     }
     return Button(
@@ -1450,46 +1958,60 @@ export function Kanban(props: KanbanProps = {}): Element {
 
   const columnMenuNode = (col: KanbanColumn): Element | null => {
     if (!editable && !archivable) return null;
-    const items: MenuEntry[] = [
-      {
-        label: t("sp.rename"),
-        onSelect: () => startRenameColumn(col),
-      },
-      {
-        label: t("sp.wipLimit"),
-        onSelect: () => startEditWip(col),
-      },
-      {
-        label: t("sp.duplicate"),
-        onSelect: () => duplicateColumn(col),
-      },
-      {
-        label: t("sp.archiveCards"),
-        disabled: activeCards(col).length === 0,
-        onSelect: () => archiveCardsInColumn(col.id),
-      },
-    ];
-    if (archivable) {
+    const items: MenuEntry[] = [];
+    if (editable && permManageColumns) {
+      items.push(
+        {
+          label: t("sp.rename"),
+          onSelect: () => startRenameColumn(col),
+        },
+        {
+          label: t("sp.wipLimit"),
+          onSelect: () => startEditWip(col),
+        },
+        {
+          label: t("sp.duplicate"),
+          onSelect: () => duplicateColumn(col),
+        },
+        {
+          label: t("sp.archiveCards"),
+          disabled: activeCards(col).length === 0,
+          onSelect: () => archiveCardsInColumn(col.id),
+        },
+      );
+    }
+    if (archivable && permManageColumns) {
       items.push({
         label: t("sp.archive"),
         onSelect: () => archiveColumn(col.id),
       });
     }
-    items.push("-", {
-      label: t("sp.delete"),
-      onSelect: () => requestDeleteColumn(col),
-    });
-    const trigger = Button(
-      {
-        variant: "ghost",
-        size: "icon",
-        class: "sp-kanban-col-menu",
-        draggable: false,
-        "aria-label": t("sp.moreOptions"),
-        title: t("sp.moreOptions"),
-        onpointerdown: (event: Event) => event.stopPropagation(),
-      },
-      Icon({ name: "more-horizontal", size: "sm" }),
+    if (editable && permDeleteColumn(col)) {
+      if (items.length > 0) items.push("-");
+      items.push({
+        label: t("sp.delete"),
+        onSelect: () => requestDeleteColumn(col),
+      });
+    }
+    if (items.length === 0) return null;
+    const trigger = h(
+      "span",
+      { class: "sp-kanban-col-menu-anchor" },
+      tip(
+        Button(
+          {
+            variant: "ghost",
+            size: "icon",
+            class: "sp-kanban-col-menu",
+            draggable: false,
+            "aria-label": t("sp.moreOptions"),
+            onpointerdown: (event: Event) => event.stopPropagation(),
+          },
+          Icon({ name: "more-horizontal", size: "sm" }),
+        ),
+        t("sp.moreOptions"),
+        "bottom",
+      ),
     );
     return DropdownMenu({
       trigger,
@@ -1499,7 +2021,10 @@ export function Kanban(props: KanbanProps = {}): Element {
     });
   };
 
-  const columnNode = (col: KanbanColumn): Element => {
+  const columnNode = (
+    col: KanbanColumn,
+    lane?: { key: string; label: string; match: (card: KanbanCard) => boolean },
+  ): Element => {
     const isCollapsed = (): boolean => collapsedCols().has(col.id);
     const toggleCollapse = (): void => {
       const next = new Set(collapsedCols());
@@ -1507,37 +2032,94 @@ export function Kanban(props: KanbanProps = {}): Element {
       else next.add(col.id);
       collapsedCols(next);
     };
-    const totalCards = (): number => activeCards(col).length;
+    const totalCards = (): number =>
+      lane ? activeCards(col).filter(lane.match).length : activeCards(col).length;
 
     // The column body is a drop zone for empty columns and gaps below cards;
     // drops there append the card to the end of the column. Column-reorder
     // drags are rejected here so they bubble up to the track.
-    const bodyDnd = draggable
+    const bodyDnd = draggable || (editable && typeof onFileDrop === "function")
       ? createDnd({
           id: col.id,
           canDrag: false,
           canDrop: true,
-          canAccept: (from) => !isColDragId(from) && !exceedsWip(col, from),
+          canAccept: (from) =>
+            !isColDragId(from) &&
+            !exceedsWip(col, from) &&
+            canMoveCardId(from) &&
+            (!lane || (() => {
+              const card = findCardById(from);
+              return !card || lane.match(card);
+            })()),
+          // Dropping on body space replaces the source card DOM before its
+          // native dragend can clear the dragging state, so clear it here.
+          onDragChange: (v) => {
+            if (!v) dragKey(null);
+          },
           onDrop: (move) => {
-            if (!onMove) return;
+            if (!canMove) return;
+            dragKey(null);
             if (exceedsWip(col, move.fromId)) return;
-            onMove({ fromId: move.fromId, toColumnId: col.id, toIndex: cardsOf(col).length });
-            announce(
-              t("sp.cardMoved", {
-                card: move.fromId,
-                column: columnTitle(col),
-              })(),
+            const message = t("sp.cardMoved", {
+              card: childText(findCardById(move.fromId)?.title) || move.fromId,
+              column: columnTitle(col),
+            })();
+            emitMove(
+              { fromId: move.fromId, toColumnId: col.id, toIndex: cardsOf(col).length },
+              message,
             );
+            announce(message);
           },
         })
       : undefined;
 
+    if (bodyDnd && onFileDrop) {
+      const innerOver = bodyDnd.ondragover;
+      const innerDrop = bodyDnd.ondrop;
+      bodyDnd.ondragover = (e: DragEvent) => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          if (!permAddCard(col)) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+          return;
+        }
+        innerOver?.(e);
+      };
+      bodyDnd.ondrop = (e: DragEvent) => {
+        const files = Array.from(e.dataTransfer?.files ?? []);
+        if (files.length > 0) {
+          if (!permAddCard(col)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          dragKey(null);
+          onFileDrop(files, col.id);
+          return;
+        }
+        innerDrop?.(e);
+      };
+    }
+
     // Header = drag handle for column reordering; track = drop target (axis x).
-    const headerDnd = editable
+    const reorderColumns = editable && permManageColumns;
+    const headerDnd = reorderColumns
       ? createDnd({ id: colDragId(col.id), canDrag: true, canDrop: false, onDragChange: (v) => colDragKey(v ? col.id : null) })
       : undefined;
-    const trackDnd = editable
-      ? createDnd({ id: colDragId(col.id), canDrag: false, canDrop: true, axis: "x", canAccept: isColDragId, onDrop: moveColumn })
+    const trackDnd = reorderColumns
+      ? createDnd({
+          id: colDragId(col.id),
+          canDrag: false,
+          canDrop: true,
+          axis: "x",
+          canAccept: isColDragId,
+          onDragChange: (v) => {
+            if (!v) colDragKey(null);
+          },
+          onDrop: (move) => {
+            colDragKey(null);
+            moveColumn(move);
+          },
+        })
       : undefined;
 
     return h(
@@ -1557,21 +2139,23 @@ export function Kanban(props: KanbanProps = {}): Element {
       [
         h("div", { class: "sp-kanban-col-header", ...(headerDnd ?? {}) }, [
           collapsible
-            ? Button(
-                {
-                  variant: "ghost",
-                  size: "icon",
-                  class: "sp-kanban-col-collapse",
-                  draggable: false,
-                  "aria-label": () =>
-                    t(isCollapsed() ? "sp.expandColumn" : "sp.collapseColumn")(),
-                  title: () => t(isCollapsed() ? "sp.expandColumn" : "sp.collapseColumn")(),
-                  onclick: toggleCollapse,
-                },
-                Icon({
-                  name: () => (isCollapsed() ? "chevron-right" : "chevron-left"),
-                  size: "sm",
-                }),
+            ? tip(
+                Button(
+                  {
+                    variant: "ghost",
+                    size: "icon",
+                    class: "sp-kanban-col-collapse",
+                    draggable: false,
+                    "aria-label": () =>
+                      t(isCollapsed() ? "sp.expandColumn" : "sp.collapseColumn")(),
+                    onclick: toggleCollapse,
+                  },
+                  Icon({
+                    name: () => (isCollapsed() ? "chevron-right" : "chevron-left"),
+                    size: "sm",
+                  }),
+                ),
+                () => t(isCollapsed() ? "sp.expandColumn" : "sp.collapseColumn")(),
               )
             : null,
           titleNode(col),
@@ -1617,7 +2201,7 @@ export function Kanban(props: KanbanProps = {}): Element {
                 },
               ),
           columnMenuNode(col),
-          editable
+          editable && permManageColumns
             ? ColorPicker({
                 mode: "palette",
                 presets: SOFT_PRESETS,
@@ -1636,8 +2220,10 @@ export function Kanban(props: KanbanProps = {}): Element {
             ...(bodyDnd ?? {}),
           },
           () => {
-          const visible = visibleCards(col);
-          const nodes: Child[] = visible.map((card) => cardNode(card, col));
+          const visible = visibleCards(col, lane?.match);
+          const add = addCardNode(col);
+          const nodes: Child[] = add ? [add] : [];
+          for (const card of visible) nodes.push(cardNode(card, col));
           if (visible.length === 0) {
             nodes.push(
               h(
@@ -1649,8 +2235,6 @@ export function Kanban(props: KanbanProps = {}): Element {
               ),
             );
           }
-          const add = addCardNode(col);
-          if (add) nodes.push(add);
           return nodes;
         }),
       ],
@@ -1660,7 +2244,7 @@ export function Kanban(props: KanbanProps = {}): Element {
   /* ---- board header & toolbar -------------------------------------------------------- */
 
   const hasTitle = title != null && title !== false;
-  const showHeader = hasTitle || editable || archivable;
+  const showHeader = hasTitle || editable || archivable || undoable || batch;
 
   const archivedColumns = (): KanbanColumn[] =>
     getColumns().filter((col) => col.archived === true);
@@ -1680,33 +2264,141 @@ export function Kanban(props: KanbanProps = {}): Element {
   const boardHeader = showHeader
     ? h("div", { class: "sp-kanban-board-header" }, [
         hasTitle ? h("span", { class: "sp-kanban-board-title" }, title) : null,
-        editable || archivable
+        editable || archivable || undoable || batch
           ? h("span", { class: "sp-kanban-board-actions" }, [
+              ...(batch
+                ? [
+                    () => {
+                      const dirty = batchDirty();
+                      if (!dirty && !batchSaving() && !batchError()) return null;
+                      const status = (): string =>
+                        batchSaving()
+                          ? t("sp.saving")()
+                          : batchError()
+                            ? batchError()!
+                            : t("sp.unsavedChanges")();
+                      return h("span", { class: "sp-kanban-save-bar" }, [
+                        h(
+                          "span",
+                          {
+                            class: () =>
+                              cn(
+                                "sp-kanban-save-status",
+                                batchError() && !batchSaving() && "is-error",
+                              ),
+                          },
+                          status,
+                        ),
+                        dirty && !batchSaving()
+                          ? Button(
+                              {
+                                variant: "default",
+                                size: "sm",
+                                class: "sp-kanban-batch-save",
+                                onclick: () => void saveBatch(),
+                              },
+                              () => t(batchError() ? "sp.retry" : "sp.save")(),
+                            )
+                          : null,
+                        dirty && !batchSaving()
+                          ? Button(
+                              {
+                                variant: "ghost",
+                                size: "sm",
+                                class: "sp-kanban-batch-discard",
+                                onclick: discardBatch,
+                              },
+                              t("sp.discard"),
+                            )
+                          : null,
+                      ]);
+                    },
+                  ]
+                : []),
+              ...(undoable
+                ? [
+                    tip(
+                      Button(
+                        {
+                          variant: "ghost",
+                          size: "icon",
+                          class: "sp-kanban-undo",
+                          disabled: () => undoStack().length === 0,
+                          "aria-label": t("sp.undo"),
+                          onclick: undo,
+                        },
+                        Icon({ name: "undo-2", size: "sm" }),
+                      ),
+                      t("sp.undo"),
+                    ),
+                    tip(
+                      Button(
+                        {
+                          variant: "ghost",
+                          size: "icon",
+                          class: "sp-kanban-redo",
+                          disabled: () => redoStack().length === 0,
+                          "aria-label": t("sp.redo"),
+                          onclick: redo,
+                        },
+                        Icon({ name: "redo-2", size: "sm" }),
+                      ),
+                      t("sp.redo"),
+                    ),
+                  ]
+                : []),
               ...(editable
                 ? [
-                    Button(
-                      { variant: "ghost", size: "icon", "aria-label": t("sp.newGroup"), title: t("sp.newGroup"), onclick: addColumn },
-                      Icon({ name: "plus", size: "sm" }),
-                    ),
-                    Button(
-                      { variant: "ghost", size: "icon", class: "sp-kanban-bulk-toggle", "aria-label": t("sp.editGroups"), title: t("sp.editGroups"), onclick: toggleBulk },
-                      Icon({ name: () => (bulkRename() ? "check" : "pencil"), size: "sm" }),
-                    ),
+                    ...(permCreateColumn
+                      ? [
+                          tip(
+                            Button(
+                              {
+                                variant: "ghost",
+                                size: "icon",
+                                "aria-label": t("sp.newGroup"),
+                                onclick: addColumn,
+                              },
+                              Icon({ name: "plus", size: "sm" }),
+                            ),
+                            t("sp.newGroup"),
+                          ),
+                        ]
+                      : []),
+                    ...(permManageColumns
+                      ? [
+                          tip(
+                            Button(
+                              {
+                                variant: "ghost",
+                                size: "icon",
+                                class: "sp-kanban-bulk-toggle",
+                                "aria-label": t("sp.editGroups"),
+                                onclick: toggleBulk,
+                              },
+                              Icon({ name: () => (bulkRename() ? "check" : "pencil"), size: "sm" }),
+                            ),
+                            t("sp.editGroups"),
+                          ),
+                        ]
+                      : []),
                   ]
                 : []),
               ...(archivable
                 ? [
-                    Button(
-                      {
-                        variant: "ghost",
-                        size: "icon",
-                        class: "sp-kanban-archive-toggle",
-                        "aria-label": () =>
-                          `${t("sp.archive")()} (${archivedCount()})`,
-                        title: () => `${t("sp.archive")()} (${archivedCount()})`,
-                        onclick: () => showArchive(true),
-                      },
-                      Icon({ name: "archive", size: "sm" }),
+                    tip(
+                      Button(
+                        {
+                          variant: "ghost",
+                          size: "icon",
+                          class: "sp-kanban-archive-toggle",
+                          "aria-label": () =>
+                            `${t("sp.archive")()} (${archivedCount()})`,
+                          onclick: () => showArchive(true),
+                        },
+                        Icon({ name: "archive", size: "sm" }),
+                      ),
+                      () => `${t("sp.archive")()} (${archivedCount()})`,
                     ),
                   ]
                 : []),
@@ -1716,7 +2408,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     : null;
 
   const toolbarNode =
-    searchable || filterable
+    searchable || filterable || sortable || showSwimlanes || selectableEnabled
       ? h("div", { class: "sp-kanban-toolbar" }, [
           searchable
             ? h("input", {
@@ -1741,7 +2433,7 @@ export function Kanban(props: KanbanProps = {}): Element {
                 () => filtersState.read().assignee ?? "",
                 (value) => setFilter("assignee", value),
                 "sp.allAssignees",
-                () => allAssignees().map((assignee) => ({ value: assignee, label: assignee })),
+                () => allAssignees(),
               )
             : null,
           filterable
@@ -1768,6 +2460,63 @@ export function Kanban(props: KanbanProps = {}): Element {
                 ],
               )
             : null,
+          sortable
+            ? tip(
+                Select({
+                  items: [
+                    { value: "manual", label: t("sp.sortManual")() },
+                    { value: "title", label: t("sp.sortTitle")() },
+                    { value: "priority", label: t("sp.sortPriority")() },
+                    { value: "due", label: t("sp.sortDue")() },
+                  ],
+                  value: () => sortMode(),
+                  onValueChange: (value: string) => applySort(value as KanbanSort),
+                  placeholder: t("sp.sortManual")(),
+                  size: "sm",
+                  class: "sp-kanban-filter sp-kanban-sort",
+                  "aria-label": t("sp.sortCards"),
+                }),
+                t("sp.sortCards"),
+                "bottom",
+              )
+            : null,
+          showSwimlanes
+            ? tip(
+                Select({
+                  items: [
+                    { value: "none", label: t("sp.noSwimlanes")() },
+                    { value: "assignee", label: t("sp.swimlaneAssignee")() },
+                    { value: "priority", label: t("sp.swimlanePriority")() },
+                    { value: "label", label: t("sp.swimlaneLabel")() },
+                  ],
+                  value: () => swimlanesState.read(),
+                  onValueChange: (value: string) =>
+                    swimlanesState.write(value as KanbanSwimlaneBy | "none"),
+                  placeholder: t("sp.noSwimlanes")(),
+                  size: "sm",
+                  class: "sp-kanban-filter sp-kanban-swimlane-select",
+                  "aria-label": t("sp.swimlanes"),
+                }),
+                t("sp.swimlanes"),
+                "bottom",
+              )
+            : null,
+          selectableEnabled
+            ? Button(
+                {
+                  variant: "ghost",
+                  size: "sm",
+                  class: "sp-kanban-select-all",
+                  onclick: selectAll,
+                },
+                () => {
+                  const all = existingCardIds().size;
+                  return selectedIds().length === all && all > 0
+                    ? t("sp.clearSelection")()
+                    : t("sp.selectAll")();
+                },
+              )
+            : null,
           () =>
             filterActive()
               ? Button(
@@ -1782,6 +2531,93 @@ export function Kanban(props: KanbanProps = {}): Element {
               : null,
         ])
       : null;
+
+  const selectionBar = selectableEnabled
+    ? h("div", { class: "sp-kanban-selection-bar" }, () => {
+        const ids = selectedIds();
+        if (ids.length === 0) return null;
+        return [
+          h(
+            "span",
+            { class: "sp-kanban-selection-count" },
+            t("sp.selectedCount", { rows: ids.length }),
+          ),
+          tip(
+            Select({
+              items: () =>
+                getColumns()
+                  .filter((col) => !col.archived)
+                  .map((col) => ({
+                    value: col.id,
+                    label: childText(col.title) || col.id,
+                  })),
+              value: () => bulkTarget() || null,
+              onValueChange: (value: string) => bulkTarget(value),
+              placeholder: t("sp.moveTo")(),
+              size: "sm",
+              class: "sp-kanban-bulk-target",
+              "aria-label": t("sp.moveTo"),
+            }),
+            t("sp.moveTo"),
+            "bottom",
+          ),
+          Button(
+            { variant: "outline", size: "sm", class: "sp-kanban-bulk-move", onclick: bulkMove },
+            t("sp.moveSelected"),
+          ),
+          h("input", {
+            class: "sp-input sp-kanban-bulk-label",
+            type: "text",
+            placeholder: t("sp.addLabel"),
+            value: () => bulkLabel(),
+            oninput: (event: Event) =>
+              bulkLabel((event.target as HTMLInputElement).value),
+            onkeydown: (event: KeyboardEvent) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                bulkAddLabel();
+              }
+            },
+          }),
+          Button(
+            { variant: "ghost", size: "sm", onclick: bulkAddLabel },
+            t("sp.addLabel"),
+          ),
+          tip(
+            Select({
+              items: (["low", "medium", "high", "urgent"] as KanbanPriority[]).map(
+                (priority) => ({
+                  value: priority,
+                  label: priorityLabel(priority)(),
+                }),
+              ),
+              value: () => bulkPriority(),
+              onValueChange: (value: string) => {
+                bulkSetPriority(value as KanbanPriority);
+                bulkPriority("");
+              },
+              placeholder: t("sp.setPriority")(),
+              size: "sm",
+              class: "sp-kanban-bulk-priority",
+              "aria-label": t("sp.setPriority"),
+            }),
+            t("sp.setPriority"),
+            "bottom",
+          ),
+          ...(archivable
+            ? [Button({ variant: "ghost", size: "sm", onclick: bulkArchive }, t("sp.archive"))]
+            : []),
+          Button(
+            { variant: "error", size: "sm", onclick: bulkDelete },
+            t("sp.delete"),
+          ),
+          Button(
+            { variant: "ghost", size: "sm", onclick: clearSelection },
+            t("sp.cancel"),
+          ),
+        ];
+      })
+    : null;
 
   const autoScrollOnDrag = (event: DragEvent): void => {
     if (!getCurrentDragId()) return;
@@ -1802,7 +2638,8 @@ export function Kanban(props: KanbanProps = {}): Element {
   const tracksEl = h(
     "div",
     {
-      class: "sp-kanban-tracks",
+      class: () =>
+        cn("sp-kanban-tracks", showSwimlanes && "sp-kanban-tracks--swimlanes"),
       role: "list",
       "aria-roledescription": "kanban",
       "aria-label": t("sp.kanbanBoard"),
@@ -1813,18 +2650,80 @@ export function Kanban(props: KanbanProps = {}): Element {
       if (cols.length === 0) {
         return h("div", { class: "sp-kanban-col-empty sp-kanban-board-empty" }, t("sp.noColumns"));
       }
-      return cols.map(columnNode);
+      const lanes = swimlaneList();
+      if (lanes.length === 0) return cols.map((col) => columnNode(col));
+      return h(
+        "div",
+        { class: "sp-kanban-swimlanes" },
+        lanes.map((lane) =>
+          h("section", { class: "sp-kanban-swimlane", "data-swimlane": lane.key }, [
+            h("div", { class: "sp-kanban-swimlane-head" }, lane.label),
+            h(
+              "div",
+              { class: "sp-kanban-swimlane-cols" },
+              cols.map((col) => columnNode(col, lane)),
+            ),
+          ]),
+        ),
+      );
     },
   );
 
+  const detailDialog = builtinEditor
+    ? KanbanCardDetail({
+        card: detailCard,
+        open: () => detailCardId() !== null && detailCard() !== null,
+        onOpenChange: (open: boolean) => {
+          if (!open) detailCardId(null);
+        },
+        currentUser,
+        users,
+        onUpload,
+        confirmDelete,
+        editable: () => {
+          const card = detailCard();
+          if (!card) return false;
+          const loc = locate(card.id);
+          return !!loc && permEditCard(card, loc.col);
+        },
+        canDelete: () => {
+          const card = detailCard();
+          if (!card) return false;
+          const loc = locate(card.id);
+          return !!loc && permDeleteCard(card, loc.col);
+        },
+        canComment: permissions?.comments ?? true,
+        onUpdate: (patch) => {
+          const id = detailCardId();
+          if (!id) return;
+          const loc = locate(id);
+          const card = loc ? cardsOf(loc.col).find((c) => c.id === id) : undefined;
+          if (!loc || !card || !permEditCard(card, loc.col)) return;
+          patchCard(id, patch);
+        },
+        onDelete: () => {
+          const id = detailCardId();
+          if (!id) return;
+          const loc = locate(id);
+          const card = loc ? cardsOf(loc.col).find((c) => c.id === id) : undefined;
+          if (!loc || !card || !permDeleteCard(card, loc.col)) return;
+          commit(removeKanbanCard(getColumns(), id));
+          detailCardId(null);
+        },
+      })
+    : null;
+
   const archiveDialog = archivable
-    ? Dialog(
+    ? Winbox(
         {
           open: () => showArchive(),
           onOpenChange: (open: boolean) => {
             if (!open) showArchive(false);
           },
           title: t("sp.archived"),
+          defaultSize: { width: 460, height: 420 },
+          minWidth: 300,
+          minHeight: 200,
           footer: Button(
             {
               variant: "outline",
@@ -1852,14 +2751,16 @@ export function Kanban(props: KanbanProps = {}): Element {
                           { class: "sp-kanban-archive-name" },
                           col.title ?? col.id,
                         ),
-                        Button(
-                          {
-                            variant: "outline",
-                            size: "sm",
-                            onclick: () => restoreColumn(col.id),
-                          },
-                          [Icon({ name: "undo-2", size: "sm" }), t("sp.unarchive")],
-                        ),
+                        permManageColumns
+                          ? Button(
+                              {
+                                variant: "outline",
+                                size: "sm",
+                                onclick: () => restoreColumn(col.id),
+                              },
+                              [Icon({ name: "undo-2", size: "sm" }), t("sp.unarchive")],
+                            )
+                          : null,
                       ]),
                     ),
                   ]),
@@ -1875,14 +2776,16 @@ export function Kanban(props: KanbanProps = {}): Element {
                           h("span", { class: "sp-kanban-archive-card-title" }, card.title ?? card.id),
                           h("span", { class: "sp-kanban-archive-col-name" }, col.title ?? col.id),
                         ]),
-                        Button(
-                          {
-                            variant: "outline",
-                            size: "sm",
-                            onclick: () => restoreCard(card.id),
-                          },
-                          [Icon({ name: "undo-2", size: "sm" }), t("sp.unarchive")],
-                        ),
+                        permArchiveCard(card, col)
+                          ? Button(
+                              {
+                                variant: "outline",
+                                size: "sm",
+                                onclick: () => restoreCard(card.id),
+                              },
+                              [Icon({ name: "undo-2", size: "sm" }), t("sp.unarchive")],
+                            )
+                          : null,
                       ]),
                     ),
                   ]),
@@ -1894,19 +2797,16 @@ export function Kanban(props: KanbanProps = {}): Element {
     : null;
 
   const confirmDialog = confirmDelete
-    ? Dialog(
+    ? Winbox(
         {
           open: () => pendingDelete() !== null,
           onOpenChange: (open: boolean) => {
             if (!open) pendingDelete(null);
           },
           title: t("sp.confirmDelete"),
-          description: () => {
-            const pending = pendingDelete();
-            return pending
-              ? t("sp.confirmDeleteNamed", { name: pending.title })()
-              : "";
-          },
+          defaultSize: { width: 380, height: 190 },
+          minWidth: 280,
+          minHeight: 150,
           footer: [
             Button(
               {
@@ -1926,12 +2826,23 @@ export function Kanban(props: KanbanProps = {}): Element {
             ),
           ],
         },
+        () => {
+          const pending = pendingDelete();
+          return pending
+            ? h(
+                "p",
+                { class: "sp-kanban-confirm-text" },
+                t("sp.confirmDeleteNamed", { name: pending.title })(),
+              )
+            : null;
+        },
       )
     : null;
 
   boardRoot = h("div", { ...rest, class: mergeClass("sp-kanban", cls) }, [
     boardHeader,
     toolbarNode,
+    selectionBar,
     tracksEl,
     h(
       "div",
@@ -1940,7 +2851,66 @@ export function Kanban(props: KanbanProps = {}): Element {
     ),
     archiveDialog,
     confirmDialog,
+    detailDialog,
   ]) as HTMLElement;
+
+  /* ---- batch reactive wiring (baseline, autosave, unload guard) ----------- */
+
+  const stopBaselineSync = effect(() => {
+    if (!batch) return;
+    const cols = getColumns();
+    if (!batchEdited()) batchBaseline(cols);
+  });
+
+  let lastReportedDirty = false;
+  const stopDirtyReport = effect(() => {
+    if (!batch) return;
+    const dirty = batchDirty();
+    if (dirty === lastReportedDirty) return;
+    lastReportedDirty = dirty;
+    onDirtyChange?.(dirty);
+  });
+
+  let autoTimer: ReturnType<typeof setTimeout> | undefined;
+  const stopAutoSave = effect(() => {
+    if (!batch || !autoSave) return;
+    if (!batchDirty() || batchSaving()) return;
+    const delay = typeof autoSave === "number" ? autoSave : 800;
+    autoTimer = setTimeout(() => {
+      autoTimer = undefined;
+      void saveBatch();
+    }, delay);
+    return () => {
+      if (autoTimer != null) {
+        clearTimeout(autoTimer);
+        autoTimer = undefined;
+      }
+    };
+  });
+
+  const handleBeforeUnload = (event: BeforeUnloadEvent): void => {
+    if (!batchDirty()) return;
+    event.preventDefault();
+    event.returnValue = "";
+  };
+  const stopUnloadGuard = effect(() => {
+    if (!batch || typeof window === "undefined") return;
+    if (!batchDirty()) return;
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  });
+
+  onCleanup(boardRoot, () => {
+    dragKey(null);
+    colDragKey(null);
+    removeTouchGhost();
+    clearDropMarks();
+    stopBaselineSync();
+    stopDirtyReport();
+    stopAutoSave();
+    stopUnloadGuard();
+    if (autoTimer != null) clearTimeout(autoTimer);
+  });
 
   return boardRoot;
 }

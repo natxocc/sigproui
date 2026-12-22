@@ -18,7 +18,7 @@ export interface SelectItem {
 }
 
 interface SelectSharedProps {
-  items: SelectItem[];
+  items: PropValue<SelectItem[]>;
   placeholder?: string;
   disabled?: PropValue<boolean>;
   size?: PropValue<SelectSize>;
@@ -85,16 +85,17 @@ export function Select(props: SelectProps): Element {
   const menuId = uid("sp-select");
   let popup!: ReturnType<typeof createPopup>;
 
+  const getItems = (): SelectItem[] => readProp(items);
   const isDisabled = (): boolean => Boolean(readProp(disabled));
 
   const label = (): string => {
     if (multiple) {
       const vals = currentArray();
       if (!vals.length) return placeholder ?? "";
-      const labels = vals.map((v) => items.find((i) => i.value === v)?.label ?? v);
+      const labels = vals.map((v) => getItems().find((i) => i.value === v)?.label ?? v);
       return labels.join(", ");
     }
-    return items.find((i) => i.value === state.read())?.label ?? placeholder ?? "";
+    return getItems().find((i) => i.value === state.read())?.label ?? placeholder ?? "";
   };
 
   const visibleOptions = (): HTMLElement[] =>
@@ -121,33 +122,34 @@ export function Select(props: SelectProps): Element {
       tabindex: "-1",
       "aria-multiselectable": multiple ? "true" : undefined,
     },
-    items.map((item) =>
-      h(
-        "li",
-        {
-          role: "option",
-          class: "sp-select-option",
-          "aria-selected": () => (isSelected(item.value) ? "true" : "false"),
-          "data-value": item.value,
-          "data-disabled": item.disabled ? "" : undefined,
-          tabindex: "-1",
-          onclick: (e: MouseEvent) => {
-            e.stopPropagation();
-            if (item.disabled) return;
-            if (multiple) {
-              toggle(item.value);
-            } else {
-              state.write(item.value);
-              popup.setOpen(false);
-            }
+    () =>
+      getItems().map((item) =>
+        h(
+          "li",
+          {
+            role: "option",
+            class: "sp-select-option",
+            "aria-selected": () => (isSelected(item.value) ? "true" : "false"),
+            "data-value": item.value,
+            "data-disabled": item.disabled ? "" : undefined,
+            tabindex: "-1",
+            onclick: (e: MouseEvent) => {
+              e.stopPropagation();
+              if (item.disabled) return;
+              if (multiple) {
+                toggle(item.value);
+              } else {
+                state.write(item.value);
+                popup.setOpen(false);
+              }
+            },
           },
-        },
-        [
-          h("span", { class: "sp-select-option-label" }, item.label),
-          CHECK_SVG(),
-        ],
+          [
+            h("span", { class: "sp-select-option-label" }, item.label),
+            CHECK_SVG(),
+          ],
+        ),
       ),
-    ),
   ) as HTMLElement;
 
   popup = createPopup({
@@ -188,10 +190,11 @@ export function Select(props: SelectProps): Element {
     setup: () => {
       // Initial focus: selected option, else first enabled.
       const selectedValues = currentArray();
-      const selectedAt = items.findIndex((i) => selectedValues.includes(i.value));
+      const list = getItems();
+      const selectedAt = list.findIndex((i) => selectedValues.includes(i.value));
       let initial = 0;
       if (selectedAt >= 0) {
-        const enabledBefore = items
+        const enabledBefore = list
           .slice(0, selectedAt)
           .filter((i) => !i.disabled).length;
         initial = enabledBefore;

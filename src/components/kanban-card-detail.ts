@@ -11,21 +11,32 @@ import { Avatar, AvatarGroup } from "./avatar.ts";
 import type { AvatarProps } from "./avatar.ts";
 import { Button } from "./button.ts";
 import { Checkbox } from "./checkbox.ts";
-import { Dialog } from "./dialog.ts";
+import { DatePicker } from "./date-picker.ts";
 import { Icon } from "./icon.ts";
 import { Markdown } from "./markdown.ts";
+import { Select } from "./select.ts";
 import { Tag } from "./tag.ts";
+import { Tooltip } from "./tooltip.ts";
+import { Winbox } from "./winbox.ts";
+import type { WinboxProps } from "./winbox.ts";
 import type { ListTagInput } from "./list.ts";
 import type { FileItem } from "./_file-chip.ts";
+import { uid } from "../primitives/dom.ts";
 import {
   kanbanAttachmentsCount,
   kanbanChecklistStats,
   kanbanCommentsCount,
+  kanbanUserAvatar,
+  kanbanUserKey,
+  kanbanUserName,
+  type KanbanActivity,
   type KanbanCard,
+  type KanbanCardType,
   type KanbanChecklistItem,
   type KanbanComment,
   type KanbanPriority,
-} from "./kanban.ts";
+  type KanbanUser,
+} from "./kanban-model.ts";
 
 export interface KanbanCardDetailProps {
   /** Card to show; accepts a getter for reactive updates while open. */
@@ -36,13 +47,22 @@ export interface KanbanCardDetailProps {
   /** Called with field patches. When present, fields become editable. */
   onUpdate?: (patch: Partial<KanbanCard>) => void;
   /** Force read-only even when `onUpdate` is provided (default true). */
-  editable?: boolean;
+  editable?: PropValue<boolean>;
+  /** Allow the Delete action (default true when `onDelete` is provided). */
+  canDelete?: PropValue<boolean>;
+  /** Allow adding/editing/deleting comments (default true when editable). */
+  canComment?: PropValue<boolean>;
   /** Called when the Delete button is pressed; the dialog closes after it. */
   onDelete?: () => void;
   /** Ask for a second confirmation click before deleting (default true). */
   confirmDelete?: boolean;
-  /** Author attached to new comments (Avatar data). */
-  currentUser?: AvatarProps;
+  /** Author attached to new comments (user record from your app). */
+  currentUser?: KanbanUser;
+  /** Optional users available in the assignee picker (app-owned). */
+  users?: PropValue<KanbanUser[]>;
+  /** Optional upload handler for attachments. Receives the picked files and
+   * returns the attachment items to store; without it, file metadata is added. */
+  onUpload?: (files: File[]) => FileItem[] | Promise<FileItem[]>;
   /** Extra footer content next to the Delete action. */
   footer?: Child;
   class?: PropValue<string>;
@@ -119,6 +139,12 @@ const COMMENT_SVG = (): Element =>
     }),
   );
 
+const tip = (
+  trigger: Element,
+  label: Child,
+  side: "top" | "bottom" | "left" | "right" = "top",
+): Element => Tooltip({ trigger, side }, label);
+
 interface DetailControls {
   comment: () => string;
   setComment: (value: string) => void;
@@ -128,6 +154,12 @@ interface DetailControls {
   setLabel: (value: string) => void;
   checklist: () => string;
   setChecklist: (value: string) => void;
+  commentEditIndex: () => number | null;
+  setCommentEditIndex: (value: number | null) => void;
+  commentEditDraft: () => string;
+  setCommentEditDraft: (value: string) => void;
+  uploading: () => boolean;
+  setUploading: (value: boolean) => void;
 }
 
 const inlineAdd = (
@@ -150,15 +182,17 @@ const inlineAdd = (
   });
   return h("div", { class: "sp-kanban-detail-inline-add" }, [
     input,
-    Button(
-      {
-        variant: "ghost",
-        size: "icon",
-        "aria-label": t("sp.add"),
-        title: t("sp.add"),
-        onclick: onAdd,
-      },
-      Icon({ name: "plus", size: "sm" }),
+    tip(
+      Button(
+        {
+          variant: "ghost",
+          size: "icon",
+          "aria-label": t("sp.add"),
+          onclick: onAdd,
+        },
+        Icon({ name: "plus", size: "sm" }),
+      ),
+      t("sp.add"),
     ),
   ]);
 };
@@ -168,11 +202,23 @@ const detailBody = (
   options: {
     onUpdate?: (patch: Partial<KanbanCard>) => void;
     canEdit: boolean;
+    canComment: boolean;
     controls: DetailControls;
-    currentUser?: AvatarProps;
+    currentUser?: KanbanUser;
+    users?: KanbanUser[];
+    onUpload?: (files: File[]) => FileItem[] | Promise<FileItem[]>;
   },
 ): Element => {
-  const { onUpdate, canEdit, controls, currentUser } = options;
+  const {
+    onUpdate,
+    canEdit,
+    canComment,
+    controls,
+    currentUser,
+    users,
+    onUpload,
+  } = options;
+  const canManageComments = canEdit && canComment;
   if (!card) return h("div", { class: "sp-kanban-detail" });
 
   const stats = kanbanChecklistStats(card.checklist);
@@ -185,65 +231,112 @@ const detailBody = (
   const comments: KanbanComment[] = Array.isArray(card.comments) ? card.comments : [];
 
   const meta: Child[] = [];
+  if (card.type && card.type !== "task") {
+    const variant =
+      card.type === "bug"
+        ? "error"
+        : card.type === "story"
+          ? "success"
+          : card.type === "epic"
+            ? "info"
+            : "outline";
+    meta.push(
+      tip(
+        Tag(
+          {
+            variant,
+            class: "sp-kanban-card-type",
+            "data-type": card.type,
+          },
+          t(`sp.cardType_${card.type}`),
+        ),
+        t("sp.cardType"),
+      ),
+    );
+  }
+  if (card.estimate != null) {
+    meta.push(
+      tip(
+        h(
+          "span",
+          { class: "sp-kanban-card-meta-item" },
+          [Icon({ name: "list", size: 14 }), `${card.estimate} ${t("sp.points")()}`],
+        ),
+        t("sp.estimate"),
+      ),
+    );
+  }
   if (card.priority) {
     meta.push(
-      h(
-        "span",
-        {
-          class: "sp-kanban-card-meta-item sp-kanban-card-priority",
-          "data-priority": card.priority,
-          title: t("sp.priority"),
-        },
-        priorityLabel(card.priority),
+      tip(
+        h(
+          "span",
+          {
+            class: "sp-kanban-card-meta-item sp-kanban-card-priority",
+            "data-priority": card.priority,
+          },
+          priorityLabel(card.priority),
+        ),
+        t("sp.priority"),
       ),
     );
   }
   if (due) {
     meta.push(
-      h(
-        "span",
-        {
-          class: () =>
-            cn(
-              "sp-kanban-card-meta-item sp-kanban-card-due",
-              due.getTime() < Date.now() && "is-overdue",
-            ),
-          title: t("sp.dueDate"),
-        },
-        [Icon({ name: "calendar", size: 14 }), formatDate(due)],
+      tip(
+        h(
+          "span",
+          {
+            class: () =>
+              cn(
+                "sp-kanban-card-meta-item sp-kanban-card-due",
+                due.getTime() < Date.now() && "is-overdue",
+              ),
+          },
+          [Icon({ name: "calendar", size: 14 }), formatDate(due)],
+        ),
+        t("sp.dueDate"),
       ),
     );
   }
   if (assignees.length > 0) {
     meta.push(
-      h(
-        "span",
-        {
-          class: "sp-kanban-card-meta-item sp-kanban-card-assignees",
-          title: t("sp.assignees"),
-        },
-        AvatarGroup(
-          {},
-          ...assignees.map((assignee) => Avatar({ ...assignee })),
+      tip(
+        h(
+          "span",
+          {
+            class: "sp-kanban-card-meta-item sp-kanban-card-assignees",
+          },
+          AvatarGroup(
+            {},
+            ...assignees.map((assignee) => Avatar({ ...assignee })),
+          ),
         ),
+        t("sp.assignees"),
       ),
     );
   }
   if (attachmentCount > 0) {
     meta.push(
-      h(
-        "span",
-        { class: "sp-kanban-card-meta-item", title: t("sp.attachments") },
-        [Icon({ name: "paperclip", size: 14 }), String(attachmentCount)],
+      tip(
+        h(
+          "span",
+          { class: "sp-kanban-card-meta-item" },
+          [Icon({ name: "paperclip", size: 14 }), String(attachmentCount)],
+        ),
+        t("sp.attachments"),
       ),
     );
   }
   if (commentCount > 0) {
     meta.push(
-      h("span", { class: "sp-kanban-card-meta-item", title: t("sp.comments") }, [
-        COMMENT_SVG(),
-        String(commentCount),
-      ]),
+      tip(
+        h("span", { class: "sp-kanban-card-meta-item" }, [
+          COMMENT_SVG(),
+          String(commentCount),
+        ]),
+        t("sp.comments"),
+      ),
     );
   }
 
@@ -277,34 +370,54 @@ const detailBody = (
   }
 
   if (canEdit) {
-    const prioritySelect = h(
-      "select",
-      {
-        class: "sp-input sp-kanban-detail-field-input",
-        value: () => card.priority ?? "",
-        onchange: (event: Event) => {
-          const value = (event.target as HTMLSelectElement).value;
-          onUpdate?.({ priority: value ? (value as KanbanPriority) : undefined });
-        },
-      },
-      [
-        h("option", { value: "" }, "—"),
-        ...(["low", "medium", "high", "urgent"] as KanbanPriority[]).map((priority) =>
-          h("option", { value: priority }, priorityLabel(priority)()),
+    const prioritySelect = Select({
+      items: [
+        { value: "", label: "—" },
+        ...(["low", "medium", "high", "urgent"] as KanbanPriority[]).map(
+          (priority) => ({ value: priority, label: priorityLabel(priority)() }),
         ),
       ],
-    );
-    const dueInput = h("input", {
-      class: "sp-input sp-kanban-detail-field-input",
-      type: "date",
-      value: () => dateInputValue(card.dueDate),
-      onchange: (event: Event) => {
-        const value = (event.target as HTMLInputElement).value;
-        onUpdate?.({
-          dueDate: value ? new Date(`${value}T12:00:00`) : undefined,
-        });
-      },
+      value: () => card.priority ?? "",
+      onValueChange: (value: string) =>
+        onUpdate?.({ priority: value ? (value as KanbanPriority) : undefined }),
+      size: "sm",
+      class: "sp-kanban-detail-select sp-kanban-detail-priority",
+      "aria-label": t("sp.priority"),
     });
+    const dateField = (
+      field: "startDate" | "dueDate",
+      placeholderKey: string,
+    ): Element => {
+      const readDate = (): Date | null =>
+        parseDueDate(card[field]);
+      return h("div", { class: "sp-kanban-detail-date" }, [
+        DatePicker({
+          value: readDate,
+          onValueChange: (date: Date) => onUpdate?.({ [field]: date }),
+          placeholder: t(placeholderKey)(),
+          size: "sm",
+          class: "sp-kanban-detail-datepicker",
+          "aria-label": t(placeholderKey),
+        }),
+        () =>
+          readDate()
+            ? tip(
+                Button(
+                  {
+                    variant: "ghost",
+                    size: "icon",
+                    class: "sp-kanban-detail-date-clear",
+                    "aria-label": t("sp.clearDate"),
+                    onclick: () => onUpdate?.({ [field]: undefined }),
+                  },
+                  Icon({ name: "x", size: "sm" }),
+                ),
+                t("sp.clearDate"),
+              )
+            : null,
+      ]);
+    };
+    const dueInput = dateField("dueDate", "sp.dueDate");
     const coverInput = h("input", {
       class: "sp-input sp-kanban-detail-field-input",
       type: "url",
@@ -315,15 +428,57 @@ const detailBody = (
         onUpdate?.({ cover: value || undefined });
       },
     });
+    const typeSelect = Select({
+      items: (["task", "bug", "story", "epic"] as KanbanCardType[]).map((type) => ({
+        value: type,
+        label: t(`sp.cardType_${type}`)(),
+      })),
+      value: () => card.type ?? "task",
+      onValueChange: (value: string) =>
+        onUpdate?.({
+          type: value === "task" ? undefined : (value as KanbanCardType),
+        }),
+      size: "sm",
+      class: "sp-kanban-detail-select sp-kanban-detail-type",
+      "aria-label": t("sp.cardType"),
+    });
+    const startInput = dateField("startDate", "sp.startDate");
+    const estimateInput = h("input", {
+      class: "sp-input sp-kanban-detail-field-input",
+      type: "number",
+      min: "0",
+      step: "1",
+      placeholder: t("sp.estimate"),
+      value: () => (card.estimate != null ? String(card.estimate) : ""),
+      onchange: (event: Event) => {
+        const raw = (event.target as HTMLInputElement).value.trim();
+        const value = raw === "" ? undefined : Number(raw);
+        onUpdate?.({
+          estimate: value != null && Number.isFinite(value) ? value : undefined,
+        });
+      },
+    });
     sections.push(
       h("div", { class: "sp-kanban-detail-fields" }, [
+        h("label", { class: "sp-kanban-detail-field" }, [
+          h("span", { class: "sp-kanban-detail-label" }, t("sp.cardType")),
+          typeSelect,
+        ]),
         h("label", { class: "sp-kanban-detail-field" }, [
           h("span", { class: "sp-kanban-detail-label" }, t("sp.priority")),
           prioritySelect,
         ]),
         h("label", { class: "sp-kanban-detail-field" }, [
+          h("span", { class: "sp-kanban-detail-label" }, t("sp.startDate")),
+          startInput,
+        ]),
+        h("label", { class: "sp-kanban-detail-field" }, [
           h("span", { class: "sp-kanban-detail-label" }, t("sp.dueDate")),
           dueInput,
+        ]),
+        h("label", { class: "sp-kanban-detail-field" }, [
+          h("span", { class: "sp-kanban-detail-label" }, t("sp.estimate")),
+          estimateInput,
         ]),
         h("label", { class: "sp-kanban-detail-field sp-kanban-detail-field--wide" }, [
           h("span", { class: "sp-kanban-detail-label" }, t("sp.cover")),
@@ -352,17 +507,19 @@ const detailBody = (
             canEdit
               ? h("span", { class: "sp-kanban-detail-tag" }, [
                   renderTag(tag),
-                  Button(
-                    {
-                      variant: "ghost",
-                      size: "icon",
-                      class: "sp-kanban-detail-remove",
-                      "aria-label": t("sp.removeFile", { name: tagLabel(tag) }),
-                      title: t("sp.removeFile", { name: tagLabel(tag) }),
-                      onclick: () =>
-                        onUpdate?.({ tags: tags.filter((_, i) => i !== index) }),
-                    },
-                    Icon({ name: "x", size: "sm" }),
+                  tip(
+                    Button(
+                      {
+                        variant: "ghost",
+                        size: "icon",
+                        class: "sp-kanban-detail-remove",
+                        "aria-label": t("sp.removeFile", { name: tagLabel(tag) }),
+                        onclick: () =>
+                          onUpdate?.({ tags: tags.filter((_, i) => i !== index) }),
+                      },
+                      Icon({ name: "x", size: "sm" }),
+                    ),
+                    t("sp.removeFile", { name: tagLabel(tag) }),
                   ),
                 ])
               : renderTag(tag),
@@ -399,24 +556,26 @@ const detailBody = (
           "div",
           { class: "sp-kanban-detail-assignees" },
           assignees.map((assignee, index) => {
-            const name = assignee.text ?? assignee.alt ?? "";
-            return h("span", { class: "sp-kanban-detail-assignee" }, [
-              Avatar({ ...assignee, size: assignee.size ?? "sm" }),
+      const name = kanbanUserName(assignee);
+      return h("span", { class: "sp-kanban-detail-assignee" }, [
+              Avatar({ ...kanbanUserAvatar(assignee), size: assignee.size ?? "sm" }),
               h("span", { class: "sp-kanban-detail-assignee-name" }, name),
               canEdit
-                ? Button(
-                    {
-                      variant: "ghost",
-                      size: "icon",
-                      class: "sp-kanban-detail-remove",
-                      "aria-label": t("sp.removeFile", { name }),
-                      title: t("sp.removeFile", { name }),
-                      onclick: () =>
-                        onUpdate?.({
-                          assignees: assignees.filter((_, i) => i !== index),
-                        }),
-                    },
-                    Icon({ name: "x", size: "sm" }),
+                ? tip(
+                    Button(
+                      {
+                        variant: "ghost",
+                        size: "icon",
+                        class: "sp-kanban-detail-remove",
+                        "aria-label": t("sp.removeFile", { name }),
+                        onclick: () =>
+                          onUpdate?.({
+                            assignees: assignees.filter((_, i) => i !== index),
+                          }),
+                      },
+                      Icon({ name: "x", size: "sm" }),
+                    ),
+                    t("sp.removeFile", { name }),
                   )
                 : null,
             ]);
@@ -425,14 +584,41 @@ const detailBody = (
       );
     }
     if (canEdit) {
-      children.push(
-        inlineAdd(
-          t("sp.assignee"),
-          controls.assignee,
-          controls.setAssignee,
-          addAssignee,
-        ),
-      );
+      if (users && users.length > 0) {
+        const available = users.filter(
+          (user) =>
+            !assignees.some(
+              (assignee) => kanbanUserKey(assignee) === kanbanUserKey(user),
+            ),
+        );
+        children.push(
+          Select({
+            items: available.map((user) => {
+              const key = kanbanUserKey(user);
+              return { value: key, label: kanbanUserName(user) || key };
+            }),
+            value: () => null,
+            onValueChange: (key: string) => {
+              const found = users.find((user) => kanbanUserKey(user) === key);
+              if (!found) return;
+              onUpdate?.({ assignees: [...assignees, found] });
+            },
+            placeholder: t("sp.addAssignee")(),
+            size: "sm",
+            class: "sp-kanban-detail-assignee-select",
+            "aria-label": t("sp.addAssignee"),
+          }),
+        );
+      } else {
+        children.push(
+          inlineAdd(
+            t("sp.assignee"),
+            controls.assignee,
+            controls.setAssignee,
+            addAssignee,
+          ),
+        );
+      }
     }
     sections.push(
       h("div", { class: "sp-kanban-detail-section" }, [
@@ -532,55 +718,61 @@ const detailBody = (
                   ),
               canEdit
                 ? h("span", { class: "sp-kanban-detail-check-actions" }, [
-                    Button(
-                      {
-                        variant: "ghost",
-                        size: "icon",
-                        class: "sp-kanban-detail-remove",
-                        disabled: index === 0,
-                        "aria-label": t("sp.moveUp"),
-                        title: t("sp.moveUp"),
-                        onclick: () => {
-                          if (index === 0) return;
-                          const next = checklistItems.slice();
-                          const [moved] = next.splice(index, 1);
-                          next.splice(index - 1, 0, moved!);
-                          updateChecklist(next);
+                    tip(
+                      Button(
+                        {
+                          variant: "ghost",
+                          size: "icon",
+                          class: "sp-kanban-detail-remove",
+                          disabled: index === 0,
+                          "aria-label": t("sp.moveUp"),
+                          onclick: () => {
+                            if (index === 0) return;
+                            const next = checklistItems.slice();
+                            const [moved] = next.splice(index, 1);
+                            next.splice(index - 1, 0, moved!);
+                            updateChecklist(next);
+                          },
                         },
-                      },
-                      Icon({ name: "arrow-up", size: "sm" }),
+                        Icon({ name: "arrow-up", size: "sm" }),
+                      ),
+                      t("sp.moveUp"),
                     ),
-                    Button(
-                      {
-                        variant: "ghost",
-                        size: "icon",
-                        class: "sp-kanban-detail-remove",
-                        disabled: index === checklistItems.length - 1,
-                        "aria-label": t("sp.moveDown"),
-                        title: t("sp.moveDown"),
-                        onclick: () => {
-                          if (index === checklistItems.length - 1) return;
-                          const next = checklistItems.slice();
-                          const [moved] = next.splice(index, 1);
-                          next.splice(index + 1, 0, moved!);
-                          updateChecklist(next);
+                    tip(
+                      Button(
+                        {
+                          variant: "ghost",
+                          size: "icon",
+                          class: "sp-kanban-detail-remove",
+                          disabled: index === checklistItems.length - 1,
+                          "aria-label": t("sp.moveDown"),
+                          onclick: () => {
+                            if (index === checklistItems.length - 1) return;
+                            const next = checklistItems.slice();
+                            const [moved] = next.splice(index, 1);
+                            next.splice(index + 1, 0, moved!);
+                            updateChecklist(next);
+                          },
                         },
-                      },
-                      Icon({ name: "arrow-down", size: "sm" }),
+                        Icon({ name: "arrow-down", size: "sm" }),
+                      ),
+                      t("sp.moveDown"),
                     ),
-                    Button(
-                      {
-                        variant: "ghost",
-                        size: "icon",
-                        class: "sp-kanban-detail-remove",
-                        "aria-label": t("sp.removeFile", { name: textOf(item.label) }),
-                        title: t("sp.removeFile", { name: textOf(item.label) }),
-                        onclick: () =>
-                          updateChecklist(
-                            checklistItems.filter((_, i) => i !== index),
-                          ),
-                      },
-                      Icon({ name: "trash-2", size: "sm" }),
+                    tip(
+                      Button(
+                        {
+                          variant: "ghost",
+                          size: "icon",
+                          class: "sp-kanban-detail-remove",
+                          "aria-label": t("sp.removeFile", { name: textOf(item.label) }),
+                          onclick: () =>
+                            updateChecklist(
+                              checklistItems.filter((_, i) => i !== index),
+                            ),
+                        },
+                        Icon({ name: "trash-2", size: "sm", class: "sp-kanban-trash" }),
+                      ),
+                      t("sp.removeFile", { name: textOf(item.label) }),
                     ),
                   ])
                 : null,
@@ -650,19 +842,21 @@ const detailBody = (
                   )
                 : null,
               canEdit
-                ? Button(
-                    {
-                      variant: "ghost",
-                      size: "icon",
-                      class: "sp-kanban-detail-remove",
-                      "aria-label": t("sp.removeFile", { name: file.name }),
-                      title: t("sp.removeFile", { name: file.name }),
-                      onclick: () =>
-                        onUpdate?.({
-                          attachments: attachments.filter((_, i) => i !== index),
-                        }),
-                    },
-                    Icon({ name: "x", size: "sm" }),
+                ? tip(
+                    Button(
+                      {
+                        variant: "ghost",
+                        size: "icon",
+                        class: "sp-kanban-detail-remove",
+                        "aria-label": t("sp.removeFile", { name: file.name }),
+                        onclick: () =>
+                          onUpdate?.({
+                            attachments: attachments.filter((_, i) => i !== index),
+                          }),
+                      },
+                      Icon({ name: "x", size: "sm" }),
+                    ),
+                    t("sp.removeFile", { name: file.name }),
                   )
                 : null,
             ]),
@@ -682,18 +876,32 @@ const detailBody = (
         onchange: (event: Event) => {
           const input = event.target as HTMLInputElement;
           const files = Array.from(input.files ?? []);
-          if (files.length > 0) {
-            onUpdate?.({
-              attachments: [
-                ...attachments,
-                ...files.map((file) => ({
-                  name: file.name,
-                  size: file.size,
-                  mime: file.type,
-                })),
-              ],
-            });
+          if (files.length === 0) return;
+          if (onUpload) {
+            controls.setUploading(true);
+            Promise.resolve(onUpload(files))
+              .then((added) => {
+                if (added && added.length > 0) {
+                  onUpdate?.({ attachments: [...attachments, ...added] });
+                }
+              })
+              .catch(() => {})
+              .finally(() => {
+                controls.setUploading(false);
+                input.value = "";
+              });
+            return;
           }
+          onUpdate?.({
+            attachments: [
+              ...attachments,
+              ...files.map((file) => ({
+                name: file.name,
+                size: file.size,
+                mime: file.type,
+              })),
+            ],
+          });
           input.value = "";
         },
       }) as HTMLInputElement;
@@ -704,9 +912,13 @@ const detailBody = (
             {
               variant: "outline",
               size: "sm",
+              disabled: () => controls.uploading(),
               onclick: () => fileInput.click(),
             },
-            [Icon({ name: "paperclip", size: "sm" }), t("sp.addAttachment")],
+            [
+              Icon({ name: "paperclip", size: "sm" }),
+              () => t(controls.uploading() ? "sp.uploading" : "sp.addAttachment")(),
+            ],
           ),
         ]),
       );
@@ -730,34 +942,38 @@ const detailBody = (
     onUpdate?.({
       comments: [
         ...comments,
-        { author: currentUser, text, time: new Date() },
+        { id: uid("sp-kanban-comment"), author: currentUser, text, time: new Date() },
       ],
     });
     controls.setComment("");
   };
-  if (canEdit || comments.length > 0 || commentCount > 0) {
+  if (canManageComments || comments.length > 0 || commentCount > 0) {
     const children: Child[] = [];
     if (comments.length > 0) {
       children.push(
         h(
           "div",
           { class: "sp-kanban-detail-comments" },
-          comments.map((comment) => {
+          comments.map((comment, index) => {
             const author = comment.author;
             const authorData =
               author != null && author !== false && !isChildArg(author)
-                ? (author as AvatarProps)
+                ? (author as KanbanUser)
                 : null;
-            const authorName = authorData
-              ? (authorData.text ?? authorData.alt ?? "")
-              : "";
+            const authorName = authorData ? kanbanUserName(authorData) : "";
             const time =
               comment.time instanceof Date
                 ? formatDate(comment.time, undefined, true)
                 : comment.time;
+            const editing = controls.commentEditIndex() === index;
+            const updateComments = (next: KanbanComment[]): void =>
+              onUpdate?.({ comments: next });
             return h("div", { class: "sp-kanban-detail-comment" }, [
               authorData
-                ? Avatar({ ...authorData, size: authorData.size ?? "sm" })
+                ? Avatar({
+                    ...kanbanUserAvatar(authorData),
+                    size: authorData.size ?? "sm",
+                  })
                 : author != null && author !== false
                   ? h(
                       "span",
@@ -777,8 +993,94 @@ const detailBody = (
                   time != null && time !== false
                     ? h("span", { class: "sp-kanban-detail-comment-time" }, time)
                     : null,
+                  canManageComments && !editing
+                    ? h("span", { class: "sp-kanban-detail-comment-actions" }, [
+                        tip(
+                          Button(
+                            {
+                              variant: "ghost",
+                              size: "icon",
+                              class: "sp-kanban-detail-remove",
+                              "aria-label": t("sp.edit"),
+                              onclick: () => {
+                                controls.setCommentEditIndex(index);
+                                controls.setCommentEditDraft(textOf(comment.text));
+                              },
+                            },
+                            Icon({ name: "pencil", size: "sm" }),
+                          ),
+                          t("sp.edit"),
+                        ),
+                        tip(
+                          Button(
+                            {
+                              variant: "ghost",
+                              size: "icon",
+                              class: "sp-kanban-detail-remove",
+                              "aria-label": t("sp.delete"),
+                              onclick: () =>
+                                updateComments(comments.filter((_, i) => i !== index)),
+                            },
+                            Icon({ name: "trash-2", size: "sm", class: "sp-kanban-trash" }),
+                          ),
+                          t("sp.delete"),
+                        ),
+                      ])
+                    : null,
                 ]),
-                h("div", { class: "sp-kanban-detail-comment-text" }, comment.text),
+                editing
+                  ? h("div", { class: "sp-kanban-detail-comment-edit" }, [
+                      h("textarea", {
+                        class: "sp-input sp-kanban-detail-comment-input",
+                        rows: "2",
+                        value: () => controls.commentEditDraft(),
+                        oninput: (event: Event) =>
+                          controls.setCommentEditDraft(
+                            (event.target as HTMLTextAreaElement).value,
+                          ),
+                      }),
+                      h("span", { class: "sp-kanban-detail-comment-actions" }, [
+                        Button(
+                          {
+                            variant: "outline",
+                            size: "sm",
+                            onclick: () => {
+                              const value = controls.commentEditDraft().trim();
+                              if (value) {
+                                updateComments(
+                                  comments.map((entry, i) =>
+                                    i === index
+                                      ? { ...entry, text: value, edited: true }
+                                      : entry,
+                                  ),
+                                );
+                              }
+                              controls.setCommentEditIndex(null);
+                              controls.setCommentEditDraft("");
+                            },
+                          },
+                          t("sp.save"),
+                        ),
+                        Button(
+                          {
+                            variant: "ghost",
+                            size: "sm",
+                            onclick: () => {
+                              controls.setCommentEditIndex(null);
+                              controls.setCommentEditDraft("");
+                            },
+                          },
+                          t("sp.cancel"),
+                        ),
+                      ]),
+                    ])
+                  : h(
+                      "div",
+                      { class: "sp-kanban-detail-comment-text" },
+                      typeof comment.text === "string"
+                        ? Markdown({ content: comment.text })
+                        : comment.text,
+                    ),
               ]),
             ]);
           }),
@@ -793,7 +1095,7 @@ const detailBody = (
         ),
       );
     }
-    if (canEdit) {
+    if (canManageComments) {
       children.push(
         h("div", { class: "sp-kanban-detail-comment-form" }, [
           h("textarea", {
@@ -828,6 +1130,46 @@ const detailBody = (
     );
   }
 
+  const activity: KanbanActivity[] = Array.isArray(card.activity) ? card.activity : [];
+  if (activity.length > 0) {
+    sections.push(
+      h("div", { class: "sp-kanban-detail-section" }, [
+        h("h3", { class: "sp-kanban-detail-label" }, [
+          t("sp.activity"),
+          h("span", { class: "sp-kanban-detail-count" }, String(activity.length)),
+        ]),
+        h(
+          "div",
+          { class: "sp-kanban-detail-activity" },
+          activity
+            .slice()
+            .reverse()
+            .map((entry) => {
+              const time =
+                entry.time instanceof Date
+                  ? formatDate(entry.time, undefined, true)
+                  : entry.time;
+              const author =
+                entry.author != null &&
+                entry.author !== false &&
+                !isChildArg(entry.author)
+                  ? kanbanUserName(entry.author as KanbanUser)
+                  : "";
+              return h("div", { class: "sp-kanban-detail-activity-entry" }, [
+                h("span", { class: "sp-kanban-detail-activity-text" }, [
+                  author ? h("strong", { class: "sp-kanban-detail-activity-author" }, author) : null,
+                  entry.text,
+                ]),
+                time != null && time !== false
+                  ? h("span", { class: "sp-kanban-detail-comment-time" }, time)
+                  : null,
+              ]);
+            }),
+        ),
+      ]),
+    );
+  }
+
   return h("div", { class: "sp-kanban-detail" }, sections);
 };
 
@@ -853,22 +1195,32 @@ export function KanbanCardDetail(props: KanbanCardDetailProps): Element {
     onOpenChange,
     onUpdate,
     editable,
+    canDelete,
+    canComment,
     onDelete,
     confirmDelete = true,
     currentUser,
+    users,
+    onUpload,
     footer,
     class: cls,
     ...rest
   } = props;
   const state = useStateValue<boolean>(open, false, onOpenChange);
   const getCard = (): KanbanCard | null | undefined => readProp(card);
-  const canEdit = (editable !== false) && typeof onUpdate === "function";
+  const canEditNow = (): boolean =>
+    readProp(editable) !== false && typeof onUpdate === "function";
+  const canCommentNow = (): boolean => readProp(canComment) !== false;
+  const canDeleteNow = (): boolean => readProp(canDelete) !== false;
   const pendingDelete = signal(false);
 
   const commentDraft = useStateValue<string>(undefined, "");
   const assigneeDraft = useStateValue<string>(undefined, "");
   const labelDraft = useStateValue<string>(undefined, "");
   const checklistDraft = useStateValue<string>(undefined, "");
+  const commentEditIndex = useStateValue<number | null>(undefined, null);
+  const commentEditDraft = useStateValue<string>(undefined, "");
+  const uploading = useStateValue<boolean>(undefined, false);
   const controls: DetailControls = {
     comment: commentDraft.read,
     setComment: commentDraft.write,
@@ -878,12 +1230,19 @@ export function KanbanCardDetail(props: KanbanCardDetailProps): Element {
     setLabel: labelDraft.write,
     checklist: checklistDraft.read,
     setChecklist: checklistDraft.write,
+    commentEditIndex: commentEditIndex.read,
+    setCommentEditIndex: commentEditIndex.write,
+    commentEditDraft: commentEditDraft.read,
+    setCommentEditDraft: commentEditDraft.write,
+    uploading: uploading.read,
+    setUploading: uploading.write,
   };
 
-  const hasFooter = typeof onDelete === "function" || footer != null;
-  const footerNode = hasFooter
-    ? () => [
-        ...(onDelete
+  const hasFooter = () => (typeof onDelete === "function" && canDeleteNow()) || footer != null;
+  const footerNode = () => {
+    if (!hasFooter()) return null;
+    return [
+        ...(onDelete && canDeleteNow()
           ? [
               ...(pendingDelete()
                 ? [
@@ -916,12 +1275,12 @@ export function KanbanCardDetail(props: KanbanCardDetailProps): Element {
             ]
           : []),
         footer ?? null,
-      ]
-    : undefined;
+    ];
+  };
 
-  return Dialog(
+  return Winbox(
     {
-      ...rest,
+      ...(rest as Partial<WinboxProps>),
       open: state.read,
       onOpenChange: (value: boolean) => {
         if (!value) pendingDelete(false);
@@ -935,13 +1294,19 @@ export function KanbanCardDetail(props: KanbanCardDetailProps): Element {
           : t("sp.cardDetails")();
       },
       footer: footerNode,
+      defaultSize: { width: 560, height: 640 },
+      minWidth: 320,
+      minHeight: 240,
     },
     () =>
       detailBody(getCard(), {
         onUpdate,
-        canEdit,
+        canEdit: canEditNow(),
+        canComment: canCommentNow(),
         controls,
         currentUser,
+        users: readProp(users) ?? [],
+        onUpload,
       }),
   );
 }
