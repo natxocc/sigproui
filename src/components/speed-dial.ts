@@ -25,6 +25,12 @@ export interface SpeedDialProps {
 
 const PLUS = (): Element => Icon({ name: "plus", size: 20 });
 
+/** h() moves DOM nodes into place, so user-supplied icon nodes shared between
+ *  instances (e.g. one actions array reused by two dials) would be stolen by
+ *  the second consumer. Clone them per button. */
+const asChild = (c: Child): Child =>
+  c instanceof Node ? (c.cloneNode(true) as Node) : c;
+
 /** SpeedDial — floating action button that reveals quick actions. */
 export function SpeedDial(props: SpeedDialProps): Element {
   const { actions, icon, open, onOpenChange, direction = "up", class: cls, ...rest } = props;
@@ -42,7 +48,7 @@ export function SpeedDial(props: SpeedDialProps): Element {
         onclick: () => { a.onClick?.(); state.write(false); },
         tabindex: () => state.read() ? "0" : "-1",
       }, [
-        h("span", { class: "sp-speed-dial-action-icon" }, a.icon),
+        h("span", { class: "sp-speed-dial-action-icon" }, asChild(a.icon)),
         h("span", { class: "sp-speed-dial-action-label" }, a.label),
       ])),
     ),
@@ -52,6 +58,6 @@ export function SpeedDial(props: SpeedDialProps): Element {
       "aria-expanded": () => state.read() ? "true" : "false",
       "aria-label": t("sp.speedDial"),
       onclick: toggle,
-    }, h("span", { class: () => cn("sp-speed-dial-trigger-icon", state.read() && "is-open") }, icon ?? PLUS())),
+    }, h("span", { class: () => cn("sp-speed-dial-trigger-icon", state.read() && "is-open") }, asChild(icon) ?? PLUS())),
   ]);
 }
