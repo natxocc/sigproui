@@ -49,7 +49,8 @@
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "bun run build",
     "docs": "bun run scripts/serve-docs.ts",
-    "build:docs": "bun run scripts/build-docs.ts"
+    "build:docs": "bun run scripts/build-docs.ts",
+    "build:hero": "bun run scripts/build-hero.ts"
   },
   "peerDependencies": {
     "sigpro": "^2.1.0"

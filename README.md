@@ -1,5 +1,7 @@
 # sigproui
 
+![sigproui demo dashboard](./hero.png)
+
 Self-styling UI component library for [SigPro](https://github.com/natxocc/sigpro) — reactive, accessible and framework-free.
 
 - **Reactive by design.** Components are plain functions that return DOM elements; state lives in SigPro signals and the DOM updates itself. No virtual DOM, no compiler, no runtime CSS framework.
