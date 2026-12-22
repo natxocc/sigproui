@@ -138,6 +138,8 @@ export type {
   WinboxPosition,
   WinboxSize,
 } from "./components/winbox.ts";
+export { Viewer } from "./components/viewer.ts";
+export type { ViewerProps, ViewerImage } from "./components/viewer.ts";
 
 // Components — layout & data
 export { Theme } from "./components/theme.ts";

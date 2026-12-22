@@ -241,6 +241,12 @@ export const en = {
   "sp.yes": "Yes",
   "sp.no": "No",
   "sp.select": "Select…",
+
+  // Viewer
+  "sp.zoomIn": "Zoom in",
+  "sp.zoomOut": "Zoom out",
+  "sp.rotate": "Rotate",
+  "sp.download": "Download",
 } as const;
 
 export const es: Record<keyof typeof en, string> = {
@@ -486,6 +492,12 @@ export const es: Record<keyof typeof en, string> = {
   "sp.yes": "Sí",
   "sp.no": "No",
   "sp.select": "Seleccionar…",
+
+  // Viewer
+  "sp.zoomIn": "Ampliar",
+  "sp.zoomOut": "Reducir",
+  "sp.rotate": "Rotar",
+  "sp.download": "Descargar",
 };
 
 export const ca: Record<keyof typeof en, string> = {
@@ -731,4 +743,10 @@ export const ca: Record<keyof typeof en, string> = {
   "sp.yes": "Sí",
   "sp.no": "No",
   "sp.select": "Selecciona…",
+
+  // Viewer
+  "sp.zoomIn": "Amplia",
+  "sp.zoomOut": "Redueix",
+  "sp.rotate": "Gira",
+  "sp.download": "Descarrega",
 };

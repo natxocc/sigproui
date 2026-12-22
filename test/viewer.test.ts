@@ -1,0 +1,46 @@
+import { describe, expect, test } from "bun:test";
+import { signal } from "sigpro";
+import { h, mount } from "sigpro";
+import "@happy-dom/global-registrator";
+import { Viewer } from "../src/components/viewer.ts";
+
+describe("Viewer", () => {
+  test("mounts hidden, opens on open signal, navigates and closes", () => {
+    const open = signal(false);
+    const images = ["a.jpg", { src: "b.jpg", alt: "B", caption: "Caption B" }, "c.jpg"];
+
+    const root = h("div") as HTMLElement;
+    mount(Viewer({ images, open, onOpenChange: (v) => open(v) }), root);
+
+    expect(document.querySelector(".sp-viewer")).toBeNull();
+
+    open(true);
+    const panel = document.querySelector(".sp-viewer") as HTMLElement;
+    expect(panel).toBeTruthy();
+    expect(document.body.contains(panel)).toBe(true);
+
+    const counter = panel.querySelector(".sp-viewer-counter")!;
+    expect(counter.textContent).toBe("1 / 3");
+    const img = panel.querySelector(".sp-viewer-img") as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe("a.jpg");
+
+    // Arrow navigation
+    panel.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(counter.textContent).toBe("2 / 3");
+    expect(img.getAttribute("src")).toBe("b.jpg");
+    const caption = panel.querySelector(".sp-viewer-caption")!;
+    expect(caption.textContent).toBe("Caption B");
+
+    panel.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    expect(counter.textContent).toBe("1 / 3");
+
+    // Zoom keys
+    panel.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true }));
+    expect((img as HTMLElement).style.transform).toContain("scale");
+    panel.dispatchEvent(new KeyboardEvent("keydown", { key: "0", bubbles: true }));
+
+    // Escape closes
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(open()).toBe(false);
+  });
+});

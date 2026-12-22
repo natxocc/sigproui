@@ -89,6 +89,7 @@ import { toolbarPage } from "./toolbar.ts";
 import { tracePage } from "./trace.ts";
 import { treePage } from "./tree.ts";
 import { winboxPage } from "./winbox.ts";
+import { viewerPage } from "./viewer.ts";
 
 /** All documented component pages, rendered alphabetically by title. */
 export const pages: ComponentPage[] = [
@@ -182,4 +183,5 @@ export const pages: ComponentPage[] = [
   tracePage,
   treePage,
   winboxPage,
+  viewerPage,
 ];
