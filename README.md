@@ -4,6 +4,7 @@
 
 Self-styling UI component library for [SigPro](https://github.com/natxocc/sigpro) — the tiny reactive runtime for plain JavaScript and TypeScript. SigPro gives you signals for state, `h()` for DOM nodes and `mount()` for the lifecycle, with no virtual DOM, no compiler, no bundler and no framework runtime. `sigproui` builds on it: accessible components that are plain functions returning DOM elements, styled out of the box and reactive through SigPro getters.
 
+- **Tiny footprint.** Tree-shakeable ESM with no compiler, no bundler and no CSS framework: including SigPro and all component styles — fits in under 100 kB gzipped.
 - **Reactive by design.** Components are plain functions that return DOM elements; state lives in SigPro signals and the DOM updates itself. No virtual DOM, no compiler, no runtime CSS framework.
 - **Self-styling.** Every component ships its own styles under `sp-` prefixed classes. Consumers never write class names to make a component look right — they pass props.
 - **Zero CSS frameworks.** No Tailwind dependency. Everything is themed with plain CSS custom properties, with light and dark themes out of the box.
