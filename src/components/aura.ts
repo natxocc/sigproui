@@ -10,6 +10,7 @@ const auraStyles = cva("sp-aura", {
       default: "",
       glow: "sp-aura--glow",
       dual: "sp-aura--dual",
+      flash: "sp-aura--flash",
     },
     size: {
       sm: "sp-aura--sm",
@@ -20,8 +21,8 @@ const auraStyles = cva("sp-aura", {
   defaultVariants: { variant: "default", size: "default" },
 });
 
-/** Border-light treatment: rotating beam, pulsing glow, or double beam. */
-export type AuraVariant = "default" | "glow" | "dual";
+/** Border-light treatment: rotating beam, pulsing glow, double beam or hard blink. */
+export type AuraVariant = "default" | "glow" | "dual" | "flash";
 /** Thickness of the light frame around the wrapped element. */
 export type AuraSize = "sm" | "default" | "lg";
 

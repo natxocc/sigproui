@@ -6,6 +6,9 @@ import { Icon } from "./icon.ts";
 
 export type FileStatus = "pending" | "uploading" | "done" | "error";
 
+/** Control-size scale shared with Input/Button (`sm | default | lg`). */
+export type FileSize = "sm" | "default" | "lg";
+
 /** Shared metadata for attachment chips (Message) and upload rows (FileUpload). */
 export interface FileItem {
   name: string;
@@ -25,6 +28,8 @@ export interface FileChipProps {
   file: FileItem;
   /** `chip` renders an inline attachment chip; `row` an upload row. */
   variant?: "chip" | "row";
+  /** Control size (matches Input/Button). Omit for the standard look. */
+  size?: FileSize;
   /** Preview thumbnail URL (row variant). */
   preview?: string;
   /** Remove button handler (row variant). */
@@ -37,7 +42,7 @@ export interface FileChipProps {
  * FileUpload's upload row. State, validation and upload remain in FileUpload.
  */
 export function FileChip(props: FileChipProps): Element {
-  const { file, variant = "chip", preview, onRemove, class: cls } = props;
+  const { file, variant = "chip", size, preview, onRemove, class: cls } = props;
 
   if (variant === "chip") {
     const tag = file.href != null ? "a" : "span";
@@ -45,6 +50,7 @@ export function FileChip(props: FileChipProps): Element {
       tag,
       {
         class: mergeClass("sp-message-file", cls),
+        "data-size": size,
         href: file.href,
         download: file.href != null ? "" : undefined,
       },
@@ -69,6 +75,7 @@ export function FileChip(props: FileChipProps): Element {
     {
       class: mergeClass("sp-file-upload-item", cls),
       "data-status": status,
+      "data-size": size,
     },
     [
       h(

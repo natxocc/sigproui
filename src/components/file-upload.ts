@@ -2,13 +2,15 @@ import { h, onMount, signal } from "sigpro";
 import { readProp } from "../core/props.ts";
 import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
-import { request } from "../helpers/request.ts";
+import { Fetch } from "./request.ts";
 import type { PropValue } from "sigpro";
 import { cn, mergeClass } from "../core/cn.ts";
 import { formatFileSize } from "../core/format.ts";
+import { Aura } from "./aura.ts";
 import { FileChip } from "./_file-chip.ts";
-import type { FileStatus } from "./_file-chip.ts";
+import type { FileSize, FileStatus } from "./_file-chip.ts";
 
+export type { FileSize };
 export type FileUploadStatus = FileStatus;
 
 interface UploadEntry {
@@ -31,8 +33,14 @@ export interface FileUploadProps {
   disabled?: PropValue<boolean>;
   /** Initial files (uncontrolled). */
   files?: File[];
+  /** Control size matching Input/Button; dropzone adopts the input surface. Omit for the standard dropzone look. */
+  size?: PropValue<FileSize>;
   label?: string;
   hint?: string;
+  /** Hide the built-in file list and skip internal entries (picker/dropzone only). */
+  hideList?: PropValue<boolean>;
+  /** Called with newly accepted files only (after validation). */
+  onPick?: (files: File[]) => void;
   onFilesChange?: (files: File[]) => void;
   onUpload?: (file: File, response: unknown) => void;
   onError?: (error: Error, file?: File) => void;
@@ -60,7 +68,7 @@ const UPLOAD_ICON = (): Element =>
 
 /**
  * FileUpload — dropzone with local preview and file list. Pass `url` to upload
- * each file as FormData through `request()`.
+ * each file as FormData through `Fetch()`.
  */
 export function FileUpload(props: FileUploadProps = {}): Element {
   const {
@@ -71,8 +79,11 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     maxSize,
     disabled,
     files,
+    size,
     label,
     hint,
+    hideList,
+    onPick,
     onFilesChange,
     onUpload,
     onError,
@@ -82,6 +93,9 @@ export function FileUpload(props: FileUploadProps = {}): Element {
 
   const entries = signal<UploadEntry[]>([]);
   const dragOver = signal(false);
+  // Depth counter: dragenter/dragleave fire per child, so only reset when
+  // the pointer truly leaves the whole FileUpload zone.
+  let dragDepth = 0;
   const isDisabled = (): boolean =>
     Boolean(readProp(disabled));
 
@@ -107,7 +121,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     try {
       const form = new FormData();
       form.append(name, entry.file, entry.file.name);
-      const response = await request<unknown>(url, form);
+      const response = await Fetch<unknown>(url, form);
       patch(entry.id, { status: "done" });
       onUpload?.(entry.file, response);
     } catch (cause) {
@@ -148,6 +162,12 @@ export function FileUpload(props: FileUploadProps = {}): Element {
       });
     }
     if (accepted.length === 0) return;
+    const pickedFiles = accepted.map((entry) => entry.file);
+    onPick?.(pickedFiles);
+    if (readProp(hideList, false)) {
+      accepted.forEach(revoke);
+      return;
+    }
 
     const current = entries();
     if (!multiple) current.forEach(revoke);
@@ -163,8 +183,19 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     emitFiles();
   };
 
-  onMount(() => () => {
-    entries().forEach(revoke);
+  const endDrag = (): void => {
+    dragDepth = 0;
+    dragOver(false);
+  };
+
+  onMount(() => {
+    // A cancelled drag (Esc / drop outside) may not fire dragleave on us.
+    const cancel = () => endDrag();
+    document.addEventListener("dragend", cancel);
+    return () => {
+      document.removeEventListener("dragend", cancel);
+      entries().forEach(revoke);
+    };
   });
 
   if (files && files.length > 0) addFiles(files);
@@ -191,16 +222,6 @@ export function FileUpload(props: FileUploadProps = {}): Element {
       onclick: () => {
         if (!isDisabled()) input.click();
       },
-      ondragover: (e: DragEvent) => {
-        e.preventDefault();
-        if (!isDisabled()) dragOver(true);
-      },
-      ondragleave: () => dragOver(false),
-      ondrop: (e: DragEvent) => {
-        e.preventDefault();
-        dragOver(false);
-        if (!isDisabled()) addFiles(e.dataTransfer?.files ?? null);
-      },
     },
     [
       UPLOAD_ICON(),
@@ -216,6 +237,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
   const renderEntry = (entry: UploadEntry): Element =>
     FileChip({
       variant: "row",
+      size: readProp(size),
       file: {
         name: entry.file.name,
         size: entry.file.size,
@@ -236,8 +258,42 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     {
       ...rest,
       class: mergeClass("sp-file-upload", cls),
+      "data-size": () => readProp(size),
       "data-disabled": () => (isDisabled() ? "" : undefined),
+      // Drag handlers live on the whole zone (dropzone + list) so dropping
+      // anywhere inside the component works; the depth counter avoids
+      // flicker while the pointer crosses children.
+      ondragenter: (e: DragEvent) => {
+        e.preventDefault();
+        if (isDisabled()) return;
+        dragDepth++;
+        dragOver(true);
+      },
+      ondragover: (e: DragEvent) => {
+        e.preventDefault();
+        if (!isDisabled()) dragOver(true);
+      },
+      ondragleave: () => {
+        if (isDisabled()) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) dragOver(false);
+      },
+      ondrop: (e: DragEvent) => {
+        e.preventDefault();
+        endDrag();
+        if (!isDisabled()) addFiles(e.dataTransfer?.files ?? null);
+      },
     },
-    [input, dropzone, list],
+    [
+      input,
+      Aura(
+        {
+          variant: "glow",
+          class: () => cn("sp-file-upload-aura", !dragOver() && "is-idle"),
+        },
+        dropzone,
+        list,
+      ),
+    ],
   );
 }
