@@ -15,7 +15,11 @@ export const radioGroupPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { RadioGroup } from "sigproui";
+
+${itemsCode}
 
 const plan = signal("pro");
 
@@ -31,7 +35,10 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `${itemsCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { RadioGroup } from "sigproui";
+
+${itemsCode}
 
 return div({ class: "flex flex-col gap-4" }, [
   RadioGroup({ items, value: "pro", size: "sm", orientation: "horizontal" }),
@@ -42,7 +49,10 @@ return div({ class: "flex flex-col gap-4" }, [
     {
       id: "states",
       label: "Orientation & states",
-      code: `${itemsCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { RadioGroup } from "sigproui";
+
+${itemsCode}
 
 return div({ class: "flex flex-col gap-4" }, [
   RadioGroup({

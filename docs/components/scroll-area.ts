@@ -3,13 +3,15 @@ import type { ComponentPage } from "../page.ts";
 export const scrollAreaPage: ComponentPage = {
   id: "scroll-area",
   title: "ScrollArea",
-  isNew: true,
   description: "Scrollable viewport with a thin, theme-aware scrollbar.",
   demos: [
     {
       id: "vertical",
       label: "Vertical",
-      code: `return ScrollArea(
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ScrollArea } from "sigproui";
+
+return ScrollArea(
   {
     class: "w-full max-w-72",
     style: "height: 11rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius);",
@@ -22,7 +24,10 @@ export const scrollAreaPage: ComponentPage = {
     {
       id: "horizontal",
       label: "Horizontal",
-      code: `return ScrollArea(
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ScrollArea } from "sigproui";
+
+return ScrollArea(
   {
     orientation: "horizontal",
     class: "w-full max-w-72",
@@ -36,7 +41,10 @@ export const scrollAreaPage: ComponentPage = {
     {
       id: "both",
       label: "Both axes",
-      code: `return ScrollArea(
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ScrollArea } from "sigproui";
+
+return ScrollArea(
   {
     orientation: "both",
     class: "w-full max-w-72",

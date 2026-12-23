@@ -9,7 +9,11 @@ export const calendarPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const date = signal(new Date());
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Calendar } from "sigproui";
+
+const date = signal(new Date());
 
 return div({ class: "flex flex-col gap-3" }, [
   Calendar({ value: date, onValueChange: (d) => date(d) }),
@@ -19,7 +23,10 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap gap-6 items-start" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Calendar } from "sigproui";
+
+return div({ class: "flex flex-wrap gap-6 items-start" }, [
   div({ class: "flex flex-col gap-2" }, [
     p({ class: "demo-desc" }, "Small"),
     Calendar({ size: "sm" }),
@@ -37,7 +44,10 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "week-start",
       label: "Week start",
-      code: `const sample = (label, weekStartsOn) =>
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Calendar } from "sigproui";
+
+const sample = (label, weekStartsOn) =>
   div({ class: "flex flex-col gap-2" }, [
     p({ class: "demo-desc" }, label),
     Calendar({ weekStartsOn }),
@@ -52,7 +62,11 @@ return div({ class: "flex flex-wrap gap-6" }, [
     {
       id: "range",
       label: "Range",
-      code: `const range = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { CalendarRange } from "sigproui";
+
+const range = signal(null);
 
 const readout = () => {
   const r = range();
@@ -71,7 +85,9 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "bounds",
       label: "Date bounds",
-      code: `const today = new Date();
+      code: `// import { Calendar } from "sigproui";
+
+const today = new Date();
 const max = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
 
 return Calendar({ min: today, max });`,
@@ -79,7 +95,11 @@ return Calendar({ min: today, max });`,
     {
       id: "time",
       label: "With hours (time)",
-      code: `const date = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Calendar, CalendarRange } from "sigproui";
+
+const date = signal(null);
 const range = signal(null);
 
 const fmt = (d) => (d ? d.toLocaleString() : "none");

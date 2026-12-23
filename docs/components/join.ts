@@ -8,7 +8,9 @@ export const joinPage: ComponentPage = {
     {
       id: "buttons",
       label: "Buttons",
-      code: `return Join(
+      code: `// import { Button, Join } from "sigproui";
+
+return Join(
   Button({ variant: "outline" }, "Left"),
   Button({ variant: "outline" }, "Middle"),
   Button({ variant: "outline" }, "Right"),
@@ -17,7 +19,10 @@ export const joinPage: ComponentPage = {
     {
       id: "input",
       label: "Input + button",
-      code: `return div({ class: "w-full max-w-sm" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Input, Join } from "sigproui";
+
+return div({ class: "w-full max-w-sm" }, [
   Join(
     Input({ placeholder: "Search..." }),
     Button("Go"),
@@ -27,7 +32,10 @@ export const joinPage: ComponentPage = {
     {
       id: "addons",
       label: "Addons",
-      code: `return div({ class: "flex flex-col gap-3 w-full max-w-sm" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Addon, Input, Join, Select, Tag } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 w-full max-w-sm" }, [
   Join(
     Addon("€"),
     Input({ type: "number", placeholder: "0.00" }),
@@ -58,7 +66,10 @@ export const joinPage: ComponentPage = {
     {
       id: "toggle-single",
       label: "Toggle group (single)",
-      code: `const align = signal("left");
+      code: `// import { signal } from "sigpro";
+// import { ToggleGroup } from "sigproui";
+
+const align = signal("left");
 
 return ToggleGroup({
   variant: "outline",
@@ -74,7 +85,10 @@ return ToggleGroup({
     {
       id: "toggle-multiple",
       label: "Toggle group (multiple)",
-      code: `const on = signal(["bold"]);
+      code: `// import { signal } from "sigpro";
+// import { ToggleGroup } from "sigproui";
+
+const on = signal(["bold"]);
 
 return ToggleGroup({
   multiple: true,

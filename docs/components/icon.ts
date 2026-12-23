@@ -9,7 +9,10 @@ export const iconPage: ComponentPage = {
     {
       id: "gallery",
       label: "Gallery",
-      code: `return div({ class: "w-full" },
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Icon, iconNames } from "sigproui";
+
+return div({ class: "w-full" },
   div({ class: "grid gap-1", style: "grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));" },
     iconNames().map((name) =>
       div({ class: "flex flex-col items-center gap-1 p-2 rounded-md", style: "background:var(--muted);" }, [
@@ -23,7 +26,10 @@ export const iconPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes & colors",
-      code: `return div({ class: "flex flex-wrap items-end gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Icon } from "sigproui";
+
+return div({ class: "flex flex-wrap items-end gap-4" }, [
   Icon({ name: "mail", size: "sm" }),
   Icon({ name: "mail" }),
   Icon({ name: "mail", size: "lg" }),
@@ -36,7 +42,10 @@ export const iconPage: ComponentPage = {
     {
       id: "custom",
       label: "registerIcon()",
-      code: `// Any library's inner <svg> markup works. fill:true for solid sets.
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Icon, registerIcon } from "sigproui";
+
+// Any library's inner <svg> markup works. fill:true for solid sets.
 registerIcon("demo-solid-star", '<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8-5.1-4.7 6.9-.8z"/>', { fill: true });
 
 return div({ class: "flex flex-wrap items-center gap-3" }, [

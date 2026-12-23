@@ -9,7 +9,10 @@ export const popoverPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `return Popover(
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Input, Label, Popover } from "sigproui";
+
+return Popover(
   {
     trigger: Button({ variant: "outline" }, "Open popover"),
     autoFocus: true,
@@ -24,7 +27,10 @@ export const popoverPage: ComponentPage = {
     {
       id: "sides",
       label: "Sides",
-      code: `const pop = (side) =>
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Popover } from "sigproui";
+
+const pop = (side) =>
   Popover(
     {
       side,
@@ -42,7 +48,11 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Popover } from "sigproui";
+
+const open = signal(false);
 
 return div({ class: "flex flex-col gap-2 items-start" }, [
   Popover(

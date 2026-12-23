@@ -9,7 +9,11 @@ export const toolbarPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const last = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Toolbar } from "sigproui";
+
+const last = signal("");
 
 return div({ class: "flex flex-col gap-3" }, [
   Toolbar({ role: "toolbar", "aria-label": "Document actions" }, [
@@ -23,7 +27,11 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "groups",
       label: "Groups & separators",
-      code: `const last = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Separator, Toolbar } from "sigproui";
+
+const last = signal("");
 const sep = () => Separator({ orientation: "vertical", decorative: true });
 
 return div({ class: "flex flex-col gap-3" }, [
@@ -50,7 +58,10 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "wrapping",
       label: "Wrapping",
-      code: `const actions = ["Back", "Forward", "Reload", "Home", "Bookmarks", "History", "Downloads", "Settings"];
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Toolbar } from "sigproui";
+
+const actions = ["Back", "Forward", "Reload", "Home", "Bookmarks", "History", "Downloads", "Settings"];
 
 return div({ style: "width:100%;max-width:22rem;padding:1rem;border:1px solid var(--border);border-radius:var(--radius);" }, [
   Toolbar({ role: "toolbar", "aria-label": "Browser actions" },
@@ -61,7 +72,11 @@ return div({ style: "width:100%;max-width:22rem;padding:1rem;border:1px solid va
     {
       id: "controls",
       label: "With controls",
-      code: `const query = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Input, Select, Separator, Toolbar } from "sigproui";
+
+const query = signal("");
 const mode = signal("all");
 const sep = () => Separator({ orientation: "vertical", decorative: true });
 

@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const importPage: ComponentPage = {
   id: "import",
   title: "Import",
-  isNew: true,
   description:
     "FileUpload wrapper that parses CSV and XLSX files into JSON with headers and data rows.",
   demos: [
     {
       id: "basic",
       label: "CSV / XLSX to JSON",
-      code: `const result = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Import } from "sigproui";
+
+const result = signal(null);
 const error = signal("");
 
 return div({ class: "flex flex-col gap-3 w-full max-w-104" }, [
@@ -35,7 +38,11 @@ return div({ class: "flex flex-col gap-3 w-full max-w-104" }, [
     {
       id: "sheet",
       label: "Pick an Excel sheet",
-      code: `const result = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Import } from "sigproui";
+
+const result = signal(null);
 
 return div({ class: "flex flex-col gap-3 w-full max-w-104" }, [
   Import({

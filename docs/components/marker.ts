@@ -3,13 +3,15 @@ import type { ComponentPage } from "../page.ts";
 export const markerPage: ComponentPage = {
   id: "marker",
   title: "Marker",
-  isModified: true,
   description: "Inline notes and bordered rows.",
   demos: [
     {
       id: "variants",
       label: "Variants",
-      code: `return div({ class: "flex flex-col gap-4 w-full max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Marker } from "sigproui";
+
+return div({ class: "flex flex-col gap-4 w-full max-w-104" }, [
   Marker("Default marker"),
   Marker({ variant: "border" }, "Border marker"),
 ]);`,
@@ -17,7 +19,10 @@ export const markerPage: ComponentPage = {
     {
       id: "status",
       label: "Icon & status",
-      code: `return div({ class: "flex flex-col gap-4 w-full max-w-120" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Marker, Spinner } from "sigproui";
+
+return div({ class: "flex flex-col gap-4 w-full max-w-120" }, [
   Marker({ icon: "✓" }, "Explored 4 files"),
   Marker({ role: "status", icon: Spinner({ size: "sm" }) }, "Compacting conversation"),
 ]);`,

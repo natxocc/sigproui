@@ -60,6 +60,8 @@ export interface MessageReaction {
   count?: PropValue<number>;
   active?: PropValue<boolean>;
   onClick?: () => void;
+  /** Optional native tooltip / accessible hint (who reacted, for example). */
+  title?: PropValue<string>;
 }
 
 /** Quoted message shown inside a bubble (reply/answer). */
@@ -80,6 +82,8 @@ export interface MessageLinkPreview {
 
 /** One message of the conversation. Every field accepts reactive values. */
 export interface MessageItem {
+  /** Stable identifier exposed as `data-message-id` on the rendered node. */
+  id?: PropValue<string>;
   /** Entry kind. Regular messages render a bubble; "system" renders a centered
    * pill and "divider" a labelled rule. Default "message". */
   kind?: PropValue<MessageKind>;
@@ -402,6 +406,7 @@ const messageReactionChip = (reaction: MessageReaction): Element => {
       type: "button",
       class: () => cn("sp-bubble-reaction", active() && "is-active"),
       "aria-pressed": () => (active() ? "true" : "false"),
+      title: reaction.title != null ? () => readProp(reaction.title) : undefined,
       onclick: reaction.onClick,
     },
     [
@@ -485,6 +490,7 @@ export const messageNode = (
         role: "separator",
         "data-group": group,
         "data-kind": kindValue,
+        "data-message-id": item.id != null ? () => readProp(item.id) : undefined,
       },
       h("span", { class: "sp-message-divider-label" }, label),
     );
@@ -505,6 +511,7 @@ export const messageNode = (
         "data-group": group,
         "data-kind": kindValue,
         "data-variant": variant,
+        "data-message-id": item.id != null ? () => readProp(item.id) : undefined,
       },
       h("div", { class: "sp-message-system" }, children),
     );
@@ -666,6 +673,7 @@ export const messageNode = (
       "data-align": side,
       "data-group": group,
       "data-kind": kindValue,
+      "data-message-id": item.id != null ? () => readProp(item.id) : undefined,
       "aria-busy": streaming ? "true" : undefined,
     },
     [

@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const emojiPage: ComponentPage = {
   id: "emoji",
   title: "Emoji",
-  isNew: true,
   description:
     "Emoji grid over the 50 most commonly used emojis, with a fixed top row of the most frequently used ones (usage persisted in localStorage). Inline panel; use EmojiPicker for a trigger + popup.",
   demos: [
     {
       id: "panel",
       label: "Emoji panel",
-      code: `const picked = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Emoji } from "sigproui";
+
+const picked = signal("");
 
 return div({ class: "flex flex-col gap-2 items-start" }, [
   Emoji({ columns: 8, rows: 4, onSelect: (e) => picked(e) }),
@@ -20,7 +23,9 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "grid-size",
       label: "Columns and rows",
-      code: `return Emoji({ columns: 10, rows: 3 });`,
+      code: `// import { Emoji } from "sigproui";
+
+return Emoji({ columns: 10, rows: 3 });`,
     },
   ],
   props: [

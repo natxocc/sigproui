@@ -30,7 +30,10 @@ export const menuPage: ComponentPage = {
     {
       id: "flat",
       label: "Flat",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Menu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${flatItemsCode}
 
 return div({ class: "w-64" }, [
@@ -40,7 +43,10 @@ return div({ class: "w-64" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Menu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
   { label: "Edit", shortcut: "⌘E", onSelect: () => toast("Edit") },
   { label: "Duplicate", shortcut: "⌘D", onSelect: () => toast("Duplicate") },
@@ -57,7 +63,10 @@ return div({ class: "flex flex-wrap items-start gap-4" }, [
     {
       id: "nested",
       label: "Nested items",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Menu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 return div({ class: "w-72" }, [
   Menu({
     framed: true,
@@ -93,7 +102,11 @@ return div({ class: "w-72" }, [
     {
       id: "drawer",
       label: "Inside a drawer",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Drawer, Menu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 const open = signal(false);
 
 return div([

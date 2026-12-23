@@ -8,7 +8,10 @@ export const switchPage: ComponentPage = {
     {
       id: "states",
       label: "States",
-      code: `return div({ class: "flex flex-wrap items-center gap-6" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Switch } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-6" }, [
   label({ class: "flex items-center gap-2" }, [Switch({ checked: true }), "Active"]),
   label({ class: "flex items-center gap-2" }, [Switch({}), "Inactive"]),
   label({ class: "flex items-center gap-2" }, [Switch({ disabled: true }), "Disabled"]),
@@ -17,7 +20,10 @@ export const switchPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-center gap-6" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Switch } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-6" }, [
   label({ class: "flex items-center gap-2" }, [Switch({ size: "sm", checked: true }), "Small"]),
   label({ class: "flex items-center gap-2" }, [Switch({ checked: true }), "Default"]),
   label({ class: "flex items-center gap-2" }, [Switch({ size: "lg", checked: true }), "Large"]),
@@ -26,7 +32,11 @@ export const switchPage: ComponentPage = {
     {
       id: "controlled",
       label: "Controlled",
-      code: `const enabled = signal(true);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Switch } from "sigproui";
+
+const enabled = signal(true);
 
 return div({ class: "flex flex-col gap-2" }, [
   label({ class: "flex items-center gap-2", style: "cursor:pointer;" }, [

@@ -522,7 +522,7 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
         minimizable
           ? actionButton(
               "min",
-              () => (minimized() ? "Restore" : "Minimize"),
+              () => (minimized() ? t("sp.restore")() : t("sp.minimize")()),
               toggleMinimize,
               [MINIMIZE_ICON(), RESTORE_ICON()],
             )
@@ -530,7 +530,7 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
         maximizable
           ? actionButton(
               "max",
-              () => (maximized() ? "Restore" : "Maximize"),
+              () => (maximized() ? t("sp.restore")() : t("sp.maximize")()),
               toggleMaximize,
               [MAXIMIZE_ICON(), RESTORE_MAX_ICON()],
             )

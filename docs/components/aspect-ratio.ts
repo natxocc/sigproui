@@ -8,7 +8,10 @@ export const aspectRatioPage: ComponentPage = {
     {
       id: "ratios",
       label: "Ratios",
-      code: `const ratios = [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { AspectRatio } from "sigproui";
+
+const ratios = [
   ["16 / 9", 16 / 9],
   ["4 / 3", 4 / 3],
   ["1 / 1", 1],
@@ -30,7 +33,10 @@ return div({ class: "flex flex-wrap gap-4" },
     {
       id: "image",
       label: "Image",
-      code: `return div({ style: "width: 20rem" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { AspectRatio } from "sigproui";
+
+return div({ style: "width: 20rem" }, [
   AspectRatio({ ratio: 16 / 9 },
     img({
       src: "https://picsum.photos/640/360",

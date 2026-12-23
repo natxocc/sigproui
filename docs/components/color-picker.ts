@@ -3,13 +3,16 @@ import type { ComponentPage } from "../page.ts";
 export const colorPickerPage: ComponentPage = {
   id: "color-picker",
   title: "ColorPicker",
-  isModified: true,
   description: "Color picker: trigger dot + popover around the Color panel. Panel props (value, presets, mode…) are forwarded to Color; see Color for the panel itself.",
   demos: [
     {
       id: "picker",
       label: "ColorPicker",
-      code: `const color = signal("#7C3AED");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ColorPicker } from "sigproui";
+
+const color = signal("#7C3AED");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   ColorPicker({
@@ -22,7 +25,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "presets",
       label: "Presets",
-      code: `const color = signal("#0EA5E9");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ColorPicker } from "sigproui";
+
+const color = signal("#0EA5E9");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   ColorPicker({
@@ -36,7 +43,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "palette",
       label: "Palette mode",
-      code: `const color = signal("#22C55E");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ColorPicker } from "sigproui";
+
+const color = signal("#22C55E");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   ColorPicker({
@@ -51,7 +62,10 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-center gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ColorPicker } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-4" }, [
   ColorPicker({ size: "sm", value: "#7C3AED" }),
   ColorPicker({ value: "#3B82F6" }),
   ColorPicker({ size: "lg", value: "#22C55E" }),
@@ -60,7 +74,10 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "custom-trigger",
       label: "Custom trigger",
-      code: `const color = signal("#7C3AED");
+      code: `// import { signal } from "sigpro";
+// import { Button, ColorPicker } from "sigproui";
+
+const color = signal("#7C3AED");
 
 return ColorPicker({
   value: color,

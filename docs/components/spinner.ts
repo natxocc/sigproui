@@ -9,7 +9,10 @@ export const spinnerPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-center gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Spinner } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-4" }, [
   Spinner({ size: "sm" }),
   Spinner(),
   Spinner({ size: "lg" }),
@@ -18,7 +21,10 @@ export const spinnerPage: ComponentPage = {
     {
       id: "typing",
       label: "Typing variant",
-      code: `// Spinner({ variant: "typing" }) renders three bouncing dots — the chat
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Spinner } from "sigproui";
+
+// Spinner({ variant: "typing" }) renders three bouncing dots — the chat
 // "someone is typing…" indicator. The label stays accessible-only; compose
 // visible text next to it if you want one.
 return div({ class: "flex flex-col gap-3 items-start" }, [
@@ -36,7 +42,10 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "inline",
       label: "Inside components",
-      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Spinner, Tag } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
   Button({ disabled: true }, [Spinner({ size: "sm" }), "Processing…"]),
   Tag({ variant: "secondary" }, [Spinner({ size: "sm" }), " Syncing"]),
 ]);`,

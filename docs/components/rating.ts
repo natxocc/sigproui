@@ -8,7 +8,11 @@ export const ratingPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const value = signal(3);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Rating } from "sigproui";
+
+const value = signal(3);
 
 return div({ class: "flex flex-col gap-2 items-start" }, [
   Rating({ value, onValueChange: (v) => value(v) }),
@@ -18,7 +22,10 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-col gap-3 items-start" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Rating } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 items-start" }, [
   Rating({ value: 3, size: "sm" }),
   Rating({ value: 3 }),
   Rating({ value: 3, size: "lg" }),
@@ -27,7 +34,11 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "heart",
       label: "Custom icon",
-      code: `const Heart = () =>
+      code: `// import { h, signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Rating } from "sigproui";
+
+const Heart = () =>
   h("svg", {
     viewBox: "0 0 24 24",
     width: "1em",
@@ -53,7 +64,10 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "max",
       label: "Max & disabled",
-      code: `return div({ class: "flex flex-col gap-3 items-start" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Rating } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 items-start" }, [
   Rating({ value: 7, max: 10 }),
   Rating({ value: 4, disabled: true }),
 ]);`,

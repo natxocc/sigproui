@@ -9,7 +9,11 @@ export const stylingPage: ComponentPage = {
     {
       id: "classes",
       label: "cn & mergeClass",
-      code: `const active = signal(true);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, cn, mergeClass } from "sigproui";
+
+const active = signal(true);
 const merged = mergeClass("sp-card", () => (active() ? "is-active" : "is-idle"));
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
@@ -23,7 +27,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "variants",
       label: "cva variants",
-      code: `const tone = signal("default");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, cva } from "sigproui";
+
+const tone = signal("default");
 const badgeClass = cva("sp-badge", {
   variants: {
     tone: {

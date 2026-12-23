@@ -9,7 +9,11 @@ export const colorHelperPage: ComponentPage = {
     {
       id: "normalize",
       label: "normalizeHex",
-      code: `const raw = signal("#abc");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DEFAULT_COLOR, Input, normalizeHex } from "sigproui";
+
+const raw = signal("#abc");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Input({

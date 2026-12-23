@@ -8,7 +8,11 @@ export const carouselPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const slide = (title, text) =>
+      code: `// import { h } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Carousel } from "sigproui";
+
+const slide = (title, text) =>
   div([
     h("h3", { class: "mb-2" }, title),
     p({ style: "margin:0; color:var(--muted-foreground)" }, text),
@@ -26,7 +30,11 @@ return Carousel({
     {
       id: "controls",
       label: "Controls & dots",
-      code: `const slide = (title, text) =>
+      code: `// import { h } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Carousel } from "sigproui";
+
+const slide = (title, text) =>
   div([
     h("h3", { class: "mb-2" }, title),
     p({ style: "margin:0; color:var(--muted-foreground)" }, text),

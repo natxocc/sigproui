@@ -8,7 +8,11 @@ export const paginationPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const page = signal(3);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Pagination } from "sigproui";
+
+const page = signal(3);
 
 return div({ class: "flex flex-col gap-3 items-center" }, [
   Pagination({
@@ -22,7 +26,11 @@ return div({ class: "flex flex-col gap-3 items-center" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `const page = signal(3);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Pagination } from "sigproui";
+
+const page = signal(3);
 
 return div({ class: "flex flex-col gap-3 items-center" }, [
   Pagination({ page, pageCount: 12, size: "sm", onPageChange: (p) => page(p) }),
@@ -33,7 +41,11 @@ return div({ class: "flex flex-col gap-3 items-center" }, [
     {
       id: "siblings",
       label: "Siblings",
-      code: `const page = signal(6);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Pagination } from "sigproui";
+
+const page = signal(6);
 
 return div({ class: "flex flex-col gap-3 items-center" }, [
   Pagination({ page, pageCount: 12, siblings: 0, onPageChange: (p) => page(p) }),

@@ -111,6 +111,34 @@ body {
   flex-direction: column;
   gap: 0.15rem;
 }
+.docs-nav-group {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+.docs-nav-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.docs-nav-group-toggle:hover { color: var(--foreground); }
+.docs-nav-chevron {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  transition: transform 0.15s ease;
+}
+.docs-nav-group-toggle[aria-expanded="true"] .docs-nav-chevron {
+  transform: rotate(90deg);
+}
+.docs-nav-group-body[hidden] { display: none; }
 .docs-nav a {
   display: block;
   padding: 0.15rem 0;
@@ -124,32 +152,6 @@ body {
 .docs-nav a.is-active {
   color: var(--foreground);
   font-weight: 600;
-}
-.docs-nav-new {
-  display: inline-block;
-  margin-left: 0.4rem;
-  padding: 0.05rem 0.35rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
-  color: var(--primary);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  vertical-align: 0.1em;
-}
-.docs-nav-mod {
-  display: inline-block;
-  margin-left: 0.4rem;
-  padding: 0.05rem 0.35rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--warning) 16%, transparent);
-  color: color-mix(in srgb, var(--warning) 70%, var(--foreground));
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  vertical-align: 0.1em;
 }
 
 /* Mobile navigation drawer: the sidebar is hidden below 900px, so its content
@@ -184,6 +186,19 @@ body {
 .demo {
   margin-top: 0;
   scroll-margin-top: 4.5rem;
+}
+.docs-app-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 0.2em;
 }
 .demo-head h2 {
   margin: 0 0 0.25rem;
@@ -427,6 +442,38 @@ body {
 .live-playground-main {
   grid-template-columns: minmax(0, 1fr);
 }
+.live-playground-main.sp-resizable {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.live-playground-main.sp-resizable > .sp-resizable-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.live-playground-main.sp-resizable > .sp-resizable-panel > .live-playground-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.live-playground-main.sp-resizable .live-playground-preview {
+  flex: 1;
+}
+.live-playground-main.sp-resizable > .sp-resizable-handle:hover {
+  background: var(--ring);
+}
+.live-playground-main.sp-resizable--vertical {
+  height: 56rem;
+}
+.live-playground-main.sp-resizable--vertical .live-playground-editor-wrap,
+.live-playground-main.sp-resizable--vertical .live-playground-editor,
+.live-playground-main.sp-resizable--vertical .live-playground-highlight,
+.live-playground-main.sp-resizable--vertical .live-playground-preview {
+  min-height: 0;
+}
 @media (min-width: 980px) {
   .live-playground-main {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -565,7 +612,9 @@ body {
 .live-playground.is-fullscreen {
   position: fixed;
   inset: 1rem;
-  z-index: 200;
+  /* Keep below sigproui overlays/menus (--sp-z-overlay: 100 and up): popups
+     portal to <body>, so a higher fullscreen layer would cover them. */
+  z-index: 60;
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -574,6 +623,13 @@ body {
 .live-playground.is-fullscreen .live-playground-main {
   flex: 1;
   min-height: 0;
+}
+.live-playground.is-fullscreen .live-playground-main.sp-resizable--vertical {
+  height: auto;
+}
+.live-playground.is-fullscreen .live-playground-main.sp-resizable > .sp-resizable-panel {
+  height: 100%;
+  overflow: hidden;
 }
 .live-playground.is-fullscreen .live-playground-pane,
 .live-playground.is-fullscreen .live-playground-editor-wrap,

@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const sidebarPage: ComponentPage = {
   id: "sidebar",
   title: "Sidebar",
-  isModified: true,
   description:
     "Layout with a collapsible sidebar, header/footer slots and navigation items. Items can be links (`href`) or buttons with `onSelect`, and support icons, active state, badges and disabled state.",
   demos: [
     {
       id: "basic",
       label: "Sidebar navigation",
-      code: `return Sidebar(
+      code: `// import { h } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Sidebar } from "sigproui";
+
+return Sidebar(
   {
     header: "Acme",
     items: [
@@ -30,7 +33,11 @@ export const sidebarPage: ComponentPage = {
     {
       id: "actions",
       label: "Actions, badges & disabled",
-      code: `// Items work as buttons (onSelect) or links (href), with reactive active
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Sidebar } from "sigproui";
+
+// Items work as buttons (onSelect) or links (href), with reactive active
 // state, badges and disabled entries. Call event.preventDefault() in onSelect
 // to handle SPA navigation yourself.
 const current = signal("home");
@@ -61,7 +68,11 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `const collapsed = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Sidebar } from "sigproui";
+
+const collapsed = signal(false);
 
 return div({ class: "flex flex-col gap-2" }, [
   Sidebar(

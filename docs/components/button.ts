@@ -9,7 +9,10 @@ export const buttonPage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `const variants = [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button } from "sigproui";
+
+const variants = [
   "default",
   "secondary",
   "info",
@@ -28,7 +31,10 @@ return div({ class: "flex flex-wrap items-center gap-2" },
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
   Button({ size: "sm" }, "Small"),
   Button("Default"),
   Button({ size: "lg" }, "Large"),
@@ -39,7 +45,11 @@ return div({ class: "flex flex-wrap items-center gap-2" },
     {
       id: "icons",
       label: "With icons",
-      code: `const Star = () =>
+      code: `// import { h } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button } from "sigproui";
+
+const Star = () =>
   h("svg", {
     viewBox: "0 0 24 24",
     width: "16",
@@ -60,7 +70,10 @@ return div({ class: "flex flex-wrap items-center gap-3" }, [
     {
       id: "loading",
       label: "Loading",
-      code: `const loading = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { Button, Spinner } from "sigproui";
+
+const loading = signal(false);
 
 return Button({
   disabled: loading,
@@ -73,7 +86,10 @@ return Button({
     {
       id: "states",
       label: "States",
-      code: `return div({ class: "flex flex-wrap items-center gap-3" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-3" }, [
   Button("Default"),
   Button({ disabled: true }, "Disabled"),
   Button({ variant: "link" }, "Link button"),

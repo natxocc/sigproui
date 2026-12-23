@@ -2,21 +2,25 @@ import type { ComponentPage } from "../page.ts";
 
 export const requestPage: ComponentPage = {
   id: "request",
-  title: "Request",
+  title: "Fetch",
   description:
     "Fetch helper for common GET/POST JSON requests, with loading state and abort support.",
   demos: [
     {
       id: "get",
       label: "GET with loading",
-      code: `const data = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Fetch, Spinner } from "sigproui";
+
+const data = signal(null);
 const loading = signal(false);
 const error = signal("");
 
 const load = async () => {
   error("");
   try {
-    data(await request(
+    data(await Fetch(
       "https://jsonplaceholder.typicode.com/todos/1",
       null,
       (s) => loading(s),
@@ -42,13 +46,17 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "post",
       label: "POST JSON",
-      code: `const result = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Fetch } from "sigproui";
+
+const result = signal("");
 const loading = signal(false);
 
 const create = async () => {
   loading(true);
   try {
-    const res = await request("https://jsonplaceholder.typicode.com/posts", {
+    const res = await Fetch("https://jsonplaceholder.typicode.com/posts", {
       title: "New item",
       body: "Created from the playground",
       userId: 1,
@@ -71,7 +79,11 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "abort",
       label: "Abort",
-      code: `const status = signal("Idle");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Fetch } from "sigproui";
+
+const status = signal("Idle");
 let ctrl = null;
 
 const start = async () => {
@@ -79,7 +91,7 @@ const start = async () => {
   ctrl = new AbortController();
   status("Loading...");
   try {
-    const res = await request(
+    const res = await Fetch(
       "https://jsonplaceholder.typicode.com/todos/1",
       null,
       null,

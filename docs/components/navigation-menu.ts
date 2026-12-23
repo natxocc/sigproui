@@ -9,7 +9,9 @@ export const navigationMenuPage: ComponentPage = {
     {
       id: "submenu",
       label: "With submenu",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { NavigationMenu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 return NavigationMenu({
   items: [
     { label: "Home", href: "#", active: true },
@@ -30,7 +32,9 @@ return NavigationMenu({
     {
       id: "links",
       label: "Links only",
-      code: `return NavigationMenu({
+      code: `// import { NavigationMenu } from "sigproui";
+
+return NavigationMenu({
   items: [
     { label: "Home", href: "#", active: true },
     { label: "Components", href: "#button" },

@@ -9,7 +9,9 @@ export const avatarGroupPage: ComponentPage = {
     {
       id: "team",
       label: "Team",
-      code: `return AvatarGroup({ "aria-label": "Team" },
+      code: `// import { Avatar, AvatarGroup } from "sigproui";
+
+return AvatarGroup({ "aria-label": "Team" },
   Avatar({ src: "https://i.pravatar.cc/80?img=12", alt: "Ada Lovelace" }),
   Avatar({ src: "https://i.pravatar.cc/80?img=32", alt: "Alan Turing" }),
   Avatar({ src: "https://i.pravatar.cc/80?img=5", alt: "Grace Hopper" }),
@@ -19,7 +21,10 @@ export const avatarGroupPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-col gap-4 items-start" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Avatar, AvatarGroup } from "sigproui";
+
+return div({ class: "flex flex-col gap-4 items-start" }, [
   AvatarGroup({ "aria-label": "Small team" },
     Avatar({ alt: "Ada Lovelace", size: "sm" }),
     Avatar({ alt: "Alan Turing", size: "sm" }),

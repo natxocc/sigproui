@@ -8,7 +8,11 @@ export const sliderPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const value = signal(50);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Slider } from "sigproui";
+
+const value = signal(50);
 
 return div({ class: "flex flex-col gap-2 w-64" }, [
   Slider({ value, onValueChange: (v) => value(v) }),
@@ -18,7 +22,11 @@ return div({ class: "flex flex-col gap-2 w-64" }, [
     {
       id: "range",
       label: "Custom range",
-      code: `const value = signal(3);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Slider } from "sigproui";
+
+const value = signal(3);
 
 return div({ class: "flex flex-col gap-2 w-64" }, [
   Slider({ min: 0, max: 10, step: 1, value, onValueChange: (v) => value(v) }),
@@ -28,14 +36,20 @@ return div({ class: "flex flex-col gap-2 w-64" }, [
     {
       id: "vertical",
       label: "Vertical",
-      code: `return div({ style: "height: 12rem; display:flex; align-items:center;" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Slider } from "sigproui";
+
+return div({ style: "height: 12rem; display:flex; align-items:center;" }, [
   Slider({ orientation: "vertical", value: 50 }),
 ]);`,
     },
     {
       id: "disabled",
       label: "Disabled",
-      code: `return div({ class: "w-64" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Slider } from "sigproui";
+
+return div({ class: "w-64" }, [
   Slider({ value: 70, disabled: true }),
 ]);`,
     },

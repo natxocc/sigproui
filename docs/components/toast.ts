@@ -14,7 +14,10 @@ export const toastPage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   Button({ variant: "outline", onclick: () => toast("Link copied") }, "Simple"),
   Button({
@@ -54,7 +57,10 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "options",
       label: "Options",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 const eventToast = () => toast({
   title: "Event created",
   description: "Sunday, December 3 at 9:00",
@@ -88,7 +94,10 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "outline",
       label: "Outline style",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   Button({
     variant: "success",
@@ -135,7 +144,9 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "toaster",
       label: "Toaster setup",
-      code: `// requires: mount Toaster({ position: "top-left", style: "outline" }) once in your app
+      code: `// import { Button, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "top-left", style: "outline" }) once in your app
 return Button({
   variant: "outline",
   onclick: () => toast({

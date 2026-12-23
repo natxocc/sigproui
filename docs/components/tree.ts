@@ -44,14 +44,17 @@ const projectItems = `const items = [
 export const treePage: ComponentPage = {
   id: "tree",
   title: "Tree",
-  isModified: true,
   description:
     "Nested, collapsible tree with optional tri-state checkboxes and a built-in quick search that filters and highlights labels.",
   demos: [
     {
       id: "basic",
       label: "File tree",
-      code: `${projectItems}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Icon, Tree } from "sigproui";
+
+${projectItems}
 
 const selected = signal("tree");
 const kind = signal("");
@@ -73,7 +76,11 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "checkable",
       label: "Checkboxes",
-      code: `${projectItems}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Icon, Tree } from "sigproui";
+
+${projectItems}
 
 const checked = signal(["button", "tree"]);
 
@@ -91,7 +98,9 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "search",
       label: "Quick search",
-      code: `${projectItems}
+      code: `// import { Icon, Tree } from "sigproui";
+
+${projectItems}
 
 // Typical usage: search enabled by default; type "comp" or "ts" to filter.
 return Tree({
@@ -103,14 +112,18 @@ return Tree({
     {
       id: "no-search",
       label: "Without search",
-      code: `${projectItems}
+      code: `// import { Icon, Tree } from "sigproui";
+
+${projectItems}
 
 return Tree({ items, searchable: false, expanded: ["docs"] });`,
     },
     {
       id: "disabled",
       label: "Disabled node",
-      code: `return Tree({
+      code: `// import { Tree } from "sigproui";
+
+return Tree({
   items: [
     {
       id: "root",
@@ -133,7 +146,11 @@ return Tree({ items, searchable: false, expanded: ["docs"] });`,
     {
       id: "controlled",
       label: "Controlled",
-      code: `${projectItems}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Icon, Tree } from "sigproui";
+
+${projectItems}
 
 const expanded = signal(["src"]);
 const selected = signal("index");
@@ -155,7 +172,10 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "dnd",
       label: "Drag and drop",
-      code: `const items = signal([
+      code: `// import { signal } from "sigpro";
+// import { Icon, moveTreeItem, Tree } from "sigproui";
+
+const items = signal([
   { id: "src", label: "src", icon: () => Icon({ name: "folder", size: 16 }), children: [
     { id: "app", label: "app.ts", icon: () => Icon({ name: "file", size: 16 }) },
     { id: "ui", label: "ui.ts", icon: () => Icon({ name: "file", size: 16 }) },
@@ -179,6 +199,8 @@ return Tree({
         { name: "id", type: "string", description: "Unique key for the node." },
         { name: "label", type: "string", description: "Node text." },
         { name: "icon", type: "Child", description: "Icon shown before the label (e.g. Icon({ name: \"folder\" }))." },
+        { name: "badge", type: "Child", description: "Badge or counter shown before the trailing slot (e.g. unread count)." },
+        { name: "trailing", type: "Child", description: "Content aligned to the right edge (actions, counts, status dots…)." },
         { name: "children", type: "TreeItem[]", description: "Nested nodes, recursively (same shape)." },
         { name: "disabled", type: "boolean", default: "false", description: "Non-selectable node." },
       ] },

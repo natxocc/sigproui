@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const datePickerPage: ComponentPage = {
   id: "date-picker",
   title: "DatePicker",
-  isModified: true,
   description:
     "Field that shows the date and opens the calendar. weekStartsOn chooses the first day of the week (0 = Sunday … 6 = Saturday).",
   demos: [
     {
       id: "basic",
       label: "Basic",
-      code: `const date = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DatePicker } from "sigproui";
+
+const date = signal(null);
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   DatePicker({
@@ -24,7 +27,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "week-start",
       label: "Week start",
-      code: `const date = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DatePicker } from "sigproui";
+
+const date = signal(null);
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   div({ class: "flex flex-wrap items-center gap-2" }, [
@@ -46,7 +53,10 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DatePicker } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
   DatePicker({ size: "sm", placeholder: "Small" }),
   DatePicker({ placeholder: "Default" }),
   DatePicker({ size: "lg", placeholder: "Large" }),
@@ -55,7 +65,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "custom-trigger",
       label: "Custom trigger",
-      code: `const date = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, DatePicker } from "sigproui";
+
+const date = signal(null);
 
 return DatePicker({
   value: date,
@@ -70,7 +84,11 @@ return DatePicker({
     {
       id: "time",
       label: "With hours (time)",
-      code: `const date = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DatePicker } from "sigproui";
+
+const date = signal(null);
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   DatePicker({ value: date, onValueChange: (d) => date(d), time: true, placeholder: "Choose a date & hour…" }),
@@ -80,7 +98,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "in-winbox",
       label: "Inside Winbox",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, DatePicker, Winbox } from "sigproui";
+
+const open = signal(false);
 const date = signal(null);
 
 return div([
@@ -104,7 +126,11 @@ return div([
     {
       id: "in-dialog",
       label: "Inside Dialog",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, DatePicker, Dialog } from "sigproui";
+
+const open = signal(false);
 const date = signal(null);
 
 return div([

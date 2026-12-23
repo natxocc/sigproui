@@ -9,7 +9,11 @@ export const colorPage: ComponentPage = {
     {
       id: "panel",
       label: "Color panel",
-      code: `const color = signal("#3B82F6");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Color } from "sigproui";
+
+const color = signal("#3B82F6");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Color({
@@ -22,7 +26,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "palette",
       label: "Palette mode",
-      code: `const color = signal("#22C55E");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Color } from "sigproui";
+
+const color = signal("#22C55E");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Color({
@@ -37,7 +45,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "presets",
       label: "Presets",
-      code: `const color = signal("#0EA5E9");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Color } from "sigproui";
+
+const color = signal("#0EA5E9");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Color({
@@ -51,7 +63,10 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-start gap-6" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Color } from "sigproui";
+
+return div({ class: "flex flex-wrap items-start gap-6" }, [
   Color({ size: "sm", value: "#7C3AED" }),
   Color({ value: "#3B82F6" }),
   Color({ size: "lg", value: "#22C55E" }),

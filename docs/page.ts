@@ -9,6 +9,7 @@ import {
   p,
   pre,
   section,
+  span,
   table,
   tbody,
   td,
@@ -49,10 +50,8 @@ export interface ComponentContent {
 export interface ComponentPage {
   id: string;
   title: string;
-  /** Marks the component as new since the last release — shows a "New" badge in the sidebar. */
-  isNew?: boolean;
-  /** Marks the component as modified since the last release — shows a "Mod" badge in the sidebar. */
-  isModified?: boolean;
+  /** Documentation group: `"app"` moves the page to the sidebar Apps section. */
+  kind?: "component" | "app";
   description: string;
   /** Editable demos rendered in the Playground dropdown. */
   demos?: PlaygroundExample[];
@@ -172,7 +171,7 @@ export function renderComponentPage(doc: ComponentPage, isComponent = false): El
       : undefined);
   return section({ id: doc.id, class: "demo" }, [
     header({ class: "demo-head" }, [
-      h2(doc.title),
+      h2(doc.title, doc.kind === "app" ? span({ class: "docs-app-badge" }, "App") : null),
       p({ class: "demo-desc" }, doc.description),
     ]),
     doc.demos ? Playground({ examples: doc.demos }) : null,

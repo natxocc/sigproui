@@ -8,7 +8,10 @@ export const labelPage: ComponentPage = {
     {
       id: "basic",
       label: "With input",
-      code: `return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Input, Label } from "sigproui";
+
+return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Label({ htmlFor: "label-email" }, "Email"),
   Input({ id: "label-email", type: "email", placeholder: "you@email.com" }),
 ]);`,
@@ -16,7 +19,10 @@ export const labelPage: ComponentPage = {
     {
       id: "for-alias",
       label: "Using for",
-      code: `return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Input, Label } from "sigproui";
+
+return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Label({ for: "label-name" }, "Name"),
   Input({ id: "label-name", placeholder: "Ada Lovelace" }),
 ]);`,

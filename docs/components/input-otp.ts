@@ -9,7 +9,11 @@ export const inputOtpPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const otp = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { InputOTP } from "sigproui";
+
+const otp = signal("");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   InputOTP({
@@ -24,7 +28,10 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "modes",
       label: "Modes",
-      code: `return div({ class: "flex flex-col gap-4 items-start" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { InputOTP } from "sigproui";
+
+return div({ class: "flex flex-col gap-4 items-start" }, [
   p({ class: "demo-desc" }, "Numeric · 4 digits"),
   InputOTP({ length: 4, mode: "numeric" }),
   p({ class: "demo-desc" }, "Alpha · 6 characters"),
@@ -36,7 +43,9 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "disabled",
       label: "Disabled",
-      code: `return InputOTP({ length: 6, value: "123456", disabled: true });`,
+      code: `// import { InputOTP } from "sigproui";
+
+return InputOTP({ length: 6, value: "123456", disabled: true });`,
     },
   ],
   props: [

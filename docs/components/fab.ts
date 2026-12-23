@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const fabPage: ComponentPage = {
   id: "fab",
   title: "Fab",
-  isModified: true,
   description:
     "Floating action button — the circular arrow-button primitive. Use it for custom floating actions or as a scroll-aware back-to-top button with `scrollTop`.",
   demos: [
     {
       id: "overview",
       label: "Overview",
-      code: `// Fab has no position of its own — place it with a class or inline styles.
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Badge, Button, Fab } from "sigproui";
+
+// Fab has no position of its own — place it with a class or inline styles.
 const show = signal(true);
 const n = signal(0);
 
@@ -31,7 +34,10 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "positioning",
       label: "Positioning",
-      code: `// Position is up to you: absolute inside a container, fixed to the viewport
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Fab } from "sigproui";
+
+// Position is up to you: absolute inside a container, fixed to the viewport
 // (scrollTop mode), or inline.
 return div({ class: "flex flex-col gap-3 w-full" }, [
   div({ style: { position: "relative", height: "8rem", border: "1px dashed var(--border)", borderRadius: "var(--radius)" } }, [
@@ -44,7 +50,10 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "scroll-top",
       label: "Back to top",
-      code: `// scrollTop turns Fab into a scroll-aware back-to-top button:
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Fab } from "sigproui";
+
+// scrollTop turns Fab into a scroll-aware back-to-top button:
 // true uses the default 400px threshold, a number sets a custom one.
 // It tracks the window and any scrollable container that holds the Fab,
 // and smooth-scrolls that scroller to top on click.
@@ -57,7 +66,10 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "scroll-top-custom",
       label: "Custom threshold & position",
-      code: `// A numeric scrollTop is the threshold in px; style (or class) overrides
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Fab } from "sigproui";
+
+// A numeric scrollTop is the threshold in px; style (or class) overrides
 // the default bottom-right docking.
 return div({ class: "flex flex-col gap-3 w-full" }, [
   Fab({ scrollTop: 800, style: { right: "5rem", bottom: "3rem" } }),

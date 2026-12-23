@@ -9,7 +9,11 @@ export const drawerPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Drawer } from "sigproui";
+
+const open = signal(false);
 
 return div([
   Button({ variant: "outline", onclick: () => open(true) }, "Open drawer"),
@@ -28,7 +32,11 @@ return div([
     {
       id: "sides",
       label: "Sides",
-      code: `const open = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Drawer } from "sigproui";
+
+const open = signal(null);
 
 return div({ class: "flex flex-wrap gap-2" }, [
   ...["left", "right", "top", "bottom"].map((side) =>
@@ -51,7 +59,11 @@ return div({ class: "flex flex-wrap gap-2" }, [
     {
       id: "fullwidth",
       label: "Full width",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Drawer } from "sigproui";
+
+const open = signal(false);
 
 return div([
   Button({ variant: "outline", onclick: () => open(true) }, "Open wide drawer"),

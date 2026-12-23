@@ -9,7 +9,10 @@ export const fieldPage: ComponentPage = {
     {
       id: "states",
       label: "States",
-      code: `return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Field, Input } from "sigproui";
+
+return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
   Field({
     label: "Email",
     description: "We don't share your email.",
@@ -27,7 +30,10 @@ export const fieldPage: ComponentPage = {
     {
       id: "float",
       label: "Floating label",
-      code: `return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Field, Input, Textarea } from "sigproui";
+
+return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
   Field({ label: "Email", float: true }, Input({ type: "email" })),
   Field({ label: "Bio", float: true }, Textarea({ placeholder: "Write something…" })),
 ]);`,
@@ -35,7 +41,11 @@ export const fieldPage: ComponentPage = {
     {
       id: "validation",
       label: "Error ownership",
-      code: `const password = signal("");
+      code: `// import { computed, signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Field, Input } from "sigproui";
+
+const password = signal("");
 const error = computed(() =>
   password().length === 0 ? null : password().length < 8 ? "At least 8 characters." : null
 );
@@ -50,7 +60,10 @@ return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
     {
       id: "horizontal",
       label: "Horizontal",
-      code: `return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Field, Input } from "sigproui";
+
+return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
   Field({ label: "Name", orientation: "horizontal" }, Input({ placeholder: "Ada Lovelace" })),
   Field({ label: "Email", orientation: "horizontal" }, Input({ type: "email", placeholder: "you@email.com" })),
 ]);`,

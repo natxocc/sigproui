@@ -9,7 +9,9 @@ export const menubarPage: ComponentPage = {
     {
       id: "menus",
       label: "Application menus",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { Menubar, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 const menus = [
   {
     label: "File",

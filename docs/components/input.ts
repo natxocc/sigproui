@@ -9,7 +9,10 @@ export const inputPage: ComponentPage = {
     {
       id: "overview",
       label: "Overview",
-      code: `return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Input } from "sigproui";
+
+return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Input({ size: "sm", placeholder: "Small", icon: span("🔍") }),
   Input({ placeholder: "Default", icon: span("✉️") }),
   Input({ size: "lg", type: "email", placeholder: "Large email" }),
@@ -21,7 +24,10 @@ export const inputPage: ComponentPage = {
     {
       id: "types",
       label: "Types & icons",
-      code: `return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Input } from "sigproui";
+
+return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Input({ type: "text", placeholder: "Text" }),
   Input({ type: "email", placeholder: "you@email.com" }),
   Input({ type: "search", placeholder: "Search…", icon: span("🔍") }),
@@ -31,7 +37,11 @@ export const inputPage: ComponentPage = {
     {
       id: "bind",
       label: "Two-way bind",
-      code: `const name = signal("Ada");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Input } from "sigproui";
+
+const name = signal("Ada");
 
 return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Input({

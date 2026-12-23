@@ -9,7 +9,11 @@ export const reactivityPage: ComponentPage = {
     {
       id: "read-prop",
       label: "readProp & isChildArg",
-      code: `const label = signal("Hello");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, isChildArg, readProp } from "sigproui";
+
+const label = signal("Hello");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Button({ variant: "outline", size: "sm", onclick: () => label(label() === "Hello" ? "World" : "Hello") }, "Toggle signal"),

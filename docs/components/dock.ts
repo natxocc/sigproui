@@ -17,7 +17,11 @@ export const dockPage: ComponentPage = {
     {
       id: "inline",
       label: "Inline",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Dock } from "sigproui";
+
+${itemsCode}
 
 return div({ class: "flex flex-col items-center gap-3 w-full" }, [
   div({ style: "min-height:180px; display:flex; align-items:center; justify-content:center; width:100%; padding:1.5rem;" }, [
@@ -29,7 +33,11 @@ return div({ class: "flex flex-col items-center gap-3 w-full" }, [
     {
       id: "anchored",
       label: "Anchored",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Dock } from "sigproui";
+
+${itemsCode}
 
 return div({ class: "flex flex-col gap-2 w-full" }, [
   div({
@@ -46,7 +54,11 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "still",
       label: "No magnification",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Dock } from "sigproui";
+
+${itemsCode}
 
 return Dock({ items, magnify: false });`,
     },

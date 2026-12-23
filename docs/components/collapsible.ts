@@ -8,7 +8,11 @@ export const collapsiblePage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Collapsible } from "sigproui";
+
+const open = signal(false);
 
 return div({ class: "flex flex-col gap-2" }, [
   Collapsible(
@@ -25,7 +29,10 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "initial",
       label: "Initially open",
-      code: `return div({ class: "flex flex-col gap-2" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Collapsible } from "sigproui";
+
+return div({ class: "flex flex-col gap-2" }, [
   Collapsible({ open: true, trigger: "Initially open" }, p("This region starts expanded.")),
   Collapsible({ trigger: "Initially closed" }, p("Click the trigger to reveal this content.")),
 ]);`,

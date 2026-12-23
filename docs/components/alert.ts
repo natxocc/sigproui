@@ -3,14 +3,16 @@ import type { ComponentPage } from "../page.ts";
 export const alertPage: ComponentPage = {
   id: "alert",
   title: "Alert",
-  isModified: true,
   description:
     "Inline notices with status variants, optional accent border, timestamp and custom media (icons or avatars).",
   demos: [
     {
       id: "variants",
       label: "Variants",
-      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Alert } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({
     title: "New version available",
     description: "SigPro 2.2 includes performance improvements.",
@@ -40,7 +42,10 @@ export const alertPage: ComponentPage = {
     {
       id: "soft",
       label: "Soft style",
-      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Alert } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({ variant: "info", style: "soft", title: "12 unread messages. Tap to see." }),
   Alert({ variant: "success", style: "soft", title: "Your purchase has been confirmed!" }),
   Alert({ variant: "warning", style: "soft", title: "Warning: Invalid email address!" }),
@@ -50,7 +55,10 @@ export const alertPage: ComponentPage = {
     {
       id: "outline",
       label: "Outline style",
-      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Alert } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({ variant: "info", style: "outline", title: "12 unread messages. Tap to see." }),
   Alert({ variant: "success", style: "outline", title: "Your purchase has been confirmed!" }),
   Alert({ variant: "warning", style: "outline", title: "Warning: Invalid email address!" }),
@@ -60,7 +68,10 @@ export const alertPage: ComponentPage = {
     {
       id: "icons",
       label: "Icons",
-      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Alert } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({
     variant: "info",
     icon: null,
@@ -78,7 +89,10 @@ export const alertPage: ComponentPage = {
     {
       id: "avatar",
       label: "Avatar media",
-      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Alert, Avatar } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({
     title: "Rocío mentioned you",
     description: "Take a look at the new mockups.",
@@ -94,7 +108,10 @@ export const alertPage: ComponentPage = {
     {
       id: "accent",
       label: "Accent",
-      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Alert } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({ variant: "info", accent: true, title: "Accent matches the variant" }),
   Alert({ variant: "warning", accent: true, style: "soft", title: "Soft style keeps the accent" }),
   Alert({ accent: "#8b5cf6", title: "Custom accent color" }),
@@ -103,7 +120,10 @@ export const alertPage: ComponentPage = {
     {
       id: "time",
       label: "Time",
-      code: `return div({ class: "flex flex-col gap-3 max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Alert } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({ variant: "success", accent: true, title: "Deploy finished", time: new Date() }),
   Alert({ variant: "info", title: "Cache warming", time: "2 min ago" }),
 ]);`,

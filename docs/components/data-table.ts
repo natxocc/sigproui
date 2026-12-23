@@ -37,14 +37,16 @@ const columnsCode = `const columns = [
 export const dataTablePage: ComponentPage = {
   id: "data-table",
   title: "DataTable",
-  isModified: true,
   description:
     "Virtualized data grid (also exported as DataGrid): Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with sigproui controls, configurable pinned columns, autofit, multilevel grouping tree, master-detail expandable rows (nested tables), fixed header, keyboard navigation, semantic per-cell colors (cellStyle) and CSV/XLSX export.",
   demos: [
     {
       id: "sizes",
       label: "Row sizes",
-      code: `${dataCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DataTable, Tag } from "sigproui";
+
+${dataCode}
 ${columnsCode}
 
 return div({ class: "grid gap-4" },
@@ -68,7 +70,11 @@ return div({ class: "grid gap-4" },
     {
       id: "virtual",
       label: "Virtual & grouping",
-      code: `${dataCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DataTable, Tag } from "sigproui";
+
+${dataCode}
 ${columnsCode}
 
 const status = signal("Select rows or cells to see the count.");
@@ -93,7 +99,9 @@ return div({ class: "grid gap-3" }, [
     {
       id: "styles",
       label: "Cell styles",
-      code: `${dataCode}
+      code: `// import { DataTable } from "sigproui";
+
+${dataCode}
 
 const coloredColumns = [
   { key: "name", header: "Name", width: 180, sortable: true },
@@ -148,7 +156,9 @@ return DataTable({
     {
       id: "pagination",
       label: "Pagination & single selection",
-      code: `${dataCode}
+      code: `// import { DataTable, Tag } from "sigproui";
+
+${dataCode}
 ${columnsCode}
 
 return DataTable({
@@ -166,7 +176,10 @@ return DataTable({
     {
       id: "master-detail",
       label: "Master-detail & editing (policies → receipts)",
-      code: `const policies = signal([
+      code: `// import { signal } from "sigpro";
+// import { DataTable } from "sigproui";
+
+const policies = signal([
   { id: "P-1001", holder: "Ana García", product: "Auto", premium: 640, status: "active", start: "2024-01-15" },
   { id: "P-1002", holder: "Luis Pérez", product: "Home", premium: 410, status: "active", start: "2024-03-02" },
   { id: "P-1003", holder: "Marta Ruiz", product: "Life", premium: 890, status: "pending", start: "2024-06-20" },
@@ -269,7 +282,11 @@ return DataTable({
     {
       id: "chart",
       label: "Table + Chart",
-      code: `${dataCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Chart, DataTable } from "sigproui";
+
+${dataCode}
 
 const viewRows = signal(rows.slice(0, 30));
 
@@ -305,7 +322,10 @@ return div({ class: "grid gap-3" }, [
     {
       id: "actions",
       label: "Row actions",
-      code: `const rows = signal([
+      code: `// import { signal } from "sigpro";
+// import { DataTable } from "sigproui";
+
+const rows = signal([
   { id: 1, name: "Ana", role: "Admin", team: "Platform" },
   { id: 2, name: "Luis", role: "Editor", team: "Design" },
   { id: 3, name: "Marta", role: "Viewer", team: "Ops" },
@@ -332,7 +352,10 @@ return DataTable({
     {
       id: "row-drag",
       label: "Drag rows",
-      code: `const rows = signal([
+      code: `// import { signal } from "sigpro";
+// import { DataTable } from "sigproui";
+
+const rows = signal([
   { id: 1, name: "Ana", role: "Admin", team: "Platform" },
   { id: 2, name: "Luis", role: "Editor", team: "Design" },
   { id: 3, name: "Marta", role: "Viewer", team: "Ops" },
@@ -362,7 +385,10 @@ return DataTable({
     {
       id: "editable",
       label: "Editable & typed columns",
-      code: `const rows = signal([
+      code: `// import { signal } from "sigpro";
+// import { DataTable } from "sigproui";
+
+const rows = signal([
   { id: 1, name: "Ana", role: "Admin", salary: 52000, joined: "2021-03-15", active: true },
   { id: 2, name: "Luis", role: "Editor", salary: 47500.5, joined: "2022-07-01", active: false },
   { id: 3, name: "Marta", role: "Viewer", salary: 39800, joined: "2023-11-20", active: true },

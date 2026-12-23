@@ -3,14 +3,16 @@ import type { ComponentPage } from "../page.ts";
 export const messagePage: ComponentPage = {
   id: "message",
   title: "Message",
-  isModified: true,
   description:
     "The conversation block, always driven by an items list: one entry per message (bubble, system note or divider). Items carry avatar/header/time, variants, grouping by author, reactions, delivery ticks (including sending/failed with retry), replies, hover actions, media galleries, link previews, attachments and chat states like typing, streaming, edited or deleted. A single message is just items with one entry; mutating the array re-renders the stack. Use format: \"markdown\" for lightweight Markdown strings.",
   demos: [
     {
       id: "conversation",
       label: "Conversation",
-      code: `// Everything a Message item can carry, in one list: incoming message with
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Message } from "sigproui";
+
+// Everything a Message item can carry, in one list: incoming message with
 // header/reactions, outgoing one with delivery ticks and footer actions, a
 // photo message (media-only bubbles collapse their padding) and an attachment.
 return Message({
@@ -48,7 +50,9 @@ return Message({
     {
       id: "grouping",
       label: "Grouping & system notes",
-      code: `// authorId groups consecutive messages from the same sender/align: only the
+      code: `// import { Message } from "sigproui";
+
+// authorId groups consecutive messages from the same sender/align: only the
 // first shows avatar/header and the bubbles sit closer. kind "system" renders
 // a centered pill and "divider" a labelled rule (perfect for date separators).
 return Message({
@@ -82,7 +86,10 @@ return Message({
     {
       id: "states",
       label: "Chat states",
-      code: `// sending/failed ticks (failed + onRetry retries on click), typing bubbles,
+      code: `// import { signal } from "sigpro";
+// import { Message } from "sigproui";
+
+// sending/failed ticks (failed + onRetry retries on click), typing bubbles,
 // streaming cursor, edited marker, highlighted mention and deleted bubble.
 const failed = signal(true);
 
@@ -125,7 +132,10 @@ return Message({
     {
       id: "actions",
       label: "Actions & reactions",
-      code: `// Structured reactions render as toggleable chips; actions appear in a small
+      code: `// import { signal } from "sigpro";
+// import { Button, Message } from "sigproui";
+
+// Structured reactions render as toggleable chips; actions appear in a small
 // toolbar next to the bubble on hover/focus.
 const active = signal(false);
 const count = signal(2);
@@ -170,7 +180,9 @@ return Message({
     {
       id: "rich-media",
       label: "Link previews & gallery",
-      code: `// linkPreview renders a compact card inside the bubble; passing image as an
+      code: `// import { Message } from "sigproui";
+
+// linkPreview renders a compact card inside the bubble; passing image as an
 // array renders a square gallery instead of a single media block.
 const png = (() => {
   const c = document.createElement("canvas");
@@ -213,7 +225,9 @@ return Message({
     {
       id: "media",
       label: "Media & attachments",
-      code: `// image renders a rounded media block inside the bubble; a media-only message
+      code: `// import { Message } from "sigproui";
+
+// image renders a rounded media block inside the bubble; a media-only message
 // collapses the padding so the photo fills the pill (Telegram-style). file[]
 // stacks attachment chips (name + humanized size) above the text.
 // The demo photo is generated on a canvas: sigpro only allows raster data:
@@ -243,7 +257,10 @@ return Message({
     {
       id: "variants",
       label: "Variants",
-      code: `const variants = [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Message } from "sigproui";
+
+const variants = [
   "default",
   "secondary",
   "muted",
@@ -263,7 +280,11 @@ return div({ class: "flex flex-wrap items-center gap-2" },
     {
       id: "dynamic",
       label: "Dynamic list",
-      code: `// items is just data: push/splice/replace the array and the stack re-renders.
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Message } from "sigproui";
+
+// items is just data: push/splice/replace the array and the stack re-renders.
 // live announces changes and autoScroll keeps a scrollable Message at the end.
 const msgs = signal([
   { align: "start", authorId: "ana", header: "Ana", content: "First!" },

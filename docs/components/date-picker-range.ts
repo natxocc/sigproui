@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const datePickerRangePage: ComponentPage = {
   id: "date-picker-range",
   title: "DatePickerRange",
-  isModified: true,
   description:
     "Click the start date and then the end date; hovering previews the range. On narrow screens the presets move to a scrollable top row.",
   demos: [
     {
       id: "basic",
       label: "Basic",
-      code: `const range = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DatePickerRange } from "sigproui";
+
+const range = signal(null);
 
 const readout = () => {
   const r = range();
@@ -29,7 +32,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "presets",
       label: "With presets",
-      code: `const now = new Date();
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DatePickerRange } from "sigproui";
+
+const now = new Date();
 const daysAgo = (n) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
 const today = daysAgo(0);
 const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -59,7 +66,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "time",
       label: "With hours (time)",
-      code: `const range = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DatePickerRange } from "sigproui";
+
+const range = signal(null);
 
 const fmt = (d) => (d ? d.toLocaleString() : "…");
 
@@ -78,7 +89,10 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { DatePickerRange } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
   DatePickerRange({ size: "sm", placeholder: "Small" }),
   DatePickerRange({ placeholder: "Default" }),
   DatePickerRange({ size: "lg", placeholder: "Large" }),
@@ -87,7 +101,11 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "custom-trigger",
       label: "Custom trigger",
-      code: `const range = signal(null);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, DatePickerRange } from "sigproui";
+
+const range = signal(null);
 
 return DatePickerRange({
   value: range,
@@ -102,7 +120,11 @@ return DatePickerRange({
     {
       id: "in-winbox",
       label: "Inside Winbox",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, DatePickerRange, Winbox } from "sigproui";
+
+const open = signal(false);
 const openTime = signal(false);
 
 const readout = (range) => () => {
@@ -153,7 +175,11 @@ return div([
     {
       id: "in-dialog",
       label: "Inside Dialog",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, DatePickerRange, Dialog } from "sigproui";
+
+const open = signal(false);
 const openTime = signal(false);
 const range = signal(null);
 const rangeTime = signal(null);

@@ -9,7 +9,11 @@ export const winboxPage: ComponentPage = {
     {
       id: "basic",
       label: "Floating window",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Input, Winbox } from "sigproui";
+
+const open = signal(false);
 
 return div([
   Button({ onclick: () => open(true) }, "Open window"),
@@ -30,7 +34,11 @@ return div([
     {
       id: "non-blocking",
       label: "Non-blocking",
-      code: `const floating = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Winbox } from "sigproui";
+
+const floating = signal(false);
 const clicks = signal(0);
 
 return div([
@@ -56,7 +64,11 @@ return div([
     {
       id: "fixed",
       label: "Fixed window",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Winbox } from "sigproui";
+
+const open = signal(false);
 
 return div([
   Button({ variant: "outline", onclick: () => open(true) }, "Open fixed window"),

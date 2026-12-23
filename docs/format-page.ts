@@ -8,7 +8,10 @@ export const formatPage: ComponentPage = {
     {
       id: "file-size",
       label: "formatFileSize",
-      code: `const values = [0, 512, 1536, 1048576, 2147483648, -1, NaN];
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { formatFileSize } from "sigproui";
+
+const values = [0, 512, 1536, 1048576, 2147483648, -1, NaN];
 
 return div({ class: "flex flex-col gap-1" }, values.map((n) =>
   p(() => String(n) + " → " + (formatFileSize(n) || "(empty)")),

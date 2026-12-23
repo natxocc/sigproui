@@ -17,6 +17,10 @@ export interface TreeItem {
   label: string;
   /** Icon shown before the label (e.g. `Icon({ name: "folder" })`). */
   icon?: Child;
+  /** Badge or counter rendered before the trailing slot (e.g. unread count). */
+  badge?: Child;
+  /** Content aligned to the right edge (actions, counts, status dots…). */
+  trailing?: Child;
   children?: TreeItem[];
   disabled?: boolean;
 }
@@ -343,6 +347,12 @@ export function Tree(props: TreeProps): Element {
           ? h("span", { class: "sp-tree-icon", "aria-hidden": "true" }, node.icon instanceof Node ? node.icon.cloneNode(true) : node.icon)
           : null,
         h("span", { class: "sp-tree-label" }, () => renderLabel(node.label)),
+        node.badge != null && node.badge !== false
+          ? h("span", { class: "sp-tree-badge" }, node.badge)
+          : null,
+        node.trailing != null && node.trailing !== false
+          ? h("span", { class: "sp-tree-trailing" }, node.trailing)
+          : null,
       ],
     );
 

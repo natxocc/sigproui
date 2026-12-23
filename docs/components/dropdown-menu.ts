@@ -10,7 +10,9 @@ export const dropdownMenuPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { Button, DropdownMenu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
   { label: "Edit", shortcut: "⌘E", onSelect: () => toast("Edit") },
   { label: "Duplicate", shortcut: "⌘D", onSelect: () => toast("Duplicate") },
@@ -27,7 +29,10 @@ return DropdownMenu({
     {
       id: "sizes",
       label: "Sizes",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, DropdownMenu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
   { label: "Edit", onSelect: () => toast("Edit") },
   { label: "Duplicate", onSelect: () => toast("Duplicate") },
@@ -44,7 +49,10 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "placement",
       label: "Placement",
-      code: `const items = [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, DropdownMenu } from "sigproui";
+
+const items = [
   { label: "Edit" },
   { label: "Duplicate" },
   "-",

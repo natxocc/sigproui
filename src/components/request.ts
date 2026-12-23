@@ -2,7 +2,7 @@
  * HTTP fetch helper. GET when `data` is null/undefined, POST otherwise.
  * Handles JSON, FormData, Blob and URLSearchParams bodies.
  */
-export const request = async <T = unknown>(
+export const Fetch = async <T = unknown>(
   url: string,
   data: unknown = null,
   loading: ((state: boolean) => void) | null = null,
@@ -36,6 +36,3 @@ export const request = async <T = unknown>(
     if (loading) loading(false);
   }
 };
-
-/** Alias for request(). */
-export const db = request;

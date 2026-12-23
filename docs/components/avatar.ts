@@ -8,7 +8,10 @@ export const avatarPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex items-center gap-3" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Avatar } from "sigproui";
+
+return div({ class: "flex items-center gap-3" }, [
   Avatar({ src: "https://i.pravatar.cc/80?img=12", alt: "User", size: "sm" }),
   Avatar({ src: "https://i.pravatar.cc/80?img=12", alt: "User" }),
   Avatar({ src: "https://i.pravatar.cc/80?img=12", alt: "User", size: "lg" }),
@@ -17,7 +20,10 @@ export const avatarPage: ComponentPage = {
     {
       id: "fallback",
       label: "Fallback",
-      code: `return div({ class: "flex items-center gap-3" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Avatar } from "sigproui";
+
+return div({ class: "flex items-center gap-3" }, [
   Avatar({ alt: "Ada Lovelace" }),
   Avatar({ alt: "", text: "+3" }),
   Avatar({ src: "/does-not-exist.jpg", alt: "Broken image" }),

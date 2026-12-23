@@ -8,7 +8,11 @@ export const knobPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const value = signal(40);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Knob } from "sigproui";
+
+const value = signal(40);
 
 return div({ class: "flex flex-col items-center gap-2" }, [
   Knob({
@@ -22,7 +26,11 @@ return div({ class: "flex flex-col items-center gap-2" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `const sample = (size, label) => {
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Knob } from "sigproui";
+
+const sample = (size, label) => {
   const value = signal(40);
   return div({ class: "flex flex-col items-center gap-2" }, [
     Knob({ value, onValueChange: (v) => value(v), size, label }),
@@ -39,7 +47,11 @@ return div({ class: "flex flex-wrap items-start justify-center gap-8" }, [
     {
       id: "range",
       label: "Range & step",
-      code: `const value = signal(10);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Knob } from "sigproui";
+
+const value = signal(10);
 
 return div({ class: "flex flex-col items-center gap-2" }, [
   Knob({
@@ -56,7 +68,9 @@ return div({ class: "flex flex-col items-center gap-2" }, [
     {
       id: "disabled",
       label: "Disabled",
-      code: `return Knob({ value: 60, label: "Locked", disabled: true });`,
+      code: `// import { Knob } from "sigproui";
+
+return Knob({ value: 60, label: "Locked", disabled: true });`,
     },
   ],
   props: [

@@ -9,7 +9,11 @@ export const navPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic layout",
-      code: `const page = signal("home");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Nav } from "sigproui";
+
+const page = signal("home");
 
 return div({ class: "flex flex-col gap-3 w-full" }, [
   Nav({
@@ -30,7 +34,10 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "custom",
       label: "Custom content",
-      code: `return Nav({
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Avatar, Nav } from "sigproui";
+
+return Nav({
   start: [span({ class: "font-bold" }, "Acme"), " · docs"],
   end: Avatar({ text: "NC", size: "sm" }),
 });`,
@@ -38,7 +45,10 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "progress-box",
       label: "Inner scroller",
-      code: `// Scroll-aware by default: once scrolled, the bar compacts and a reading-progress
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Nav } from "sigproui";
+
+// Scroll-aware by default: once scrolled, the bar compacts and a reading-progress
 // line runs along its bottom edge. Here the scroll happens inside an inner box.
 return div({ class: "flex flex-col gap-3 w-full" }, [
   p({ class: "demo-desc" }, "Scroll inside the dashed box — past ~16px the bar compacts and the line tracks progress."),
@@ -54,7 +64,10 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "progress-page",
       label: "Page scroll",
-      code: `// Same default behavior, but tracking the window scroll instead of an inner scroller.
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Nav } from "sigproui";
+
+// Same default behavior, but tracking the window scroll instead of an inner scroller.
 return div({ class: "flex flex-col gap-3 w-full" }, [
   Nav({
     start: span({ class: "font-bold" }, "sigproui"),

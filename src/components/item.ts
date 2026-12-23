@@ -15,10 +15,8 @@ export interface ListTag {
 
 export type ListTagInput = string | ListTag;
 
-/** One row/content model used by Item and List. Every visual field accepts normal Child content. */
-export interface ItemProps {
-  /** Avatar data (`AvatarProps`) or a custom node shown at the start. */
-  leading?: AvatarProps | Child;
+/** Visual row fields shared by `Item` and `List` rows. */
+export interface ItemContentProps {
   /** Primary line (title, name…). */
   title?: Child;
   /** Secondary line (subject, status…). */
@@ -27,8 +25,6 @@ export interface ItemProps {
   description?: Child;
   /** Small labels rendered as `Tag`s. */
   tags?: ListTagInput[];
-  /** Meta content at the end of the title line (time, date…). */
-  meta?: Child;
   /** Icons/content at the end of the subtitle line. */
   icons?: Child;
   /** Trailing slot for actions or extra content. */
@@ -37,10 +33,18 @@ export interface ItemProps {
   children?: Child;
   /** Emphasizes the row with a leading accent bar and stronger title/subtitle. */
   unread?: PropValue<boolean>;
-  /** Marks the row as selected. */
-  selected?: PropValue<boolean>;
   /** Disables interaction. */
   disabled?: boolean;
+}
+
+/** One row/content model used by Item and List. Every visual field accepts normal Child content. */
+export interface ItemProps extends ItemContentProps {
+  /** Avatar data (`AvatarProps`) or a custom node shown at the start. */
+  leading?: AvatarProps | Child;
+  /** Meta content at the end of the title line (time, date…). */
+  meta?: Child;
+  /** Marks the row as selected. */
+  selected?: PropValue<boolean>;
   /** Adds interactive hover/cursor affordance. */
   interactive?: PropValue<boolean>;
   class?: PropValue<string>;

@@ -9,7 +9,10 @@ export const itemPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `return div({ class: "flex flex-col gap-0 w-full", style: "max-width:28rem;" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Badge, Icon, Item } from "sigproui";
+
+return div({ class: "flex flex-col gap-0 w-full", style: "max-width:28rem;" }, [
   Item({
     leading: { text: "AN", alt: "Ana López" },
     title: "Ana López",
@@ -31,7 +34,10 @@ export const itemPage: ComponentPage = {
     {
       id: "notification",
       label: "Notification row",
-      code: `return Card({ title: "Notifications" },
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Card, Icon, Item } from "sigproui";
+
+return Card({ title: "Notifications" },
   div({ class: "flex flex-col" }, [
     Item({
       leading: Icon({ name: "circle-check", size: 20, style: "color:var(--success);" }),

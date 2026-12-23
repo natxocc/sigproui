@@ -14,7 +14,10 @@ export const resizablePage: ComponentPage = {
     {
       id: "horizontal",
       label: "Horizontal",
-      code: `${paneCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Resizable } from "sigproui";
+
+${paneCode}
 
 return div({ class: "w-full max-w-136" }, [
   Resizable({
@@ -28,7 +31,10 @@ return div({ class: "w-full max-w-136" }, [
     {
       id: "vertical",
       label: "Vertical",
-      code: `${paneCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Resizable } from "sigproui";
+
+${paneCode}
 
 return div({ class: "w-full max-w-136" }, [
   Resizable({
@@ -42,7 +48,10 @@ return div({ class: "w-full max-w-136" }, [
     {
       id: "nested",
       label: "Mixed layout",
-      code: `${paneCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Resizable } from "sigproui";
+
+${paneCode}
 
 return div({ class: "w-full max-w-136" }, [
   Resizable({

@@ -10,14 +10,16 @@ const itemsCode = `const items = [
 export const comboboxPage: ComponentPage = {
   id: "combobox",
   title: "Combobox",
-  isModified: true,
   description:
     "Select with search: type to filter (case- and accent-insensitive) and press Enter to choose. Supports multiple selection, creatable values and remote search via onSearch.",
   demos: [
     {
       id: "sizes",
       label: "Sizes",
-      code: `${itemsCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Combobox } from "sigproui";
+
+${itemsCode}
 
 return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
   Combobox({ size: "sm", items, placeholder: "Small" }),
@@ -28,7 +30,11 @@ return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
     {
       id: "controlled",
       label: "Selected value",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Combobox } from "sigproui";
+
+${itemsCode}
 
 const framework = signal(null);
 
@@ -45,7 +51,11 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "creatable",
       label: "Creatable",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Combobox } from "sigproui";
+
+${itemsCode}
 
 const framework = signal(null);
 
@@ -64,7 +74,10 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "accents",
       label: "Accent-insensitive search",
-      code: `const people = [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Combobox } from "sigproui";
+
+const people = [
   { value: "1", label: "García, Lola" },
   { value: "2", label: "Núñez, Pedro" },
   { value: "3", label: "Díaz, Carla" },
@@ -79,7 +92,11 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "remote",
       label: "Remote search (onSearch)",
-      code: `const contacts = [
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Combobox } from "sigproui";
+
+const contacts = [
   "Álvaro Rubio", "Bea Nogueira", "Cañete, Lola", "Díaz, Carla",
   "Emilio Vidal", "Fátima Müller", "García, Lola", "Hidalgo, Luis",
 ].map((label, i) => ({ value: String(i), label }));
@@ -110,7 +127,11 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "multiple",
       label: "Multiple selection",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Combobox } from "sigproui";
+
+${itemsCode}
 
 const selected = signal([]);
 

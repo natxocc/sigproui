@@ -19,7 +19,11 @@ export const chartPage: ComponentPage = {
     {
       id: "line",
       label: "Line",
-      code: `${salesDataCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Chart } from "sigproui";
+
+${salesDataCode}
 
 const selected = signal("Click a point");
 
@@ -44,7 +48,9 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "area",
       label: "Stacked area",
-      code: `${salesDataCode}
+      code: `// import { Chart } from "sigproui";
+
+${salesDataCode}
 
 return Chart({
   type: "area",
@@ -63,7 +69,9 @@ return Chart({
     {
       id: "bars",
       label: "Horizontal bars",
-      code: `${salesDataCode}
+      code: `// import { Chart } from "sigproui";
+
+${salesDataCode}
 
 return Chart({
   type: "bar",
@@ -81,7 +89,9 @@ return Chart({
     {
       id: "scatter",
       label: "Scatter",
-      code: `return Chart({
+      code: `// import { Chart } from "sigproui";
+
+return Chart({
   type: "scatter",
   data: [
     { x: 10, y: 20, z: 15 },
@@ -104,7 +114,9 @@ return Chart({
     {
       id: "donut",
       label: "Donut",
-      code: `return Chart({
+      code: `// import { Chart } from "sigproui";
+
+return Chart({
   type: "donut",
   data: [
     { label: "Chrome", total: 62 },
@@ -121,7 +133,9 @@ return Chart({
     {
       id: "multi-axis",
       label: "Multi-axis",
-      code: `${salesDataCode}
+      code: `// import { Chart } from "sigproui";
+
+${salesDataCode}
 
 return Chart({
   type: "line",
@@ -138,7 +152,9 @@ return Chart({
     {
       id: "bands",
       label: "Plot bands",
-      code: `${salesDataCode}
+      code: `// import { Chart } from "sigproui";
+
+${salesDataCode}
 
 return Chart({
   type: "line",
@@ -159,7 +175,9 @@ return Chart({
     {
       id: "reference",
       label: "Reference lines",
-      code: `${salesDataCode}
+      code: `// import { Chart } from "sigproui";
+
+${salesDataCode}
 
 return Chart({
   type: "line",

@@ -8,7 +8,10 @@ export const cardPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `return div({ class: "max-w-80" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Card } from "sigproui";
+
+return div({ class: "max-w-80" }, [
   Card({
     title: "Pro plan",
     description: "Full access to all features.",
@@ -22,7 +25,10 @@ export const cardPage: ComponentPage = {
     {
       id: "sections",
       label: "Sections",
-      code: `return div({ class: "flex flex-wrap items-start gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Card } from "sigproui";
+
+return div({ class: "flex flex-wrap items-start gap-4" }, [
   Card({
     title: "With header",
     description: "Title and description.",
@@ -40,7 +46,10 @@ export const cardPage: ComponentPage = {
     {
       id: "plans",
       label: "Plan comparison",
-      code: `return div({ class: "flex flex-wrap items-start gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Card } from "sigproui";
+
+return div({ class: "flex flex-wrap items-start gap-4" }, [
   Card({
     title: "Free plan",
     description: "To try SigPro.",

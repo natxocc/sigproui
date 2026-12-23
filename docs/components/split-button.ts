@@ -16,7 +16,9 @@ export const splitButtonPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { SplitButton, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
 
 return SplitButton({
@@ -28,7 +30,10 @@ return SplitButton({
     {
       id: "variants",
       label: "Variants",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { SplitButton, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [
@@ -41,7 +46,10 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { SplitButton, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [

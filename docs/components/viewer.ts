@@ -9,7 +9,11 @@ export const viewerPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Viewer } from "sigproui";
+
+const open = signal(false);
 const images = [
   "https://picsum.photos/id/1015/1200/800",
   "https://picsum.photos/id/1016/1200/800",
@@ -24,7 +28,11 @@ return div([
     {
       id: "captions",
       label: "Captions & controlled index",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Viewer } from "sigproui";
+
+const open = signal(false);
 const index = signal(0);
 const images = [
   { src: "https://picsum.photos/id/1015/1200/800", alt: "River", caption: "River between mountains" },

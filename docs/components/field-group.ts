@@ -9,7 +9,10 @@ export const fieldGroupPage: ComponentPage = {
     {
       id: "columns",
       label: "Columns",
-      code: `return div({ class: "flex flex-col gap-6 w-full max-w-120" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Field, FieldGroup, Input } from "sigproui";
+
+return div({ class: "flex flex-col gap-6 w-full max-w-120" }, [
   p({ class: "demo-desc" }, "2 columns"),
   FieldGroup({ columns: 2 },
     Field({ label: "Name", required: true }, Input({ placeholder: "Ada Lovelace" })),
@@ -27,7 +30,10 @@ export const fieldGroupPage: ComponentPage = {
     {
       id: "legend",
       label: "Semantic grouping (legend)",
-      code: `return div({ class: "flex flex-col gap-6 w-full max-w-120" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Field, FieldGroup, Input } from "sigproui";
+
+return div({ class: "flex flex-col gap-6 w-full max-w-120" }, [
   p({ class: "demo-desc" }, "legend renders a real <fieldset>, grouping the fields semantically:"),
   FieldGroup({ legend: "Shipping address", columns: 2 },
     Field({ label: "Street" }, Input({ placeholder: "Main St. 1" })),
@@ -41,7 +47,10 @@ export const fieldGroupPage: ComponentPage = {
     {
       id: "vertical",
       label: "One column",
-      code: `return div({ class: "w-full max-w-80" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Field, FieldGroup, Input } from "sigproui";
+
+return div({ class: "w-full max-w-80" }, [
   FieldGroup(
     Field({ label: "Name" }, Input({ placeholder: "Ada Lovelace" })),
     Field({ label: "Email" }, Input({ placeholder: "ada@example.com" })),

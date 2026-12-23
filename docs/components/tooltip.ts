@@ -8,7 +8,10 @@ export const tooltipPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Tooltip } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
   Tooltip(
     { trigger: Button({ size: "icon", "aria-label": "Save" }, "💾") },
     "Save changes",
@@ -22,7 +25,10 @@ export const tooltipPage: ComponentPage = {
     {
       id: "sides",
       label: "Sides",
-      code: `const tip = (side) =>
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Tooltip } from "sigproui";
+
+const tip = (side) =>
   Tooltip(
     { side, trigger: Button({ variant: "outline" }, side) },
     "Tooltip on the " + side,
@@ -38,7 +44,10 @@ return div({ class: "flex flex-wrap items-center gap-2 p-8" }, [
     {
       id: "delay",
       label: "Delay",
-      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Tooltip } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
   Tooltip(
     { trigger: Button({ variant: "outline" }, "No delay"), delay: 0 },
     "Appears instantly",

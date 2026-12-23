@@ -8,7 +8,9 @@ export const breadcrumbPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `return Breadcrumb({
+      code: `// import { Breadcrumb } from "sigproui";
+
+return Breadcrumb({
   items: [
     { label: "Home", href: "#" },
     { label: "Components", href: "#" },
@@ -19,7 +21,10 @@ export const breadcrumbPage: ComponentPage = {
     {
       id: "separators",
       label: "Separators",
-      code: `const items = [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Breadcrumb } from "sigproui";
+
+const items = [
   { label: "Home", href: "#" },
   { label: "Components", href: "#" },
   { label: "Breadcrumb" },
@@ -32,9 +37,38 @@ return div({ class: "flex flex-col gap-4" }, [
 ]);`,
     },
     {
+      id: "navigation",
+      label: "SPA navigation",
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Breadcrumb } from "sigproui";
+
+const section = signal("Reports");
+
+return div({ class: "flex flex-col gap-2" }, [
+  Breadcrumb({
+    items: [
+      { label: "Home", href: "#home" },
+      { label: "Files", href: "#files" },
+      { label: "Reports" },
+    ],
+    onNavigate: (item, index, event) => {
+      // Call preventDefault() to handle navigation yourself (SPA router,
+      // signal state…) instead of following the link. Ctrl/Cmd/Shift/Alt
+      // clicks are left to the browser.
+      event.preventDefault();
+      section(String(item.label));
+    },
+  }),
+  p({ class: "demo-desc" }, () => "Current section: " + section()),
+]);`,
+    },
+    {
       id: "deep",
       label: "Deep path",
-      code: `return Breadcrumb({
+      code: `// import { Breadcrumb } from "sigproui";
+
+return Breadcrumb({
   items: [
     { label: "Home", href: "#" },
     { label: "Docs", href: "#" },
@@ -45,11 +79,19 @@ return div({ class: "flex flex-col gap-4" }, [
 });`,
     },
   ],
+  content: {
+    type: "—",
+    description:
+      "Breadcrumb renders the trail from `items`; it takes no positional content.",
+  },
   props: [
     { name: "items", type: "BreadcrumbItem[]", description: "One entry per crumb; the last one is marked as the current page.", of: [
         { name: "label", type: "Child", description: "Crumb content." },
         { name: "href", type: "string", description: "Link target; omit for the trailing (current) crumb." },
       ] },
     { name: "separator", type: "Child", default: "chevron", description: "Separator between items." },
+  ],
+  events: [
+    { name: "onNavigate", type: "(item: BreadcrumbItem, index: number, event: MouseEvent) => void", description: "Called when a navigable crumb (with href, not the last one) is activated. Call event.preventDefault() to handle SPA navigation yourself; modified clicks (Ctrl/Cmd/Shift/Alt) stay native." },
   ],
 };

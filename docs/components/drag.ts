@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const dragPage: ComponentPage = {
   id: "drag",
   title: "Drag",
-  isModified: true,
   description:
     "Small drag-and-drop wrapper built on the shared native DnD base. Use reorderById()/moveTreeItem() for one-line updates; Tree and List use the same createDnd() base internally.",
   demos: [
     {
       id: "reorder",
       label: "Reorder cards",
-      code: `const items = signal([
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Drag, reorderById } from "sigproui";
+
+const items = signal([
   { id: "a", label: "Design" },
   { id: "b", label: "Build" },
   { id: "c", label: "Ship" },

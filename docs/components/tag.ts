@@ -8,7 +8,10 @@ export const tagPage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `const variants = ["default", "secondary", "info", "success", "warning", "error", "outline"];
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Tag } from "sigproui";
+
+const variants = ["default", "secondary", "info", "success", "warning", "error", "outline"];
 
 return div({ class: "flex flex-wrap items-center gap-2" },
   variants.map((variant) => Tag({ variant }, variant)),
@@ -17,7 +20,10 @@ return div({ class: "flex flex-wrap items-center gap-2" },
     {
       id: "states",
       label: "States",
-      code: `return div({ class: "flex flex-wrap items-center gap-2" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Tag } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-2" }, [
   Tag({ variant: "secondary" }, "Pending"),
   Tag({ variant: "success" }, "Completed"),
   Tag({ variant: "outline" }, "Archived"),

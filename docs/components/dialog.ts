@@ -9,7 +9,11 @@ export const dialogPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Dialog } from "sigproui";
+
+const open = signal(false);
 
 return div([
   Button({ onclick: () => open(true) }, "Open dialog"),
@@ -31,7 +35,11 @@ return div([
     {
       id: "nested",
       label: "Nested popups",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Combobox, DatePicker, Dialog, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 const open = signal(false);
 const fruit = signal(null);
 const date = signal(null);
@@ -77,7 +85,11 @@ return div([
     {
       id: "width",
       label: "Full width & fullscreen",
-      code: `const wide = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Dialog } from "sigproui";
+
+const wide = signal(false);
 const full = signal(false);
 
 return div({ class: "flex flex-wrap gap-2" }, [
@@ -110,7 +122,11 @@ return div({ class: "flex flex-wrap gap-2" }, [
     {
       id: "blocking",
       label: "Non-dismissible",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Dialog } from "sigproui";
+
+const open = signal(false);
 
 return div([
   Button({ onclick: () => open(true) }, "Open dialog"),

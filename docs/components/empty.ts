@@ -3,14 +3,15 @@ import type { ComponentPage } from "../page.ts";
 export const emptyPage: ComponentPage = {
   id: "empty",
   title: "Empty",
-  isNew: true,
   description:
     "Empty-state block: media (icon, avatar…), title, description and actions. The title defaults to the i18n message.",
   demos: [
     {
       id: "basic",
       label: "Basic",
-      code: `return Empty({
+      code: `// import { Button, Empty, Icon } from "sigproui";
+
+return Empty({
   icon: Icon({ name: "folder-open", size: 32 }),
   title: "No projects yet",
   description: "You haven't created any projects yet. Get started by creating your first project.",
@@ -20,7 +21,9 @@ export const emptyPage: ComponentPage = {
     {
       id: "outline",
       label: "Outline",
-      code: `return Empty({
+      code: `// import { Button, Empty, Icon } from "sigproui";
+
+return Empty({
   variant: "outline",
   icon: Icon({ name: "upload", size: 32 }),
   title: "Cloud storage empty",
@@ -31,7 +34,9 @@ export const emptyPage: ComponentPage = {
     {
       id: "avatar",
       label: "Avatar media",
-      code: `return Empty({
+      code: `// import { Avatar, Button, Empty } from "sigproui";
+
+return Empty({
   icon: Avatar({ alt: "Rocío López", size: "lg" }),
   title: "User offline",
   description: "This user is currently offline. Leave a message to notify them or try again later.",
@@ -41,7 +46,10 @@ export const emptyPage: ComponentPage = {
     {
       id: "default-title",
       label: "Default title",
-      code: `return div({ class: "flex flex-col gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Empty } from "sigproui";
+
+return div({ class: "flex flex-col gap-4" }, [
   Empty(),
   Empty({ description: "The filter returned no matches.", action: Button({ variant: "link" }, "Clear filter") }),
 ]);`,
@@ -49,7 +57,10 @@ export const emptyPage: ComponentPage = {
     {
       id: "reactive",
       label: "Reactive",
-      code: `const count = signal(0);
+      code: `// import { signal } from "sigpro";
+// import { Button, Empty, Icon } from "sigproui";
+
+const count = signal(0);
 return Empty({
   icon: Icon({ name: "inbox", size: 32 }),
   title: () => count() === 0 ? "Inbox is empty" : \`\${count()} unread messages\`,

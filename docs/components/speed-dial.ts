@@ -16,7 +16,11 @@ export const speedDialPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `${actionsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { SpeedDial } from "sigproui";
+
+${actionsCode}
 
 return div({ class: "flex flex-col gap-2 w-full" }, [
   div({ style: "min-height:220px; display:flex; align-items:flex-end; justify-content:center; padding:1rem;" }, [
@@ -28,7 +32,11 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "directions",
       label: "Directions",
-      code: `${actionsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { SpeedDial } from "sigproui";
+
+${actionsCode}
 
 return div({ class: "flex flex-col gap-2 w-full" }, [
   div({ style: "min-height:200px; display:flex; align-items:center; justify-content:center; gap:6rem; padding:1rem;" }, [
@@ -41,7 +49,11 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `${actionsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { SpeedDial } from "sigproui";
+
+${actionsCode}
 
 const open = signal(false);
 

@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const emojiPickerPage: ComponentPage = {
   id: "emoji-picker",
   title: "EmojiPicker",
-  isNew: true,
   description:
     "Trigger + popup around the Emoji panel. Closes after picking by default (autoClose); set autoClose: false to pick several, then dismiss with an outside click or Escape.",
   demos: [
     {
       id: "picker",
       label: "EmojiPicker",
-      code: `const picked = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { EmojiPicker } from "sigproui";
+
+const picked = signal("");
 
 return div({ class: "flex flex-col gap-2 items-start" }, [
   EmojiPicker({ onSelect: (e) => picked(e) }),
@@ -20,7 +23,11 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "multi",
       label: "Pick several (autoClose: false)",
-      code: `const text = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { EmojiPicker, Input, Join } from "sigproui";
+
+const text = signal("");
 
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
   Join(
@@ -32,7 +39,11 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
     {
       id: "custom-trigger",
       label: "Custom trigger",
-      code: `const picked = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, EmojiPicker } from "sigproui";
+
+const picked = signal("");
 
 return div({ class: "flex flex-col gap-2 items-start" }, [
   EmojiPicker({
@@ -45,7 +56,11 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "field",
       label: "In a Field",
-      code: `const text = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { EmojiPicker, Field, Input, Join } from "sigproui";
+
+const text = signal("");
 
 return Field(
   { label: "Message", description: "Input with an emoji picker." },

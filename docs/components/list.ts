@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const listPage: ComponentPage = {
   id: "list",
   title: "List",
-  isModified: true,
   description:
     "Vertical list of rich rows — leading avatar, title + time, subtitle + icons, preview, tags, a third actions column and keyboard-accessible selection. Built for inboxes and master lists; pair it with your detail pane.",
   demos: [
     {
       id: "inbox",
       label: "Inbox",
-      code: `// Every field is optional: avatar (AvatarProps or custom node), title,
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Icon, List } from "sigproui";
+
+// Every field is optional: avatar (AvatarProps or custom node), title,
 // subtitle, description preview, time, icons, tags, unread emphasis,
 // trailing actions and selection. Click or use ArrowUp/ArrowDown + Enter.
 const selected = signal("github");
@@ -66,7 +69,11 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:34rem;" }, [
     {
       id: "compact",
       label: "Compact without dividers",
-      code: `// dividers: false removes row separators; icons, tags and custom
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { List } from "sigproui";
+
+// dividers: false removes row separators; icons, tags and custom
 // children compose any row layout.
 const selected = signal("notifications");
 
@@ -86,7 +93,11 @@ return div({ class: "w-full", style: "max-width:26rem;" }, [
     {
       id: "playlist",
       label: "Playlist actions",
-      code: `// The third column (trailing) holds actions. Here a play button per row:
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, List } from "sigproui";
+
+// The third column (trailing) holds actions. Here a play button per row:
 // buttons inside a row never trigger selection.
 const selected = signal("night");
 const tracks = [
@@ -126,7 +137,11 @@ return div({ class: "w-full", style: "max-width:28rem;" }, [
     {
       id: "reorder",
       label: "Drag and drop",
-      code: `// Enable draggable rows and reorder the source array on drop.
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { List } from "sigproui";
+
+// Enable draggable rows and reorder the source array on drop.
 const items = signal([
   { id: "inbox", avatar: { text: "IN" }, title: "Inbox", subtitle: "3 unread messages" },
   { id: "starred", avatar: { text: "ST" }, title: "Starred", subtitle: "2 conversations" },
@@ -162,8 +177,16 @@ return div({ class: "w-full", style: "max-width:26rem;" }, [
       { name: "disabled", type: "boolean", description: "Disables selection and dims the row." },
       { name: "onclick", type: "(e: Event) => void", description: "Extra click handler; runs after selection." },
     ] },
+    { name: "sections", type: "ListSection[] | (() => ListSection[])", description: "Grouped rows with section labels (date buckets, categories, …). Replaces `items` when provided. Each section is `{ id?, label?, items: ListItem[] }`.", of: [
+      { name: "id", type: "string", description: "Stable section key; defaults to the section index." },
+      { name: "label", type: "Child", description: "Heading rendered above the section rows." },
+      { name: "items", type: "ListItem[]", description: "Rows belonging to the section (same shape as `items`)." },
+    ] },
     { name: "selected", type: "string | null | (() => string | null)", description: "Selected item id. Getter → controlled, plain value → initial." },
     { name: "onSelect", type: "(id, item) => void", description: "Called when a row is selected by click or keyboard." },
+    { name: "onDoubleClick", type: "(id, item, event) => void", description: "Called when a row is double-clicked. Nested buttons, links and checkboxes are ignored; useful to open a detail window or edit dialog." },
+    { name: "selectedIds", type: "string[] | (() => string[])", description: "Checked row ids for checkbox multi-selection. Getter → controlled, plain array → seed. Showing this prop (or `onSelectionChange`) adds a checkbox column." },
+    { name: "onSelectionChange", type: "(ids: string[]) => void", description: "Called when a row checkbox toggles. Row clicks still fire `onSelect`." },
     { name: "dividers", type: "boolean", default: "true", description: "Show divider lines between rows." },
     { name: "draggable", type: "boolean", default: "false", description: "Enables native drag and drop row reordering." },
     { name: "onReorder", type: "(fromIndex, toIndex) => void", description: "Called when a row is dropped at a new position." },

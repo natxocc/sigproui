@@ -8,7 +8,10 @@ export const togglePage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `return div({ class: "flex flex-wrap items-center gap-3" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Toggle } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-3" }, [
   Toggle({}, "★ Default"),
   Toggle({ variant: "outline" }, "★ Outline"),
   Toggle({ checked: true }, "★ Checked"),
@@ -18,7 +21,10 @@ export const togglePage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-center gap-3" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Toggle } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-3" }, [
   Toggle({ size: "sm", checked: true }, "★ Small"),
   Toggle({ checked: true }, "★ Default"),
   Toggle({ size: "lg", checked: true }, "★ Large"),
@@ -27,7 +33,11 @@ export const togglePage: ComponentPage = {
     {
       id: "controlled",
       label: "Controlled",
-      code: `const favorite = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Toggle } from "sigproui";
+
+const favorite = signal(false);
 
 return div({ class: "flex flex-col gap-2 items-start" }, [
   Toggle({

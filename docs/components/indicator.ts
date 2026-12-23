@@ -9,7 +9,10 @@ export const indicatorPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `return div({ class: "flex flex-wrap items-center gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Indicator } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-4" }, [
   Indicator({ variant: "success", label: "Online" }),
   Indicator({ variant: "warning", label: "Away" }),
   Indicator({ variant: "error", label: "Offline" }),
@@ -20,7 +23,10 @@ export const indicatorPage: ComponentPage = {
     {
       id: "dots",
       label: "Dot only",
-      code: `return div({ class: "flex flex-wrap items-center gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Indicator } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-4" }, [
   Indicator({ variant: "success", "aria-label": "Online" }),
   Indicator({ variant: "warning", "aria-label": "Away" }),
   Indicator({ variant: "error", "aria-label": "Error" }),
@@ -30,7 +36,10 @@ export const indicatorPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-center gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Indicator } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-4" }, [
   Indicator({ size: "sm", variant: "success", label: "Small" }),
   Indicator({ variant: "success", label: "Default" }),
   Indicator({ size: "lg", variant: "success", label: "Large" }),
@@ -39,7 +48,10 @@ export const indicatorPage: ComponentPage = {
     {
       id: "with-avatar",
       label: "With Avatar",
-      code: `const users = [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Avatar, Indicator } from "sigproui";
+
+const users = [
   { name: "Ana López", initials: "AL", status: "success", label: "Online" },
   { name: "Bruno Díaz", initials: "BD", status: "warning", label: "Away" },
   { name: "Carla Mena", initials: "CM", status: "neutral", label: "Offline" },
@@ -60,7 +72,10 @@ return div({ class: "flex flex-col gap-3", style: "max-width:16rem;" },
     {
       id: "in-context",
       label: "In context",
-      code: `return Card({ title: "Team" },
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Card, Indicator, Item } from "sigproui";
+
+return Card({ title: "Team" },
   div({ class: "flex flex-col" }, [
     Item({
       leading: { text: "AN", alt: "Ana López" },

@@ -9,7 +9,10 @@ export const datesPage: ComponentPage = {
     {
       id: "formatting",
       label: "Formatting",
-      code: `const sample = new Date(2026, 11, 23, 14, 5);
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, formatDate, formatHour, formatWith, locale, toISO } from "sigproui";
+
+const sample = new Date(2026, 11, 23, 14, 5);
 
 return div({ class: "flex flex-col gap-3" }, [
   div({ class: "flex flex-wrap items-center gap-2" }, [
@@ -28,7 +31,20 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "math",
       label: "Date math",
-      code: `const sample = new Date(2026, 11, 23, 14, 5);
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import {
+//   addDays,
+//   addMonths,
+//   addYears,
+//   endOfDay,
+//   formatDate,
+//   sameDay,
+//   startOfDay,
+//   startOfWeek,
+//   toISO,
+// } from "sigproui";
+
+const sample = new Date(2026, 11, 23, 14, 5);
 
 return div({ class: "flex flex-col gap-2" }, [
   p(() => "startOfDay: " + formatDate(startOfDay(sample), undefined, true)),

@@ -9,7 +9,19 @@ export const formPage: ComponentPage = {
     {
       id: "profile",
       label: "Profile form",
-      code: `const name = signal("Ada Lovelace");
+      code: `// import { signal } from "sigpro";
+// import {
+//   Button,
+//   Combobox,
+//   Field,
+//   FieldGroup,
+//   Form,
+//   Input,
+//   Select,
+//   Textarea,
+// } from "sigproui";
+
+const name = signal("Ada Lovelace");
 const email = signal("ada@math.dev");
 const department = signal("engineering");
 const framework = signal("sigpro");
@@ -60,7 +72,9 @@ return Form({
     {
       id: "compact",
       label: "Compact form",
-      code: `return Form({
+      code: `// import { Button, Field, Form, Input } from "sigproui";
+
+return Form({
   title: "Sign in",
   description: "Use your email and password.",
   actions: Button({ type: "submit" }, "Sign in"),

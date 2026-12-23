@@ -9,7 +9,10 @@ export const checkboxPage: ComponentPage = {
     {
       id: "states",
       label: "States",
-      code: `return div({ class: "flex flex-wrap items-center gap-6" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Checkbox } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-6" }, [
   label({ class: "flex items-center gap-2" }, [Checkbox({}), "Unchecked"]),
   label({ class: "flex items-center gap-2" }, [Checkbox({ checked: true }), "Checked"]),
   label({ class: "flex items-center gap-2" }, [Checkbox({ indeterminate: true }), "Indeterminate"]),
@@ -20,7 +23,10 @@ export const checkboxPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-wrap items-center gap-6" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Checkbox } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-6" }, [
   label({ class: "flex items-center gap-2" }, [Checkbox({ size: "sm", checked: true }), "Small"]),
   label({ class: "flex items-center gap-2" }, [Checkbox({ checked: true }), "Default"]),
   label({ class: "flex items-center gap-2" }, [Checkbox({ size: "lg", checked: true }), "Large"]),
@@ -29,7 +35,11 @@ export const checkboxPage: ComponentPage = {
     {
       id: "controlled",
       label: "Controlled",
-      code: `const accepted = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Checkbox } from "sigproui";
+
+const accepted = signal(false);
 
 return div({ class: "flex flex-col gap-2" }, [
   label({ class: "flex items-center gap-2", style: "cursor:pointer;" }, [
@@ -42,7 +52,11 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "select-all",
       label: "Select all",
-      code: `const options = signal([true, false]);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Checkbox } from "sigproui";
+
+const options = signal([true, false]);
 
 const all = () => options().every(Boolean);
 const some = () => options().some(Boolean);

@@ -8,7 +8,10 @@ export const textareaPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Textarea } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
   Textarea({ size: "sm", placeholder: "Small", rows: 2 }),
   Textarea({ placeholder: "Default", rows: 2 }),
   Textarea({ size: "lg", placeholder: "Large", rows: 2 }),
@@ -17,7 +20,10 @@ export const textareaPage: ComponentPage = {
     {
       id: "states",
       label: "States",
-      code: `return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Textarea } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
   Textarea({ placeholder: "Default", rows: 2 }),
   Textarea({ placeholder: "Invalid", invalid: true, rows: 2 }),
   Textarea({ placeholder: "Disabled", disabled: true, rows: 2 }),

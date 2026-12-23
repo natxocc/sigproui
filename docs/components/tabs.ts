@@ -15,28 +15,41 @@ export const tabsPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `${itemsCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Tabs } from "sigproui";
+
+${itemsCode}
 
 return Tabs({ items });`,
     },
     {
       id: "line",
       label: "Line",
-      code: `${itemsCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Tabs } from "sigproui";
+
+${itemsCode}
 
 return Tabs({ variant: "line", items });`,
     },
     {
       id: "boxed",
       label: "Boxed",
-      code: `${itemsCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Tabs } from "sigproui";
+
+${itemsCode}
 
 return Tabs({ variant: "boxed", items });`,
     },
     {
       id: "closable",
       label: "Closable tabs",
-      code: `const make = () => [
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Tabs } from "sigproui";
+
+const make = () => [
   { value: "inbox", label: "Inbox", content: p("3 unread messages.") },
   { value: "docs", label: "Documents", content: p("Drafts and shared files.") },
   { value: "settings", label: "Settings", content: p("Workspace preferences.") },
@@ -61,7 +74,11 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Tabs } from "sigproui";
+
+${itemsCode}
 
 const active = signal("account");
 

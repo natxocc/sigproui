@@ -8,7 +8,10 @@ export const skeletonPage: ComponentPage = {
     {
       id: "blocks",
       label: "Blocks",
-      code: `return div({ class: "flex flex-col gap-2" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Skeleton } from "sigproui";
+
+return div({ class: "flex flex-col gap-2" }, [
   Skeleton({ style: { width: "12rem", height: "1rem" } }),
   Skeleton({ style: { width: "18rem", height: "1rem" } }),
   Skeleton({ style: { width: "100%", height: "4rem" } }),
@@ -17,7 +20,10 @@ export const skeletonPage: ComponentPage = {
     {
       id: "card",
       label: "Card placeholder",
-      code: `return div({ class: "flex items-start gap-3" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Skeleton } from "sigproui";
+
+return div({ class: "flex items-start gap-3" }, [
   Skeleton({ style: { width: "3rem", height: "3rem", borderRadius: "999px" } }),
   div({ class: "flex flex-col gap-2" }, [
     Skeleton({ style: { width: "10rem", height: "0.9rem" } }),

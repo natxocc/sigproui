@@ -27,21 +27,30 @@ export const accordionPage: ComponentPage = {
     {
       id: "single",
       label: "Single",
-      code: `${itemsCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Accordion } from "sigproui";
+
+${itemsCode}
 
 return Accordion({ value: "q1", items });`,
     },
     {
       id: "multiple",
       label: "Multiple",
-      code: `${itemsCode}
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Accordion } from "sigproui";
+
+${itemsCode}
 
 return Accordion({ multiple: true, value: ["q1", "q2"], items });`,
     },
     {
       id: "sizes",
       label: "Sizes",
-      code: `return div({ class: "flex flex-col gap-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Accordion } from "sigproui";
+
+return div({ class: "flex flex-col gap-4" }, [
   Accordion({
     size: "sm",
     value: "a",

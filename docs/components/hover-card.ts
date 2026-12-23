@@ -9,7 +9,11 @@ export const hoverCardPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `return HoverCard(
+      code: `// import { h } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Avatar, Button, HoverCard } from "sigproui";
+
+return HoverCard(
   { trigger: Avatar({ alt: "Ada Lovelace" }) },
   [
     h("strong", {}, "Ada Lovelace"),
@@ -21,7 +25,11 @@ export const hoverCardPage: ComponentPage = {
     {
       id: "sides",
       label: "Sides",
-      code: `const card = (title) => [
+      code: `// import { h } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, HoverCard } from "sigproui";
+
+const card = (title) => [
   h("strong", {}, title),
   p({ class: "demo-desc" }, "Rich content on hover or focus."),
 ];

@@ -13,7 +13,10 @@ export const contextMenuPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ContextMenu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
   { label: "Copy", shortcut: "⌘C", onSelect: () => toast("Copied") },
   { label: "Cut", shortcut: "⌘X", onSelect: () => toast("Cut") },
@@ -29,7 +32,10 @@ return ContextMenu({
     {
       id: "sizes",
       label: "Sizes",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ContextMenu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
   { label: "Copy", shortcut: "⌘C", onSelect: () => toast("Copied") },
   { label: "Delete", onSelect: () => toast({ title: "Deleted", variant: "error" }) },
@@ -47,7 +53,10 @@ return div({ class: "flex flex-wrap gap-4" }, [
     {
       id: "states",
       label: "Checked & disabled",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ContextMenu, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 return ContextMenu({
   trigger: div({ tabindex: "0", style: "${boxStyle}" }, "Right-click here"),
   items: [

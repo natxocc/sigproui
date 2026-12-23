@@ -17,7 +17,10 @@ export const commandPage: ComponentPage = {
     {
       id: "command",
       label: "Command",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Command, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
 
 return div({ class: "w-full max-w-104" }, [
@@ -31,7 +34,11 @@ return div({ class: "w-full max-w-104" }, [
     {
       id: "dialog",
       label: "CommandDialog",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, CommandDialog, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
 
 const open = signal(false);
@@ -50,7 +57,10 @@ return div([
     {
       id: "create",
       label: "Create row",
-      code: `// requires: mount Toaster({ position: "bottom-right" }) once in your app
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Command, toast } from "sigproui";
+
+// requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
 
 return div({ class: "w-full max-w-104" }, [

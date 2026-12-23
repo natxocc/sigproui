@@ -1,5 +1,5 @@
 import { h } from "sigpro";
-import type { PropValue } from "sigpro";
+import type { Child, PropValue } from "sigpro";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { readProp } from "../core/props.ts";
@@ -14,6 +14,8 @@ export interface SelectItem {
   value: string;
   /** String label used for display and typeahead. */
   label: string;
+  /** Optional leading visual (icon, color dot, …) rendered before the label. */
+  icon?: Child;
   disabled?: boolean;
 }
 
@@ -145,6 +147,7 @@ export function Select(props: SelectProps): Element {
             },
           },
           [
+            item.icon != null ? h("span", { class: "sp-select-option-icon" }, item.icon) : null,
             h("span", { class: "sp-select-option-label" }, item.label),
             CHECK_SVG(),
           ],

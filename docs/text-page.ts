@@ -8,7 +8,11 @@ export const textPage: ComponentPage = {
     {
       id: "fold",
       label: "fold & clamp",
-      code: `const text = signal("García");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { clamp, fold, Input } from "sigproui";
+
+const text = signal("García");
 const value = signal(15);
 
 return div({ class: "flex flex-col gap-3 items-start" }, [

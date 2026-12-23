@@ -9,7 +9,10 @@ export const themePage: ComponentPage = {
     {
       id: "colors",
       label: "Colors",
-      code: `return div({ class: "flex flex-wrap gap-6 items-start" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Card, Theme } from "sigproui";
+
+return div({ class: "flex flex-wrap gap-6 items-start" }, [
   Theme({ primary: "oklch(0.6 0.2 250)", secondary: "oklch(0.92 0.03 250)" },
     Card({ title: "Blue theme", footer: Button("Action") },
       p("Primary and secondary are scoped to this card."))),
@@ -21,7 +24,10 @@ export const themePage: ComponentPage = {
     {
       id: "nested",
       label: "Nested",
-      code: `return Theme({ primary: "oklch(0.6 0.2 250)" },
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Card, Theme } from "sigproui";
+
+return Theme({ primary: "oklch(0.6 0.2 250)" },
   Card({ title: "Outer theme (blue)" }, [
     p("This content uses the outer primary."),
     div({ class: "mt-3" },
@@ -37,7 +43,11 @@ export const themePage: ComponentPage = {
     {
       id: "reactive",
       label: "Reactive",
-      code: `const color = signal("oklch(0.6 0.2 250)");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Card, Theme } from "sigproui";
+
+const color = signal("oklch(0.6 0.2 250)");
 return div({ class: "grid gap-4" }, [
   div({ class: "flex flex-wrap gap-2" }, [
     Button({ variant: "outline", onclick: () => color("oklch(0.6 0.2 250)") }, "Blue"),

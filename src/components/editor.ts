@@ -36,7 +36,7 @@ const safeHref = (href: string | null): string | null => {
 const safeSrc = (src: string | null): string | null => {
   if (!src) return null;
   const v = src.trim().toLowerCase();
-  return /^(https?:|data:image\/)/.test(v) ? src : null;
+  return /^(https?:|data:image\/|blob:)/.test(v) ? src : null;
 };
 
 /* Inline styles are filtered declaration by declaration: only formatting

@@ -1,7 +1,7 @@
 import { h, mount, signal } from "sigpro";
 import * as sigpro from "sigpro";
 import * as ui from "../src/index.ts";
-import { Button, Combobox, Tooltip } from "../src/index.ts";
+import { Button, Combobox, Resizable, Tooltip } from "../src/index.ts";
 
 const SCOPE: Record<string, unknown> = {
   ...sigpro,
@@ -249,6 +249,7 @@ export function Playground(props: PlaygroundProps): Element {
   const error = signal<string>("");
   const autoRun = signal(true);
   const fullscreen = signal(false);
+  const narrow = window.matchMedia("(max-width: 979px)").matches;
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   const previewEl = h("div", { class: "live-playground-preview" }) as HTMLElement;
@@ -388,8 +389,13 @@ export function Playground(props: PlaygroundProps): Element {
         ),
       ]),
     ]),
-    h("div", { class: "live-playground-main grid" }, [
-      h("div", { class: "live-playground-pane" }, [
+    Resizable({
+      orientation: narrow ? "vertical" : "horizontal",
+      defaultSize: 50,
+      min: 25,
+      max: 75,
+      class: "live-playground-main",
+      first: h("div", { class: "live-playground-pane" }, [
         h("div", { class: "live-playground-pane-head" }, [
           h("span", { class: "demo-label" }, "Code (JS)"),
           h("div", { class: "live-playground-actions" }, [
@@ -407,14 +413,14 @@ export function Playground(props: PlaygroundProps): Element {
         ]),
         editorWrap,
       ]),
-      h("div", { class: "live-playground-pane" }, [
+      second: h("div", { class: "live-playground-pane" }, [
         h("div", { class: "live-playground-pane-head" }, [
           h("span", { class: "demo-label" }, "Preview"),
         ]),
         previewEl,
         () => (error() ? h("pre", { class: "live-playground-error" }, () => error()) : null),
       ]),
-    ]),
+    }),
     h(
       "p",
       { class: "live-playground-hint" },

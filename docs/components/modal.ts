@@ -9,7 +9,11 @@ export const modalPage: ComponentPage = {
     {
       id: "confirm",
       label: "Confirm deletion",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Modal } from "sigproui";
+
+const open = signal(false);
 
 return div([
   Button({ variant: "error", onclick: () => open(true) }, "Delete project"),
@@ -28,7 +32,11 @@ return div([
     {
       id: "fullwidth",
       label: "Full width",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Modal } from "sigproui";
+
+const open = signal(false);
 
 return div([
   Button({ variant: "outline", onclick: () => open(true) }, "Open full width modal"),
@@ -45,7 +53,11 @@ return div([
     {
       id: "fullscreen",
       label: "Fullscreen",
-      code: `const open = signal(false);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Modal } from "sigproui";
+
+const open = signal(false);
 
 return div([
   Button({ variant: "outline", onclick: () => open(true) }, "Open fullscreen modal"),

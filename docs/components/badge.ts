@@ -8,7 +8,10 @@ export const badgePage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `const variants = ["default", "secondary", "info", "success", "warning", "error"];
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Badge, Button } from "sigproui";
+
+const variants = ["default", "secondary", "info", "success", "warning", "error"];
 
 return div({ class: "flex flex-wrap items-center gap-8 p-4" },
   variants.map((variant) =>
@@ -19,7 +22,10 @@ return div({ class: "flex flex-wrap items-center gap-8 p-4" },
     {
       id: "positions",
       label: "Positions",
-      code: `return div({ class: "flex flex-wrap items-center gap-8 p-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Avatar, Badge } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-8 p-4" }, [
   Badge({ value: 1, position: "top-right" }, Avatar({ text: "NC" })),
   Badge({ value: 2, position: "top-left" }, Avatar({ text: "NC" })),
   Badge({ value: 3, position: "bottom-right" }, Avatar({ text: "NC" })),
@@ -29,7 +35,11 @@ return div({ class: "flex flex-wrap items-center gap-8 p-4" },
     {
       id: "dots",
       label: "Dots",
-      code: `const Bell = () =>
+      code: `// import { h } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Avatar, Badge, Button } from "sigproui";
+
+const Bell = () =>
   h("svg", {
     viewBox: "0 0 24 24",
     width: "18",
@@ -54,7 +64,10 @@ return div({ class: "flex items-center gap-8 p-4" }, [
     {
       id: "values",
       label: "Counts & max",
-      code: `return div({ class: "flex flex-wrap items-center gap-8 p-4" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Avatar, Badge, Button } from "sigproui";
+
+return div({ class: "flex flex-wrap items-center gap-8 p-4" }, [
   Badge({ value: 0 }, Button({ variant: "outline" }, "Zero hidden")),
   Badge({ value: 0, showZero: true }, Button({ variant: "outline" }, "showZero")),
   Badge({ value: 120, max: 99 }, Button({ variant: "outline" }, "Inbox")),

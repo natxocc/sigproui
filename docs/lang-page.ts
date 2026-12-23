@@ -9,7 +9,10 @@ export const langPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic usage",
-      code: `addLang({
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { addLang, Button, locale, t } from "sigproui";
+
+addLang({
   en: { greeting: "Hello", save: "Save", welcome: "Welcome, {name}" },
   es: { greeting: "Hola", save: "Guardar", welcome: "Bienvenido, {name}" },
 });
@@ -30,7 +33,10 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "merge",
       label: "Merge translations",
-      code: `// addLang() merges dictionaries per locale and can be called multiple times.
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { addLang, Button, locale, t } from "sigproui";
+
+// addLang() merges dictionaries per locale and can be called multiple times.
 addLang({
   en: { welcome: "Welcome, {name}" },
   es: { welcome: "Bienvenido, {name}" },

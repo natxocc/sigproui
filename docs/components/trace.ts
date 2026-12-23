@@ -9,7 +9,10 @@ export const tracePage: ComponentPage = {
     {
       id: "steps",
       label: "Steps",
-      code: `return div({ class: "w-full max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Trace } from "sigproui";
+
+return div({ class: "w-full max-w-104" }, [
   Trace({
     items: [
       { icon: "✓", title: "Explored 4 files", description: "4 files" },
@@ -23,7 +26,10 @@ export const tracePage: ComponentPage = {
     {
       id: "statuses",
       label: "Statuses",
-      code: `return div({ class: "w-full max-w-104" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Trace } from "sigproui";
+
+return div({ class: "w-full max-w-104" }, [
   Trace({
     items: [
       { icon: "•", title: "Normal", description: "No status" },
@@ -37,7 +43,11 @@ export const tracePage: ComponentPage = {
     {
       id: "collapsible",
       label: "Collapsible detail",
-      code: `const detailOpen = signal(true);
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Trace, TraceCollapsible } from "sigproui";
+
+const detailOpen = signal(true);
 
 return div({ class: "w-full max-w-104" }, [
   Trace({},

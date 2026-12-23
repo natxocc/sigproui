@@ -3,14 +3,17 @@ import type { ComponentPage } from "../page.ts";
 export const editorPage: ComponentPage = {
   id: "editor",
   title: "Editor",
-  isModified: true,
   description:
     "Rich-text surface for composing mail/chat bodies: contenteditable + toolbar (font, size, text/background color, bold/italic/underline/strike, lists, quote, code, link, image, tables with cell context menu, undo/redo, print, clear), sanitized paste (text, HTML, images) and file drag & drop. Not a ProseMirror clone — no collaboration or mentions.",
   demos: [
     {
       id: "compose",
       label: "Compose with live HTML",
-      code: `const html = signal("");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Editor } from "sigproui";
+
+const html = signal("");
 
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:40rem;" }, [
   Editor({
@@ -25,7 +28,10 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:40rem;" }, [
     {
       id: "tables",
       label: "Tables, tabs and cell context menu",
-      code: `return div({ class: "flex flex-col gap-2 w-full", style: "max-width:40rem;" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Editor } from "sigproui";
+
+return div({ class: "flex flex-col gap-2 w-full", style: "max-width:40rem;" }, [
   Editor({
     value: \`<p>Right-click a cell to add/remove rows, columns or the table. Press <b>Tab</b> to move between cells (the last cell adds a row) or insert a tab inside text.</p><table><tbody><tr><th>Name</th><th>Role</th></tr><tr><td>Ada</td><td>Engineer</td></tr><tr><td>Linus</td><td>Maintainer</td></tr></tbody></table>\`,
   }),
@@ -36,7 +42,11 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:40rem;" }, [
     {
       id: "bare",
       label: "Bare surface (toolbar: false)",
-      code: `const seeded = signal("<p>This content was <b>seeded</b> via the value prop.</p>");
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Editor } from "sigproui";
+
+const seeded = signal("<p>This content was <b>seeded</b> via the value prop.</p>");
 
 return div({ class: "w-full", style: "max-width:40rem;" }, [
   Editor({ toolbar: false, value: seeded, placeholder: "No toolbar — build your own controls…" }),

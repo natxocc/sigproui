@@ -9,7 +9,10 @@ export const scrollTopPage: ComponentPage = {
     {
       id: "basic",
       label: "Back to top",
-      code: `return div({ class: "flex flex-col gap-3 w-full" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ScrollTop } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 w-full" }, [
   ScrollTop({ threshold: 400 }),
   p({ class: "demo-desc" }, "Scroll the page down past 400px — the button fades in at the bottom-right corner."),
   ...Array.from({ length: 25 }, (_, i) => p({}, "Filler line " + (i + 1) + " — keep scrolling.")),

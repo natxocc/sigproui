@@ -14,7 +14,11 @@ export const stepsPage: ComponentPage = {
     {
       id: "horizontal",
       label: "Horizontal",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Steps } from "sigproui";
+
+${itemsCode}
 
 const step = signal(1);
 
@@ -29,7 +33,11 @@ return div({ class: "flex flex-col gap-4 w-full" }, [
     {
       id: "vertical",
       label: "Vertical",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, Steps } from "sigproui";
+
+${itemsCode}
 
 const step = signal(1);
 
@@ -44,7 +52,9 @@ return div({ class: "flex flex-col gap-4 w-full" }, [
     {
       id: "disabled",
       label: "Disabled step",
-      code: `return Steps({
+      code: `// import { Steps } from "sigproui";
+
+return Steps({
   value: 0,
   items: [
     { label: "Account", description: "Create account", icon: "👤" },
@@ -56,7 +66,10 @@ return div({ class: "flex flex-col gap-4 w-full" }, [
     {
       id: "clickable",
       label: "Clickable",
-      code: `${itemsCode}
+      code: `// import { signal } from "sigpro";
+// import { Steps } from "sigproui";
+
+${itemsCode}
 
 const step = signal(0);
 

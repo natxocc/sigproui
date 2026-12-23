@@ -13,6 +13,10 @@ import { calendarPage } from "./calendar.ts";
 import { cardPage } from "./card.ts";
 import { carouselPage } from "./carousel.ts";
 import { chartPage } from "./chart.ts";
+import { chatPage } from "./chat.ts";
+import { historyPage } from "./history.ts";
+import { mailPage } from "./mail.ts";
+import { notifierPage } from "./notifier.ts";
 import { checkboxPage } from "./checkbox.ts";
 import { collapsiblePage } from "./collapsible.ts";
 import { comboboxPage } from "./combobox.ts";
@@ -27,6 +31,7 @@ import { scrollTopPage } from "./scroll-top.ts";
 import { dialogPage } from "./dialog.ts";
 import { dockPage } from "./dock.ts";
 import { dragPage } from "./drag.ts";
+import { dashboardPage } from "./dashboard.ts";
 import { drawerPage } from "./drawer.ts";
 import { dropdownMenuPage } from "./dropdown-menu.ts";
 import { editorPage } from "./editor.ts";
@@ -36,8 +41,13 @@ import { emptyPage } from "./empty.ts";
 import { fabPage } from "./fab.ts";
 import { fieldPage } from "./field.ts";
 import { fieldGroupPage } from "./field-group.ts";
+import { fileListPage } from "./file-list.ts";
+import { fileManagerPage } from "./file-manager.ts";
 import { fileUploadPage } from "./file-upload.ts";
+import { htmlContentPage } from "./html-content.ts";
+import { tokenInputPage } from "./token-input.ts";
 import { formPage } from "./form.ts";
+import { ganttPage } from "./gantt.ts";
 import { hoverCardPage } from "./hover-card.ts";
 import { inputPage } from "./input.ts";
 import { iconPage } from "./icon.ts";
@@ -59,6 +69,7 @@ import { messagePage } from "./message.ts";
 import { navPage } from "./nav.ts";
 import { navigationMenuPage } from "./navigation-menu.ts";
 import { paginationPage } from "./pagination.ts";
+import { requestPage } from "./request.ts";
 import { popoverPage } from "./popover.ts";
 import { progressPage } from "./progress.ts";
 import { radioGroupPage } from "./radio-group.ts";
@@ -107,6 +118,10 @@ export const pages: ComponentPage[] = [
   cardPage,
   carouselPage,
   chartPage,
+  chatPage,
+  historyPage,
+  mailPage,
+  notifierPage,
   checkboxPage,
   collapsiblePage,
   colorPage,
@@ -123,6 +138,7 @@ export const pages: ComponentPage[] = [
   dialogPage,
   dockPage,
   dragPage,
+  dashboardPage,
   drawerPage,
   dropdownMenuPage,
   editorPage,
@@ -132,8 +148,13 @@ export const pages: ComponentPage[] = [
   fabPage,
   fieldPage,
   fieldGroupPage,
+  fileListPage,
+  fileManagerPage,
   fileUploadPage,
+  htmlContentPage,
+  tokenInputPage,
   formPage,
+  ganttPage,
   hoverCardPage,
   iconPage,
   importPage,
@@ -155,6 +176,7 @@ export const pages: ComponentPage[] = [
   navigationMenuPage,
   labelPage,
   paginationPage,
+  requestPage,
   popoverPage,
   progressPage,
   radioGroupPage,

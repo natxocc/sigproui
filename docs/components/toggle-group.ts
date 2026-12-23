@@ -3,13 +3,15 @@ import type { ComponentPage } from "../page.ts";
 export const toggleGroupPage: ComponentPage = {
   id: "toggle-group",
   title: "ToggleGroup",
-  isNew: true,
   description: "Joined toggle buttons with single or multiple selection and arrow-key navigation.",
   demos: [
     {
       id: "single",
       label: "Single",
-      code: `const align = signal("left");
+      code: `// import { signal } from "sigpro";
+// import { ToggleGroup } from "sigproui";
+
+const align = signal("left");
 
 return ToggleGroup({
   items: [
@@ -24,7 +26,10 @@ return ToggleGroup({
     {
       id: "multiple",
       label: "Multiple",
-      code: `const on = signal(["bold"]);
+      code: `// import { signal } from "sigpro";
+// import { ToggleGroup } from "sigproui";
+
+const on = signal(["bold"]);
 
 return ToggleGroup({
   multiple: true,
@@ -40,7 +45,10 @@ return ToggleGroup({
     {
       id: "variants",
       label: "Variants & sizes",
-      code: `return div({ class: "flex flex-col gap-3 items-start" }, [
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { ToggleGroup } from "sigproui";
+
+return div({ class: "flex flex-col gap-3 items-start" }, [
   ToggleGroup({
     variant: "outline",
     items: [
@@ -75,7 +83,9 @@ return ToggleGroup({
     {
       id: "disabled",
       label: "Disabled",
-      code: `return ToggleGroup({
+      code: `// import { ToggleGroup } from "sigproui";
+
+return ToggleGroup({
   variant: "outline",
   items: [
     { value: "left", label: "Left" },

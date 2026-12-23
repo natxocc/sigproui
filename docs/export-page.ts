@@ -9,7 +9,11 @@ export const exportPage: ComponentPage = {
     {
       id: "xlsx",
       label: "Download XLSX",
-      code: `const rows = signal([
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Button, downloadXlsx } from "sigproui";
+
+const rows = signal([
     { name: "Ana", age: 30, active: true },
     { name: "Leo", age: 25, active: false },
   ]);
