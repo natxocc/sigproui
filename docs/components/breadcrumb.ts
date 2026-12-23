@@ -8,7 +8,7 @@ export const breadcrumbPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { Breadcrumb } from "sigproui";
+      code: `// import { Breadcrumb } from "ignaui";
 
 return Breadcrumb({
   items: [
@@ -21,8 +21,8 @@ return Breadcrumb({
     {
       id: "separators",
       label: "Separators",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Breadcrumb } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Breadcrumb } from "ignaui";
 
 const items = [
   { label: "Home", href: "#" },
@@ -39,9 +39,9 @@ return div({ class: "flex flex-col gap-4" }, [
     {
       id: "navigation",
       label: "SPA navigation",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Breadcrumb } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Breadcrumb } from "ignaui";
 
 const section = signal("Reports");
 
@@ -66,7 +66,7 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "deep",
       label: "Deep path",
-      code: `// import { Breadcrumb } from "sigproui";
+      code: `// import { Breadcrumb } from "ignaui";
 
 return Breadcrumb({
   items: [

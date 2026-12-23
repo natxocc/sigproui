@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 
@@ -25,7 +25,7 @@ export function Toolbar(
     "div",
     {
       ...rest,
-      class: mergeClass(group ? "sp-toolbar-group" : "sp-toolbar", cls),
+      class: mergeClass(group ? "ig-toolbar-group" : "ig-toolbar", cls),
     },
     flattenChildren(kids),
   ) as Element;

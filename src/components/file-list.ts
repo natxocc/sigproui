@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { PropValue } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { mergeClass } from "../core/cn.ts";
 import { FileChip } from "./_file-chip.ts";
@@ -65,8 +65,8 @@ export function FileList(props: FileListProps): Element {
           Button({
             variant: "ghost",
             size: "icon",
-            class: "sp-file-list-remove",
-            "aria-label": t("sp.removeFile", { name: file.name }),
+            class: "ig-file-list-remove",
+            "aria-label": t("ig.removeFile", { name: file.name }),
             onclick: (e: MouseEvent) => {
               e.preventDefault();
               e.stopPropagation();
@@ -80,15 +80,15 @@ export function FileList(props: FileListProps): Element {
         Button({
           variant: "ghost",
           size: "icon",
-          class: "sp-file-list-download",
-          "aria-label": t("sp.download"),
+          class: "ig-file-list-download",
+          "aria-label": t("ig.download"),
           onclick: () => onDownload(file, index),
         }, Icon({ name: "download", size: 14 })),
       );
     }
     return h(
       "div",
-      { class: "sp-file-list-item", "data-variant": mode },
+      { class: "ig-file-list-item", "data-variant": mode },
       actions.length ? [chip, ...actions] : chip,
     );
   };
@@ -97,7 +97,7 @@ export function FileList(props: FileListProps): Element {
     "div",
     {
       ...rest,
-      class: mergeClass("sp-file-list", cls),
+      class: mergeClass("ig-file-list", cls),
       role: "list",
       "data-variant": () => readProp(variant, "rows") ?? "rows",
       "data-size": () => readProp(size),

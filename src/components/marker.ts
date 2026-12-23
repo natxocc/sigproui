@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { propGetter } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg, flattenChildren } from "../core/args.ts";
 
@@ -17,12 +17,12 @@ export interface MarkerProps {
 const markerIcon = (children: Child): Element =>
   h(
     "span",
-    { class: "sp-marker-icon", "aria-hidden": "true" },
+    { class: "ig-marker-icon", "aria-hidden": "true" },
     children,
   );
 
 const markerContent = (children: Child): Element =>
-  h("span", { class: "sp-marker-content" }, children);
+  h("span", { class: "ig-marker-content" }, children);
 
 /**
  * Marker — inline conversation note or bordered status row.
@@ -40,7 +40,7 @@ export function Marker(props: MarkerProps | Child = {}, ...children: Child[]): E
   } = props as MarkerProps;
   const kind = propGetter(variant, "default");
   const internal = (): string =>
-    cn("sp-marker", kind() !== "default" && `sp-marker--${kind()}`);
+    cn("ig-marker", kind() !== "default" && `ig-marker--${kind()}`);
   const body = flattenChildren(children);
 
   const iconNode =

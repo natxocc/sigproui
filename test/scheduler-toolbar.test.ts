@@ -9,7 +9,7 @@ const events: any[] = [
 describe("Scheduler view ToggleGroup", () => {
   test("toolbar renders a joined toggle group for views", () => {
     const el = Scheduler({ events }) as unknown as HTMLElement;
-    const group = el.querySelector(".sp-scheduler-toolbar-end .sp-toggle-group");
+    const group = el.querySelector(".ig-scheduler-toolbar-end .ig-toggle-group");
     expect(group).toBeTruthy();
     const pressed = group!.querySelectorAll('[aria-pressed="true"]');
     expect(pressed.length).toBe(1);
@@ -20,7 +20,7 @@ describe("Scheduler view ToggleGroup", () => {
 
   test("clicking a view switches and clicking the active one keeps it", () => {
     const el = Scheduler({ events }) as unknown as HTMLElement;
-    const group = el.querySelector(".sp-scheduler-toolbar-end .sp-toggle-group")!;
+    const group = el.querySelector(".ig-scheduler-toolbar-end .ig-toggle-group")!;
     const weekBtn = group.querySelector('[data-value="week"]') as HTMLButtonElement;
     weekBtn.click();
     let pressed = group.querySelectorAll('[aria-pressed="true"]');

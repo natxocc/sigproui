@@ -9,8 +9,8 @@ export const messagePage: ComponentPage = {
     {
       id: "conversation",
       label: "Conversation",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Message } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Message } from "ignaui";
 
 // Everything a Message item can carry, in one list: incoming message with
 // header/reactions, outgoing one with delivery ticks and footer actions, a
@@ -50,7 +50,7 @@ return Message({
     {
       id: "grouping",
       label: "Grouping & system notes",
-      code: `// import { Message } from "sigproui";
+      code: `// import { Message } from "ignaui";
 
 // authorId groups consecutive messages from the same sender/align: only the
 // first shows avatar/header and the bubbles sit closer. kind "system" renders
@@ -86,8 +86,8 @@ return Message({
     {
       id: "states",
       label: "Chat states",
-      code: `// import { signal } from "sigpro";
-// import { Message } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { Message } from "ignaui";
 
 // sending/failed ticks (failed + onRetry retries on click), typing bubbles,
 // streaming cursor, edited marker, highlighted mention and deleted bubble.
@@ -132,8 +132,8 @@ return Message({
     {
       id: "actions",
       label: "Actions & reactions",
-      code: `// import { signal } from "sigpro";
-// import { Button, Message } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { Button, Message } from "ignaui";
 
 // Structured reactions render as toggleable chips; actions appear in a small
 // toolbar next to the bubble on hover/focus.
@@ -180,7 +180,7 @@ return Message({
     {
       id: "rich-media",
       label: "Link previews & gallery",
-      code: `// import { Message } from "sigproui";
+      code: `// import { Message } from "ignaui";
 
 // linkPreview renders a compact card inside the bubble; passing image as an
 // array renders a square gallery instead of a single media block.
@@ -203,8 +203,8 @@ return Message({
       header: "Ana",
       time: "10:26",
       linkPreview: {
-        url: "https://sigpro.example/docs/message",
-        siteName: "SigPro Docs",
+        url: "https://ignajs.example/docs/message",
+        siteName: "ignaJS Docs",
         title: "Message component",
         description: "Grouping, chat states, actions, media and system notes.",
         image: png,
@@ -225,12 +225,12 @@ return Message({
     {
       id: "media",
       label: "Media & attachments",
-      code: `// import { Message } from "sigproui";
+      code: `// import { Message } from "ignaui";
 
 // image renders a rounded media block inside the bubble; a media-only message
 // collapses the padding so the photo fills the pill (Telegram-style). file[]
 // stacks attachment chips (name + humanized size) above the text.
-// The demo photo is generated on a canvas: sigpro only allows raster data:
+// The demo photo is generated on a canvas: ignajs only allows raster data:
 // URIs (png/jpeg/…) on img src, not svg+xml — and this keeps it offline-safe.
 const png = (() => {
   const c = document.createElement("canvas");
@@ -257,8 +257,8 @@ return Message({
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Message } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Message } from "ignaui";
 
 const variants = [
   "default",
@@ -280,9 +280,9 @@ return div({ class: "flex flex-wrap items-center gap-2" },
     {
       id: "dynamic",
       label: "Dynamic list",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Message } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Message } from "ignaui";
 
 // items is just data: push/splice/replace the array and the stack re-renders.
 // live announces changes and autoScroll keeps a scrollable Message at the end.
@@ -355,7 +355,7 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
           ],
         },
         { name: "content", type: "Child | Child[]", description: "Message body rendered inside the bubble: text and/or any nodes." },
-        { name: "image", type: 'string | { src, alt? } | Array<string | { src, alt? }>', description: "Rounded media block inside the bubble; pass an array to render a square gallery. A media-only message collapses the bubble padding so the photo fills the pill. src accepts http(s)/blob URLs and raster data: URIs (png/jpeg/…); sigpro sanitizes URL attributes, so svg+xml data URIs are rejected." },
+        { name: "image", type: 'string | { src, alt? } | Array<string | { src, alt? }>', description: "Rounded media block inside the bubble; pass an array to render a square gallery. A media-only message collapses the bubble padding so the photo fills the pill. src accepts http(s)/blob URLs and raster data: URIs (png/jpeg/…); ignajs sanitizes URL attributes, so svg+xml data URIs are rejected." },
         {
           name: "linkPreview",
           type: "MessageLinkPreview",

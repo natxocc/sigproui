@@ -9,7 +9,7 @@ export const formPage: ComponentPage = {
     {
       id: "profile",
       label: "Profile form",
-      code: `// import { signal } from "sigpro";
+      code: `// import { signal } from "ignajs";
 // import {
 //   Button,
 //   Combobox,
@@ -19,12 +19,12 @@ export const formPage: ComponentPage = {
 //   Input,
 //   Select,
 //   Textarea,
-// } from "sigproui";
+// } from "ignaui";
 
 const name = signal("Ada Lovelace");
 const email = signal("ada@math.dev");
 const department = signal("engineering");
-const framework = signal("sigpro");
+const framework = signal("ignajs");
 const bio = signal("");
 
 return Form({
@@ -38,11 +38,11 @@ return Form({
 },
   FieldGroup({ columns: 2 },
     Field({ label: "Name", required: true }, Input({
-      bind: name, // sigpro-native two-way binding
+      bind: name, // ignajs-native two-way binding
     })),
     Field({ label: "Email", description: "We don't share your email." }, Input({
       type: "email",
-      bind: email, // sigpro-native two-way binding
+      bind: email, // ignajs-native two-way binding
     })),
     Field({ label: "Department" }, Select({
       value: department,
@@ -58,21 +58,21 @@ return Form({
       onValueChange: (v) => framework(v),
       creatable: true,
       items: [
-        { value: "sigpro", label: "SigPro" },
+        { value: "ignajs", label: "ignaJS" },
         { value: "react", label: "React" },
         { value: "svelte", label: "Svelte" },
       ],
     })),
   ),
   Field({ label: "Bio", float: true }, Textarea({
-    bind: bio, // sigpro-native two-way binding
+    bind: bio, // ignajs-native two-way binding
   })),
 );`,
     },
     {
       id: "compact",
       label: "Compact form",
-      code: `// import { Button, Field, Form, Input } from "sigproui";
+      code: `// import { Button, Field, Form, Input } from "ignaui";
 
 return Form({
   title: "Sign in",

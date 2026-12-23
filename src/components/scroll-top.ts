@@ -1,4 +1,4 @@
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { Fab } from "./fab.ts";
 
 export interface ScrollTopProps {

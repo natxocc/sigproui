@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { readProp } from "../core/props.ts";
@@ -57,11 +57,11 @@ export interface ComboboxMultipleProps extends ComboboxSharedProps {
 
 export type ComboboxProps = ComboboxSingleProps | ComboboxMultipleProps;
 
-const comboboxStyles = cva("sp-combobox-trigger", {
+const comboboxStyles = cva("ig-combobox-trigger", {
   variants: {
     size: {
-      sm: "sp-combobox--sm",
-      lg: "sp-combobox--lg",
+      sm: "ig-combobox--sm",
+      lg: "ig-combobox--lg",
     },
   },
 });
@@ -190,13 +190,13 @@ export function Combobox(props: ComboboxProps): Element {
 
   /** Empty-list message: the i18n "Loading…" while fetching. */
   const emptyMsg = (): string => {
-    if (isLoading()) return t("sp.loading")();
-    return empty ?? t("sp.noResults")();
+    if (isLoading()) return t("ig.loading")();
+    return empty ?? t("ig.noResults")();
   };
 
   const panel = h(
     "div",
-    { class: "sp-combobox-panel" },
+    { class: "ig-combobox-panel" },
     Command({
       items: commandItems,
       placeholder: searchPlaceholder,
@@ -231,7 +231,7 @@ export function Combobox(props: ComboboxProps): Element {
         },
         [
           h("span", {
-            class: () => (hasValue() ? "sp-combobox-value" : "sp-combobox-placeholder"),
+            class: () => (hasValue() ? "ig-combobox-value" : "ig-combobox-placeholder"),
           }, label),
           CHEVRON(),
         ],

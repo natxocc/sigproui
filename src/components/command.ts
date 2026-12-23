@@ -1,6 +1,6 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { fold } from "../core/text.ts";
 import { uid } from "../primitives/dom.ts";
@@ -44,7 +44,7 @@ export interface CommandProps {
 }
 
 const SEARCH_SVG = (): Element =>
-  Icon({ name: "search", size: 16, class: "sp-command-search-icon" });
+  Icon({ name: "search", size: 16, class: "ig-command-search-icon" });
 
 const PLUS_SVG = (): Element => Icon({ name: "plus", size: 14 });
 
@@ -71,7 +71,7 @@ export function Command(props: CommandProps): Element {
 
   const query = signal("");
   const active = signal(0);
-  const listId = uid("sp-command");
+  const listId = uid("ig-command");
 
   // `items` may be a getter (remote search replaces the list on every query).
   const currentItems = (): CommandItem[] =>
@@ -122,7 +122,7 @@ export function Command(props: CommandProps): Element {
   const scrollActive = (): void => {
     requestAnimationFrame(() => {
       document
-        .querySelector(`#${listId} .sp-command-item.is-active`)
+        .querySelector(`#${listId} .ig-command-item.is-active`)
         ?.scrollIntoView({ block: "nearest" });
     });
   };
@@ -176,7 +176,7 @@ export function Command(props: CommandProps): Element {
     const visible = filtered();
     if (visible.length === 0) {
       const msg = readProp(empty);
-      return h("div", { class: "sp-command-empty" }, msg ?? t("sp.noResults"));
+      return h("div", { class: "ig-command-empty" }, msg ?? t("ig.noResults"));
     }
 
     const nodes: Element[] = [];
@@ -184,7 +184,7 @@ export function Command(props: CommandProps): Element {
     let lastGroup: string | undefined;
     visible.forEach((item, index) => {
       if (item.group && item.group !== lastGroup) {
-        nodes.push(h("div", { class: "sp-command-heading" }, item.group));
+        nodes.push(h("div", { class: "ig-command-heading" }, item.group));
         lastGroup = item.group;
       }
       nodes.push(
@@ -194,7 +194,7 @@ export function Command(props: CommandProps): Element {
             role: "option",
             class: () =>
               cn(
-                "sp-command-item",
+                "ig-command-item",
                 item.create && "is-create",
                 active() === index && "is-active",
               ),
@@ -210,20 +210,20 @@ export function Command(props: CommandProps): Element {
           },
           [
             item.create
-              ? h("span", { class: "sp-command-icon" }, PLUS_SVG())
+              ? h("span", { class: "ig-command-icon" }, PLUS_SVG())
               : item.icon
-                ? h("span", { class: "sp-command-icon" }, item.icon)
+                ? h("span", { class: "ig-command-icon" }, item.icon)
                 : null,
             h(
               "span",
-              { class: "sp-command-label" },
-              highlightText(item.label, rawQuery, "sp-command-highlight") as Child,
+              { class: "ig-command-label" },
+              highlightText(item.label, rawQuery, "ig-command-highlight") as Child,
             ),
             item.checked
-              ? h("span", { class: "sp-command-check" }, CHECK_SVG())
+              ? h("span", { class: "ig-command-check" }, CHECK_SVG())
               : null,
             item.shortcut
-              ? h("span", { class: "sp-command-shortcut" }, item.shortcut)
+              ? h("span", { class: "ig-command-shortcut" }, item.shortcut)
               : null,
           ],
         ),
@@ -232,13 +232,13 @@ export function Command(props: CommandProps): Element {
 
     return h(
       "div",
-      { class: "sp-command-list", role: "listbox", id: listId },
+      { class: "ig-command-list", role: "listbox", id: listId },
       nodes,
     );
   };
 
   const input = h("input", {
-    class: "sp-command-input",
+    class: "ig-command-input",
     type: "search",
     placeholder,
     value: () => query(),
@@ -254,14 +254,14 @@ export function Command(props: CommandProps): Element {
     onkeydown: onKeyDown,
   });
 
-  return h("div", { ...rest, class: mergeClass("sp-command", cls) }, [
-    h("div", { class: "sp-command-input-wrap" }, [SEARCH_SVG(), input]),
-    h("div", { class: "sp-command-content" }, () => renderList()),
+  return h("div", { ...rest, class: mergeClass("ig-command", cls) }, [
+    h("div", { class: "ig-command-input-wrap" }, [SEARCH_SVG(), input]),
+    h("div", { class: "ig-command-content" }, () => renderList()),
   ]);
 }
 
 export interface CommandDialogProps extends CommandProps {
-  open: import("sigpro").PropValue<boolean>;
+  open: import("ignajs").PropValue<boolean>;
   onOpenChange?: (open: boolean) => void;
 }
 
@@ -273,7 +273,7 @@ export function CommandDialog(props: CommandDialogProps): Element {
       open,
       onOpenChange,
       showClose: false,
-      class: "sp-command-dialog",
+      class: "ig-command-dialog",
     },
     Command({
       ...command,

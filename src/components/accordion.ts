@@ -1,15 +1,15 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
 import { Icon } from "./icon.ts";
 
-const accordionStyles = cva("sp-accordion", {
+const accordionStyles = cva("ig-accordion", {
   variants: {
     size: {
-      sm: "sp-accordion--sm",
-      lg: "sp-accordion--lg",
+      sm: "ig-accordion--sm",
+      lg: "ig-accordion--lg",
     },
   },
 });
@@ -46,7 +46,7 @@ export interface AccordionMultipleProps extends AccordionSharedProps {
 export type AccordionProps = AccordionSingleProps | AccordionMultipleProps;
 
 const CHEVRON = (): Element =>
-  Icon({ name: "chevron-down", size: 16, class: "sp-accordion-chevron" });
+  Icon({ name: "chevron-down", size: 16, class: "ig-accordion-chevron" });
 
 /** Accordion — single or multiple expandable sections. */
 export function Accordion(props: AccordionProps): Element {
@@ -98,13 +98,13 @@ export function Accordion(props: AccordionProps): Element {
     "div",
     { ...rest, class: mergeClass(accordionStyles({ size }), cls) },
     items.map((item, i) => {
-      const id = `sp-accordion-${i}`;
-      return h("div", { class: "sp-accordion-item", "data-state": () => (isOpen(item.value) ? "open" : "closed") }, [
+      const id = `ig-accordion-${i}`;
+      return h("div", { class: "ig-accordion-item", "data-state": () => (isOpen(item.value) ? "open" : "closed") }, [
         h(
           "button",
           {
             type: "button",
-            class: "sp-accordion-trigger",
+            class: "ig-accordion-trigger",
             id: `${id}-trigger`,
             disabled: item.disabled,
             "aria-expanded": () => (isOpen(item.value) ? "true" : "false"),
@@ -118,7 +118,7 @@ export function Accordion(props: AccordionProps): Element {
         h(
           "div",
           {
-            class: "sp-accordion-panel",
+            class: "ig-accordion-panel",
             id: `${id}-panel`,
             role: "region",
             "aria-labelledby": `${id}-trigger`,
@@ -127,8 +127,8 @@ export function Accordion(props: AccordionProps): Element {
           },
           h(
             "div",
-            { class: "sp-accordion-body" },
-            h("div", { class: "sp-accordion-inner" }, item.content),
+            { class: "ig-accordion-body" },
+            h("div", { class: "ig-accordion-inner" }, item.content),
           ),
         ),
       ]);

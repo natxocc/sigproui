@@ -9,8 +9,8 @@ export const buttonPage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button } from "ignaui";
 
 const variants = [
   "default",
@@ -31,8 +31,8 @@ return div({ class: "flex flex-wrap items-center gap-2" },
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   Button({ size: "sm" }, "Small"),
@@ -45,9 +45,9 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "icons",
       label: "With icons",
-      code: `// import { h } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button } from "sigproui";
+      code: `// import { h } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button } from "ignaui";
 
 const Star = () =>
   h("svg", {
@@ -70,8 +70,8 @@ return div({ class: "flex flex-wrap items-center gap-3" }, [
     {
       id: "loading",
       label: "Loading",
-      code: `// import { signal } from "sigpro";
-// import { Button, Spinner } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { Button, Spinner } from "ignaui";
 
 const loading = signal(false);
 
@@ -86,8 +86,8 @@ return Button({
     {
       id: "states",
       label: "States",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-3" }, [
   Button("Default"),

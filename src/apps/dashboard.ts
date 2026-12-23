@@ -1,5 +1,5 @@
-import { effect, h, signal, unmount, untrack } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { effect, h, signal, unmount, untrack } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { clamp } from "../core/math.ts";
 import { readProp } from "../core/props.ts";
@@ -142,7 +142,7 @@ export function Dashboard(props: DashboardProps): Element {
   const search = signal("");
 
   const grid = h("div", {
-    class: "sp-dashboard-grid",
+    class: "ig-dashboard-grid",
     style: {
       gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
       gridAutoRows: `${rowHeight}px`,
@@ -181,44 +181,44 @@ export function Dashboard(props: DashboardProps): Element {
 
   const catalogItem = (type: DashboardWidgetType): Element =>
     Button(
-      { variant: "ghost", class: "sp-dashboard-catalog-item", onclick: () => addWidget(type) },
+      { variant: "ghost", class: "ig-dashboard-catalog-item", onclick: () => addWidget(type) },
       [
-        h("span", { class: "sp-dashboard-catalog-icon" }, Icon({ name: type.icon ?? "home" })),
-        h("span", { class: "sp-dashboard-catalog-text" }, [
-          h("span", { class: "sp-dashboard-catalog-title" }, type.title),
+        h("span", { class: "ig-dashboard-catalog-icon" }, Icon({ name: type.icon ?? "home" })),
+        h("span", { class: "ig-dashboard-catalog-text" }, [
+          h("span", { class: "ig-dashboard-catalog-title" }, type.title),
           type.description
-            ? h("span", { class: "sp-dashboard-catalog-desc" }, type.description)
+            ? h("span", { class: "ig-dashboard-catalog-desc" }, type.description)
             : null,
         ]),
       ],
     );
 
-  const catalogListEl = h("div", { class: "sp-dashboard-catalog" }, () => {
+  const catalogListEl = h("div", { class: "ig-dashboard-catalog" }, () => {
     const query = search().trim().toLowerCase();
     const types = catalogList().filter((type) =>
       !query ? true : `${String(type.id)} ${type.title ?? ""}`.toLowerCase().includes(query),
     );
     return types.length
       ? types.map(catalogItem)
-      : [h("p", { class: "sp-dashboard-catalog-empty" }, t("sp.dashboard.emptyCatalog"))];
+      : [h("p", { class: "ig-dashboard-catalog-empty" }, t("ig.dashboard.emptyCatalog"))];
   }) as HTMLElement;
 
   const searchInput = Input({
     icon: Icon({ name: "search", size: 16 }),
-    placeholder: t("sp.dashboard.search"),
+    placeholder: t("ig.dashboard.search"),
     value: search,
     oninput: (e: Event) => search((e.target as HTMLInputElement).value),
   });
 
   const addButton = Button({ variant: "outline", size: "sm" }, [
     Icon({ name: "plus", size: 16 }),
-    t("sp.dashboard.add"),
+    t("ig.dashboard.add"),
   ]);
 
   const addPopover = toolbar
     ? Popover(
         { trigger: addButton, open: addOpen, onOpenChange: (value) => addOpen(value), align: "end" },
-        h("div", { class: "sp-dashboard-add-panel" }, [searchInput, catalogListEl]),
+        h("div", { class: "ig-dashboard-add-panel" }, [searchInput, catalogListEl]),
       )
     : null;
 
@@ -226,12 +226,12 @@ export function Dashboard(props: DashboardProps): Element {
 
   const editButton = Button(
     { variant: "outline", size: "sm", onclick: () => editState.write(true) },
-    [Icon({ name: "pencil", size: 16 }), t("sp.dashboard.edit")],
+    [Icon({ name: "pencil", size: 16 }), t("ig.dashboard.edit")],
   );
 
   const doneButton = Button(
     { variant: "default", size: "sm", onclick: () => editState.write(false) },
-    [Icon({ name: "check", size: 16 }), t("sp.dashboard.done")],
+    [Icon({ name: "check", size: 16 }), t("ig.dashboard.done")],
   );
 
   const resetButton = defaultWidgets
@@ -247,25 +247,25 @@ export function Dashboard(props: DashboardProps): Element {
               })),
             ),
         },
-        [Icon({ name: "rotate-cw", size: 16 }), t("sp.dashboard.reset")],
+        [Icon({ name: "rotate-cw", size: 16 }), t("ig.dashboard.reset")],
       )
     : null;
 
   const viewActions = h(
     "div",
-    { class: "sp-dashboard-actions", style: () => ({ display: editing() ? "none" : "" }) },
+    { class: "ig-dashboard-actions", style: () => ({ display: editing() ? "none" : "" }) },
     [editButton],
   );
   const editActions = h(
     "div",
-    { class: "sp-dashboard-actions", style: () => ({ display: editing() ? "" : "none" }) },
+    { class: "ig-dashboard-actions", style: () => ({ display: editing() ? "" : "none" }) },
     [addPopover, resetButton, doneButton],
   );
 
   const toolbarEl = toolbar
-    ? h("div", { class: "sp-dashboard-toolbar" }, [
-        title != null ? h("div", { class: "sp-dashboard-title" }, title) : null,
-        h("div", { class: "sp-dashboard-toolbar-spacer" }),
+    ? h("div", { class: "ig-dashboard-toolbar" }, [
+        title != null ? h("div", { class: "ig-dashboard-title" }, title) : null,
+        h("div", { class: "ig-dashboard-toolbar-spacer" }),
         viewActions,
         editActions,
       ])
@@ -276,14 +276,14 @@ export function Dashboard(props: DashboardProps): Element {
   const emptyEl = h(
     "div",
     {
-      class: "sp-dashboard-empty",
+      class: "ig-dashboard-empty",
       style: () => ({ display: state.read().length ? "none" : "" }),
     },
     emptyProp ??
       Empty({
         icon: Icon({ name: "home", size: 32 }),
-        title: t("sp.dashboard.empty"),
-        description: t("sp.dashboard.emptyHint"),
+        title: t("ig.dashboard.empty"),
+        description: t("ig.dashboard.emptyHint"),
         action: () =>
           editing()
             ? Button(
@@ -294,7 +294,7 @@ export function Dashboard(props: DashboardProps): Element {
                     else editState.write(true);
                   },
                 },
-                t("sp.dashboard.add"),
+                t("ig.dashboard.add"),
               )
             : null,
       }),
@@ -363,14 +363,14 @@ export function Dashboard(props: DashboardProps): Element {
           const api = makeApi(id);
           const panel = h(
             "div",
-            { class: "sp-dashboard-settings-panel" },
+            { class: "ig-dashboard-settings-panel" },
             initialType.settings?.(seed, api),
           );
           const trigger = Button(
             {
               variant: "ghost",
               size: "icon",
-              "aria-label": t("sp.dashboard.configure"),
+              "aria-label": t("ig.dashboard.configure"),
             },
             Icon({ name: "settings", size: 16 }),
           );
@@ -406,20 +406,20 @@ export function Dashboard(props: DashboardProps): Element {
 
     const actionsMenu = DropdownMenu({
       trigger: Button(
-        { variant: "ghost", size: "icon", "aria-label": t("sp.dashboard.actions") },
+        { variant: "ghost", size: "icon", "aria-label": t("ig.dashboard.actions") },
         Icon({ name: "more-horizontal", size: 16 }),
       ),
       align: "end",
       items: [
-        { label: t("sp.dashboard.duplicate"), onSelect: duplicate },
+        { label: t("ig.dashboard.duplicate"), onSelect: duplicate },
         {
           label: () =>
-            current()?.locked ? t("sp.dashboard.unlock")() : t("sp.dashboard.lock")(),
+            current()?.locked ? t("ig.dashboard.unlock")() : t("ig.dashboard.lock")(),
           onSelect: toggleLock,
         },
         { separator: true },
         {
-          label: t("sp.dashboard.remove"),
+          label: t("ig.dashboard.remove"),
           onSelect: () => state.write(removeDashboardWidget(state.read(), id)),
         },
       ],
@@ -485,7 +485,7 @@ export function Dashboard(props: DashboardProps): Element {
 
     const onHeaderPointerDown = (e: PointerEvent): void => {
       if (!editing() || narrow()) return;
-      if ((e.target as HTMLElement).closest(".sp-dashboard-widget-actions")) return;
+      if ((e.target as HTMLElement).closest(".ig-dashboard-widget-actions")) return;
       const widget = current();
       if (!widget || widget.locked) return;
       const start = layout()[id] ?? widget;
@@ -557,7 +557,7 @@ export function Dashboard(props: DashboardProps): Element {
 
     /* ---- body ---- */
 
-    const bodySlot = h("div", { class: "sp-dashboard-widget-body-slot" }) as HTMLElement;
+    const bodySlot = h("div", { class: "ig-dashboard-widget-body-slot" }) as HTMLElement;
     let signature = "";
     const stopBody = effect(() => {
       const widget = current();
@@ -569,18 +569,18 @@ export function Dashboard(props: DashboardProps): Element {
       const api = makeApi(id);
       const content =
         widgetType?.render?.(widget, api) ??
-        h("div", { class: "sp-dashboard-widget-fallback" }, [
+        h("div", { class: "ig-dashboard-widget-fallback" }, [
           Icon({ name: "circle-alert", size: 16 }),
-          h("span", {}, `${t("sp.dashboard.unknown")()}: ${widget.type}`),
+          h("span", {}, `${t("ig.dashboard.unknown")()}: ${widget.type}`),
         ]);
       for (const child of Array.from(bodySlot.childNodes)) unmount(child);
-      bodySlot.appendChild(h("div", { class: "sp-dashboard-widget-body" }, content) as Node);
+      bodySlot.appendChild(h("div", { class: "ig-dashboard-widget-body" }, content) as Node);
     });
 
     const root = h("div", {
       class: () =>
         cn(
-          "sp-dashboard-widget",
+          "ig-dashboard-widget",
           dragging() && "is-dragging",
           !editing() && typeof onOpen === "function" && "is-clickable",
         ),
@@ -615,21 +615,21 @@ export function Dashboard(props: DashboardProps): Element {
     }) as HTMLElement;
 
     const header = h("div", {
-      class: "sp-dashboard-widget-header",
+      class: "ig-dashboard-widget-header",
       "data-drag": () => String(editing() && current()?.locked !== true),
       tabindex: () => (editing() ? "0" : undefined),
       onpointerdown: onHeaderPointerDown,
       onkeydown: onHeaderKeyDown,
     }, [
       initialType?.icon
-        ? h("span", { class: "sp-dashboard-widget-icon" }, Icon({ name: initialType.icon, size: 16 }))
+        ? h("span", { class: "ig-dashboard-widget-icon" }, Icon({ name: initialType.icon, size: 16 }))
         : null,
-      h("span", { class: "sp-dashboard-widget-title" }, headerTitle),
-      h("span", { class: "sp-dashboard-widget-actions" }, [settingsButton, actionsMenu]),
+      h("span", { class: "ig-dashboard-widget-title" }, headerTitle),
+      h("span", { class: "ig-dashboard-widget-actions" }, [settingsButton, actionsMenu]),
     ]);
 
     const resizeHandle = h("div", {
-      class: "sp-dashboard-resize-handle",
+      class: "ig-dashboard-resize-handle",
       "aria-hidden": "true",
       onpointerdown: onResizePointerDown,
     });
@@ -668,7 +668,7 @@ export function Dashboard(props: DashboardProps): Element {
 
   const root = h("div", {
     ...rest,
-    class: mergeClass("sp-dashboard", cls),
+    class: mergeClass("ig-dashboard", cls),
   }, [toolbarEl, grid, emptyEl]) as HTMLElement;
 
   onCleanup(root, () => {

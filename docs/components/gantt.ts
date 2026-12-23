@@ -10,8 +10,8 @@ export const ganttPage: ComponentPage = {
     {
       id: "timeline",
       label: "Timeline with editing & dependencies",
-      code: `// import { Gantt } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { Gantt } from "ignaui/apps";
+// import "ignaui/apps.css";
 const cols = signal([
   { id: "todo", title: "To do", cards: [
     { id: "spec", title: "Write spec", startDate: "2026-12-21", dueDate: "2026-12-23", priority: "high", assignees: [{ id: "ana", name: "Ana" }], checklist: { done: 1, total: 2 } },
@@ -33,8 +33,8 @@ return div({ class: "w-full" }, [
     {
       id: "kanban-view",
       label: "Integrated in Kanban",
-      code: `// import { Kanban } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { Kanban } from "ignaui/apps";
+// import "ignaui/apps.css";
 // Pass a view prop to Kanban to get a Board/Gantt switch in the header.
 const cols = signal([
   { id: "todo", title: "To do", cards: [

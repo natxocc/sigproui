@@ -1,5 +1,5 @@
-import { effect, h, signal, untrack } from "sigpro";
-import type { PropValue } from "sigpro";
+import { effect, h, signal, untrack } from "ignajs";
+import type { PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import type { ChartDatum, ChartPointEvent, ChartProps, ChartRect, NormalizedSeries } from "./chart-types.ts";
 import { PALETTE, arcPath, catLabel, clamp, formatNum, lerp, niceMax, normalizeSeries, pieArcs, readData, resolveColor, toNum, yTicks, yTicksRange } from "./chart-utils.ts";
@@ -51,11 +51,11 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   const yDomain = signal<Record<string, { min: number; max: number }>>({});
   const axisDrag = signal<{ axis: string; startY: number; min: number; max: number; mode: "pan" | "zoom" } | null>(null);
 
-  const canvas = h("canvas", { class: "sp-chart-canvas" }) as HTMLCanvasElement;
+  const canvas = h("canvas", { class: "ig-chart-canvas" }) as HTMLCanvasElement;
   const baseCanvas = document.createElement("canvas");
   const baseCtx = baseCanvas.getContext("2d");
-  const overlay = h("div", { class: "sp-chart-overlay" }) as HTMLDivElement;
-  const wrap = h("div", { class: "sp-chart-plot", style: `height:${height}px;` }, [canvas, overlay]) as HTMLDivElement;
+  const overlay = h("div", { class: "ig-chart-overlay" }) as HTMLDivElement;
+  const wrap = h("div", { class: "ig-chart-plot", style: `height:${height}px;` }, [canvas, overlay]) as HTMLDivElement;
 
   // Cache computed CSS variables per draw frame (avoids ~18 getComputedStyle calls per frame).
   let _csFrame: CSSStyleDeclaration | null = null;
@@ -67,23 +67,23 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   let _resolveCache = new Map<string, string>();
 
   const tooltipEl = h("div", {
-    class: () => cn("sp-chart-tooltip", tip().show && "is-show"),
+    class: () => cn("ig-chart-tooltip", tip().show && "is-show"),
     style: () => `transform:translate(${tip().x}px,${tip().y}px);`,
   }, () => {
     const t = tip();
     return [
-      h("div", { class: "sp-chart-tooltip-title" }, t.title),
-      ...t.rows.map((r) => h("div", { class: "sp-chart-tooltip-row" }, [
-        h("span", { class: "sp-chart-tooltip-dot", style: `background:${r.color};` }),
-        h("span", { class: "sp-chart-tooltip-label" }, r.label),
-        h("span", { class: "sp-chart-tooltip-value" }, r.value),
+      h("div", { class: "ig-chart-tooltip-title" }, t.title),
+      ...t.rows.map((r) => h("div", { class: "ig-chart-tooltip-row" }, [
+        h("span", { class: "ig-chart-tooltip-dot", style: `background:${r.color};` }),
+        h("span", { class: "ig-chart-tooltip-label" }, r.label),
+        h("span", { class: "ig-chart-tooltip-value" }, r.value),
       ])),
     ];
   }) as HTMLDivElement;
   overlay.appendChild(tooltipEl);
 
   // brush element
-  const brushEl = h("div", { class: () => cn("sp-chart-brush", brush()?.active && "is-show"), style: () => {
+  const brushEl = h("div", { class: () => cn("ig-chart-brush", brush()?.active && "is-show"), style: () => {
     const b = brush();
     if (!b) return "display:none;";
     const x = Math.min(b.x1, b.x2); const w = Math.abs(b.x1 - b.x2);
@@ -1067,13 +1067,13 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
   const makeColorDot = (key: string, getColor: () => string) => {
     const open = signal(false);
     const guard = createDismissGuard();
-    const panel = h("div", { class: "sp-color-picker-panel sp-chart-color-panel", role: "dialog", tabindex: "-1" },
+    const panel = h("div", { class: "ig-color-picker-panel ig-chart-color-panel", role: "dialog", tabindex: "-1" },
       Color({ value: getColor, onValueChange: (hex: string) => { colorOverrides({ ...colorOverrides(), [key]: hex }); animateDraw(); } })
     ) as HTMLElement;
     const dot = h("button", {
       type: "button",
-      class: "sp-chart-legend-dot-btn",
-      "aria-label": t("sp.changeColor"),
+      class: "ig-chart-legend-dot-btn",
+      "aria-label": t("ig.changeColor"),
       style: () => `background:${getColor()};`,
       onclick: (e: MouseEvent) => { e.stopPropagation(); if (guard.recent()) return; open(!open()); },
     }) as HTMLButtonElement;
@@ -1094,13 +1094,13 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
         })
       : getSeries(p).map(s => ({ key: s.key, label: s.label, color: () => colorOverrides()[s.key] ?? s.color, pie: false as const }));
     if (!items.length) return null;
-    return h("div", { class: "sp-chart-legend" }, items.map((s: any) => h("div", {
-      class: () => cn("sp-chart-legend-item", !s.pie && hidden().has(s.key) && "is-off"),
+    return h("div", { class: "ig-chart-legend" }, items.map((s: any) => h("div", {
+      class: () => cn("ig-chart-legend-item", !s.pie && hidden().has(s.key) && "is-off"),
     }, [
       makeColorDot(s.key, s.color),
       h("button", {
         type: "button",
-        class: "sp-chart-legend-label",
+        class: "ig-chart-legend-label",
         onclick: () => {
           if (s.pie) return;
           const next = new Set(hidden());
@@ -1140,15 +1140,15 @@ export function Chart<T extends ChartDatum = ChartDatum>(props: ChartProps<T>): 
 
   const root = h("div", {
     ...Object.fromEntries(Object.entries(props).filter(([k]) => !["type","data","x","y","name","value","height","stacked","horizontal","smooth","tooltip","legend","grid","animate","zoom","colors","formatY","formatX","band","line","aria-label","class","onSelect"].includes(k))),
-    class: mergeClass("sp-chart", p.class as PropValue<string>),
+    class: mergeClass("ig-chart", p.class as PropValue<string>),
     role: "img",
-    "aria-label": p["aria-label"] ?? t("sp.chart"),
+    "aria-label": p["aria-label"] ?? t("ig.chart"),
   }, [
-    h("div", { class: "sp-chart-top" }, [
-      h("div", { class: "sp-chart-top-main" }, [untrack(() => legend())]),
-      h("div", { class: "sp-chart-top-actions" }, [
+    h("div", { class: "ig-chart-top" }, [
+      h("div", { class: "ig-chart-top-main" }, [untrack(() => legend())]),
+      h("div", { class: "ig-chart-top-actions" }, [
         () => (zoom() || Object.keys(yDomain()).length)
-          ? h("button", { type: "button", class: "sp-chart-reset", onclick: () => { zoom(null); yDomain({}); animateDraw(); } }, t("sp.resetZoom"))
+          ? h("button", { type: "button", class: "ig-chart-reset", onclick: () => { zoom(null); yDomain({}); animateDraw(); } }, t("ig.resetZoom"))
           : null,
       ]),
     ]),

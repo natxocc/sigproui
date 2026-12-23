@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
 
@@ -82,7 +82,7 @@ export function Dock(props: DockProps): Element {
     const rootRect = root.getBoundingClientRect();
     restCenters = itemEls.map((el) => {
       if (!el) return 0;
-      const wrap = el.querySelector<HTMLElement>(".sp-dock-icon-wrap");
+      const wrap = el.querySelector<HTMLElement>(".ig-dock-icon-wrap");
       if (!wrap) return 0;
       // use the item's slot position; when at rest margins are 0
       const r = el.getBoundingClientRect();
@@ -100,7 +100,7 @@ export function Dock(props: DockProps): Element {
     for (let i = 0; i < itemEls.length; i++) {
       const el = itemEls[i];
       if (!el) continue;
-      const wrap = el.querySelector<HTMLElement>(".sp-dock-icon-wrap");
+      const wrap = el.querySelector<HTMLElement>(".ig-dock-icon-wrap");
       if (!wrap) continue;
       const center = centers[i] ?? 0;
       const t = active ? falloff(pointerPos! - center, R) : 0;
@@ -138,7 +138,7 @@ export function Dock(props: DockProps): Element {
     // After the entry window, disable transitions for responsive tracking.
     const justEntered = (typeof performance !== "undefined" ? performance.now() : Date.now()) - enteredAt < 140;
     for (const el of itemEls) {
-      const wrap = el?.querySelector<HTMLElement>(".sp-dock-icon-wrap");
+      const wrap = el?.querySelector<HTMLElement>(".ig-dock-icon-wrap");
       if (wrap) wrap.style.transition = entering || justEntered ? "" : "transform 0s, margin 0s";
     }
     schedule();
@@ -149,7 +149,7 @@ export function Dock(props: DockProps): Element {
     touchStart = null;
     touchSlid = false;
     for (const el of itemEls) {
-      const wrap = el?.querySelector<HTMLElement>(".sp-dock-icon-wrap");
+      const wrap = el?.querySelector<HTMLElement>(".ig-dock-icon-wrap");
       if (wrap) wrap.style.transition = "transform 0.18s cubic-bezier(.2,.8,.2,1), margin 0.18s cubic-bezier(.2,.8,.2,1)";
     }
     schedule();
@@ -192,23 +192,23 @@ export function Dock(props: DockProps): Element {
 
   const floating = !!side;
   const restStyle = (rest as any).style as string | undefined;
-  const floatingStyle = floating ? `--sp-dock-offset:${offset ?? "1rem"}${restStyle ? ";" + restStyle : ""}` : restStyle;
+  const floatingStyle = floating ? `--ig-dock-offset:${offset ?? "1rem"}${restStyle ? ";" + restStyle : ""}` : restStyle;
 
   const root = h(
     "div",
     {
       ...rest,
       role: "toolbar",
-      "aria-label": (rest as any)["aria-label"] ?? t("sp.dock"),
+      "aria-label": (rest as any)["aria-label"] ?? t("ig.dock"),
       "aria-orientation": vertical ? "vertical" : "horizontal",
       class: mergeClass(
         [
-          "sp-dock",
-          vertical ? "sp-dock--vertical" : "",
-          disabled ? "sp-dock--disabled" : "",
-          floating ? "sp-dock--floating" : "",
-          floating ? (fixed ? "sp-dock--fixed" : "sp-dock--absolute") : "",
-          floating && side ? `sp-dock--${side}` : "",
+          "ig-dock",
+          vertical ? "ig-dock--vertical" : "",
+          disabled ? "ig-dock--disabled" : "",
+          floating ? "ig-dock--floating" : "",
+          floating ? (fixed ? "ig-dock--fixed" : "ig-dock--absolute") : "",
+          floating && side ? `ig-dock--${side}` : "",
         ].filter(Boolean).join(" "),
         cls,
       ),
@@ -227,7 +227,7 @@ export function Dock(props: DockProps): Element {
         {
           type: isLink ? undefined : "button",
           href: item.href,
-          class: mergeClass("sp-dock-item", item.class),
+          class: mergeClass("ig-dock-item", item.class),
           style: item.color ? `color:${item.color}` : undefined,
           disabled: !isLink ? (disabled || item.disabled) : undefined,
           "aria-disabled": isLink && (disabled || item.disabled) ? "true" : undefined,
@@ -257,16 +257,16 @@ export function Dock(props: DockProps): Element {
         h(
           "span",
           {
-            class: "sp-dock-icon-wrap",
+            class: "ig-dock-icon-wrap",
             style: `width:${baseSize}px;height:${baseSize}px;`,
           },
           [
             h(
               "span",
-              { class: "sp-dock-icon", "aria-hidden": "true" },
+              { class: "ig-dock-icon", "aria-hidden": "true" },
               item.icon ?? item.label.slice(0, 1),
             ),
-            item.badge != null ? h("span", { class: "sp-dock-badge", "aria-hidden": "true" }, item.badge) : null,
+            item.badge != null ? h("span", { class: "ig-dock-badge", "aria-hidden": "true" }, item.badge) : null,
           ],
         ),
       ) as HTMLElement;

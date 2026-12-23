@@ -8,8 +8,8 @@ export const switchPage: ComponentPage = {
     {
       id: "states",
       label: "States",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Switch } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Switch } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-6" }, [
   label({ class: "flex items-center gap-2" }, [Switch({ checked: true }), "Active"]),
@@ -20,8 +20,8 @@ return div({ class: "flex flex-wrap items-center gap-6" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Switch } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Switch } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-6" }, [
   label({ class: "flex items-center gap-2" }, [Switch({ size: "sm", checked: true }), "Small"]),
@@ -32,9 +32,9 @@ return div({ class: "flex flex-wrap items-center gap-6" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Switch } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Switch } from "ignaui";
 
 const enabled = signal(true);
 

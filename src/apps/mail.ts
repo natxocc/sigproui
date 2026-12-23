@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { PropValue } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { cn } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
@@ -177,11 +177,11 @@ const listDate = (value?: MailDate): string => {
 };
 
 const BUCKET_KEY: Record<string, string> = {
-  today: "sp.mail.today",
-  yesterday: "sp.mail.yesterday",
-  week: "sp.mail.thisWeek",
-  month: "sp.mail.thisMonth",
-  older: "sp.mail.older",
+  today: "ig.mail.today",
+  yesterday: "ig.mail.yesterday",
+  week: "ig.mail.thisWeek",
+  month: "ig.mail.thisMonth",
+  older: "ig.mail.older",
 };
 
 let draftCounter = 0;
@@ -427,7 +427,7 @@ export function Mail(props: MailProps): Element {
     pendingDelete({
       ids: targets,
       permanent: deleteIsPermanent(),
-      subject: first?.subject || L("sp.mail.noSubject"),
+      subject: first?.subject || L("ig.mail.noSubject"),
     });
   };
 
@@ -654,7 +654,7 @@ export function Mail(props: MailProps): Element {
     );
     setDraft(null);
     composeError("");
-    if (announce) toast({ title: L("sp.mail.draftSaved"), variant: "success" });
+    if (announce) toast({ title: L("ig.mail.draftSaved"), variant: "success" });
   };
 
   const discardDraft = (): void => {
@@ -671,7 +671,7 @@ export function Mail(props: MailProps): Element {
     setDraft(null);
     composeError("");
     discardConfirmOpen(false);
-    toast({ title: L("sp.mail.draftDiscarded") });
+    toast({ title: L("ig.mail.draftDiscarded") });
   };
 
   const closeCompose = (): void => {
@@ -686,7 +686,7 @@ export function Mail(props: MailProps): Element {
     if (!current) return;
     const normalized = mailNormalizeDraft(current);
     if (mailDraftRecipientCount(normalized) === 0) {
-      composeError(L("sp.mail.recipientsRequired"));
+      composeError(L("ig.mail.recipientsRequired"));
       return;
     }
     const identity = identityFor(normalized.accountId, normalized.identityId);
@@ -708,7 +708,7 @@ export function Mail(props: MailProps): Element {
     emit({ type: "mail:send", draft: normalized });
     setDraft(null);
     composeError("");
-    toast({ title: L("sp.mail.messageSent"), variant: "success" });
+    toast({ title: L("ig.mail.messageSent"), variant: "success" });
   };
 
   const pickFiles = (files: File[]): void => {
@@ -752,17 +752,17 @@ export function Mail(props: MailProps): Element {
 
   /* ------------------------------ toolbar data ----------------------------- */
   const viewItems = (): Array<{ value: string; label: string }> => [
-    { value: "all", label: L("sp.mail.view.all") },
-    { value: "unread", label: L("sp.mail.view.unread") },
-    { value: "flagged", label: L("sp.mail.view.flagged") },
-    { value: "attachments", label: L("sp.mail.view.attachments") },
+    { value: "all", label: L("ig.mail.view.all") },
+    { value: "unread", label: L("ig.mail.view.unread") },
+    { value: "flagged", label: L("ig.mail.view.flagged") },
+    { value: "attachments", label: L("ig.mail.view.attachments") },
   ];
 
   const sortItems = (): Array<{ value: string; label: string }> => [
-    { value: "dateDesc", label: L("sp.mail.sort.dateDesc") },
-    { value: "dateAsc", label: L("sp.mail.sort.dateAsc") },
-    { value: "sender", label: L("sp.mail.sort.sender") },
-    { value: "subject", label: L("sp.mail.sort.subject") },
+    { value: "dateDesc", label: L("ig.mail.sort.dateDesc") },
+    { value: "dateAsc", label: L("ig.mail.sort.dateAsc") },
+    { value: "sender", label: L("ig.mail.sort.sender") },
+    { value: "subject", label: L("ig.mail.sort.subject") },
   ];
 
   const moveTargets = (accountId: string | undefined, excludeId?: string): MailMailbox[] =>
@@ -772,7 +772,7 @@ export function Mail(props: MailProps): Element {
       .sort((a, b) => (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9));
 
   const mailboxLabel = (box: MailMailbox): string =>
-    box.role === "custom" ? box.name : L(`sp.mail.folder.${box.role}`);
+    box.role === "custom" ? box.name : L(`ig.mail.folder.${box.role}`);
 
   const moveMenuItems = (accountId: string | undefined, excludeId: string | undefined, onPick: (id: string) => void) =>
     moveTargets(accountId, excludeId).map((box) => ({
@@ -807,7 +807,7 @@ export function Mail(props: MailProps): Element {
         icon: Icon({
           name: roleIcon(box.role),
           size: 16,
-          class: box.role === "trash" ? "sp-mail-trash-icon" : undefined,
+          class: box.role === "trash" ? "ig-mail-trash-icon" : undefined,
         }),
         badge: unread > 0 ? String(unread) : undefined,
         children: [],
@@ -837,7 +837,7 @@ export function Mail(props: MailProps): Element {
       expanded: expandedFolders,
       onExpandedChange: (ids) => expandedFolders(ids),
       searchable: false,
-      class: "sp-mail-folders",
+      class: "ig-mail-folders",
     });
 
   /* --------------------------------- icons --------------------------------- */
@@ -859,10 +859,10 @@ export function Mail(props: MailProps): Element {
         size: "icon",
         class: () =>
           cn(
-            "sp-mail-icon-btn",
+            "ig-mail-icon-btn",
             options.class,
             options.active?.() && "is-active",
-            options.danger && "sp-mail-danger",
+            options.danger && "ig-mail-danger",
           ),
         title: label,
         "aria-label": label,
@@ -881,9 +881,9 @@ export function Mail(props: MailProps): Element {
       {
         variant: "ghost",
         size: "icon",
-        class: () => cn("sp-mail-icon-btn sp-mail-star", message.flags.flagged && "is-active"),
-        title: message.flags.flagged ? L("sp.mail.unflag") : L("sp.mail.flag"),
-        "aria-label": message.flags.flagged ? L("sp.mail.unflag") : L("sp.mail.flag"),
+        class: () => cn("ig-mail-icon-btn ig-mail-star", message.flags.flagged && "is-active"),
+        title: message.flags.flagged ? L("ig.mail.unflag") : L("ig.mail.flag"),
+        "aria-label": message.flags.flagged ? L("ig.mail.unflag") : L("ig.mail.flag"),
         "aria-pressed": message.flags.flagged ? "true" : "false",
         onclick: (e: MouseEvent) => {
           e.stopPropagation();
@@ -912,19 +912,19 @@ export function Mail(props: MailProps): Element {
     const count = selectedIds().length;
     const account = currentAccount();
     const current = currentMailbox();
-    return Toolbar({ class: "sp-mail-bulk-bar", role: "toolbar", "aria-label": L("sp.mail.selected", { count }) }, [
-      h("span", { class: "sp-mail-selected-count" }, t("sp.mail.selected", { count })),
+    return Toolbar({ class: "ig-mail-bulk-bar", role: "toolbar", "aria-label": L("ig.mail.selected", { count }) }, [
+      h("span", { class: "ig-mail-selected-count" }, t("ig.mail.selected", { count })),
       Toolbar({ group: true }, [
-        Tooltip({ trigger: iconButton("check", L("sp.mail.markRead"), () => updateFlags(selectedIds(), { read: true })) }, t("sp.mail.markRead")),
-        Tooltip({ trigger: iconButton("mail", L("sp.mail.markUnread"), () => updateFlags(selectedIds(), { read: false })) }, t("sp.mail.markUnread")),
-        Tooltip({ trigger: iconButton("star", L("sp.mail.flag"), () => updateFlags(selectedIds(), { flagged: true }), { active: () => selectedIds().some((id) => getMessages().find((m) => m.id === id)?.flags.flagged) }) }, t("sp.mail.flag")),
+        Tooltip({ trigger: iconButton("check", L("ig.mail.markRead"), () => updateFlags(selectedIds(), { read: true })) }, t("ig.mail.markRead")),
+        Tooltip({ trigger: iconButton("mail", L("ig.mail.markUnread"), () => updateFlags(selectedIds(), { read: false })) }, t("ig.mail.markUnread")),
+        Tooltip({ trigger: iconButton("star", L("ig.mail.flag"), () => updateFlags(selectedIds(), { flagged: true }), { active: () => selectedIds().some((id) => getMessages().find((m) => m.id === id)?.flags.flagged) }) }, t("ig.mail.flag")),
         DropdownMenu({
-          trigger: Button({ variant: "ghost", class: "sp-mail-move-btn" }, [Icon({ name: "folder", size: 16 }), t("sp.mail.moveTo")]),
+          trigger: Button({ variant: "ghost", class: "ig-mail-move-btn" }, [Icon({ name: "folder", size: 16 }), t("ig.mail.moveTo")]),
           items: moveMenuItems(account?.id, current?.id, (target) => moveMessages(selectedIds(), target)),
         }),
-        Tooltip({ trigger: iconButton("archive", L("sp.mail.archive"), () => archiveMessages(selectedIds())) }, t("sp.mail.archive")),
-        Tooltip({ trigger: iconButton("trash-2", L("sp.mail.delete"), () => requestDeleteMessages(selectedIds()), { danger: true }) }, t("sp.mail.delete")),
-        Button({ variant: "ghost", size: "sm", onclick: clearSelection }, t("sp.mail.clearSelection")),
+        Tooltip({ trigger: iconButton("archive", L("ig.mail.archive"), () => archiveMessages(selectedIds())) }, t("ig.mail.archive")),
+        Tooltip({ trigger: iconButton("trash-2", L("ig.mail.delete"), () => requestDeleteMessages(selectedIds()), { danger: true }) }, t("ig.mail.delete")),
+        Button({ variant: "ghost", size: "sm", onclick: clearSelection }, t("ig.mail.clearSelection")),
       ]),
     ]);
   };
@@ -937,52 +937,52 @@ export function Mail(props: MailProps): Element {
     const set = selectionSet();
     const allChecked = ids.length > 0 && ids.every((id) => set.has(id));
     const someChecked = ids.some((id) => set.has(id));
-    return h("div", { class: "sp-mail-list-toolbar" }, [
+    return h("div", { class: "ig-mail-list-toolbar" }, [
       Checkbox({
-        class: "sp-mail-select-all",
+        class: "ig-mail-select-all",
         checked: allChecked,
         indeterminate: someChecked && !allChecked,
         disabled: ids.length === 0,
-        "aria-label": L("sp.mail.selectAll"),
+        "aria-label": L("ig.mail.selectAll"),
         onCheckedChange: (checked) => toggleAll(checked),
       }),
-      h("div", { class: "sp-mail-list-heading" }, [
+      h("div", { class: "ig-mail-list-heading" }, [
         Button({
           variant: "ghost",
           size: "icon",
-          class: "sp-mail-folder-toggle",
-          "aria-label": L("sp.mail.toggleFolders"),
+          class: "ig-mail-folder-toggle",
+          "aria-label": L("ig.mail.toggleFolders"),
           onclick: () => foldersOpen(true),
         }, Icon({ name: "menu", size: 16 })),
-        h("span", { class: "sp-mail-folder-name" }, box ? mailboxLabel(box) : L("sp.mail.title")),
+        h("span", { class: "ig-mail-folder-name" }, box ? mailboxLabel(box) : L("ig.mail.title")),
       ]),
-      Toolbar({ group: true, class: "sp-mail-list-tools" }, [
+      Toolbar({ group: true, class: "ig-mail-list-tools" }, [
         Select({
           items: viewItems,
           value: view,
           onValueChange: (v) => view(v as MailView),
           size: "sm",
-          class: "sp-mail-view-select",
-          "aria-label": L("sp.mail.search"),
+          class: "ig-mail-view-select",
+          "aria-label": L("ig.mail.search"),
         }),
         Select({
           items: sortItems,
           value: sortKey,
           onValueChange: (v) => sortKey(v as SortKey),
           size: "sm",
-          class: "sp-mail-sort-select",
-          "aria-label": L("sp.mail.sort"),
+          class: "ig-mail-sort-select",
+          "aria-label": L("ig.mail.sort"),
         }),
         Tooltip({
-          trigger: iconButton("rotate-cw", L("sp.mail.refresh"), () => {
+          trigger: iconButton("rotate-cw", L("ig.mail.refresh"), () => {
             emit({ type: "mail:refresh", accountId: account?.id, mailboxId: box?.id });
           }),
-        }, t("sp.mail.refresh")),
+        }, t("ig.mail.refresh")),
         Tooltip({
-          trigger: iconButton("check", L("sp.mail.markRead"), () => markAllRead(), {
+          trigger: iconButton("check", L("ig.mail.markRead"), () => markAllRead(), {
             disabled: () => ids.length === 0,
           }),
-        }, t("sp.mail.markRead")),
+        }, t("ig.mail.markRead")),
       ]),
     ]);
   };
@@ -1000,13 +1000,13 @@ export function Mail(props: MailProps): Element {
         alt: sender,
         size: "sm",
       },
-      title: fromOwn ? `${L("sp.mail.you")} → ${message.to[0] ? formatMailAddressList(message.to.slice(0, 1)) : ""}` : sender,
-      subtitle: message.subject || L("sp.mail.noSubject"),
+      title: fromOwn ? `${L("ig.mail.you")} → ${message.to[0] ? formatMailAddressList(message.to.slice(0, 1)) : ""}` : sender,
+      subtitle: message.subject || L("ig.mail.noSubject"),
       description: mailMessagePreview(message),
       time: listDate(message.receivedAt ?? message.sentAt),
       unread: row.unread > 0,
       icons: message.attachments?.length
-        ? Icon({ name: "paperclip", size: 14, class: "sp-mail-attach-icon" })
+        ? Icon({ name: "paperclip", size: 14, class: "ig-mail-attach-icon" })
         : undefined,
       tags: row.count > 1 ? [{ label: String(row.count), variant: "secondary" }] : undefined,
       trailing: starButton(message, row.count > 1 ? [message.id] : undefined),
@@ -1031,7 +1031,7 @@ export function Mail(props: MailProps): Element {
       if (!items.length) continue;
       sections.push({
         id: group.key,
-        label: L(BUCKET_KEY[group.key] ?? "sp.mail.older"),
+        label: L(BUCKET_KEY[group.key] ?? "ig.mail.older"),
         items,
       });
     }
@@ -1061,40 +1061,40 @@ export function Mail(props: MailProps): Element {
             );
             return file?.href ?? null;
           },
-          class: "sp-mail-body-html",
+          class: "ig-mail-body-html",
         })
       : message.bodyText
-        ? h("pre", { class: "sp-mail-body-text" }, message.bodyText)
-        : h("p", { class: "sp-mail-no-body" }, t("sp.mail.noBody"));
-    const ccText = message.cc?.length ? ` · ${L("sp.mail.cc")}: ${formatMailAddressList(message.cc)}` : "";
-    return h("article", { class: "sp-mail-message" }, [
-      h("header", { class: "sp-mail-message-head" }, [
+        ? h("pre", { class: "ig-mail-body-text" }, message.bodyText)
+        : h("p", { class: "ig-mail-no-body" }, t("ig.mail.noBody"));
+    const ccText = message.cc?.length ? ` · ${L("ig.mail.cc")}: ${formatMailAddressList(message.cc)}` : "";
+    return h("article", { class: "ig-mail-message" }, [
+      h("header", { class: "ig-mail-message-head" }, [
         Avatar({
           alt: mailSenderName(message),
           text: initialsOf(mailSenderName(message)),
           size: "default",
         }),
-        h("div", { class: "sp-mail-message-meta" }, [
-          h("div", { class: "sp-mail-message-from" }, [
-            h("span", { class: "sp-mail-message-sender" }, mailSenderName(message)),
-            sender ? h("span", { class: "sp-mail-message-address" }, `<${sender.email}>`) : null,
+        h("div", { class: "ig-mail-message-meta" }, [
+          h("div", { class: "ig-mail-message-from" }, [
+            h("span", { class: "ig-mail-message-sender" }, mailSenderName(message)),
+            sender ? h("span", { class: "ig-mail-message-address" }, `<${sender.email}>`) : null,
           ]),
           h(
             "div",
-            { class: "sp-mail-message-recipients" },
-            `${L("sp.mail.to")}: ${formatMailAddressList(message.to)}${ccText}`,
+            { class: "ig-mail-message-recipients" },
+            `${L("ig.mail.to")}: ${formatMailAddressList(message.to)}${ccText}`,
           ),
         ]),
-        h("time", { class: "sp-mail-message-time" }, fullDate(message.receivedAt ?? message.sentAt)),
+        h("time", { class: "ig-mail-message-time" }, fullDate(message.receivedAt ?? message.sentAt)),
       ]),
-      h("div", { class: "sp-mail-message-body" }, body),
+      h("div", { class: "ig-mail-message-body" }, body),
       attachments.length
-        ? h("div", { class: "sp-mail-message-attachments" }, [
-            h("div", { class: "sp-mail-attachments-title" }, [
+        ? h("div", { class: "ig-mail-message-attachments" }, [
+            h("div", { class: "ig-mail-attachments-title" }, [
               Icon({ name: "paperclip", size: 14 }),
-              t("sp.mail.attachments"),
+              t("ig.mail.attachments"),
             ]),
-            FileList({ files: attachments, variant: "chips", class: "sp-mail-attachment-chips" }),
+            FileList({ files: attachments, variant: "chips", class: "ig-mail-attachment-chips" }),
           ])
         : null,
     ]);
@@ -1102,17 +1102,17 @@ export function Mail(props: MailProps): Element {
 
   const remoteBar = (remote: boolean): Element | null =>
     remote
-      ? Toolbar({ class: "sp-mail-remote-bar" }, [
+      ? Toolbar({ class: "ig-mail-remote-bar" }, [
           Icon({ name: "circle-info", size: 14 }),
-          h("span", { class: "sp-mail-remote-text" }, () =>
-            allowImages() ? L("sp.mail.showImages") : L("sp.mail.remoteImages"),
+          h("span", { class: "ig-mail-remote-text" }, () =>
+            allowImages() ? L("ig.mail.showImages") : L("ig.mail.remoteImages"),
           ),
           Switch({
             checked: allowImages,
             onCheckedChange: (v) => allowImages(v),
             size: "sm",
             "aria-label": () =>
-              allowImages() ? L("sp.mail.hideImages") : L("sp.mail.showImages"),
+              allowImages() ? L("ig.mail.hideImages") : L("ig.mail.showImages"),
           }),
         ])
       : null;
@@ -1120,74 +1120,74 @@ export function Mail(props: MailProps): Element {
   const readerView = (): Element => {
     const active = activeMessage();
     if (!active) {
-      return h("div", { class: "sp-mail-reader-empty" }, [
+      return h("div", { class: "ig-mail-reader-empty" }, [
         Empty({
           icon: Icon({ name: "mail", size: 32 }),
-          title: t("sp.mail.selectMessage"),
-          description: t("sp.mail.selectMessageHint"),
+          title: t("ig.mail.selectMessage"),
+          description: t("ig.mail.selectMessageHint"),
         }),
       ]);
     }
     const messages = readerMessages();
     const current = currentMailbox();
-    const subject = active.subject || L("sp.mail.noSubject");
+    const subject = active.subject || L("ig.mail.noSubject");
     const remote = messages.some((m) => hasRemoteImages(m.bodyHtml));
     const isDraft = active.flags.draft;
     const account = getAccounts().find((a) => a.id === active.accountId);
-    return h("div", { class: "sp-mail-reader-view" }, [
-      h("header", { class: "sp-mail-reader-head" }, [
+    return h("div", { class: "ig-mail-reader-view" }, [
+      h("header", { class: "ig-mail-reader-head" }, [
         Button({
           variant: "ghost",
           size: "icon",
-          class: "sp-mail-back",
-          "aria-label": L("sp.mail.back"),
-          title: L("sp.mail.back"),
+          class: "ig-mail-back",
+          "aria-label": L("ig.mail.back"),
+          title: L("ig.mail.back"),
           onclick: () => openMessage(null),
         }, Icon({ name: "chevron-left", size: 18 })),
-        h("h2", { class: "sp-mail-subject" }, subject),
-        Toolbar({ group: true, class: "sp-mail-reader-actions" }, [
-          Tooltip({ trigger: starButton(active) }, active.flags.flagged ? t("sp.mail.unflag") : t("sp.mail.flag")),
+        h("h2", { class: "ig-mail-subject" }, subject),
+        Toolbar({ group: true, class: "ig-mail-reader-actions" }, [
+          Tooltip({ trigger: starButton(active) }, active.flags.flagged ? t("ig.mail.unflag") : t("ig.mail.flag")),
           Tooltip({
-            trigger: iconButton(active.flags.read ? "mail" : "inbox", active.flags.read ? L("sp.mail.markUnread") : L("sp.mail.markRead"), () =>
+            trigger: iconButton(active.flags.read ? "mail" : "inbox", active.flags.read ? L("ig.mail.markUnread") : L("ig.mail.markRead"), () =>
               updateFlags([active.id], { read: !active.flags.read }),
             ),
-          }, active.flags.read ? t("sp.mail.markUnread") : t("sp.mail.markRead")),
+          }, active.flags.read ? t("ig.mail.markUnread") : t("ig.mail.markRead")),
           DropdownMenu({
             trigger: Button(
-              { variant: "ghost", size: "icon", class: "sp-mail-icon-btn", title: L("sp.mail.moveTo"), "aria-label": L("sp.mail.moveTo") },
+              { variant: "ghost", size: "icon", class: "ig-mail-icon-btn", title: L("ig.mail.moveTo"), "aria-label": L("ig.mail.moveTo") },
               Icon({ name: "folder", size: 16 }),
             ),
             items: moveMenuItems(account?.id, current?.id, (target) => moveMessages([active.id], target)),
           }),
-          Tooltip({ trigger: iconButton("archive", L("sp.mail.archive"), () => archiveMessages([active.id])) }, t("sp.mail.archive")),
-          Tooltip({ trigger: iconButton("trash-2", L("sp.mail.delete"), () => requestDeleteMessages([active.id]), { danger: true }) }, t("sp.mail.delete")),
+          Tooltip({ trigger: iconButton("archive", L("ig.mail.archive"), () => archiveMessages([active.id])) }, t("ig.mail.archive")),
+          Tooltip({ trigger: iconButton("trash-2", L("ig.mail.delete"), () => requestDeleteMessages([active.id]), { danger: true }) }, t("ig.mail.delete")),
         ]),
       ]),
       remoteBar(remote),
       h(
         "div",
-        { class: "sp-mail-thread" },
+        { class: "ig-mail-thread" },
         messages.map((message) => messageArticle(message)),
       ),
-      h("footer", { class: "sp-mail-reader-footer" }, [
-        Toolbar({ class: "sp-mail-reply-bar" }, [
+      h("footer", { class: "ig-mail-reader-footer" }, [
+        Toolbar({ class: "ig-mail-reply-bar" }, [
           isDraft
             ? Button(
                 { variant: "default", onclick: () => openEditDraft(active) },
-                [Icon({ name: "pencil", size: 16 }), t("sp.mail.composeEdit")],
+                [Icon({ name: "pencil", size: 16 }), t("ig.mail.composeEdit")],
               )
             : null,
           Button(
             { variant: isDraft ? "outline" : "default", onclick: () => openReplyDraft(active, "reply") },
-            [Icon({ name: "corner-up-left", size: 16 }), t("sp.mail.reply")],
+            [Icon({ name: "corner-up-left", size: 16 }), t("ig.mail.reply")],
           ),
           Button(
             { variant: "outline", onclick: () => openReplyDraft(active, "reply-all") },
-            [Icon({ name: "users", size: 16 }), t("sp.mail.replyAll")],
+            [Icon({ name: "users", size: 16 }), t("ig.mail.replyAll")],
           ),
           Button(
             { variant: "outline", onclick: () => openReplyDraft(active, "forward") },
-            [Icon({ name: "corner-up-right", size: 16 }), t("sp.mail.forward")],
+            [Icon({ name: "corner-up-right", size: 16 }), t("ig.mail.forward")],
           ),
         ]),
       ]),
@@ -1198,20 +1198,20 @@ export function Mail(props: MailProps): Element {
   const messageWindowBody = (): Element => {
     const active = messageWindowMessage();
     if (!active) {
-      return h("div", { class: "sp-mail-reader-empty" }, [
+      return h("div", { class: "ig-mail-reader-empty" }, [
         Empty({
           icon: Icon({ name: "mail", size: 32 }),
-          title: t("sp.mail.emptyFolder"),
+          title: t("ig.mail.emptyFolder"),
         }),
       ]);
     }
     const messages = threadMessagesFor(active);
     const remote = messages.some((m) => hasRemoteImages(m.bodyHtml));
-    return h("div", { class: "sp-mail-message-window" }, [
+    return h("div", { class: "ig-mail-message-window" }, [
       remoteBar(remote),
       h(
         "div",
-        { class: "sp-mail-thread" },
+        { class: "ig-mail-thread" },
         messages.map((message) => messageArticle(message)),
       ),
     ]);
@@ -1221,24 +1221,24 @@ export function Mail(props: MailProps): Element {
     const active = messageWindowMessage();
     if (!active) return null;
     const isDraft = active.flags.draft;
-    return Toolbar({ class: "sp-mail-reply-bar" }, [
+    return Toolbar({ class: "ig-mail-reply-bar" }, [
       isDraft
         ? Button(
             { variant: "default", onclick: () => openEditDraft(active) },
-            [Icon({ name: "pencil", size: 16 }), t("sp.mail.composeEdit")],
+            [Icon({ name: "pencil", size: 16 }), t("ig.mail.composeEdit")],
           )
         : null,
       Button(
         { variant: isDraft ? "outline" : "default", onclick: () => openReplyDraft(active, "reply") },
-        [Icon({ name: "corner-up-left", size: 16 }), t("sp.mail.reply")],
+        [Icon({ name: "corner-up-left", size: 16 }), t("ig.mail.reply")],
       ),
       Button(
         { variant: "outline", onclick: () => openReplyDraft(active, "reply-all") },
-        [Icon({ name: "users", size: 16 }), t("sp.mail.replyAll")],
+        [Icon({ name: "users", size: 16 }), t("ig.mail.replyAll")],
       ),
       Button(
         { variant: "outline", onclick: () => openReplyDraft(active, "forward") },
-        [Icon({ name: "corner-up-right", size: 16 }), t("sp.mail.forward")],
+        [Icon({ name: "corner-up-right", size: 16 }), t("ig.mail.forward")],
       ),
     ]);
   };
@@ -1252,14 +1252,14 @@ export function Mail(props: MailProps): Element {
         },
         title: () => {
           const active = messageWindowMessage();
-          return active ? active.subject || L("sp.mail.noSubject") : L("sp.mail.title");
+          return active ? active.subject || L("ig.mail.noSubject") : L("ig.mail.title");
         },
         icon: Icon({ name: "mail", size: 14 }),
-        class: "sp-mail-message-dialog",
+        class: "ig-mail-message-dialog",
         defaultSize: { width: 720, height: 640 },
         minWidth: 320,
         minHeight: 300,
-        footer: h("div", { class: "sp-mail-window-footer" }, [() => messageWindowFooter()]),
+        footer: h("div", { class: "ig-mail-window-footer" }, [() => messageWindowFooter()]),
       },
       () => messageWindowBody(),
     );
@@ -1272,16 +1272,16 @@ export function Mail(props: MailProps): Element {
       labelKey: string,
     ): Element =>
       Field(
-        { label: t(labelKey), class: "sp-mail-compose-field" },
+        { label: t(labelKey), class: "ig-mail-compose-field" },
         TokenInput({
           value: () => (current()?.[key] ?? []).map(formatMailAddress),
           onValueChange: (values) =>
             updateDraft({ [key]: parseMailAddressList(values.join(", ")) } as Partial<MailDraft>),
           suggestions: () => contactSuggestions(),
-          validate: (value) => (parseMailAddress(value) ? true : L("sp.tokenInvalid")),
+          validate: (value) => (parseMailAddress(value) ? true : L("ig.tokenInvalid")),
           placeholder: () => L(labelKey),
           "aria-label": () => L(labelKey),
-          class: "sp-mail-token-field",
+          class: "ig-mail-token-field",
         }),
       );
 
@@ -1300,24 +1300,24 @@ export function Mail(props: MailProps): Element {
           from: identity ? { name: identity.name, email: identity.email } : undefined,
         });
       },
-      placeholder: L("sp.mail.from"),
-      class: "sp-mail-identity-select",
-      "aria-label": L("sp.mail.from"),
+      placeholder: L("ig.mail.from"),
+      class: "ig-mail-identity-select",
+      "aria-label": L("ig.mail.from"),
     });
 
     const subjectInput = Input({
       value: () => current()?.subject ?? "",
-      placeholder: t("sp.mail.subject"),
-      "aria-label": () => L("sp.mail.subject"),
+      placeholder: t("ig.mail.subject"),
+      "aria-label": () => L("ig.mail.subject"),
       oninput: (e: Event) => updateDraft({ subject: (e.target as HTMLInputElement).value }),
     });
 
     const editor = Editor({
       value: () => current()?.bodyHtml ?? "",
-      placeholder: L("sp.mail.message"),
+      placeholder: L("ig.mail.message"),
       onValueChange: (html) =>
         updateDraft({ bodyHtml: html, bodyText: mailPlainText(html) }),
-      class: "sp-mail-editor",
+      class: "ig-mail-editor",
     });
 
     const files = FileList({
@@ -1329,41 +1329,41 @@ export function Mail(props: MailProps): Element {
         list.splice(index, 1);
         updateDraft({ attachments: list });
       },
-      class: "sp-mail-draft-files",
+      class: "ig-mail-draft-files",
     });
 
-    return h("div", { class: "sp-mail-compose" }, [
-      h("div", { class: "sp-mail-compose-top" }, [
-        Field({ label: t("sp.mail.from"), class: "sp-mail-compose-field sp-mail-compose-from" }, fromSelect),
-        h("div", { class: "sp-mail-compose-links" }, [
-          Button({ variant: "ghost", size: "sm", onclick: () => showCc(!showCc()) }, t("sp.mail.showCc")),
-          Button({ variant: "ghost", size: "sm", onclick: () => showBcc(!showBcc()) }, t("sp.mail.showBcc")),
+    return h("div", { class: "ig-mail-compose" }, [
+      h("div", { class: "ig-mail-compose-top" }, [
+        Field({ label: t("ig.mail.from"), class: "ig-mail-compose-field ig-mail-compose-from" }, fromSelect),
+        h("div", { class: "ig-mail-compose-links" }, [
+          Button({ variant: "ghost", size: "sm", onclick: () => showCc(!showCc()) }, t("ig.mail.showCc")),
+          Button({ variant: "ghost", size: "sm", onclick: () => showBcc(!showBcc()) }, t("ig.mail.showBcc")),
         ]),
       ]),
-      tokenField("to", "sp.mail.to"),
-      h("div", { class: "sp-mail-compose-cc", style: () => (showCc() ? undefined : { display: "none" }) }, [
-        tokenField("cc", "sp.mail.cc"),
+      tokenField("to", "ig.mail.to"),
+      h("div", { class: "ig-mail-compose-cc", style: () => (showCc() ? undefined : { display: "none" }) }, [
+        tokenField("cc", "ig.mail.cc"),
       ]),
-      h("div", { class: "sp-mail-compose-bcc", style: () => (showBcc() ? undefined : { display: "none" }) }, [
-        tokenField("bcc", "sp.mail.bcc"),
+      h("div", { class: "ig-mail-compose-bcc", style: () => (showBcc() ? undefined : { display: "none" }) }, [
+        tokenField("bcc", "ig.mail.bcc"),
       ]),
-      Field({ label: t("sp.mail.subject"), class: "sp-mail-compose-field" }, subjectInput),
-      h("div", { class: "sp-mail-compose-body" }, editor),
-      h("div", { class: "sp-mail-compose-attachments" }, [
+      Field({ label: t("ig.mail.subject"), class: "ig-mail-compose-field" }, subjectInput),
+      h("div", { class: "ig-mail-compose-body" }, editor),
+      h("div", { class: "ig-mail-compose-attachments" }, [
         FileUpload({
           hideList: true,
           multiple: true,
           accept,
-          label: L("sp.mail.attachFiles"),
+          label: L("ig.mail.attachFiles"),
           onPick: pickFiles,
-          class: "sp-mail-attach",
+          class: "ig-mail-attach",
         }),
         files,
       ]),
       h(
         "div",
         {
-          class: "sp-mail-compose-error",
+          class: "ig-mail-compose-error",
           role: "alert",
           style: () => (composeError() ? undefined : { display: "none" }),
         },
@@ -1375,14 +1375,14 @@ export function Mail(props: MailProps): Element {
   const composeTitle = (): string => {
     const key =
       composeMode() === "new"
-        ? "sp.mail.composeNew"
+        ? "ig.mail.composeNew"
         : composeMode() === "reply"
-          ? "sp.mail.composeReply"
+          ? "ig.mail.composeReply"
           : composeMode() === "reply-all"
-            ? "sp.mail.composeReplyAll"
+            ? "ig.mail.composeReplyAll"
             : composeMode() === "forward"
-              ? "sp.mail.composeForward"
-              : "sp.mail.composeEdit";
+              ? "ig.mail.composeForward"
+              : "ig.mail.composeEdit";
     return L(key);
   };
 
@@ -1395,23 +1395,23 @@ export function Mail(props: MailProps): Element {
         },
         title: composeTitle,
         icon: Icon({ name: "pencil", size: 14 }),
-        class: "sp-mail-compose-dialog",
+        class: "ig-mail-compose-dialog",
         defaultSize: { width: 680, height: 620 },
         minWidth: 320,
         minHeight: 300,
-        footer: h("div", { class: "sp-mail-compose-footer" }, [
+        footer: h("div", { class: "ig-mail-compose-footer" }, [
           Button(
             {
               variant: "ghost",
-              class: "sp-mail-discard-btn",
+              class: "ig-mail-discard-btn",
               onclick: () => discardConfirmOpen(true),
             },
-            t("sp.mail.discard"),
+            t("ig.mail.discard"),
           ),
-          Button({ variant: "outline", onclick: () => saveDraft() }, t("sp.mail.saveDraft")),
+          Button({ variant: "outline", onclick: () => saveDraft() }, t("ig.mail.saveDraft")),
           Button({ variant: "default", onclick: sendDraft }, [
             Icon({ name: "send", size: 16 }),
-            t("sp.mail.send"),
+            t("ig.mail.send"),
           ]),
         ]),
       },
@@ -1430,22 +1430,22 @@ export function Mail(props: MailProps): Element {
           const pending = pendingDelete();
           if (!pending) return "";
           return pending.ids.length === 1
-            ? L("sp.mail.deleteConfirmSingle", {
-                subject: pending.subject ?? L("sp.mail.noSubject"),
+            ? L("ig.mail.deleteConfirmSingle", {
+                subject: pending.subject ?? L("ig.mail.noSubject"),
               })
-            : L("sp.mail.deleteConfirmMany", { count: pending.ids.length });
+            : L("ig.mail.deleteConfirmMany", { count: pending.ids.length });
         },
         description: () => {
           const pending = pendingDelete();
           if (!pending) return "";
-          return pending.permanent ? L("sp.mail.deletePermanentDesc") : L("sp.mail.deleteTrashDesc");
+          return pending.permanent ? L("ig.mail.deletePermanentDesc") : L("ig.mail.deleteTrashDesc");
         },
-        footer: h("div", { class: "sp-mail-confirm-footer" }, [
-          Button({ variant: "outline", onclick: () => pendingDelete(null) }, t("sp.cancel")),
+        footer: h("div", { class: "ig-mail-confirm-footer" }, [
+          Button({ variant: "outline", onclick: () => pendingDelete(null) }, t("ig.cancel")),
           Button(
             {
               variant: "error",
-              class: "sp-mail-delete-confirm",
+              class: "ig-mail-delete-confirm",
               onclick: () => {
                 const pending = pendingDelete();
                 if (!pending) return;
@@ -1453,7 +1453,7 @@ export function Mail(props: MailProps): Element {
                 deleteMessages(pending.ids);
               },
             },
-            () => (pendingDelete()?.permanent ? t("sp.mail.deletePermanent")() : L("sp.mail.delete")),
+            () => (pendingDelete()?.permanent ? t("ig.mail.deletePermanent")() : L("ig.mail.delete")),
           ),
         ]),
       },
@@ -1465,17 +1465,17 @@ export function Mail(props: MailProps): Element {
       {
         open: discardConfirmOpen,
         onOpenChange: (open) => discardConfirmOpen(open),
-        title: t("sp.mail.discardConfirmTitle"),
-        description: t("sp.mail.discardConfirmDesc"),
-        footer: h("div", { class: "sp-mail-confirm-footer" }, [
-          Button({ variant: "outline", onclick: () => discardConfirmOpen(false) }, t("sp.cancel")),
+        title: t("ig.mail.discardConfirmTitle"),
+        description: t("ig.mail.discardConfirmDesc"),
+        footer: h("div", { class: "ig-mail-confirm-footer" }, [
+          Button({ variant: "outline", onclick: () => discardConfirmOpen(false) }, t("ig.cancel")),
           Button(
             {
               variant: "error",
-              class: "sp-mail-discard-confirm",
+              class: "ig-mail-discard-confirm",
               onclick: () => discardDraft(),
             },
-            t("sp.mail.discard"),
+            t("ig.mail.discard"),
           ),
         ]),
       },
@@ -1488,39 +1488,39 @@ export function Mail(props: MailProps): Element {
       {
         open: foldersOpen,
         onOpenChange: (v) => foldersOpen(v),
-        title: t("sp.mail.folders"),
-        class: "sp-mail-folder-drawer",
+        title: t("ig.mail.folders"),
+        class: "ig-mail-folder-drawer",
       },
       folderTree(true),
     );
 
   const sidebar = (): Element =>
-    h("aside", { class: "sp-mail-sidebar", "aria-label": L("sp.mail.folders") }, [
-      h("div", { class: "sp-mail-brand" }, [
-        h("span", { class: "sp-mail-brand-title" }, t("sp.mail.title")),
+    h("aside", { class: "ig-mail-sidebar", "aria-label": L("ig.mail.folders") }, [
+      h("div", { class: "ig-mail-brand" }, [
+        h("span", { class: "ig-mail-brand-title" }, t("ig.mail.title")),
         Button(
           {
             variant: "default",
-            class: "sp-mail-compose-btn",
+            class: "ig-mail-compose-btn",
             disabled: () => getAccounts().length === 0,
             onclick: openNewDraft,
           },
-          [Icon({ name: "pencil", size: 16 }), h("span", { class: "sp-mail-compose-btn-label" }, t("sp.mail.compose"))],
+          [Icon({ name: "pencil", size: 16 }), h("span", { class: "ig-mail-compose-btn-label" }, t("ig.mail.compose"))],
         ),
       ]),
-      h("div", { class: "sp-mail-account-row" }, [
+      h("div", { class: "ig-mail-account-row" }, [
         Icon({ name: "at-sign", size: 14 }),
         Select({
           items: () => getAccounts().map((a) => ({ value: a.id, label: a.name })),
           value: () => currentAccount()?.id ?? null,
           onValueChange: (id) => selectAccount(id),
-          placeholder: L("sp.mail.noAccounts"),
+          placeholder: L("ig.mail.noAccounts"),
           size: "sm",
-          class: "sp-mail-account-select",
-          "aria-label": L("sp.mail.account"),
+          class: "ig-mail-account-select",
+          "aria-label": L("ig.mail.account"),
         }),
       ]),
-      h("div", { class: "sp-mail-folder-scroll" }, [folderTree()]),
+      h("div", { class: "ig-mail-folder-scroll" }, [folderTree()]),
     ]);
 
   /* ------------------------------- automation ------------------------------ */
@@ -1531,12 +1531,12 @@ export function Mail(props: MailProps): Element {
     if (hadQuery && value === "") emit({ type: "mail:search", query: buildQuery() });
   };
 
-  const searchField = h("div", { class: "sp-mail-search" }, [
+  const searchField = h("div", { class: "ig-mail-search" }, [
     Input({
       type: "search",
       value: () => searchText(),
-      placeholder: L("sp.mail.search"),
-      "aria-label": L("sp.mail.search"),
+      placeholder: L("ig.mail.search"),
+      "aria-label": L("ig.mail.search"),
       oninput: (e: Event) => setSearchText((e.target as HTMLInputElement).value),
       onkeydown: (e: KeyboardEvent) => {
         if (e.key === "Escape" && searchText()) {
@@ -1553,8 +1553,8 @@ export function Mail(props: MailProps): Element {
             {
               variant: "ghost",
               size: "icon",
-              class: "sp-mail-search-clear",
-              "aria-label": L("sp.clear"),
+              class: "ig-mail-search-clear",
+              "aria-label": L("ig.clear"),
               onclick: () => setSearchText(""),
             },
             Icon({ name: "x", size: 14 }),
@@ -1564,40 +1564,40 @@ export function Mail(props: MailProps): Element {
 
   /* -------------------------------- list pane ------------------------------ */
   const listPane = (): Element =>
-    h("section", { class: "sp-mail-list-pane", "aria-label": L("sp.mail.title") }, [
-      h("div", { class: "sp-mail-topbar" }, [
+    h("section", { class: "ig-mail-list-pane", "aria-label": L("ig.mail.title") }, [
+      h("div", { class: "ig-mail-topbar" }, [
         searchField,
-        Toolbar({ group: true, class: "sp-mail-topbar-tools" }, [
+        Toolbar({ group: true, class: "ig-mail-topbar-tools" }, [
           Tooltip({
-            trigger: iconButton("plus", L("sp.mail.compose"), openNewDraft, {
-              class: "sp-mail-mobile-compose",
+            trigger: iconButton("plus", L("ig.mail.compose"), openNewDraft, {
+              class: "ig-mail-mobile-compose",
               disabled: () => getAccounts().length === 0,
             }),
-          }, t("sp.mail.compose")),
+          }, t("ig.mail.compose")),
         ]),
       ]),
       () => (selectedIds().length > 0 ? bulkBar() : listToolbar()),
       h(
         "div",
-        { class: "sp-mail-list-body", role: "region", "aria-label": L("sp.mail.title") },
+        { class: "ig-mail-list-body", role: "region", "aria-label": L("ig.mail.title") },
         () => {
           if (readProp(loading, false)) {
             return h(
               "div",
-              { class: "sp-mail-list-loading", role: "status", "aria-busy": "true" },
-              [Spinner({ label: L("sp.loading") })],
+              { class: "ig-mail-list-loading", role: "status", "aria-busy": "true" },
+              [Spinner({ label: L("ig.loading") })],
             );
           }
           const rows = listSections();
           if (!rows.length) {
             return Empty({
               icon: Icon({ name: "inbox", size: 32 }),
-              title: t("sp.mail.emptyFolder"),
-              description: t("sp.mail.emptyFolderHint"),
-              action: Button({ variant: "outline", size: "sm", onclick: openNewDraft }, t("sp.mail.compose")),
+              title: t("ig.mail.emptyFolder"),
+              description: t("ig.mail.emptyFolderHint"),
+              action: Button({ variant: "outline", size: "sm", onclick: openNewDraft }, t("ig.mail.compose")),
             });
           }
-          return h("div", { class: "sp-mail-list-wrap" }, [
+          return h("div", { class: "ig-mail-list-wrap" }, [
             List({
               sections: listSections,
               selected: () => messageState.read(),
@@ -1605,7 +1605,7 @@ export function Mail(props: MailProps): Element {
               onDoubleClick: (id) => openMessageWindow(id),
               selectedIds: selectedIds,
               onSelectionChange: (ids) => selectedIds(ids),
-              class: "sp-mail-message-list",
+              class: "ig-mail-message-list",
             }),
           ]);
         },
@@ -1619,11 +1619,11 @@ export function Mail(props: MailProps): Element {
       defaultSize: 38,
       min: 28,
       max: 68,
-      class: "sp-mail-split",
+      class: "ig-mail-split",
       first: listPane(),
       second: h(
         "section",
-        { class: "sp-mail-reader", "aria-label": L("sp.mail.message") },
+        { class: "ig-mail-reader", "aria-label": L("ig.mail.message") },
         () => readerView(),
       ),
     });
@@ -1632,11 +1632,11 @@ export function Mail(props: MailProps): Element {
     "div",
     {
       ...rest,
-      class: () => cn("sp-mail", fill && "sp-mail--fill", typeof cls === "function" ? cls() : cls),
+      class: () => cn("ig-mail", fill && "ig-mail--fill", typeof cls === "function" ? cls() : cls),
       "data-has-message": () => (messageState.read() ? "true" : "false"),
-      "aria-label": L("sp.mail.title"),
+      "aria-label": L("ig.mail.title"),
     },
-    [sidebar(), h("div", { class: "sp-mail-body" }, body()), folderDrawer(), messageWindow(), composeDialog(), deleteConfirmDialog(), discardDraftDialog()],
+    [sidebar(), h("div", { class: "ig-mail-body" }, body()), folderDrawer(), messageWindow(), composeDialog(), deleteConfirmDialog(), discardDraftDialog()],
   ) as HTMLElement;
 
   /* ------------------------- global keyboard shortcuts --------------------- */
@@ -1662,7 +1662,7 @@ export function Mail(props: MailProps): Element {
 
       if (key === "/") {
         e.preventDefault();
-        root.querySelector<HTMLInputElement>(".sp-mail-search input")?.focus();
+        root.querySelector<HTMLInputElement>(".ig-mail-search input")?.focus();
         return;
       }
       if (key === "c") {

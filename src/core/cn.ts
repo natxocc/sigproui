@@ -3,7 +3,7 @@ export type ClassValue = string | null | undefined | false | ClassValue[];
 
 /**
  * Joins class names, skipping falsy values. Arrays are flattened recursively.
- * No tailwind-merge: sigproui uses semantic `sp-*` classes, so conflicts are
+ * No tailwind-merge: ignaui uses semantic `ig-*` classes, so conflicts are
  * resolved by CSS specificity / source order instead.
  */
 export function cn(...values: ClassValue[]): string {
@@ -20,7 +20,7 @@ export function cn(...values: ClassValue[]): string {
   return out.join(" ");
 }
 
-/** A class that may be static or a reactive getter (SigPro PropValue). */
+/** A class that may be static or a reactive getter (ignaJS PropValue). */
 export type ReactiveClass = string | (() => string);
 
 /**

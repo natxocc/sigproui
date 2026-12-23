@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
 
@@ -24,7 +24,7 @@ export interface SpinnerProps {
  * bouncing dots; compose your own visible text next to it if you want one.
  */
 export function Spinner(props: SpinnerProps = {}): Element {
-  const { size, variant, label = t("sp.loading"), class: cls, ...rest } = props;
+  const { size, variant, label = t("ig.loading"), class: cls, ...rest } = props;
 
   const kind = (): SpinnerVariant =>
     readProp(variant, "default");
@@ -32,16 +32,16 @@ export function Spinner(props: SpinnerProps = {}): Element {
   const internal = (): string => {
     const value = readProp(size);
     return cn(
-      "sp-spinner",
-      kind() === "typing" && "sp-spinner--typing",
-      value && value !== "default" && `sp-spinner--${value}`,
+      "ig-spinner",
+      kind() === "typing" && "ig-spinner--typing",
+      value && value !== "default" && `ig-spinner--${value}`,
     );
   };
 
   const arc = h(
     "svg",
     {
-      class: "sp-spinner-icon",
+      class: "ig-spinner-icon",
       viewBox: "0 0 24 24",
       fill: "none",
       "aria-hidden": "true",
@@ -67,11 +67,11 @@ export function Spinner(props: SpinnerProps = {}): Element {
 
   const dots = h(
     "span",
-    { class: "sp-typing-dots", "aria-hidden": "true" },
+    { class: "ig-typing-dots", "aria-hidden": "true" },
     [
-      h("span", { class: "sp-typing-dot" }),
-      h("span", { class: "sp-typing-dot" }),
-      h("span", { class: "sp-typing-dot" }),
+      h("span", { class: "ig-typing-dot" }),
+      h("span", { class: "ig-typing-dot" }),
+      h("span", { class: "ig-typing-dot" }),
     ],
   );
 

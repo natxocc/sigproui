@@ -9,8 +9,8 @@ export const fileUploadPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { FileUpload } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { FileUpload } from "ignaui";
 
 return div({ class: "w-full max-w-104" }, [
   FileUpload({
@@ -22,8 +22,8 @@ return div({ class: "w-full max-w-104" }, [
     {
       id: "drag-glow",
       label: "Drag glow",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { FileUpload, Button } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { FileUpload, Button } from "ignaui";
 
 // Dragging files anywhere over the component lights a glow Aura around the
 // whole zone (dropzone + list). Use the button to simulate that state.
@@ -44,8 +44,8 @@ return div({ class: "flex flex-col gap-3 w-full max-w-104" }, [
     {
       id: "images",
       label: "Images only",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { FileUpload } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { FileUpload } from "ignaui";
 
 return div({ class: "w-full max-w-104" }, [
   FileUpload({
@@ -59,8 +59,8 @@ return div({ class: "w-full max-w-104" }, [
     {
       id: "single",
       label: "Single file",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { FileUpload } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { FileUpload } from "ignaui";
 
 return div({ class: "w-full max-w-104" }, [
   FileUpload({
@@ -73,8 +73,8 @@ return div({ class: "w-full max-w-104" }, [
     {
       id: "disabled",
       label: "Disabled",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { FileUpload } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { FileUpload } from "ignaui";
 
 return div({ class: "w-full max-w-104" }, [
   FileUpload({
@@ -87,8 +87,8 @@ return div({ class: "w-full max-w-104" }, [
     {
       id: "sizes",
       label: "Sizes (form mode)",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { FileUpload, Input, Button } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { FileUpload, Input, Button } from "ignaui";
 
 // With size the dropzone matches Input/Button heights — drop it into any form row.
 return div({ class: "flex flex-col gap-3 w-full max-w-104" }, [
@@ -104,8 +104,8 @@ return div({ class: "flex flex-col gap-3 w-full max-w-104" }, [
     {
       id: "upload",
       label: "Upload with Fetch()",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { FileUpload, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { FileUpload, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 return div({ class: "w-full max-w-104" }, [

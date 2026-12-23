@@ -1,6 +1,6 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { clamp } from "../core/math.ts";
 import { t } from "../lang/index.ts";
@@ -72,13 +72,13 @@ export function Knob(props: KnobProps): Element {
   const arc = circ * 0.75; // 270 degrees
   const dashOffset = () => arc * (1 - pct());
 
-  return h("div", { ...rest, class: mergeClass("sp-knob", cls) }, [
+  return h("div", { ...rest, class: mergeClass("ig-knob", cls) }, [
     h("div", {
-      class: () => "sp-knob-control" + (dragging() ? " is-dragging" : ""),
+      class: () => "ig-knob-control" + (dragging() ? " is-dragging" : ""),
       style: `width:${size}px;height:${size}px;`,
       role: "slider",
       tabindex: () => (readProp(disabled)) ? "-1" : "0",
-      "aria-label": () => label ?? t("sp.knob")(),
+      "aria-label": () => label ?? t("ig.knob")(),
       "aria-valuemin": String(min),
       "aria-valuemax": String(max),
       "aria-valuenow": () => String(cur()),
@@ -96,13 +96,13 @@ export function Knob(props: KnobProps): Element {
         state.write(clamp(next, min, max));
       },
     }, [
-      h("svg", { viewBox: "0 0 64 64", width: String(size), height: String(size), class: "sp-knob-svg", "aria-hidden": "true" }, [
-        h("circle", { cx: "32", cy: "32", r: String(radius), class: "sp-knob-track", "stroke-dasharray": `${arc} ${circ}` }),
-        h("circle", { cx: "32", cy: "32", r: String(radius), class: "sp-knob-fill", "stroke-dasharray": `${arc} ${circ}`, "stroke-dashoffset": dashOffset }),
-        h("circle", { cx: "32", cy: "32", r: "20", class: "sp-knob-face" }),
+      h("svg", { viewBox: "0 0 64 64", width: String(size), height: String(size), class: "ig-knob-svg", "aria-hidden": "true" }, [
+        h("circle", { cx: "32", cy: "32", r: String(radius), class: "ig-knob-track", "stroke-dasharray": `${arc} ${circ}` }),
+        h("circle", { cx: "32", cy: "32", r: String(radius), class: "ig-knob-fill", "stroke-dasharray": `${arc} ${circ}`, "stroke-dashoffset": dashOffset }),
+        h("circle", { cx: "32", cy: "32", r: "20", class: "ig-knob-face" }),
       ]),
-      h("span", { class: "sp-knob-value" }, () => String(cur())),
+      h("span", { class: "ig-knob-value" }, () => String(cur())),
     ]),
-    label ? h("span", { class: "sp-knob-label" }, label) : null,
+    label ? h("span", { class: "ig-knob-label" }, label) : null,
   ]);
 }

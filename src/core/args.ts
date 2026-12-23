@@ -1,4 +1,4 @@
-import type { Child } from "sigpro";
+import type { Child } from "ignajs";
 
 /** True when the first arg is content, not a props object. */
 export function isChildArg(v: unknown): boolean {

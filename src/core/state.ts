@@ -1,5 +1,5 @@
-import { signal } from "sigpro";
-import type { PropValue } from "sigpro";
+import { signal } from "ignajs";
+import type { PropValue } from "ignajs";
 
 export interface StateControls<T> {
   /** Reactive read of the current value. */

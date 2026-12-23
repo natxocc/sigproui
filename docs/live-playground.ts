@@ -1,10 +1,10 @@
-import { h, mount, signal } from "sigpro";
-import * as sigpro from "sigpro";
+import { h, mount, signal } from "ignajs";
+import * as ignajs from "ignajs";
 import * as ui from "../src/index.ts";
 import { Button, Combobox, Resizable, Tooltip } from "../src/index.ts";
 
 const SCOPE: Record<string, unknown> = {
-  ...sigpro,
+  ...ignajs,
   ...ui,
   h,
 };
@@ -424,7 +424,7 @@ export function Playground(props: PlaygroundProps): Element {
     h(
       "p",
       { class: "live-playground-hint" },
-      "Available in scope: SigPro (signal, computed, effect, h, For, Show...) and all sigproui components (Button, Card, Input, toast...). Return a node/array.",
+      "Available in scope: ignaJS (signal, computed, effect, h, For, Show...) and all ignaui components (Button, Card, Input, toast...). Return a node/array.",
     ),
   ]) as Element;
 

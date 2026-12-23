@@ -13,8 +13,8 @@ export const contextMenuPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ContextMenu, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ContextMenu, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
@@ -32,8 +32,8 @@ return ContextMenu({
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ContextMenu, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ContextMenu, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
@@ -53,8 +53,8 @@ return div({ class: "flex flex-wrap gap-4" }, [
     {
       id: "states",
       label: "Checked & disabled",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ContextMenu, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ContextMenu, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 return ContextMenu({

@@ -8,8 +8,8 @@ export const toggleGroupPage: ComponentPage = {
     {
       id: "single",
       label: "Single",
-      code: `// import { signal } from "sigpro";
-// import { ToggleGroup } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { ToggleGroup } from "ignaui";
 
 const align = signal("left");
 
@@ -26,8 +26,8 @@ return ToggleGroup({
     {
       id: "multiple",
       label: "Multiple",
-      code: `// import { signal } from "sigpro";
-// import { ToggleGroup } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { ToggleGroup } from "ignaui";
 
 const on = signal(["bold"]);
 
@@ -45,8 +45,8 @@ return ToggleGroup({
     {
       id: "variants",
       label: "Variants & sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ToggleGroup } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ToggleGroup } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   ToggleGroup({
@@ -83,7 +83,7 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "disabled",
       label: "Disabled",
-      code: `// import { ToggleGroup } from "sigproui";
+      code: `// import { ToggleGroup } from "ignaui";
 
 return ToggleGroup({
   variant: "outline",

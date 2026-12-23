@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { parseCsv } from "../core/csv.ts";
 import { MissingSheetError, parseXlsx } from "../core/xlsx.ts";
@@ -57,13 +57,13 @@ export async function parseImportFile(
     } catch (cause) {
       if (cause instanceof MissingSheetError) {
         throw new Error(
-          t("sp.importSheetNotFound", {
+          t("ig.importSheetNotFound", {
             sheet: String(cause.sheet),
             name: file.name,
           })(),
         );
       }
-      throw new Error(t("sp.importInvalidXlsx", { name: file.name })());
+      throw new Error(t("ig.importInvalidXlsx", { name: file.name })());
     }
   }
   if (
@@ -73,7 +73,7 @@ export async function parseImportFile(
   ) {
     return parseCsv(await file.text(), options);
   }
-  throw new Error(t("sp.importUnsupported", { name: file.name })());
+  throw new Error(t("ig.importUnsupported", { name: file.name })());
 }
 
 /**
@@ -137,8 +137,8 @@ export function Import(props: ImportProps = {}): Element {
     maxSize,
     disabled,
     files,
-    label: label ?? t("sp.importLabel")(),
-    hint: hint ?? t("sp.importHint")(),
+    label: label ?? t("ig.importLabel")(),
+    hint: hint ?? t("ig.importHint")(),
     onFilesChange: (next) => {
       if (next.length > 0) parseError("");
       onFilesChange?.(next);
@@ -154,12 +154,12 @@ export function Import(props: ImportProps = {}): Element {
 
   return h(
     "div",
-    { ...rest, class: mergeClass("sp-import", cls) },
+    { ...rest, class: mergeClass("ig-import", cls) },
     [
       upload,
       () =>
         parseError()
-          ? h("div", { class: "sp-import-error", role: "alert" }, parseError())
+          ? h("div", { class: "ig-import-error", role: "alert" }, parseError())
           : null,
     ],
   );

@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { uid } from "../primitives/dom.ts";
 import { useStateValue } from "../core/state.ts";
@@ -49,7 +49,7 @@ export function RadioGroup(props: RadioGroupProps): Element {
     null,
     onValueChange ? (v) => v != null && onValueChange(v) : undefined,
   );
-  const groupName = name ?? uid("sp-radio");
+  const groupName = name ?? uid("ig-radio");
 
   const isDisabled = (item: RadioItem): boolean =>
     item.disabled === true ||
@@ -62,8 +62,8 @@ export function RadioGroup(props: RadioGroupProps): Element {
       ...rest,
       class: mergeClass(
         cn(
-          "sp-radio-group",
-          orientation === "horizontal" && "sp-radio-group--horizontal",
+          "ig-radio-group",
+          orientation === "horizontal" && "ig-radio-group--horizontal",
         ),
         cls,
       ),
@@ -74,8 +74,8 @@ export function RadioGroup(props: RadioGroupProps): Element {
         "label",
         {
           class: cn(
-            "sp-radio-item",
-            isDisabled(item) && "sp-radio-item--disabled",
+            "ig-radio-item",
+            isDisabled(item) && "ig-radio-item--disabled",
           ),
         },
         [
@@ -83,7 +83,7 @@ export function RadioGroup(props: RadioGroupProps): Element {
             type: "radio",
             class: () => {
               const s = readProp(size);
-              return cn("sp-radio-input", s === "sm" && "sp-radio-input--sm", s === "lg" && "sp-radio-input--lg");
+              return cn("ig-radio-input", s === "sm" && "ig-radio-input--sm", s === "lg" && "ig-radio-input--lg");
             },
             name: groupName,
             value: item.value,
@@ -92,7 +92,7 @@ export function RadioGroup(props: RadioGroupProps): Element {
             checked: () => state.read() === item.value,
             onchange: () => state.write(item.value),
           }),
-          h("span", { class: "sp-radio-label" }, item.label ?? item.value),
+          h("span", { class: "ig-radio-label" }, item.label ?? item.value),
         ],
       ),
     ),

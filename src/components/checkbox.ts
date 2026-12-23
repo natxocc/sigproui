@@ -1,7 +1,7 @@
-import { effect, h } from "sigpro";
+import { effect, h } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { onCleanup } from "../primitives/dom.ts";
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { mergeClass, cn } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 
@@ -38,7 +38,7 @@ export function Checkbox(props: CheckboxProps = {}): Element {
     class: mergeClass(
       () => {
         const s = readProp(size);
-        return cn("sp-checkbox", s === "sm" && "sp-checkbox--sm", s === "lg" && "sp-checkbox--lg");
+        return cn("ig-checkbox", s === "sm" && "ig-checkbox--sm", s === "lg" && "ig-checkbox--lg");
       },
       cls,
     ),

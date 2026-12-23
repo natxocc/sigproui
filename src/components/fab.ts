@@ -1,8 +1,8 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import { Icon } from "./icon.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { watchScroll } from "../core/scroller.ts";
 import { t } from "../lang/index.ts";
@@ -71,7 +71,7 @@ export function Fab(props: FabProps = {}, ...children: Child[]): Element {
   const aria = label != null
     ? { "aria-label": label }
     : scrollMode
-      ? { "aria-label": t("sp.backToTop") }
+      ? { "aria-label": t("ig.backToTop") }
       : {};
 
   const el = h(
@@ -81,7 +81,7 @@ export function Fab(props: FabProps = {}, ...children: Child[]): Element {
       ...rest,
       ...aria,
       class: mergeClass(
-        () => cn("sp-fab", scrollMode && "sp-fab--scroll-top", shown() && "is-visible"),
+        () => cn("ig-fab", scrollMode && "ig-fab--scroll-top", shown() && "is-visible"),
         cls,
       ),
       onclick: (e: MouseEvent) => {

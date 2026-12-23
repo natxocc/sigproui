@@ -1,6 +1,6 @@
 import "./dom-setup.ts";
 import { describe, expect, test } from "bun:test";
-import { signal } from "sigpro";
+import { signal } from "ignajs";
 import { locale } from "../src/lang/index.ts";
 import { TokenInput } from "../src/components/token-input.ts";
 import { FileList, type FileItem } from "../src/components/file-list.ts";
@@ -35,17 +35,17 @@ describe("TokenInput", () => {
       placeholder: "Recipients",
     });
     document.body.appendChild(root);
-    const input = root.querySelector<HTMLInputElement>(".sp-token-input-field")!;
+    const input = root.querySelector<HTMLInputElement>(".ig-token-input-field")!;
 
     // Typing filters suggestions; Enter picks the highlighted match.
     typeInto(input, "elena");
     await wait();
-    expect(root.querySelector(".sp-token-panel")?.textContent).toContain("Elena Campos");
+    expect(root.querySelector(".ig-token-panel")?.textContent).toContain("Elena Campos");
     key(input, "Enter");
     await wait();
     expect(values()).toEqual(["elena@northwind.example"]);
-    expect(root.querySelectorAll(".sp-token-chip")).toHaveLength(1);
-    expect(root.querySelector(".sp-token-chip")?.textContent).toContain("elena@northwind.example");
+    expect(root.querySelectorAll(".ig-token-chip")).toHaveLength(1);
+    expect(root.querySelector(".ig-token-chip")?.textContent).toContain("elena@northwind.example");
 
     // Separator commits the free-text token through validation.
     typeInto(input, "sofia@brightlabs.example,");
@@ -59,7 +59,7 @@ describe("TokenInput", () => {
     key(input, "Enter");
     await wait();
     expect(values()).toHaveLength(2);
-    expect(root.querySelector(".sp-token-error")?.textContent).toContain("Invalid email");
+    expect(root.querySelector(".ig-token-error")?.textContent).toContain("Invalid email");
     expect(input.getAttribute("aria-invalid")).toBe("true");
 
     // Duplicates are ignored and clear the error.
@@ -71,10 +71,10 @@ describe("TokenInput", () => {
     expect(input.getAttribute("aria-invalid")).not.toBe("true");
 
     // Chip removal button.
-    root.querySelector<HTMLButtonElement>(".sp-token-remove")!.click();
+    root.querySelector<HTMLButtonElement>(".ig-token-remove")!.click();
     await wait();
     expect(values()).toEqual(["sofia@brightlabs.example"]);
-    expect(root.querySelectorAll(".sp-token-chip")).toHaveLength(1);
+    expect(root.querySelectorAll(".ig-token-chip")).toHaveLength(1);
 
     // Backspace on an empty query removes the last chip.
     typeInto(input, "");
@@ -82,7 +82,7 @@ describe("TokenInput", () => {
     key(input, "Backspace");
     await wait();
     expect(values()).toEqual([]);
-    expect(root.querySelectorAll(".sp-token-chip")).toHaveLength(0);
+    expect(root.querySelectorAll(".ig-token-chip")).toHaveLength(0);
 
     root.remove();
   });
@@ -95,16 +95,16 @@ describe("TokenInput", () => {
       ],
     });
     document.body.appendChild(root);
-    const input = root.querySelector<HTMLInputElement>(".sp-token-input-field")!;
+    const input = root.querySelector<HTMLInputElement>(".ig-token-input-field")!;
     typeInto(input, "example");
     await wait();
-    expect(root.querySelectorAll(".sp-token-option")).toHaveLength(2);
+    expect(root.querySelectorAll(".ig-token-option")).toHaveLength(2);
     key(input, "ArrowDown");
     await wait(5);
     key(input, "Enter");
     await wait();
-    expect(root.querySelectorAll(".sp-token-chip")).toHaveLength(1);
-    expect(root.querySelector(".sp-token-chip")?.textContent).toContain("dos@example.com");
+    expect(root.querySelectorAll(".ig-token-chip")).toHaveLength(1);
+    expect(root.querySelector(".ig-token-chip")?.textContent).toContain("dos@example.com");
     root.remove();
   });
 });
@@ -128,18 +128,18 @@ describe("FileList", () => {
     await wait();
 
     expect(rows.getAttribute("data-variant")).toBe("rows");
-    expect(rows.querySelectorAll(".sp-file-list-item")).toHaveLength(2);
+    expect(rows.querySelectorAll(".ig-file-list-item")).toHaveLength(2);
     expect(rows.textContent).toContain("propuesta.pdf");
-    expect(rows.querySelector(".sp-file-upload-spinner")).toBeTruthy();
+    expect(rows.querySelector(".ig-file-upload-spinner")).toBeTruthy();
 
-    rows.querySelector<HTMLButtonElement>(".sp-file-list-download")!.click();
+    rows.querySelector<HTMLButtonElement>(".ig-file-list-download")!.click();
     expect(downloaded).toEqual(["propuesta.pdf"]);
-    rows.querySelector<HTMLButtonElement>(".sp-file-upload-remove")!.click();
+    rows.querySelector<HTMLButtonElement>(".ig-file-upload-remove")!.click();
     expect(removed).toEqual(["propuesta.pdf"]);
 
     files([{ name: "contrato.pdf", size: 999, href: "https://example.test/contrato.pdf", status: "done" }]);
     await wait();
-    expect(rows.querySelectorAll(".sp-file-list-item")).toHaveLength(1);
+    expect(rows.querySelectorAll(".ig-file-list-item")).toHaveLength(1);
     expect(rows.textContent).toContain("contrato.pdf");
 
     const chipRemoved: string[] = [];
@@ -152,10 +152,10 @@ describe("FileList", () => {
     document.body.appendChild(chips);
     await wait();
     expect(chips.getAttribute("data-variant")).toBe("chips");
-    expect(chips.querySelector<HTMLAnchorElement>("a.sp-message-file")?.getAttribute("href")).toBe(
+    expect(chips.querySelector<HTMLAnchorElement>("a.ig-message-file")?.getAttribute("href")).toBe(
       "https://example.test/factura.pdf",
     );
-    chips.querySelector<HTMLButtonElement>(".sp-file-list-remove")!.click();
+    chips.querySelector<HTMLButtonElement>(".ig-file-list-remove")!.click();
     expect(chipRemoved).toEqual(["factura.pdf"]);
 
     rows.remove();
@@ -268,24 +268,24 @@ describe("List sections and checkbox selection", () => {
     document.body.appendChild(root);
     await wait();
 
-    const labels = Array.from(root.querySelectorAll(".sp-list-section-label")).map((el) => el.textContent);
+    const labels = Array.from(root.querySelectorAll(".ig-list-section-label")).map((el) => el.textContent);
     expect(labels).toEqual(["Today", "Older"]);
-    expect(root.querySelectorAll(".sp-list-item")).toHaveLength(3);
+    expect(root.querySelectorAll(".ig-list-item")).toHaveLength(3);
 
-    const checkbox = root.querySelector<HTMLInputElement>('.sp-list-item[data-key="b"] .sp-list-checkbox')!;
+    const checkbox = root.querySelector<HTMLInputElement>('.ig-list-item[data-key="b"] .ig-list-checkbox')!;
     checkbox.click();
     await wait();
     expect(selected()).toEqual(["b"]);
     expect(checkbox.checked).toBe(true);
 
-    root.querySelector<HTMLElement>('.sp-list-item[data-key="c"]')!.click();
+    root.querySelector<HTMLElement>('.ig-list-item[data-key="c"]')!.click();
     await wait();
     expect(picked).toEqual(["c"]);
 
     // Double-click fires only on the row itself, not on nested controls.
     checkbox.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     expect(doubleClicked).toEqual([]);
-    root.querySelector<HTMLElement>('.sp-list-item[data-key="c"]')!.dispatchEvent(
+    root.querySelector<HTMLElement>('.ig-list-item[data-key="c"]')!.dispatchEvent(
       new MouseEvent("dblclick", { bubbles: true }),
     );
     expect(doubleClicked).toEqual(["c"]);
@@ -314,14 +314,14 @@ describe("Tree badges and trailing content", () => {
     document.body.appendChild(root);
     await wait();
 
-    expect(root.querySelector(".sp-tree-badge")?.textContent).toBe("4");
-    expect(root.querySelector(".sp-tree-trailing")?.textContent).toBe("•");
+    expect(root.querySelector(".ig-tree-badge")?.textContent).toBe("4");
+    expect(root.querySelector(".ig-tree-trailing")?.textContent).toBe("•");
     expect(root.textContent).toContain("Clientes");
 
-    root.querySelector<HTMLElement>('.sp-tree-row[data-node-id="custom"]')!.click();
+    root.querySelector<HTMLElement>('.ig-tree-row[data-node-id="custom"]')!.click();
     await wait();
     expect(picked).toEqual(["custom"]);
-    expect(root.querySelector('.sp-tree-row[data-node-id="custom"]')?.classList.contains("is-selected")).toBe(true);
+    expect(root.querySelector('.ig-tree-row[data-node-id="custom"]')?.classList.contains("is-selected")).toBe(true);
     root.remove();
   });
 });

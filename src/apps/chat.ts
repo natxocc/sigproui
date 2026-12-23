@@ -1,5 +1,5 @@
-import { effect, h, signal, untrack } from "sigpro";
-import type { Child, PropValue, Signal } from "sigpro";
+import { effect, h, signal, untrack } from "ignajs";
+import type { Child, PropValue, Signal } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
@@ -297,15 +297,15 @@ const presenceIndicator = (presence: ChatPresence | undefined): IndicatorVariant
 const presenceKey = (presence: ChatPresence): string => {
   switch (presence) {
     case "online":
-      return "sp.chat.online";
+      return "ig.chat.online";
     case "away":
-      return "sp.chat.away";
+      return "ig.chat.away";
     case "busy":
-      return "sp.chat.busy";
+      return "ig.chat.busy";
     case "dnd":
-      return "sp.chat.dnd";
+      return "ig.chat.dnd";
     default:
-      return "sp.chat.offline";
+      return "ig.chat.offline";
   }
 };
 
@@ -319,7 +319,7 @@ const formatListTime = (value?: ChatMessage["sentAt"]): string => {
   if (sameDay(date, now)) return formatWith(date, { hour: "2-digit", minute: "2-digit" });
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
-  if (sameDay(date, yesterday)) return t("sp.chat.yesterday")();
+  if (sameDay(date, yesterday)) return t("ig.chat.yesterday")();
   if (date.getFullYear() === now.getFullYear()) {
     return formatWith(date, { month: "short", day: "numeric" });
   }
@@ -329,10 +329,10 @@ const formatListTime = (value?: ChatMessage["sentAt"]): string => {
 const dayLabel = (value: ChatMessage["sentAt"]): string => {
   const date = chatDate(value);
   const now = new Date();
-  if (sameDay(date, now)) return t("sp.chat.today")();
+  if (sameDay(date, now)) return t("ig.chat.today")();
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
-  if (sameDay(date, yesterday)) return t("sp.chat.yesterday")();
+  if (sameDay(date, yesterday)) return t("ig.chat.yesterday")();
   if (date.getFullYear() === now.getFullYear()) {
     return formatWith(date, { weekday: "long", month: "short", day: "numeric" });
   }
@@ -379,7 +379,7 @@ const resetComposer = (state: ComposerState): void => {
  * Chat — complete, transport-agnostic corporate chat workspace.
  *
  * Built on Message(), EmojiPicker, List, Avatar, Dialog, Tabs and the rest of
- * sigproui. Props are reactive: pass plain arrays for local state or getters
+ * ignaui. Props are reactive: pass plain arrays for local state or getters
  * and feed them from your backend. Every user intent is emitted through
  * `onEvent` so you can forward it over WebSocket/HTTP.
  */
@@ -1460,7 +1460,7 @@ export function Chat(props: ChatProps = {}): Element {
       type: "member-role-changed",
       actorId: userId,
       targetIds: [targetId],
-      value: t(`sp.chat.role.${role}`)(),
+      value: t(`ig.chat.role.${role}`)(),
     });
   };
 
@@ -1523,7 +1523,7 @@ export function Chat(props: ChatProps = {}): Element {
     mobilePane("chat");
     if (tab === "search") {
       requestAnimationFrame(() => {
-        chatRoot?.querySelector<HTMLInputElement>(".sp-chat-search-input input")?.focus();
+        chatRoot?.querySelector<HTMLInputElement>(".ig-chat-search-input input")?.focus();
       });
     }
   };
@@ -1640,7 +1640,7 @@ export function Chat(props: ChatProps = {}): Element {
       {
         variant: "ghost",
         size: "icon",
-        class: cn("sp-chat-icon-btn", options.class),
+        class: cn("ig-chat-icon-btn", options.class),
         title: label,
         "aria-label": label,
         disabled: options.disabled,
@@ -1654,18 +1654,18 @@ export function Chat(props: ChatProps = {}): Element {
       if (conv.kind === "direct") {
         const reader = summary.readers[0];
         return reader?.readAt != null
-          ? t("sp.chat.readAt", { time: formatClock(reader.readAt) })()
-          : t("sp.chat.read")();
+          ? t("ig.chat.readAt", { time: formatClock(reader.readAt) })()
+          : t("ig.chat.read")();
       }
-      return t("sp.chat.readByOf", { read: summary.readCount, total: summary.total })();
+      return t("ig.chat.readByOf", { read: summary.readCount, total: summary.total })();
     }
     if (summary.status === "partial") {
-      return t("sp.chat.readByOf", { read: summary.readCount, total: summary.total })();
+      return t("ig.chat.readByOf", { read: summary.readCount, total: summary.total })();
     }
-    if (summary.status === "delivered") return t("sp.chat.delivered")();
-    if (summary.status === "sending") return t("sp.chat.sending")();
-    if (summary.status === "failed") return t("sp.chat.failed")();
-    return t("sp.chat.sent")();
+    if (summary.status === "delivered") return t("ig.chat.delivered")();
+    if (summary.status === "sending") return t("ig.chat.sending")();
+    if (summary.status === "failed") return t("ig.chat.failed")();
+    return t("ig.chat.sent")();
   };
 
   const receiptPopover = (
@@ -1678,46 +1678,46 @@ export function Chat(props: ChatProps = {}): Element {
       {
         variant: "ghost",
         size: "sm",
-        class: "sp-chat-receipt-btn",
-        "aria-label": t("sp.chat.readReceipts"),
-        title: t("sp.chat.readReceipts"),
+        class: "ig-chat-receipt-btn",
+        "aria-label": t("ig.chat.readReceipts"),
+        title: t("ig.chat.readReceipts"),
       },
       receiptLabel(summary, conv),
     );
     const section = (title: string, rows: Child[], empty?: Child): Child =>
-      h("div", { class: "sp-chat-receipt-section" }, [
-        h("div", { class: "sp-chat-receipt-section-title" }, title),
-        rows.length > 0 ? h("div", { class: "sp-chat-receipt-rows" }, rows) : empty ?? null,
+      h("div", { class: "ig-chat-receipt-section" }, [
+        h("div", { class: "ig-chat-receipt-section-title" }, title),
+        rows.length > 0 ? h("div", { class: "ig-chat-receipt-rows" }, rows) : empty ?? null,
       ]);
     const readerRows = summary.readers.map((receipt) => {
       const user = chatUser(users, receipt.userId);
-      return h("div", { class: "sp-chat-receipt-row" }, [
+      return h("div", { class: "ig-chat-receipt-row" }, [
         Avatar(userAvatar(user, { presence: false, size: "sm" })),
-        h("span", { class: "sp-chat-receipt-name" }, user.name),
-        h("span", { class: "sp-chat-receipt-meta" }, formatClock(receipt.readAt ?? 0)),
+        h("span", { class: "ig-chat-receipt-name" }, user.name),
+        h("span", { class: "ig-chat-receipt-meta" }, formatClock(receipt.readAt ?? 0)),
       ]);
     });
     const pendingRows = summary.pending.map((id) => {
       const user = chatUser(users, id);
-      return h("div", { class: "sp-chat-receipt-row" }, [
+      return h("div", { class: "ig-chat-receipt-row" }, [
         Avatar(userAvatar(user, { size: "sm" })),
-        h("span", { class: "sp-chat-receipt-name" }, user.name),
-        h("span", { class: "sp-chat-receipt-meta" }, () => chatPresenceText(user)),
+        h("span", { class: "ig-chat-receipt-name" }, user.name),
+        h("span", { class: "ig-chat-receipt-meta" }, () => chatPresenceText(user)),
       ]);
     });
-    const body = h("div", { class: "sp-chat-receipts" }, [
-      h("div", { class: "sp-chat-receipts-head" }, [
-        t("sp.chat.readReceipts"),
-        h("span", { class: "sp-chat-receipts-count" }, `${summary.readCount}/${summary.total}`),
+    const body = h("div", { class: "ig-chat-receipts" }, [
+      h("div", { class: "ig-chat-receipts-head" }, [
+        t("ig.chat.readReceipts"),
+        h("span", { class: "ig-chat-receipts-count" }, `${summary.readCount}/${summary.total}`),
       ]),
-      section(t("sp.chat.readers")(), readerRows, h("div", { class: "sp-chat-receipt-empty" }, t("sp.chat.noReaders"))),
+      section(t("ig.chat.readers")(), readerRows, h("div", { class: "ig-chat-receipt-empty" }, t("ig.chat.noReaders"))),
       summary.pending.length > 0
-        ? section(t("sp.chat.pending")(), pendingRows)
+        ? section(t("ig.chat.pending")(), pendingRows)
         : null,
     ]);
     void message;
     return Popover(
-      { trigger, side: "top", align: "end", class: "sp-chat-receipts-pop" },
+      { trigger, side: "top", align: "end", class: "ig-chat-receipts-pop" },
       body,
     );
   };
@@ -1737,7 +1737,7 @@ export function Chat(props: ChatProps = {}): Element {
 
     actions.push(
       EmojiPicker({
-        trigger: iconButton("smile", t("sp.chat.react")(), () => {}),
+        trigger: iconButton("smile", t("ig.chat.react")(), () => {}),
         onSelect: (emoji) => toggleReaction(message, emoji),
         columns: 8,
         rows: 5,
@@ -1748,53 +1748,53 @@ export function Chat(props: ChatProps = {}): Element {
 
     if (!message.threadId && !inThreadPanel) {
       actions.push(
-        iconButton("corner-up-left", t("sp.chat.replyInThread")(), () =>
+        iconButton("corner-up-left", t("ig.chat.replyInThread")(), () =>
           openThread(message.id),
         ),
       );
     } else {
       actions.push(
-        iconButton("corner-up-left", t("sp.chat.quote")(), () =>
+        iconButton("corner-up-left", t("ig.chat.quote")(), () =>
           setReply(ctx, ctxKey, message),
         ),
       );
     }
 
     const menu: MenuEntry[] = [
-      { label: t("sp.chat.quote"), onSelect: () => setReply(ctx, ctxKey, message) },
-      { label: t("sp.chat.copy"), onSelect: () => copyText(message.content) },
+      { label: t("ig.chat.quote"), onSelect: () => setReply(ctx, ctxKey, message) },
+      { label: t("ig.chat.copy"), onSelect: () => copyText(message.content) },
     ];
     if (own) {
       menu.push({
-        label: t("sp.chat.edit"),
+        label: t("ig.chat.edit"),
         onSelect: () => startEditing(ctx, ctxKey, message),
       });
     }
     if (perms.canPin) {
       menu.push({
-        label: message.pinned ? t("sp.chat.unpin") : t("sp.chat.pin"),
+        label: message.pinned ? t("ig.chat.unpin") : t("ig.chat.pin"),
         onSelect: () => togglePin(message),
       });
     }
     if (message.threadId && !inThreadPanel) {
       menu.push({
-        label: t("sp.chat.openThread"),
+        label: t("ig.chat.openThread"),
         onSelect: () => openThread(message.threadId!),
       });
     }
     if (own) {
       menu.push("-", {
-        label: t("sp.chat.delete"),
+        label: t("ig.chat.delete"),
         onSelect: () => requestDeleteMessage(message),
       });
     }
     actions.push(
       DropdownMenu({
-        trigger: iconButton("more-horizontal", t("sp.chat.more")(), () => {}),
+        trigger: iconButton("more-horizontal", t("ig.chat.more")(), () => {}),
         items: menu,
         side: "top",
         align: "end",
-        class: "sp-chat-menu",
+        class: "ig-chat-menu",
       }),
     );
     return actions;
@@ -1862,7 +1862,7 @@ export function Chat(props: ChatProps = {}): Element {
       ) {
         unreadDividerInserted = true;
         if (items.length > 0) {
-          items.push({ kind: "divider", content: t("sp.chat.newMessages") });
+          items.push({ kind: "divider", content: t("ig.chat.newMessages") });
         }
       }
 
@@ -1902,7 +1902,7 @@ export function Chat(props: ChatProps = {}): Element {
             author: original ? chatUserName(users, original.authorId) : undefined,
             content: original
               ? chatMessagePreview(original, 120)
-              : t("sp.chat.originalDeleted")(),
+              : t("ig.chat.originalDeleted")(),
             onClick: () => {
               if (original) scrollToMessage(original.id);
             },
@@ -1912,9 +1912,9 @@ export function Chat(props: ChatProps = {}): Element {
       const footer: Child[] = [];
       if (message.pinned) {
         footer.push(
-          h("span", { class: "sp-chat-pinned-mark", title: t("sp.chat.pinned")() }, [
+          h("span", { class: "ig-chat-pinned-mark", title: t("ig.chat.pinned")() }, [
             Icon({ name: "star", size: 12 }),
-            t("sp.chat.pinned"),
+            t("ig.chat.pinned"),
           ]),
         );
       }
@@ -1930,27 +1930,27 @@ export function Chat(props: ChatProps = {}): Element {
           const participants = thread.participants.slice(0, 3).map((id) =>
             Avatar({
               ...userAvatar(chatUser(users, id), { presence: false, size: "sm" }),
-              class: "sp-chat-thread-avatar",
+              class: "ig-chat-thread-avatar",
             }),
           );
           const button = Button(
             {
               variant: "ghost",
               size: "sm",
-              class: "sp-chat-thread-link",
+              class: "ig-chat-thread-link",
               onclick: () => openThread(message.id),
             },
             [
               Icon({ name: "corner-up-left", size: 13 }),
-              t("sp.chat.threadReplies", { count: thread.count }),
+              t("ig.chat.threadReplies", { count: thread.count }),
               thread.lastAt
-                ? h("span", { class: "sp-chat-thread-time" }, formatListTime(thread.lastAt))
+                ? h("span", { class: "ig-chat-thread-time" }, formatListTime(thread.lastAt))
                 : null,
               participants.length > 0
                 ? AvatarGroup(
                     {
-                      class: "sp-chat-thread-avatars",
-                      "aria-label": t("sp.chat.threadParticipants"),
+                      class: "ig-chat-thread-avatars",
+                      "aria-label": t("ig.chat.threadParticipants"),
                     },
                     participants,
                   )
@@ -1959,7 +1959,7 @@ export function Chat(props: ChatProps = {}): Element {
           );
           footer.push(
             thread.unread > 0
-              ? Badge({ value: thread.unread, variant: "default", class: "sp-chat-thread-badge" }, button)
+              ? Badge({ value: thread.unread, variant: "default", class: "ig-chat-thread-badge" }, button)
               : button,
           );
         }
@@ -2037,13 +2037,13 @@ export function Chat(props: ChatProps = {}): Element {
       if (members.length === 0) return null;
       return h(
         "div",
-        { class: "sp-chat-mentions", role: "listbox", "aria-label": t("sp.chat.mentions") },
+        { class: "ig-chat-mentions", role: "listbox", "aria-label": t("ig.chat.mentions") },
         members.slice(0, 6).map((user) =>
           h(
             "button",
             {
               type: "button",
-              class: "sp-chat-mention-row",
+              class: "ig-chat-mention-row",
               role: "option",
               onmousedown: (event: MouseEvent) => event.preventDefault(),
               onclick: () => {
@@ -2084,34 +2084,34 @@ export function Chat(props: ChatProps = {}): Element {
       if (files.length === 0) return null;
       return h(
         "div",
-        { class: "sp-chat-pending-files" },
+        { class: "ig-chat-pending-files" },
         files.map((file) =>
           h(
             "span",
             {
-              class: "sp-chat-pending-file",
+              class: "ig-chat-pending-file",
               "data-status": file.status,
               title: file.error ?? file.name,
             },
             [
               file.preview && file.mime?.startsWith("image/")
-                ? h("img", { class: "sp-chat-pending-thumb", src: file.preview, alt: "" })
+                ? h("img", { class: "ig-chat-pending-thumb", src: file.preview, alt: "" })
                 : Icon({ name: file.mime?.startsWith("image/") ? "image" : "file", size: 14 }),
-              h("span", { class: "sp-chat-pending-file-name" }, file.name),
+              h("span", { class: "ig-chat-pending-file-name" }, file.name),
               file.size != null
-                ? h("span", { class: "sp-chat-pending-file-size" }, formatFileSize(file.size))
+                ? h("span", { class: "ig-chat-pending-file-size" }, formatFileSize(file.size))
                 : null,
               file.status === "uploading"
                 ? h(
                     "span",
-                    { class: "sp-chat-pending-status" },
-                    Spinner({ size: "sm", label: t("sp.uploading") }),
+                    { class: "ig-chat-pending-status" },
+                    Spinner({ size: "sm", label: t("ig.uploading") }),
                   )
                 : null,
               file.status === "error"
-                ? h("span", { class: "sp-chat-pending-error", title: file.error ?? "" }, [
+                ? h("span", { class: "ig-chat-pending-error", title: file.error ?? "" }, [
                     Icon({ name: "circle-alert", size: 13 }),
-                    h("span", { class: "sp-sr-only" }, t("sp.chat.uploadFailed")),
+                    h("span", { class: "ig-sr-only" }, t("ig.chat.uploadFailed")),
                   ])
                 : null,
               file.status === "error"
@@ -2119,9 +2119,9 @@ export function Chat(props: ChatProps = {}): Element {
                     "button",
                     {
                       type: "button",
-                      class: "sp-chat-pending-retry",
-                      "aria-label": t("sp.chat.retryUpload"),
-                      title: t("sp.chat.retryUpload"),
+                      class: "ig-chat-pending-retry",
+                      "aria-label": t("ig.chat.retryUpload"),
+                      title: t("ig.chat.retryUpload"),
                       onclick: () => retryPendingFile(ctx, file, threadRootId),
                     },
                     Icon({ name: "rotate-cw", size: 12 }),
@@ -2131,8 +2131,8 @@ export function Chat(props: ChatProps = {}): Element {
                 "button",
                 {
                   type: "button",
-                  class: "sp-chat-pending-remove",
-                  "aria-label": t("sp.removeFile", { name: file.name }),
+                  class: "ig-chat-pending-remove",
+                  "aria-label": t("ig.removeFile", { name: file.name }),
                   onclick: () => removePendingFile(ctx, file.id),
                 },
                 Icon({ name: "x", size: 12 }),
@@ -2154,11 +2154,11 @@ export function Chat(props: ChatProps = {}): Element {
     const canPost = Boolean(perms?.canPost);
 
     const textarea = Textarea({
-      class: "sp-chat-textarea",
+      class: "ig-chat-textarea",
       rows: 1,
       value: ctx.text,
-      placeholder: placeholder ?? t("sp.chat.messagePlaceholder"),
-      "aria-label": t("sp.chat.messagePlaceholder"),
+      placeholder: placeholder ?? t("ig.chat.messagePlaceholder"),
+      "aria-label": t("ig.chat.messagePlaceholder"),
       disabled: () => !canPost,
       ref: (el: Element) => {
         composerRefs[key] = el as HTMLTextAreaElement;
@@ -2215,14 +2215,14 @@ export function Chat(props: ChatProps = {}): Element {
       });
     };
 
-    const attachContent = h("div", { class: "sp-chat-attach-pop" }, [
+    const attachContent = h("div", { class: "ig-chat-attach-pop" }, [
       FileUpload({
         hideList: true,
         multiple: true,
         maxSize: maxAttachmentSize,
         accept,
-        label: t("sp.chat.attachFiles")(),
-        hint: t("sp.chat.attachHint")(),
+        label: t("ig.chat.attachFiles")(),
+        hint: t("ig.chat.attachHint")(),
         onPick: (files: File[]) => queuePendingFiles(ctx, files, threadRootId),
       }),
       buildPendingFiles(ctx, threadRootId),
@@ -2230,16 +2230,16 @@ export function Chat(props: ChatProps = {}): Element {
 
     const attachButton = Popover(
       {
-        trigger: iconButton("paperclip", t("sp.chat.attach")(), () => {}, { disabled: !canPost }),
+        trigger: iconButton("paperclip", t("ig.chat.attach")(), () => {}, { disabled: !canPost }),
         side: "top",
         align: "start",
-        class: "sp-chat-attach-popover",
+        class: "ig-chat-attach-popover",
       },
       attachContent,
     );
 
     const emojiButton = EmojiPicker({
-      trigger: iconButton("smile", t("sp.chat.emoji")(), () => {}, { disabled: !canPost }),
+      trigger: iconButton("smile", t("ig.chat.emoji")(), () => {}, { disabled: !canPost }),
       onSelect: (emoji) => appendEmoji(ctx, key, emoji),
       columns: 8,
       rows: 5,
@@ -2249,7 +2249,7 @@ export function Chat(props: ChatProps = {}): Element {
 
     const mentionButton = iconButton(
       "at-sign",
-      t("sp.chat.mention")(),
+      t("ig.chat.mention")(),
       () => insertMentionTrigger(),
       { disabled: !canPost },
     );
@@ -2258,16 +2258,16 @@ export function Chat(props: ChatProps = {}): Element {
       const editingId = ctx.editing();
       if (editingId) {
         const original = getMessages().find((message) => message.id === editingId);
-        return h("div", { class: "sp-chat-composer-banner" }, [
+        return h("div", { class: "ig-chat-composer-banner" }, [
           Icon({ name: "pencil", size: 14 }),
-          h("span", { class: "sp-chat-banner-label" }, t("sp.chat.editing")),
-          h("span", { class: "sp-chat-banner-text" }, original ? chatMessagePreview(original) : ""),
+          h("span", { class: "ig-chat-banner-label" }, t("ig.chat.editing")),
+          h("span", { class: "ig-chat-banner-text" }, original ? chatMessagePreview(original) : ""),
           h(
             "button",
             {
               type: "button",
-              class: "sp-chat-banner-close",
-              "aria-label": t("sp.cancel"),
+              class: "ig-chat-banner-close",
+              "aria-label": t("ig.cancel"),
               onclick: () => {
                 ctx.editing(null);
                 ctx.text("");
@@ -2280,16 +2280,16 @@ export function Chat(props: ChatProps = {}): Element {
       const reply = ctx.reply();
       if (reply) {
         const author = chatUserName(getUsers(), reply.authorId);
-        return h("div", { class: "sp-chat-composer-banner" }, [
+        return h("div", { class: "ig-chat-composer-banner" }, [
           Icon({ name: "corner-up-left", size: 14 }),
-          h("span", { class: "sp-chat-banner-label" }, t("sp.chat.replyingTo", { name: author })),
-          h("span", { class: "sp-chat-banner-text" }, chatMessagePreview(reply)),
+          h("span", { class: "ig-chat-banner-label" }, t("ig.chat.replyingTo", { name: author })),
+          h("span", { class: "ig-chat-banner-text" }, chatMessagePreview(reply)),
           h(
             "button",
             {
               type: "button",
-              class: "sp-chat-banner-close",
-              "aria-label": t("sp.cancel"),
+              class: "ig-chat-banner-close",
+              "aria-label": t("ig.cancel"),
               onclick: () => ctx.reply(null),
             },
             Icon({ name: "x", size: 12 }),
@@ -2308,9 +2308,9 @@ export function Chat(props: ChatProps = {}): Element {
       {
         variant: "default",
         size: "icon",
-        class: "sp-chat-send",
-        "aria-label": () => (ctx.editing() ? t("sp.save")() : t("sp.chat.send")()),
-        title: () => (ctx.editing() ? t("sp.save")() : t("sp.chat.send")()),
+        class: "ig-chat-send",
+        "aria-label": () => (ctx.editing() ? t("ig.save")() : t("ig.chat.send")()),
+        title: () => (ctx.editing() ? t("ig.save")() : t("ig.chat.send")()),
         disabled: () =>
           !canPost || (!ctx.editing() && (!hasContent() || !filesReady())),
         onclick: () => sendMessage(ctx, key, threadRootId),
@@ -2318,21 +2318,21 @@ export function Chat(props: ChatProps = {}): Element {
       Icon({ name: "send", size: 17 }),
     );
 
-    return h("div", { class: "sp-chat-composer" }, [
+    return h("div", { class: "ig-chat-composer" }, [
       bannerContent,
       !canPost
-        ? h("div", { class: "sp-chat-readonly" }, t("sp.chat.readOnly"))
+        ? h("div", { class: "ig-chat-readonly" }, t("ig.chat.readOnly"))
         : null,
-      h("div", { class: "sp-chat-composer-box" }, [
+      h("div", { class: "ig-chat-composer-box" }, [
         buildMentionList(ctx, key),
-        h("div", { class: "sp-chat-composer-row" }, [
-          h("div", { class: "sp-chat-composer-tools" }, [
+        h("div", { class: "ig-chat-composer-row" }, [
+          h("div", { class: "ig-chat-composer-tools" }, [
             attachButton,
             emojiButton,
             mentionButton,
           ]),
           textarea,
-          h("div", { class: "sp-chat-composer-send" }, [sendButton]),
+          h("div", { class: "ig-chat-composer-send" }, [sendButton]),
         ]),
         buildPendingFiles(ctx, threadRootId),
       ]),
@@ -2340,12 +2340,12 @@ export function Chat(props: ChatProps = {}): Element {
   };
 
   const renderThreadPanel = (conv: ChatConversation, rootId: string): Element => {
-    const title = h("div", { class: "sp-chat-side-head" }, [
-      h("div", { class: "sp-chat-side-title" }, [
+    const title = h("div", { class: "ig-chat-side-head" }, [
+      h("div", { class: "ig-chat-side-title" }, [
         Icon({ name: "corner-up-left", size: 16 }),
-        t("sp.chat.thread"),
+        t("ig.chat.thread"),
       ]),
-      iconButton("x", t("sp.close")(), () => threadId(null)),
+      iconButton("x", t("ig.close")(), () => threadId(null)),
     ]);
 
     const rootMessage = Message({
@@ -2366,17 +2366,17 @@ export function Chat(props: ChatProps = {}): Element {
         });
       },
       format: "markdown",
-      class: "sp-chat-thread-root-message",
+      class: "ig-chat-thread-root-message",
     });
 
-    const rootNode = h("div", { class: "sp-chat-thread-root" }, [
+    const rootNode = h("div", { class: "ig-chat-thread-root" }, [
       rootMessage,
       () =>
         chatThreadRoot(getMessages(), rootId)
           ? null
           : Empty({
               icon: Icon({ name: "corner-up-left", size: 24 }),
-              title: t("sp.chat.threadMissing"),
+              title: t("ig.chat.threadMissing"),
               variant: "outline",
             }),
     ]);
@@ -2397,7 +2397,7 @@ export function Chat(props: ChatProps = {}): Element {
       format: "markdown",
       live: true,
       autoScroll: false,
-      class: "sp-chat-thread-replies",
+      class: "ig-chat-thread-replies",
     });
     attachAutoScroll(repliesMessage as HTMLElement, {
       getEntries: () =>
@@ -2412,7 +2412,7 @@ export function Chat(props: ChatProps = {}): Element {
       getOwnId: me,
     });
 
-    const repliesNode = h("div", { class: "sp-chat-thread-replies-wrap" }, [
+    const repliesNode = h("div", { class: "ig-chat-thread-replies-wrap" }, [
       () => {
         const replies = chatThreadReplies(getMessages(), rootId);
         const currentConv = getActiveConversation() ?? conv;
@@ -2420,7 +2420,7 @@ export function Chat(props: ChatProps = {}): Element {
           (entry) => entry.userId !== me() && entry.threadId === rootId,
         );
         return replies.length === 0 && !typing
-          ? h("div", { class: "sp-chat-thread-empty" }, t("sp.chat.noReplies"))
+          ? h("div", { class: "ig-chat-thread-empty" }, t("ig.chat.noReplies"))
           : null;
       },
       repliesMessage,
@@ -2431,7 +2431,7 @@ export function Chat(props: ChatProps = {}): Element {
       conv,
     });
 
-    return h("div", { class: "sp-chat-thread-panel", "data-thread": rootId }, [
+    return h("div", { class: "ig-chat-thread-panel", "data-thread": rootId }, [
       title,
       rootNode,
       repliesNode,
@@ -2450,14 +2450,14 @@ export function Chat(props: ChatProps = {}): Element {
       if (pinned.length === 0) {
         return Empty({
           icon: Icon({ name: "star", size: 24 }),
-          title: t("sp.chat.noPinned"),
-          description: t("sp.chat.noPinnedHint"),
+          title: t("ig.chat.noPinned"),
+          description: t("ig.chat.noPinnedHint"),
           variant: "outline",
         });
       }
       return h(
         "div",
-        { class: "sp-chat-detail-list" },
+        { class: "ig-chat-detail-list" },
         pinned.map((message) =>
           Item({
             leading: Icon({ name: "star", size: 16 }),
@@ -2469,7 +2469,7 @@ export function Chat(props: ChatProps = {}): Element {
             trailing: perms.canPin
               ? iconButton(
                   "x",
-                  t("sp.chat.unpin")(),
+                  t("ig.chat.unpin")(),
                   (event: MouseEvent) => {
                     event.stopPropagation();
                     togglePin(message);
@@ -2505,7 +2505,7 @@ export function Chat(props: ChatProps = {}): Element {
         for (const image of message.images ?? []) {
           const img = typeof image === "string" ? { src: image, alt: "" } : image;
           entries.push({
-            name: img.alt || t("sp.chat.image")() || "image",
+            name: img.alt || t("ig.chat.image")() || "image",
             href: img.src,
             mime: "image/*",
             author,
@@ -2519,19 +2519,19 @@ export function Chat(props: ChatProps = {}): Element {
       if (entries.length === 0) {
         return Empty({
           icon: Icon({ name: "folder", size: 24 }),
-          title: t("sp.chat.noFiles"),
-          description: t("sp.chat.noFilesHint"),
+          title: t("ig.chat.noFiles"),
+          description: t("ig.chat.noFilesHint"),
           variant: "outline",
         });
       }
       return h(
         "div",
-        { class: "sp-chat-detail-list" },
+        { class: "ig-chat-detail-list" },
         entries.map((entry) =>
           Item({
             leading: Icon({ name: entry.image ? "image" : "file-text", size: 18 }),
             title: entry.href
-              ? h("a", { class: "sp-chat-file-link", href: entry.href, target: "_blank", rel: "noopener noreferrer" }, entry.name)
+              ? h("a", { class: "ig-chat-file-link", href: entry.href, target: "_blank", rel: "noopener noreferrer" }, entry.name)
               : entry.name,
             subtitle: entry.author,
             meta: entry.time,
@@ -2557,25 +2557,25 @@ export function Chat(props: ChatProps = {}): Element {
         description: chatMessagePreview(message, 140),
         time: formatClock(message.sentAt),
         tags: message.threadId
-          ? [{ label: t("sp.chat.thread"), variant: "secondary" }]
+          ? [{ label: t("ig.chat.thread"), variant: "secondary" }]
           : undefined,
       }));
-      return h("div", { class: "sp-chat-search-tab" }, [
+      return h("div", { class: "ig-chat-search-tab" }, [
         Input({
-          class: "sp-chat-search-input",
+          class: "ig-chat-search-input",
           type: "search",
           size: "sm",
           value: searchQuery,
-          placeholder: t("sp.chat.searchInConversation"),
-          "aria-label": t("sp.chat.searchInConversation"),
+          placeholder: t("ig.chat.searchInConversation"),
+          "aria-label": t("ig.chat.searchInConversation"),
           oninput: (event: Event) => searchQuery((event.target as HTMLInputElement).value),
         }),
         !query.trim()
-          ? h("div", { class: "sp-chat-search-hint" }, t("sp.chat.searchHint"))
+          ? h("div", { class: "ig-chat-search-hint" }, t("ig.chat.searchHint"))
           : items.length === 0
             ? Empty({
                 icon: Icon({ name: "search", size: 24 }),
-                title: t("sp.chat.noSearchResults"),
+                title: t("ig.chat.noSearchResults"),
                 variant: "outline",
               })
             : List({
@@ -2598,33 +2598,33 @@ export function Chat(props: ChatProps = {}): Element {
       if (conv.kind === "direct") {
         const otherId = chatDirectCounterpart(conv, userId);
         const user = chatUser(users, otherId ?? "");
-        return h("div", { class: "sp-chat-info" }, [
-          h("div", { class: "sp-chat-profile" }, [
+        return h("div", { class: "ig-chat-info" }, [
+          h("div", { class: "ig-chat-profile" }, [
             Avatar(userAvatar(user, { size: "lg", presence: true })),
-            h("div", { class: "sp-chat-profile-copy" }, [
-              h("div", { class: "sp-chat-profile-name" }, user.name),
-              user.title ? h("div", { class: "sp-chat-profile-role" }, user.title) : null,
+            h("div", { class: "ig-chat-profile-copy" }, [
+              h("div", { class: "ig-chat-profile-name" }, user.name),
+              user.title ? h("div", { class: "ig-chat-profile-role" }, user.title) : null,
               user.statusMessage
-                ? h("div", { class: "sp-chat-profile-status" }, user.statusMessage)
+                ? h("div", { class: "ig-chat-profile-status" }, user.statusMessage)
                 : null,
             ]),
           ]),
           Separator(),
-          h("div", { class: "sp-chat-info-rows" }, [
-            h("div", { class: "sp-chat-info-row" }, [
-              h("span", { class: "sp-chat-info-label" }, t("sp.chat.presence")),
-              h("span", { class: "sp-chat-info-value" }, () => chatPresenceText(user)),
+          h("div", { class: "ig-chat-info-rows" }, [
+            h("div", { class: "ig-chat-info-row" }, [
+              h("span", { class: "ig-chat-info-label" }, t("ig.chat.presence")),
+              h("span", { class: "ig-chat-info-value" }, () => chatPresenceText(user)),
             ]),
             user.lastSeen
-              ? h("div", { class: "sp-chat-info-row" }, [
-                  h("span", { class: "sp-chat-info-label" }, t("sp.chat.lastConnection")),
-                  h("span", { class: "sp-chat-info-value" }, () => chatLastSeenExact(user)),
+              ? h("div", { class: "ig-chat-info-row" }, [
+                  h("span", { class: "ig-chat-info-label" }, t("ig.chat.lastConnection")),
+                  h("span", { class: "ig-chat-info-value" }, () => chatLastSeenExact(user)),
                 ])
               : null,
             user.email
-              ? h("div", { class: "sp-chat-info-row" }, [
-                  h("span", { class: "sp-chat-info-label" }, t("sp.chat.email")),
-                  h("span", { class: "sp-chat-info-value" }, user.email),
+              ? h("div", { class: "ig-chat-info-row" }, [
+                  h("span", { class: "ig-chat-info-label" }, t("ig.chat.email")),
+                  h("span", { class: "ig-chat-info-value" }, user.email),
                 ])
               : null,
           ]),
@@ -2647,12 +2647,12 @@ export function Chat(props: ChatProps = {}): Element {
         const actions: MenuEntry[] = [];
         if (canChangeRole) {
           actions.push({
-            label: t("sp.chat.makeAdmin"),
+            label: t("ig.chat.makeAdmin"),
             checked: targetRole === "admin",
             onSelect: () => changeMemberRole(conv.id, targetId, "admin"),
           });
           actions.push({
-            label: t("sp.chat.makeMember"),
+            label: t("ig.chat.makeMember"),
             checked: targetRole === "member",
             onSelect: () => changeMemberRole(conv.id, targetId, "member"),
           });
@@ -2660,20 +2660,20 @@ export function Chat(props: ChatProps = {}): Element {
         if (canRemove) {
           if (actions.length > 0) actions.push("-");
           actions.push({
-            label: t("sp.chat.removeMember"),
+            label: t("ig.chat.removeMember"),
             onSelect: () => removeMember(conv.id, targetId),
           });
         }
         return Item({
           leading: Avatar(userAvatar(member.user, { size: "sm", presence: true })),
-          title: isSelf ? `${member.user.name} (${t("sp.chat.you")()})` : member.user.name,
+          title: isSelf ? `${member.user.name} (${t("ig.chat.you")()})` : member.user.name,
           subtitle: () => chatPresenceText(member.user),
           description: member.user.statusMessage,
-          tags: [{ label: t(`sp.chat.role.${targetRole}`), variant: targetRole === "owner" ? "info" : targetRole === "admin" ? "secondary" : "outline" }],
+          tags: [{ label: t(`ig.chat.role.${targetRole}`), variant: targetRole === "owner" ? "info" : targetRole === "admin" ? "secondary" : "outline" }],
           trailing:
             actions.length > 0
               ? DropdownMenu({
-                  trigger: iconButton("more-horizontal", t("sp.moreOptions")(), () => {}),
+                  trigger: iconButton("more-horizontal", t("ig.moreOptions")(), () => {}),
                   items: actions,
                   align: "end",
                 })
@@ -2681,95 +2681,95 @@ export function Chat(props: ChatProps = {}): Element {
         });
       });
 
-      return h("div", { class: "sp-chat-info" }, [
-        h("div", { class: "sp-chat-profile" }, [
+      return h("div", { class: "ig-chat-info" }, [
+        h("div", { class: "ig-chat-profile" }, [
           Avatar({
             ...chatConversationAvatar(conv, users, userId),
             size: "lg",
             presence: undefined,
           } as AvatarProps),
-          h("div", { class: "sp-chat-profile-copy" }, [
-            h("div", { class: "sp-chat-profile-name" }, chatConversationTitle(conv, users, userId)),
+          h("div", { class: "ig-chat-profile-copy" }, [
+            h("div", { class: "ig-chat-profile-name" }, chatConversationTitle(conv, users, userId)),
             conv.description
-              ? h("div", { class: "sp-chat-profile-status" }, conv.description)
+              ? h("div", { class: "ig-chat-profile-status" }, conv.description)
               : null,
             h(
               "div",
-              { class: "sp-chat-profile-meta" },
-              t("sp.chat.memberCount", { count: conv.members.length }),
+              { class: "ig-chat-profile-meta" },
+              t("ig.chat.memberCount", { count: conv.members.length }),
             ),
           ]),
         ]),
-        h("div", { class: "sp-chat-info-actions" }, [
+        h("div", { class: "ig-chat-info-actions" }, [
           perms.canManageGroup
-            ? Button({ variant: "outline", size: "sm", onclick: () => openGroupSettings(conv) }, t("sp.chat.editGroup"))
+            ? Button({ variant: "outline", size: "sm", onclick: () => openGroupSettings(conv) }, t("ig.chat.editGroup"))
             : null,
           perms.canAddMembers
-            ? Button({ variant: "outline", size: "sm", onclick: openAddMembers }, t("sp.chat.addMembers"))
+            ? Button({ variant: "outline", size: "sm", onclick: openAddMembers }, t("ig.chat.addMembers"))
             : null,
           perms.canLeave
-            ? Button({ variant: "ghost", size: "sm", onclick: () => leaveGroupOpen(true) }, t("sp.chat.leaveGroup"))
+            ? Button({ variant: "ghost", size: "sm", onclick: () => leaveGroupOpen(true) }, t("ig.chat.leaveGroup"))
             : null,
           perms.canDeleteGroup
-            ? Button({ variant: "error", size: "sm", onclick: () => deleteGroupOpen(true) }, t("sp.chat.deleteGroup"))
+            ? Button({ variant: "error", size: "sm", onclick: () => deleteGroupOpen(true) }, t("ig.chat.deleteGroup"))
             : null,
         ].filter(Boolean)),
         Separator(),
-        h("div", { class: "sp-chat-members-title" }, t("sp.chat.members")),
-        h("div", { class: "sp-chat-members" }, memberRows),
+        h("div", { class: "ig-chat-members-title" }, t("ig.chat.members")),
+        h("div", { class: "ig-chat-members" }, memberRows),
       ]);
     };
 
   const renderDetailsPanel = (conv: ChatConversation): Element => {
-    const head = h("div", { class: "sp-chat-side-head" }, [
-      h("div", { class: "sp-chat-side-title" }, [
+    const head = h("div", { class: "ig-chat-side-head" }, [
+      h("div", { class: "ig-chat-side-title" }, [
         Icon({ name: "circle-info", size: 16 }),
-        t("sp.chat.details"),
+        t("ig.chat.details"),
       ]),
-      iconButton("x", t("sp.close")(), () => detailsOpen(false)),
+      iconButton("x", t("ig.close")(), () => detailsOpen(false)),
     ]);
 
     const tabs = Tabs({
       value: detailsTab,
       onValueChange: (value) => detailsTab(value),
       variant: "line",
-      class: "sp-chat-details-tabs",
+      class: "ig-chat-details-tabs",
       items: [
         {
           value: "info",
-          label: t("sp.chat.info"),
-          content: h("div", { class: "sp-chat-tab-body" }, renderInfoTab(conv)),
+          label: t("ig.chat.info"),
+          content: h("div", { class: "ig-chat-tab-body" }, renderInfoTab(conv)),
         },
         {
           value: "pinned",
-          label: t("sp.chat.pinned"),
-          content: h("div", { class: "sp-chat-tab-body" }, renderPinnedTab(conv)),
+          label: t("ig.chat.pinned"),
+          content: h("div", { class: "ig-chat-tab-body" }, renderPinnedTab(conv)),
         },
         {
           value: "files",
-          label: t("sp.chat.files"),
-          content: h("div", { class: "sp-chat-tab-body" }, renderFilesTab(conv)),
+          label: t("ig.chat.files"),
+          content: h("div", { class: "ig-chat-tab-body" }, renderFilesTab(conv)),
         },
         {
           value: "search",
-          label: t("sp.chat.search"),
-          content: h("div", { class: "sp-chat-tab-body" }, renderSearchTab(conv)),
+          label: t("ig.chat.search"),
+          content: h("div", { class: "ig-chat-tab-body" }, renderSearchTab(conv)),
         },
       ],
     });
 
-    return h("div", { class: "sp-chat-details-panel" }, [head, tabs]);
+    return h("div", { class: "ig-chat-details-panel" }, [head, tabs]);
   };
 
   /* --------------------------------- sidebar ------------------------------ */
 
   const presenceMenu = (user: ChatUser): Element =>
     DropdownMenu({
-      trigger: h("button", { type: "button", class: "sp-chat-me", "aria-label": t("sp.chat.changeStatus") }, [
+      trigger: h("button", { type: "button", class: "ig-chat-me", "aria-label": t("ig.chat.changeStatus") }, [
         Avatar(userAvatar(user, { size: "sm", presence: true })),
-        h("span", { class: "sp-chat-me-copy" }, [
-          h("span", { class: "sp-chat-me-name" }, user.name),
-          h("span", { class: "sp-chat-me-status" }, () => chatPresenceText(user)),
+        h("span", { class: "ig-chat-me-copy" }, [
+          h("span", { class: "ig-chat-me-name" }, user.name),
+          h("span", { class: "ig-chat-me-status" }, () => chatPresenceText(user)),
         ]),
       ]),
       items: PRESENCE_ORDER.map((presence) => ({
@@ -2789,7 +2789,7 @@ export function Chat(props: ChatProps = {}): Element {
     if (conversation.archived) {
       return [
         {
-          label: t("sp.chat.unarchive"),
+          label: t("ig.chat.unarchive"),
           onSelect: () => toggleConversationFlag(conversation, "archived", false),
         },
       ];
@@ -2797,21 +2797,21 @@ export function Chat(props: ChatProps = {}): Element {
     const unread = chatUnreadCount(conversation, getMessages(), userId);
     const items: MenuEntry[] = [
       {
-        label: conversation.pinned ? t("sp.chat.unpinConversation") : t("sp.chat.pinConversation"),
+        label: conversation.pinned ? t("ig.chat.unpinConversation") : t("ig.chat.pinConversation"),
         onSelect: () => toggleConversationFlag(conversation, "pinned", !conversation.pinned),
       },
       {
-        label: conversation.muted ? t("sp.chat.unmute") : t("sp.chat.mute"),
+        label: conversation.muted ? t("ig.chat.unmute") : t("ig.chat.mute"),
         onSelect: () => toggleConversationFlag(conversation, "muted", !conversation.muted),
       },
       {
-        label: t("sp.chat.archive"),
+        label: t("ig.chat.archive"),
         onSelect: () => toggleConversationFlag(conversation, "archived", true),
       },
     ];
     if (unread > 0) {
       items.push({
-        label: t("sp.chat.markRead"),
+        label: t("ig.chat.markRead"),
         onSelect: () => {
           markRead({
             conversationId: conversation.id,
@@ -2823,7 +2823,7 @@ export function Chat(props: ChatProps = {}): Element {
       });
     } else {
       items.push({
-        label: t("sp.chat.markUnread"),
+        label: t("ig.chat.markUnread"),
         onSelect: () => markConversationUnread(conversation),
       });
     }
@@ -2854,21 +2854,21 @@ export function Chat(props: ChatProps = {}): Element {
             .filter((entry) => entry.userId !== userId && !entry.threadId)
             .map((entry) => chatUserName(users, entry.userId))
             .join(", ");
-          return t("sp.chat.typingNames", { names })();
+          return t("ig.chat.typingNames", { names })();
         }
         if (draft.trim()) {
-          return `${t("sp.chat.draft")()}: ${chatMessagePreview(
+          return `${t("ig.chat.draft")()}: ${chatMessagePreview(
             { id: "", conversationId: conversation.id, authorId: userId, content: draft, sentAt: 0 },
             70,
           )}`;
         }
-        if (!last) return t("sp.chat.noMessages")();
+        if (!last) return t("ig.chat.noMessages")();
         if (last.kind === "system") return chatSystemText(last, users);
-        const author = last.authorId === userId ? t("sp.chat.you")() : chatUserName(users, last.authorId);
+        const author = last.authorId === userId ? t("ig.chat.you")() : chatUserName(users, last.authorId);
         const body = chatMessagePreview(last, 70);
         const prefix =
           conversation.kind === "group" || last.authorId !== userId ? `${author}: ` : "";
-        const threadPrefix = last.threadId ? `${t("sp.chat.thread")()}: ` : "";
+        const threadPrefix = last.threadId ? `${t("ig.chat.thread")()}: ` : "";
         return `${threadPrefix}${prefix}${body}`;
       };
       const avatarNode = Avatar({
@@ -2884,46 +2884,46 @@ export function Chat(props: ChatProps = {}): Element {
           ? Badge({ value: unread, max: 99, variant: "default", position: "top-right" }, avatarNode)
           : avatarNode,
         title: conversation.muted
-          ? h("span", { class: "sp-chat-conv-title" }, [
-              h("span", { class: "sp-chat-conv-name" }, title),
-              h("span", { class: "sp-chat-conv-muted", "aria-label": t("sp.chat.muted"), title: t("sp.chat.muted") }, "🔇"),
+          ? h("span", { class: "ig-chat-conv-title" }, [
+              h("span", { class: "ig-chat-conv-name" }, title),
+              h("span", { class: "ig-chat-conv-muted", "aria-label": t("ig.chat.muted"), title: t("ig.chat.muted") }, "🔇"),
             ])
           : title,
         description: () => preview(),
         time: last ? formatListTime(last.sentAt) : formatListTime(conversation.createdAt),
         unread: unread > 0,
         trailing: DropdownMenu({
-          trigger: iconButton("more-horizontal", t("sp.chat.conversationActions")(), (event: MouseEvent) => {
+          trigger: iconButton("more-horizontal", t("ig.chat.conversationActions")(), (event: MouseEvent) => {
             event.stopPropagation();
           }),
           items: conversationMenuItems(conversation),
           side: "bottom",
           align: "end",
-          class: "sp-chat-conv-menu",
+          class: "ig-chat-conv-menu",
         }),
         onclick: () => {},
       };
     });
   };
 
-  const sidebar = h("aside", { class: "sp-chat-sidebar" }, [
-    h("div", { class: "sp-chat-sidebar-head" }, [
+  const sidebar = h("aside", { class: "ig-chat-sidebar" }, [
+    h("div", { class: "ig-chat-sidebar-head" }, [
       () => {
         const user = chatUser(getUsers(), me());
         return presenceMenu(user);
       },
-      h("div", { class: "sp-chat-sidebar-head-actions" }, [
+      h("div", { class: "ig-chat-sidebar-head-actions" }, [
         () =>
           iconButton(
             "archive",
-            showArchived() ? t("sp.chat.backToChats")() : t("sp.chat.archived")(),
+            showArchived() ? t("ig.chat.backToChats")() : t("ig.chat.archived")(),
             () => {
               showArchived(!showArchived());
               listQuery("");
             },
             { class: showArchived() ? "is-active" : "" },
           ),
-        iconButton("plus", t("sp.chat.newChat")(), () => {
+        iconButton("plus", t("ig.chat.newChat")(), () => {
           newChatMode("direct");
           newChatDirect(null);
           newChatMembers([]);
@@ -2933,20 +2933,20 @@ export function Chat(props: ChatProps = {}): Element {
         }),
       ]),
     ]),
-    h("div", { class: "sp-chat-sidebar-search" }, [
+    h("div", { class: "ig-chat-sidebar-search" }, [
       Input({
         type: "search",
         size: "sm",
         value: listQuery,
-        placeholder: t("sp.chat.searchChats"),
-        "aria-label": t("sp.chat.searchChats"),
+        placeholder: t("ig.chat.searchChats"),
+        "aria-label": t("ig.chat.searchChats"),
         oninput: (event: Event) => listQuery((event.target as HTMLInputElement).value),
       }),
       () =>
         showArchived()
-          ? h("div", { class: "sp-chat-archived-bar" }, [
+          ? h("div", { class: "ig-chat-archived-bar" }, [
               Icon({ name: "archive", size: 14 }),
-              h("span", { class: "sp-chat-archived-label" }, t("sp.chat.archivedView")),
+              h("span", { class: "ig-chat-archived-label" }, t("ig.chat.archivedView")),
               Button(
                 {
                   variant: "ghost",
@@ -2956,32 +2956,32 @@ export function Chat(props: ChatProps = {}): Element {
                     filter("all");
                   },
                 },
-                t("sp.chat.backToChats"),
+                t("ig.chat.backToChats"),
               ),
             ])
           : ToggleGroup({
               size: "sm",
               variant: "outline",
-              class: "sp-chat-filters",
+              class: "ig-chat-filters",
               items: [
-                { value: "all", label: t("sp.chat.filterAll") },
-                { value: "unread", label: t("sp.chat.filterUnread") },
-                { value: "direct", label: t("sp.chat.filterDirect") },
-                { value: "group", label: t("sp.chat.filterGroups") },
+                { value: "all", label: t("ig.chat.filterAll") },
+                { value: "unread", label: t("ig.chat.filterUnread") },
+                { value: "direct", label: t("ig.chat.filterDirect") },
+                { value: "group", label: t("ig.chat.filterGroups") },
               ],
               value: filter,
               onValueChange: (value) => filter((value || "all") as ChatConversationFilter),
             }),
     ]),
-    h("div", { class: "sp-chat-conversations" }, () => {
+    h("div", { class: "ig-chat-conversations" }, () => {
       const items = conversationListItems();
       if (items.length === 0) {
         return Empty({
           icon: Icon({ name: showArchived() ? "archive" : "inbox", size: 24 }),
-          title: showArchived() ? t("sp.chat.noArchived") : t("sp.chat.noConversations"),
+          title: showArchived() ? t("ig.chat.noArchived") : t("ig.chat.noConversations"),
           description: showArchived()
-            ? t("sp.chat.noArchivedHint")
-            : t("sp.chat.noConversationsHint"),
+            ? t("ig.chat.noArchivedHint")
+            : t("ig.chat.noConversationsHint"),
           variant: "outline",
         });
       }
@@ -2989,7 +2989,7 @@ export function Chat(props: ChatProps = {}): Element {
         items,
         selected: () => activeId(),
         dividers: false,
-        class: "sp-chat-conv-list",
+        class: "ig-chat-conv-list",
         onSelect: (id) => selectConversation(id),
       });
     }),
@@ -3014,12 +3014,12 @@ export function Chat(props: ChatProps = {}): Element {
       chatCallInvited(activeCall, userId);
     const callActions = activeCall
       ? canJoinActive && activeCall
-        ? iconButton("phone", t("sp.chat.joinCall")(), () => acceptCall(activeCall))
+        ? iconButton("phone", t("ig.chat.joinCall")(), () => acceptCall(activeCall))
         : null
       : callFeatureEnabled()
         ? [
-            iconButton("phone", t("sp.chat.callAudio")(), () => requestCall("audio")),
-            iconButton("video", t("sp.chat.callVideo")(), () => requestCall("video")),
+            iconButton("phone", t("ig.chat.callAudio")(), () => requestCall("audio")),
+            iconButton("video", t("ig.chat.callVideo")(), () => requestCall("video")),
           ]
         : null;
 
@@ -3029,18 +3029,18 @@ export function Chat(props: ChatProps = {}): Element {
       );
       if (typing.length > 0) {
         const names = typing.map((entry) => chatUserName(getUsers(), entry.userId)).join(", ");
-        return t("sp.chat.typingNames", { names });
+        return t("ig.chat.typingNames", { names });
       }
       return chatConversationPresence(conv, getUsers(), userId);
     };
 
-    return h("header", { class: "sp-chat-header" }, [
-      iconButton("chevron-left", t("sp.chat.back")(), () => mobilePane("list"), {
-        class: "sp-chat-back",
+    return h("header", { class: "ig-chat-header" }, [
+      iconButton("chevron-left", t("ig.chat.back")(), () => mobilePane("list"), {
+        class: "ig-chat-back",
       }),
       Tooltip(
         {
-          trigger: h("span", { class: "sp-chat-header-avatar" }, [
+          trigger: h("span", { class: "ig-chat-header-avatar" }, [
             Avatar({
               ...avatar,
               size: "sm",
@@ -3054,15 +3054,15 @@ export function Chat(props: ChatProps = {}): Element {
             ? chatLastSeenExact(otherUser)
             : chatConversationTitle(conv, getUsers(), userId),
       ),
-      h("div", { class: "sp-chat-header-copy" }, [
-        h("div", { class: "sp-chat-header-title" }, title),
-        h("div", { class: "sp-chat-header-subtitle" }, subtitle),
+      h("div", { class: "ig-chat-header-copy" }, [
+        h("div", { class: "ig-chat-header-title" }, title),
+        h("div", { class: "ig-chat-header-subtitle" }, subtitle),
       ]),
-      h("div", { class: "sp-chat-header-actions" }, [
+      h("div", { class: "ig-chat-header-actions" }, [
         callActions,
-        iconButton("search", t("sp.chat.search")(), () => openDetails("search")),
-        iconButton("star", t("sp.chat.pinned")(), () => openDetails("pinned")),
-        iconButton("circle-info", t("sp.chat.details")(), () => {
+        iconButton("search", t("ig.chat.search")(), () => openDetails("search")),
+        iconButton("star", t("ig.chat.pinned")(), () => openDetails("pinned")),
+        iconButton("circle-info", t("ig.chat.details")(), () => {
           if (threadId()) {
             threadId(null);
             detailsOpen(true);
@@ -3095,8 +3095,8 @@ export function Chat(props: ChatProps = {}): Element {
       format: "markdown",
       live: true,
       autoScroll: false,
-      class: "sp-chat-timeline",
-      "aria-label": t("sp.chat.messages"),
+      class: "ig-chat-timeline",
+      "aria-label": t("ig.chat.messages"),
       role: "log",
     });
     attachAutoScroll(timeline as HTMLElement, {
@@ -3118,17 +3118,17 @@ export function Chat(props: ChatProps = {}): Element {
         !(current.typing ?? []).some((entry) => entry.userId !== me() && !entry.threadId)
         ? Empty({
             icon: Icon({ name: "corner-up-left", size: 26 }),
-            title: t("sp.chat.noMessagesYet"),
-            description: t("sp.chat.noMessagesHint"),
+            title: t("ig.chat.noMessagesYet"),
+            description: t("ig.chat.noMessagesHint"),
             variant: "outline",
-            class: "sp-chat-timeline-empty",
+            class: "ig-chat-timeline-empty",
           })
         : null;
     };
 
     const loadOlder = () =>
       readProp(hasMore, false)
-        ? h("div", { class: "sp-chat-load-more" }, [
+        ? h("div", { class: "ig-chat-load-more" }, [
             Button(
               {
                 variant: "ghost",
@@ -3141,17 +3141,17 @@ export function Chat(props: ChatProps = {}): Element {
                   });
                 },
               },
-              t("sp.chat.loadOlder"),
+              t("ig.chat.loadOlder"),
             ),
           ])
         : null;
 
-    return h("div", { class: "sp-chat-main-inner", "data-conversation": conv.id }, [
+    return h("div", { class: "ig-chat-main-inner", "data-conversation": conv.id }, [
       () => {
         const current = getActiveConversation() ?? conv;
         return renderHeader(current);
       },
-      h("div", { class: "sp-chat-timeline-area" }, [
+      h("div", { class: "ig-chat-timeline-area" }, [
         loadOlder,
         timeline,
         emptyOverlay,
@@ -3161,15 +3161,15 @@ export function Chat(props: ChatProps = {}): Element {
   };
 
   const emptyMain = (): Element =>
-    h("div", { class: "sp-chat-empty" }, [
+    h("div", { class: "ig-chat-empty" }, [
       Empty({
         icon: Icon({ name: "inbox", size: 28 }),
-        title: t("sp.chat.noConversationSelected"),
-        description: t("sp.chat.noConversationSelectedHint"),
+        title: t("ig.chat.noConversationSelected"),
+        description: t("ig.chat.noConversationSelectedHint"),
       }),
     ]);
 
-  const main = h("main", { class: "sp-chat-main" }, () => {
+  const main = h("main", { class: "ig-chat-main" }, () => {
     const id = resolvedActiveId();
     if (!id) return emptyMain();
     const conv = untrack(() => getConversations().find((entry) => entry.id === id));
@@ -3177,7 +3177,7 @@ export function Chat(props: ChatProps = {}): Element {
     return renderMain(conv);
   });
 
-  const rightPanel = h("aside", { class: "sp-chat-side" }, () => {
+  const rightPanel = h("aside", { class: "ig-chat-side" }, () => {
     const id = resolvedActiveId();
     const openThread = threadId();
     const showDetails = detailsOpen();
@@ -3196,56 +3196,56 @@ export function Chat(props: ChatProps = {}): Element {
     return getUsers().filter((user) => user.id !== userId);
   };
 
-  const newChatContent = h("div", { class: "sp-chat-dialog-body" }, [
+  const newChatContent = h("div", { class: "ig-chat-dialog-body" }, [
     ToggleGroup({
       items: [
-        { value: "direct", label: t("sp.chat.directChat") },
-        { value: "group", label: t("sp.chat.groupChat") },
+        { value: "direct", label: t("ig.chat.directChat") },
+        { value: "group", label: t("ig.chat.groupChat") },
       ],
       value: newChatMode,
       onValueChange: (value) => newChatMode((value || "direct") as "direct" | "group"),
-      class: "sp-chat-newchat-mode",
+      class: "ig-chat-newchat-mode",
     }),
     () => {
       if (newChatMode() === "direct") {
         return Field(
-          { label: t("sp.chat.person") },
+          { label: t("ig.chat.person") },
           Combobox({
             items: () =>
               otherUsers().map((user) => ({ value: user.id, label: user.name })),
             value: newChatDirect,
             onValueChange: (value) => newChatDirect(value),
-            placeholder: t("sp.chat.searchPerson")(),
+            placeholder: t("ig.chat.searchPerson")(),
           }),
         );
       }
-      return h("div", { class: "sp-chat-form" }, [
+      return h("div", { class: "ig-chat-form" }, [
         Field(
-          { label: t("sp.chat.groupName"), required: true },
+          { label: t("ig.chat.groupName"), required: true },
           Input({
             value: newChatName,
             oninput: (event: Event) => newChatName((event.target as HTMLInputElement).value),
-            placeholder: t("sp.chat.groupNamePlaceholder")(),
+            placeholder: t("ig.chat.groupNamePlaceholder")(),
           }),
         ),
         Field(
-          { label: t("sp.chat.groupDescription") },
+          { label: t("ig.chat.groupDescription") },
           Textarea({
             rows: 2,
             value: newChatDesc,
             oninput: (event: Event) => newChatDesc((event.target as HTMLTextAreaElement).value),
-            placeholder: t("sp.chat.groupDescriptionPlaceholder")(),
+            placeholder: t("ig.chat.groupDescriptionPlaceholder")(),
           }),
         ),
         Field(
-          { label: t("sp.chat.members") },
+          { label: t("ig.chat.members") },
           Combobox({
             multiple: true,
             items: () =>
               otherUsers().map((user) => ({ value: user.id, label: user.name })),
             value: newChatMembers,
             onValueChange: (value) => newChatMembers(value ?? []),
-            placeholder: t("sp.chat.selectMembers")(),
+            placeholder: t("ig.chat.selectMembers")(),
           }),
         ),
       ]);
@@ -3261,15 +3261,15 @@ export function Chat(props: ChatProps = {}): Element {
     {
       open: newChatOpen,
       onOpenChange: (value) => newChatOpen(value),
-      title: t("sp.chat.newChat"),
+      title: t("ig.chat.newChat"),
       footer: [
-        Button({ variant: "outline", onclick: () => newChatOpen(false) }, t("sp.cancel")),
+        Button({ variant: "outline", onclick: () => newChatOpen(false) }, t("ig.cancel")),
         Button(
           {
             disabled: () => !canCreateNewChat(),
             onclick: createConversation,
           },
-          t("sp.chat.create"),
+          t("ig.chat.create"),
         ),
       ],
     },
@@ -3280,22 +3280,22 @@ export function Chat(props: ChatProps = {}): Element {
     {
       open: groupSettingsOpen,
       onOpenChange: (value) => groupSettingsOpen(value),
-      title: t("sp.chat.editGroup"),
+      title: t("ig.chat.editGroup"),
       footer: [
-        Button({ variant: "outline", onclick: () => groupSettingsOpen(false) }, t("sp.cancel")),
-        Button({ onclick: saveGroupSettings }, t("sp.save")),
+        Button({ variant: "outline", onclick: () => groupSettingsOpen(false) }, t("ig.cancel")),
+        Button({ onclick: saveGroupSettings }, t("ig.save")),
       ],
     },
-    h("div", { class: "sp-chat-form" }, [
+    h("div", { class: "ig-chat-form" }, [
       Field(
-        { label: t("sp.chat.groupName"), required: true },
+        { label: t("ig.chat.groupName"), required: true },
         Input({
           value: groupName,
           oninput: (event: Event) => groupName((event.target as HTMLInputElement).value),
         }),
       ),
       Field(
-        { label: t("sp.chat.groupDescription") },
+        { label: t("ig.chat.groupDescription") },
         Textarea({
           rows: 2,
           value: groupDescription,
@@ -3303,7 +3303,7 @@ export function Chat(props: ChatProps = {}): Element {
         }),
       ),
       Field(
-        { label: t("sp.chat.groupAvatar") },
+        { label: t("ig.chat.groupAvatar") },
         Input({
           type: "url",
           value: groupAvatar,
@@ -3318,20 +3318,20 @@ export function Chat(props: ChatProps = {}): Element {
     {
       open: addMembersOpen,
       onOpenChange: (value) => addMembersOpen(value),
-      title: t("sp.chat.addMembers"),
+      title: t("ig.chat.addMembers"),
       footer: [
-        Button({ variant: "outline", onclick: () => addMembersOpen(false) }, t("sp.cancel")),
+        Button({ variant: "outline", onclick: () => addMembersOpen(false) }, t("ig.cancel")),
         Button(
           {
             disabled: () => addMembersSelected().length === 0,
             onclick: addMembers,
           },
-          t("sp.chat.add"),
+          t("ig.chat.add"),
         ),
       ],
     },
     Field(
-      { label: t("sp.chat.members") },
+      { label: t("ig.chat.members") },
       Combobox({
         multiple: true,
         items: () => {
@@ -3343,7 +3343,7 @@ export function Chat(props: ChatProps = {}): Element {
         },
         value: addMembersSelected,
         onValueChange: (value) => addMembersSelected(value ?? []),
-        placeholder: t("sp.chat.selectMembers")(),
+        placeholder: t("ig.chat.selectMembers")(),
       }),
     ),
   );
@@ -3352,11 +3352,11 @@ export function Chat(props: ChatProps = {}): Element {
     {
       open: leaveGroupOpen,
       onOpenChange: (value) => leaveGroupOpen(value),
-      title: t("sp.chat.leaveGroup"),
-      description: t("sp.chat.leaveGroupConfirm"),
+      title: t("ig.chat.leaveGroup"),
+      description: t("ig.chat.leaveGroupConfirm"),
       footer: [
-        Button({ variant: "outline", onclick: () => leaveGroupOpen(false) }, t("sp.cancel")),
-        Button({ variant: "error", onclick: leaveGroup }, t("sp.chat.leave")),
+        Button({ variant: "outline", onclick: () => leaveGroupOpen(false) }, t("ig.cancel")),
+        Button({ variant: "error", onclick: leaveGroup }, t("ig.chat.leave")),
       ],
     },
     "",
@@ -3366,11 +3366,11 @@ export function Chat(props: ChatProps = {}): Element {
     {
       open: deleteGroupOpen,
       onOpenChange: (value) => deleteGroupOpen(value),
-      title: t("sp.chat.deleteGroup"),
-      description: t("sp.chat.deleteGroupConfirm"),
+      title: t("ig.chat.deleteGroup"),
+      description: t("ig.chat.deleteGroupConfirm"),
       footer: [
-        Button({ variant: "outline", onclick: () => deleteGroupOpen(false) }, t("sp.cancel")),
-        Button({ variant: "error", onclick: deleteGroup }, t("sp.delete")),
+        Button({ variant: "outline", onclick: () => deleteGroupOpen(false) }, t("ig.cancel")),
+        Button({ variant: "error", onclick: deleteGroup }, t("ig.delete")),
       ],
     },
     "",
@@ -3382,10 +3382,10 @@ export function Chat(props: ChatProps = {}): Element {
       onOpenChange: (value) => {
         if (!value) deleteMessageTarget(null);
       },
-      title: t("sp.chat.deleteMessage"),
-      description: t("sp.chat.deleteMessageConfirm"),
+      title: t("ig.chat.deleteMessage"),
+      description: t("ig.chat.deleteMessageConfirm"),
       footer: [
-        Button({ variant: "outline", onclick: () => deleteMessageTarget(null) }, t("sp.cancel")),
+        Button({ variant: "outline", onclick: () => deleteMessageTarget(null) }, t("ig.cancel")),
         Button(
           {
             variant: "error",
@@ -3394,7 +3394,7 @@ export function Chat(props: ChatProps = {}): Element {
               if (target) deleteMessage(target);
             },
           },
-          t("sp.delete"),
+          t("ig.delete"),
         ),
       ],
     },
@@ -3407,32 +3407,32 @@ export function Chat(props: ChatProps = {}): Element {
       onOpenChange: (value) => callInviteOpen(value),
       title: () =>
         callInviteForActive()
-          ? t("sp.chat.invite")()
+          ? t("ig.chat.invite")()
           : callInviteKind() === "video"
-            ? t("sp.chat.callVideo")()
-            : t("sp.chat.callAudio")(),
+            ? t("ig.chat.callVideo")()
+            : t("ig.chat.callAudio")(),
       footer: [
-        Button({ variant: "outline", onclick: () => callInviteOpen(false) }, t("sp.cancel")),
+        Button({ variant: "outline", onclick: () => callInviteOpen(false) }, t("ig.cancel")),
         Button(
           {
             disabled: () => callInviteSelected().length === 0,
             onclick: confirmCallInvite,
           },
-          () => (callInviteForActive() ? t("sp.chat.invite")() : t("sp.chat.startCall")()),
+          () => (callInviteForActive() ? t("ig.chat.invite")() : t("ig.chat.startCall")()),
         ),
       ],
     },
     () => {
       const candidates = callInviteCandidates();
-      return h("div", { class: "sp-chat-dialog-body" }, [
+      return h("div", { class: "ig-chat-dialog-body" }, [
         h(
           "p",
-          { class: "sp-chat-call-invite-hint" },
+          { class: "ig-chat-call-invite-hint" },
           callInviteForActive()
-            ? t("sp.chat.inviteToCall")()
+            ? t("ig.chat.inviteToCall")()
             : callInviteKind() === "video"
-              ? t("sp.chat.callVideo")()
-              : t("sp.chat.callAudio")(),
+              ? t("ig.chat.callVideo")()
+              : t("ig.chat.callAudio")(),
         ),
         candidates.length > 0
           ? List({
@@ -3445,9 +3445,9 @@ export function Chat(props: ChatProps = {}): Element {
               selectedIds: callInviteSelected,
               onSelectionChange: (ids) => callInviteSelected(ids),
               dividers: false,
-              class: "sp-chat-call-invite-list",
+              class: "ig-chat-call-invite-list",
             })
-          : h("div", { class: "sp-chat-call-invite-empty" }, t("sp.noResults")),
+          : h("div", { class: "ig-chat-call-invite-empty" }, t("ig.noResults")),
       ]);
     },
   );
@@ -3462,8 +3462,8 @@ export function Chat(props: ChatProps = {}): Element {
         const call = incomingCall();
         if (!call) return "";
         return call.kind === "video"
-          ? t("sp.chat.incomingCallVideo")()
-          : t("sp.chat.incomingCallAudio")();
+          ? t("ig.chat.incomingCallVideo")()
+          : t("ig.chat.incomingCallAudio")();
       },
       footer: [
         Button(
@@ -3474,7 +3474,7 @@ export function Chat(props: ChatProps = {}): Element {
               if (call) declineCall(call);
             },
           },
-          t("sp.chat.decline"),
+          t("ig.chat.decline"),
         ),
         Button(
           {
@@ -3484,7 +3484,7 @@ export function Chat(props: ChatProps = {}): Element {
               if (call) acceptCall(call);
             },
           },
-          t("sp.chat.accept"),
+          t("ig.chat.accept"),
         ),
       ],
     },
@@ -3494,19 +3494,19 @@ export function Chat(props: ChatProps = {}): Element {
       const users = getUsers();
       const caller = chatUser(users, call.startedBy);
       const name = caller?.name ?? chatUserName(users, call.startedBy);
-      return h("div", { class: "sp-chat-incoming-call" }, [
+      return h("div", { class: "ig-chat-incoming-call" }, [
         Avatar({
           alt: name,
           src: caller?.avatar,
           size: "lg",
           presence: caller?.presence,
         }),
-        h("div", { class: "sp-chat-incoming-call-info" }, [
-          h("div", { class: "sp-chat-incoming-call-name" }, name),
+        h("div", { class: "ig-chat-incoming-call-info" }, [
+          h("div", { class: "ig-chat-incoming-call-name" }, name),
           h(
             "div",
-            { class: "sp-chat-incoming-call-kind" },
-            call.kind === "video" ? t("sp.chat.callVideo") : t("sp.chat.callAudio"),
+            { class: "ig-chat-incoming-call-kind" },
+            call.kind === "video" ? t("ig.chat.callVideo") : t("ig.chat.callAudio"),
           ),
         ]),
       ]);
@@ -3515,7 +3515,7 @@ export function Chat(props: ChatProps = {}): Element {
 
   /* ------------------------------ call overlay ---------------------------- */
 
-  const callGridEl = h("div", { class: "sp-chat-call-grid" }) as HTMLElement;
+  const callGridEl = h("div", { class: "ig-chat-call-grid" }) as HTMLElement;
 
   const callTileInfos = (call: ChatCall, media: ChatCallMediaState | null) => {
     const users = getUsers();
@@ -3544,7 +3544,7 @@ export function Chat(props: ChatProps = {}): Element {
           : undefined;
       return {
         userId: id,
-        name: self ? t("sp.chat.you")() : entry?.name ?? user?.name ?? chatUserName(users, id),
+        name: self ? t("ig.chat.you")() : entry?.name ?? user?.name ?? chatUserName(users, id),
         avatar: entry?.avatar ?? user?.avatar,
         microphoneOn: entry?.microphoneOn ?? fallbackSelf?.microphoneOn ?? true,
         cameraOn: entry?.cameraOn ?? fallbackSelf?.cameraOn ?? false,
@@ -3606,26 +3606,26 @@ export function Chat(props: ChatProps = {}): Element {
       let tile = callTileMap.get(info.userId);
       if (!tile) {
         const video = h("video", {
-          class: "sp-chat-call-video",
+          class: "ig-chat-call-video",
           autoplay: true,
           playsinline: true,
           muted: info.self,
         }) as HTMLVideoElement;
         const screen = h("video", {
-          class: "sp-chat-call-video sp-chat-call-screen",
+          class: "ig-chat-call-video ig-chat-call-screen",
           autoplay: true,
           playsinline: true,
           muted: info.self,
         }) as HTMLVideoElement;
-        const name = h("span", { class: "sp-chat-call-tile-name" }) as HTMLElement;
-        const badge = h("span", { class: "sp-chat-call-tile-badge" }) as HTMLElement;
+        const name = h("span", { class: "ig-chat-call-tile-name" }) as HTMLElement;
+        const badge = h("span", { class: "ig-chat-call-tile-badge" }) as HTMLElement;
         const root = h(
           "div",
-          { class: "sp-chat-call-tile", "data-user": info.userId },
+          { class: "ig-chat-call-tile", "data-user": info.userId },
           [
             video,
             screen,
-            h("div", { class: "sp-chat-call-tile-fallback" }, [
+            h("div", { class: "ig-chat-call-tile-fallback" }, [
               Avatar({ alt: info.name, src: info.avatar, size: "lg" }),
               name,
             ]),
@@ -3641,7 +3641,7 @@ export function Chat(props: ChatProps = {}): Element {
         } catch {}
       }
       tile.root.className = cn(
-        "sp-chat-call-tile",
+        "ig-chat-call-tile",
         info.self && "is-self",
         info.speaking && "is-speaking",
         info.ringing && "is-ringing",
@@ -3652,10 +3652,10 @@ export function Chat(props: ChatProps = {}): Element {
       tile.root.dataset.audio = info.microphoneOn ? "on" : "off";
       tile.name.textContent = info.name;
       tile.badge.textContent = info.ringing
-        ? t("sp.chat.calling")()
+        ? t("ig.chat.calling")()
         : info.microphoneOn
           ? ""
-          : t("sp.chat.muted")();
+          : t("ig.chat.muted")();
     }
   });
 
@@ -3664,7 +3664,7 @@ export function Chat(props: ChatProps = {}): Element {
     if (!call) return "";
     const conv = getConversations().find((entry) => entry.id === call.conversationId);
     if (conv) return chatConversationTitle(conv, getUsers(), me());
-    return call.kind === "video" ? t("sp.chat.callVideo")() : t("sp.chat.callAudio")();
+    return call.kind === "video" ? t("ig.chat.callVideo")() : t("ig.chat.callAudio")();
   };
 
   const callStatusText = (): string => {
@@ -3673,16 +3673,16 @@ export function Chat(props: ChatProps = {}): Element {
     callTick();
     const media = callMediaState();
     if (media?.connecting) {
-      if (call.status === "ringing" && !media.connected) return t("sp.chat.calling")();
-      return t("sp.chat.connecting")();
+      if (call.status === "ringing" && !media.connected) return t("ig.chat.calling")();
+      return t("ig.chat.connecting")();
     }
     if (media?.connected) {
       const elapsed = formatCallDuration(chatCallDuration(call));
-      return `${t("sp.chat.connected")()} · ${elapsed}`;
+      return `${t("ig.chat.connected")()} · ${elapsed}`;
     }
-    if (media?.error) return t("sp.chat.callFailed")();
-    if (call.status === "ringing") return t("sp.chat.calling")();
-    return t("sp.chat.connecting")();
+    if (media?.error) return t("ig.chat.callFailed")();
+    if (call.status === "ringing") return t("ig.chat.calling")();
+    return t("ig.chat.connecting")();
   };
 
   const toggleCallMedia = (
@@ -3708,47 +3708,47 @@ export function Chat(props: ChatProps = {}): Element {
     const screenOn = media?.screenSharing ?? false;
     const conv = getConversations().find((entry) => entry.id === call.conversationId);
     const minimized = callMinimized();
-    const hangUpLabel = t("sp.chat.hangUp")();
-    return h("div", { class: "sp-chat-call-controls" }, [
-      h("div", { class: "sp-chat-call-controls-main" }, [
+    const hangUpLabel = t("ig.chat.hangUp")();
+    return h("div", { class: "ig-chat-call-controls" }, [
+      h("div", { class: "ig-chat-call-controls-main" }, [
         iconButton(
           micOn ? "mic" : "mic-off",
-          micOn ? t("sp.chat.mute")() : t("sp.chat.unmute")(),
+          micOn ? t("ig.chat.mute")() : t("ig.chat.unmute")(),
           () => toggleCallMedia("setMicrophoneEnabled", !(callMediaState()?.microphoneOn ?? false)),
-          { class: cn("sp-chat-call-control", micOn && "is-on") },
+          { class: cn("ig-chat-call-control", micOn && "is-on") },
         ),
         call.kind === "video"
           ? iconButton(
               camOn ? "video" : "video-off",
-              camOn ? t("sp.chat.turnOffCamera")() : t("sp.chat.turnOnCamera")(),
+              camOn ? t("ig.chat.turnOffCamera")() : t("ig.chat.turnOnCamera")(),
               () => toggleCallMedia("setCameraEnabled", !(callMediaState()?.cameraOn ?? false)),
-              { class: cn("sp-chat-call-control", camOn && "is-on") },
+              { class: cn("ig-chat-call-control", camOn && "is-on") },
             )
           : null,
         iconButton(
           "monitor",
-          screenOn ? t("sp.chat.stopShare")() : t("sp.chat.shareScreen")(),
+          screenOn ? t("ig.chat.stopShare")() : t("ig.chat.shareScreen")(),
           () =>
             toggleCallMedia("setScreenShareEnabled", !(callMediaState()?.screenSharing ?? false)),
-          { class: cn("sp-chat-call-control", screenOn && "is-on") },
+          { class: cn("ig-chat-call-control", screenOn && "is-on") },
         ),
         !minimized && conv?.kind === "group"
-          ? iconButton("user-plus", t("sp.chat.invite")(), openActiveCallInvite, {
-              class: "sp-chat-call-control",
+          ? iconButton("user-plus", t("ig.chat.invite")(), openActiveCallInvite, {
+              class: "ig-chat-call-control",
             })
           : null,
         iconButton(
           minimized ? "maximize-2" : "minimize-2",
-          minimized ? t("sp.chat.expandCall")() : t("sp.chat.minimizeCall")(),
+          minimized ? t("ig.chat.expandCall")() : t("ig.chat.minimizeCall")(),
           () => callMinimized(!callMinimized()),
-          { class: "sp-chat-call-control" },
+          { class: "ig-chat-call-control" },
         ),
       ]),
       Button(
         {
           variant: "error",
           size: "icon",
-          class: "sp-chat-call-control sp-chat-call-hangup",
+          class: "ig-chat-call-control ig-chat-call-hangup",
           title: hangUpLabel,
           "aria-label": hangUpLabel,
           onclick: () => {
@@ -3764,19 +3764,19 @@ export function Chat(props: ChatProps = {}): Element {
   const callOverlay = h(
     "div",
     {
-      class: "sp-chat-call-overlay",
+      class: "ig-chat-call-overlay",
       hidden: () => !joinedCallId(),
       "data-minimized": () => (callMinimized() ? "true" : "false"),
       "data-kind": () => joinedCall()?.kind ?? "audio",
     },
-    h("div", { class: "sp-chat-call-panel", role: "dialog", "aria-modal": "false" }, [
-      h("div", { class: "sp-chat-call-header" }, [
-        h("div", { class: "sp-chat-call-heading" }, [
-          h("div", { class: "sp-chat-call-title" }, callTitleText),
-          h("div", { class: "sp-chat-call-status" }, callStatusText),
+    h("div", { class: "ig-chat-call-panel", role: "dialog", "aria-modal": "false" }, [
+      h("div", { class: "ig-chat-call-header" }, [
+        h("div", { class: "ig-chat-call-heading" }, [
+          h("div", { class: "ig-chat-call-title" }, callTitleText),
+          h("div", { class: "ig-chat-call-status" }, callStatusText),
         ]),
       ]),
-      h("div", { class: "sp-chat-call-error", role: "alert" }, () => callMediaState()?.error ?? ""),
+      h("div", { class: "ig-chat-call-error", role: "alert" }, () => callMediaState()?.error ?? ""),
       callGridEl,
       () => renderCallControls(),
     ]),
@@ -3788,7 +3788,7 @@ export function Chat(props: ChatProps = {}): Element {
     "div",
     {
       ...rest,
-      class: mergeClass("sp-chat", cls),
+      class: mergeClass("ig-chat", cls),
       "data-mobile-pane": () => mobilePane(),
       "data-right-open": () => (threadId() || detailsOpen() ? "true" : "false"),
     },

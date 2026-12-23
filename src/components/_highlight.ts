@@ -1,4 +1,4 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { fold } from "../core/text.ts";
 
 export interface HighlightPart {
@@ -61,7 +61,7 @@ export function highlightParts(text: string, query: string): HighlightPart[] {
 export function highlightText(
   text: string,
   query: string,
-  className = "sp-highlight",
+  className = "ig-highlight",
 ): Element | string | (string | Element)[] {
   const parts = highlightParts(text, query);
   if (!parts.some((part) => part.match)) return text;

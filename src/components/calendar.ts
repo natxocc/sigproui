@@ -1,7 +1,7 @@
-import { effect, h, signal, untrack } from "sigpro";
+import { effect, h, signal, untrack } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { t } from "../lang/index.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { addMonths, addYears, sameDay, startOfDay } from "../core/dates.ts";
@@ -20,11 +20,11 @@ export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export type CalendarSize = "sm" | "default" | "lg";
 
-const calendarStyles = cva("sp-calendar", {
+const calendarStyles = cva("ig-calendar", {
   variants: {
     size: {
-      sm: "sp-calendar--sm",
-      lg: "sp-calendar--lg",
+      sm: "ig-calendar--sm",
+      lg: "ig-calendar--lg",
     },
   },
 });
@@ -175,7 +175,7 @@ function monthGrid(options: MonthGridOptions): Element {
           class: () => {
             const state = stateOf();
             return cn(
-              "sp-calendar-day",
+              "ig-calendar-day",
               outside && "is-outside",
               state.selected && "is-selected",
               state.rangeStart && "is-range-start",
@@ -196,7 +196,7 @@ function monthGrid(options: MonthGridOptions): Element {
     );
   }
 
-  return h("div", { class: "sp-calendar-grid", onmouseleave: () => onHover?.(null) }, cells);
+  return h("div", { class: "ig-calendar-grid", onmouseleave: () => onHover?.(null) }, cells);
 }
 
 interface CalendarNavOptions {
@@ -205,7 +205,7 @@ interface CalendarNavOptions {
   locale?: string;
 }
 
-const NAV_BTN = "sp-calendar-nav-btn";
+const NAV_BTN = "ig-calendar-nav-btn";
 
 /** Month header: « ‹ Month Year › » (outer chevrons step a full year). */
 function calendarNav(options: CalendarNavOptions): Element {
@@ -216,14 +216,14 @@ function calendarNav(options: CalendarNavOptions): Element {
   };
   const yearLabel = (): string => String(getView().getFullYear());
 
-  return h("div", { class: "sp-calendar-nav" }, [
-    h("div", { class: "sp-calendar-nav-group" }, [
+  return h("div", { class: "ig-calendar-nav" }, [
+    h("div", { class: "ig-calendar-nav-group" }, [
       h(
         "button",
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": t("sp.previousYear"),
+          "aria-label": t("ig.previousYear"),
           onclick: () => setView(addYears(getView(), -1)),
         },
         CHEVRONS("left", true),
@@ -233,23 +233,23 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": t("sp.previousMonth"),
+          "aria-label": t("ig.previousMonth"),
           onclick: () => setView(addMonths(getView(), -1)),
         },
         CHEVRONS("left"),
       ),
     ]),
-    h("div", { class: "sp-calendar-month", "aria-live": "polite" }, [
-      h("span", { class: "sp-calendar-month-name" }, monthName),
-      h("span", { class: "sp-calendar-year" }, yearLabel),
+    h("div", { class: "ig-calendar-month", "aria-live": "polite" }, [
+      h("span", { class: "ig-calendar-month-name" }, monthName),
+      h("span", { class: "ig-calendar-year" }, yearLabel),
     ]),
-    h("div", { class: "sp-calendar-nav-group" }, [
+    h("div", { class: "ig-calendar-nav-group" }, [
       h(
         "button",
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": t("sp.nextMonth"),
+          "aria-label": t("ig.nextMonth"),
           onclick: () => setView(addMonths(getView(), 1)),
         },
         CHEVRONS("right"),
@@ -259,7 +259,7 @@ function calendarNav(options: CalendarNavOptions): Element {
         {
           type: "button",
           class: NAV_BTN,
-          "aria-label": t("sp.nextYear"),
+          "aria-label": t("ig.nextYear"),
           onclick: () => setView(addYears(getView(), 1)),
         },
         CHEVRONS("right", true),
@@ -279,8 +279,8 @@ interface HourSliderOptions {
 /** One hour-of-day row: optional label + range input (0–23, step 1h) + readout. */
 function hourSlider(options: HourSliderOptions): Element {
   const { label, value, onChange, locale } = options;
-  return h("div", { class: "sp-calendar-time" }, [
-    label ? h("span", { class: "sp-calendar-time-label" }, label) : null,
+  return h("div", { class: "ig-calendar-time" }, [
+    label ? h("span", { class: "ig-calendar-time-label" }, label) : null,
     Slider({
       value,
       onValueChange: onChange,
@@ -289,7 +289,7 @@ function hourSlider(options: HourSliderOptions): Element {
       step: 1,
       "aria-label": typeof label === "function" ? undefined : label,
     }),
-    h("span", { class: "sp-calendar-time-value" }, () => formatHour(value(), locale)),
+    h("span", { class: "ig-calendar-time-value" }, () => formatHour(value(), locale)),
   ]);
 }
 
@@ -353,20 +353,20 @@ export function Calendar(props: CalendarProps = {}): Element {
       }),
       h(
         "div",
-        { class: "sp-calendar-weekdays" },
+        { class: "ig-calendar-weekdays" },
         () =>
           weekdays(locale, weekStart()).map((d) =>
             h(
               "span",
-              { class: "sp-calendar-weekday", "aria-hidden": "true" },
+              { class: "ig-calendar-weekday", "aria-hidden": "true" },
               d,
             ),
           ),
       ),
-      h("div", { class: "sp-calendar-body" }, () => renderGrid()),
+      h("div", { class: "ig-calendar-body" }, () => renderGrid()),
       time
         ? hourSlider({
-            label: t("sp.hour"),
+            label: t("ig.hour"),
             value: () => hour(),
             onChange: (h) => {
               hour(h);
@@ -517,7 +517,7 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
     {
       ...rest,
       class: mergeClass(
-        mergeClass(calendarStyles({ size }), "sp-calendar--range"),
+        mergeClass(calendarStyles({ size }), "ig-calendar--range"),
         cls,
       ),
     },
@@ -529,27 +529,27 @@ export function CalendarRange(props: CalendarRangeProps = {}): Element {
       }),
       h(
         "div",
-        { class: "sp-calendar-weekdays" },
+        { class: "ig-calendar-weekdays" },
         () =>
           weekdays(locale, weekStart()).map((d) =>
             h(
               "span",
-              { class: "sp-calendar-weekday", "aria-hidden": "true" },
+              { class: "ig-calendar-weekday", "aria-hidden": "true" },
               d,
             ),
           ),
       ),
-      h("div", { class: "sp-calendar-body" }, () => renderGrid()),
+      h("div", { class: "ig-calendar-body" }, () => renderGrid()),
       ...(time
         ? ([
             hourSlider({
-              label: t("sp.from"),
+              label: t("ig.from"),
               value: () => fromHour(),
               onChange: (h) => setEndpointHour("from", h),
               locale,
             }),
             hourSlider({
-              label: t("sp.to"),
+              label: t("ig.to"),
               value: () => toHour(),
               onChange: (h) => setEndpointHour("to", h),
               locale,

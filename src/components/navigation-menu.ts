@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { DropdownMenu } from "./dropdown-menu.ts";
 import { Icon } from "./icon.ts";
@@ -25,21 +25,21 @@ export function NavigationMenu(props: NavigationMenuProps): Element {
   const { items, class: cls, ...rest } = props;
   return h(
     "nav",
-    { "aria-label": t("sp.mainNavigation"), ...rest, class: mergeClass("sp-navmenu", cls) },
+    { "aria-label": t("ig.mainNavigation"), ...rest, class: mergeClass("ig-navmenu", cls) },
     h(
       "ul",
-      { class: "sp-navmenu-list" },
+      { class: "ig-navmenu-list" },
       items.map((item) =>
         h(
           "li",
-          { class: "sp-navmenu-item" },
+          { class: "ig-navmenu-item" },
           item.items && item.items.length > 0
             ? DropdownMenu({
                 trigger: h(
                   "button",
                   {
                     type: "button",
-                    class: cn("sp-navmenu-link sp-navmenu-trigger", item.active && "is-active"),
+                    class: cn("ig-navmenu-link ig-navmenu-trigger", item.active && "is-active"),
                   },
                   [item.label, Icon({ name: "chevron-down", size: 14, style: "margin-left:0.25rem; opacity:.7;" })],
                 ),
@@ -50,7 +50,7 @@ export function NavigationMenu(props: NavigationMenuProps): Element {
             : h(
                 "a",
                 {
-                  class: cn("sp-navmenu-link", item.active && "is-active"),
+                  class: cn("ig-navmenu-link", item.active && "is-active"),
                   href: item.href ?? "#",
                   "aria-current": item.active ? "page" : undefined,
                 },

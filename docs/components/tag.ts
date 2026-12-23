@@ -8,8 +8,8 @@ export const tagPage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Tag } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Tag } from "ignaui";
 
 const variants = ["default", "secondary", "info", "success", "warning", "error", "outline"];
 
@@ -20,8 +20,8 @@ return div({ class: "flex flex-wrap items-center gap-2" },
     {
       id: "states",
       label: "States",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Tag } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Tag } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   Tag({ variant: "secondary" }, "Pending"),

@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
@@ -12,5 +12,5 @@ export interface KbdProps {
 export function Kbd(props: KbdProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as KbdProps; }
   const { class: cls, ...rest } = props as KbdProps;
-  return h("kbd", { ...rest, class: mergeClass("sp-kbd", cls) }, children);
+  return h("kbd", { ...rest, class: mergeClass("ig-kbd", cls) }, children);
 }

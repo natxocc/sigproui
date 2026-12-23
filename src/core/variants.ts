@@ -10,7 +10,7 @@ export interface VariantOptions {
 /**
  * Minimal cva-style variant resolver. Returns a function that takes variant
  * props and produces the final class string. Supports reactive getters: if any
- * prop value is a function, the result is itself a getter (for SigPro props).
+ * prop value is a function, the result is itself a getter (for ignaJS props).
  */
 export function cva(base: ClassValue, options: VariantOptions = {}) {
   const variants = options.variants ?? {};

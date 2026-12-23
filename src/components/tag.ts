@@ -1,19 +1,19 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { isChildArg } from "../core/args.ts";
 
-const tagStyles = cva("sp-tag", {
+const tagStyles = cva("ig-tag", {
   variants: {
     variant: {
-      default: "sp-tag--default",
-      secondary: "sp-tag--secondary",
-      info: "sp-tag--info",
-      success: "sp-tag--success",
-      warning: "sp-tag--warning",
-      error: "sp-tag--error",
-      outline: "sp-tag--outline",
+      default: "ig-tag--default",
+      secondary: "ig-tag--secondary",
+      info: "ig-tag--info",
+      success: "ig-tag--success",
+      warning: "ig-tag--warning",
+      error: "ig-tag--error",
+      outline: "ig-tag--outline",
     },
   },
   defaultVariants: { variant: "default" },
@@ -46,7 +46,7 @@ export function Tag(props: TagProps | Child = {}, ...children: Child[]): Element
   const mergedStyle = [colorStyle, typeof style === "string" ? style : undefined].filter(Boolean).join(" ") || undefined;
   return h(
     "span",
-    { ...rest, style: mergedStyle, class: mergeClass(color ? "sp-tag sp-tag--custom" : tagStyles({ variant }), cls) },
+    { ...rest, style: mergedStyle, class: mergeClass(color ? "ig-tag ig-tag--custom" : tagStyles({ variant }), cls) },
     children,
   );
 }

@@ -1,6 +1,6 @@
-import { effect, h } from "sigpro";
+import { effect, h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { isChildArg, flattenChildren } from "../core/args.ts";
@@ -56,20 +56,20 @@ const statusOf = (
 };
 
 const CHEVRON = (): Element =>
-  Icon({ name: "chevron-right", size: 14, class: "sp-trace-chevron" });
+  Icon({ name: "chevron-right", size: 14, class: "ig-trace-chevron" });
 
 const traceIcon = (icon: Child): Element =>
   h(
     "span",
-    { class: "sp-trace-icon", "aria-hidden": "true" },
+    { class: "ig-trace-icon", "aria-hidden": "true" },
     icon,
   );
 
 const traceTitle = (content: Child): Element =>
-  h("span", { class: "sp-trace-title" }, content);
+  h("span", { class: "ig-trace-title" }, content);
 
 const traceDescription = (content: Child): Element =>
-  h("span", { class: "sp-trace-description" }, content);
+  h("span", { class: "ig-trace-description" }, content);
 
 /**
  * Trace — list of step rows. Use it for reasoning, tool calls, sources and
@@ -89,7 +89,7 @@ export function Trace(props: TraceProps | Child = {}, ...children: Child[]): Ele
   );
   return h(
     "div",
-    { ...rest, class: mergeClass("sp-trace", cls) },
+    { ...rest, class: mergeClass("ig-trace", cls) },
     [...rows, ...body],
   );
 }
@@ -119,7 +119,7 @@ function TraceLine(props: TraceLineProps | Child = {}, ...children: Child[]): El
     "span",
     {
       ...rest,
-      class: mergeClass("sp-trace-line", cls),
+      class: mergeClass("ig-trace-line", cls),
       "data-status": statusOf(status),
     },
     [
@@ -149,14 +149,14 @@ export function TraceCollapsible(props: TraceCollapsibleProps | Child = {}, ...c
     ...rest
   } = props as TraceCollapsibleProps;
   const state = useStateValue<boolean>(open, defaultOpen, onOpenChange);
-  const base = uid("sp-trace");
+  const base = uid("ig-trace");
   const detail = flattenChildren(children);
 
   const trigger = h(
     "button",
     {
       type: "button",
-      class: "sp-trace-collapsible-trigger",
+      class: "ig-trace-collapsible-trigger",
       id: `${base}-trigger`,
       "aria-controls": `${base}-content`,
     },
@@ -173,15 +173,15 @@ export function TraceCollapsible(props: TraceCollapsibleProps | Child = {}, ...c
   const content = h(
     "div",
     {
-      class: "sp-trace-collapsible-content",
+      class: "ig-trace-collapsible-content",
       id: `${base}-content`,
       role: "region",
       "aria-labelledby": `${base}-trigger`,
     },
     h(
       "div",
-      { class: "sp-trace-collapsible-inner" },
-      h("div", { class: "sp-trace-collapsible-box" }, detail),
+      { class: "ig-trace-collapsible-inner" },
+      h("div", { class: "ig-trace-collapsible-box" }, detail),
     ),
   ) as HTMLElement;
 
@@ -196,7 +196,7 @@ export function TraceCollapsible(props: TraceCollapsibleProps | Child = {}, ...c
     "div",
     {
       ...rest,
-      class: mergeClass("sp-trace-collapsible", cls),
+      class: mergeClass("ig-trace-collapsible", cls),
       "data-state": () => (state.read() ? "open" : "closed"),
     },
     [trigger, content],

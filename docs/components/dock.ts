@@ -17,9 +17,9 @@ export const dockPage: ComponentPage = {
     {
       id: "inline",
       label: "Inline",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Dock } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Dock } from "ignaui";
 
 ${itemsCode}
 
@@ -33,9 +33,9 @@ return div({ class: "flex flex-col items-center gap-3 w-full" }, [
     {
       id: "anchored",
       label: "Anchored",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Dock } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Dock } from "ignaui";
 
 ${itemsCode}
 
@@ -54,9 +54,9 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "still",
       label: "No magnification",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Dock } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Dock } from "ignaui";
 
 ${itemsCode}
 

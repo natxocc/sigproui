@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
@@ -20,16 +20,16 @@ export function Form(props: FormProps | Child = {}, ...children: Child[]): Eleme
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as FormProps; }
   const { title, description, actions, class: cls, ...rest } = props as FormProps;
 
-  return h("form", { ...rest, class: mergeClass("sp-form", cls) }, [
+  return h("form", { ...rest, class: mergeClass("ig-form", cls) }, [
     title || description
-      ? h("div", { class: "sp-form-header" }, [
-          title ? h("h3", { class: "sp-form-title" }, title) : null,
+      ? h("div", { class: "ig-form-header" }, [
+          title ? h("h3", { class: "ig-form-title" }, title) : null,
           description
-            ? h("p", { class: "sp-form-description" }, description)
+            ? h("p", { class: "ig-form-description" }, description)
             : null,
         ])
       : null,
-    h("div", { class: "sp-form-body" }, children),
-    actions ? h("div", { class: "sp-form-actions" }, actions) : null,
+    h("div", { class: "ig-form-body" }, children),
+    actions ? h("div", { class: "ig-form-actions" }, actions) : null,
   ]);
 }

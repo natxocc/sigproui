@@ -8,7 +8,7 @@ export const joinPage: ComponentPage = {
     {
       id: "buttons",
       label: "Buttons",
-      code: `// import { Button, Join } from "sigproui";
+      code: `// import { Button, Join } from "ignaui";
 
 return Join(
   Button({ variant: "outline" }, "Left"),
@@ -19,8 +19,8 @@ return Join(
     {
       id: "input",
       label: "Input + button",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Input, Join } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Input, Join } from "ignaui";
 
 return div({ class: "w-full max-w-sm" }, [
   Join(
@@ -32,8 +32,8 @@ return div({ class: "w-full max-w-sm" }, [
     {
       id: "addons",
       label: "Addons",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Addon, Input, Join, Select, Tag } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Addon, Input, Join, Select, Tag } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 w-full max-w-sm" }, [
   Join(
@@ -66,8 +66,8 @@ return div({ class: "flex flex-col gap-3 w-full max-w-sm" }, [
     {
       id: "toggle-single",
       label: "Toggle group (single)",
-      code: `// import { signal } from "sigpro";
-// import { ToggleGroup } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { ToggleGroup } from "ignaui";
 
 const align = signal("left");
 
@@ -85,8 +85,8 @@ return ToggleGroup({
     {
       id: "toggle-multiple",
       label: "Toggle group (multiple)",
-      code: `// import { signal } from "sigpro";
-// import { ToggleGroup } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { ToggleGroup } from "ignaui";
 
 const on = signal(["bold"]);
 

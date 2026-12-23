@@ -9,8 +9,8 @@ export const tracePage: ComponentPage = {
     {
       id: "steps",
       label: "Steps",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Trace } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Trace } from "ignaui";
 
 return div({ class: "w-full max-w-104" }, [
   Trace({
@@ -26,8 +26,8 @@ return div({ class: "w-full max-w-104" }, [
     {
       id: "statuses",
       label: "Statuses",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Trace } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Trace } from "ignaui";
 
 return div({ class: "w-full max-w-104" }, [
   Trace({
@@ -43,9 +43,9 @@ return div({ class: "w-full max-w-104" }, [
     {
       id: "collapsible",
       label: "Collapsible detail",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Trace, TraceCollapsible } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Trace, TraceCollapsible } from "ignaui";
 
 const detailOpen = signal(true);
 

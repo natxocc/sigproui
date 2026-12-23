@@ -12,13 +12,13 @@ describe("Select item icon", () => {
       ],
     }) as unknown as HTMLElement;
     document.body.append(el);
-    const trigger = el.querySelector(".sp-select-trigger") as HTMLElement;
+    const trigger = el.querySelector(".ig-select-trigger") as HTMLElement;
     trigger.click();
-    const opts = document.querySelectorAll<HTMLElement>(".sp-select-option");
+    const opts = document.querySelectorAll<HTMLElement>(".ig-select-option");
     expect(opts.length).toBe(2);
-    expect(opts[0]!.querySelector(".sp-select-option-icon")?.textContent).toBe("●");
-    expect(opts[0]!.querySelector(".sp-select-option-label")?.textContent).toBe("Alpha");
-    expect(opts[1]!.querySelector(".sp-select-option-icon")).toBeNull();
+    expect(opts[0]!.querySelector(".ig-select-option-icon")?.textContent).toBe("●");
+    expect(opts[0]!.querySelector(".ig-select-option-label")?.textContent).toBe("Alpha");
+    expect(opts[1]!.querySelector(".ig-select-option-icon")).toBeNull();
     el.remove();
     document.body.innerHTML = "";
   });
@@ -34,11 +34,11 @@ describe("Scheduler calendar selects show color dots", () => {
     }) as unknown as HTMLElement;
     document.body.append(el);
     // Open the tools popover, then the visible-calendars Select inside it.
-    const toolsBtn = el.querySelector<HTMLButtonElement>(".sp-scheduler-toolbar-end button[aria-label]")!;
+    const toolsBtn = el.querySelector<HTMLButtonElement>(".ig-scheduler-toolbar-end button[aria-label]")!;
     toolsBtn.click();
-    const calTrigger = document.querySelector(".sp-select-trigger") as HTMLElement;
+    const calTrigger = document.querySelector(".ig-select-trigger") as HTMLElement;
     calTrigger.click();
-    const dots = document.querySelectorAll<HTMLElement>(".sp-select-option .sp-scheduler-manage-swatch");
+    const dots = document.querySelectorAll<HTMLElement>(".ig-select-option .ig-scheduler-manage-swatch");
     expect(dots.length).toBe(1);
     expect(dots[0]!.getAttribute("style")).toContain("#ff0000");
     el.remove();

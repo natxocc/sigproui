@@ -9,8 +9,8 @@ export const iconPage: ComponentPage = {
     {
       id: "gallery",
       label: "Gallery",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Icon, iconNames } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Icon, iconNames } from "ignaui";
 
 return div({ class: "w-full" },
   div({ class: "grid gap-1", style: "grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));" },
@@ -26,8 +26,8 @@ return div({ class: "w-full" },
     {
       id: "sizes",
       label: "Sizes & colors",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Icon } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Icon } from "ignaui";
 
 return div({ class: "flex flex-wrap items-end gap-4" }, [
   Icon({ name: "mail", size: "sm" }),
@@ -42,8 +42,8 @@ return div({ class: "flex flex-wrap items-end gap-4" }, [
     {
       id: "custom",
       label: "registerIcon()",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Icon, registerIcon } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Icon, registerIcon } from "ignaui";
 
 // Any library's inner <svg> markup works. fill:true for solid sets.
 registerIcon("demo-solid-star", '<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8-5.1-4.7 6.9-.8z"/>', { fill: true });

@@ -8,9 +8,9 @@ export const collapsiblePage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Collapsible } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Collapsible } from "ignaui";
 
 const open = signal(false);
 
@@ -29,8 +29,8 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "initial",
       label: "Initially open",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Collapsible } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Collapsible } from "ignaui";
 
 return div({ class: "flex flex-col gap-2" }, [
   Collapsible({ open: true, trigger: "Initially open" }, p("This region starts expanded.")),

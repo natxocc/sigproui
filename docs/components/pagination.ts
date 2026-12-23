@@ -8,9 +8,9 @@ export const paginationPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Pagination } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Pagination } from "ignaui";
 
 const page = signal(3);
 
@@ -26,9 +26,9 @@ return div({ class: "flex flex-col gap-3 items-center" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Pagination } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Pagination } from "ignaui";
 
 const page = signal(3);
 
@@ -41,9 +41,9 @@ return div({ class: "flex flex-col gap-3 items-center" }, [
     {
       id: "siblings",
       label: "Siblings",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Pagination } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Pagination } from "ignaui";
 
 const page = signal(6);
 

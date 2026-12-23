@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
@@ -46,13 +46,13 @@ export function Badge(props: BadgeProps | Child = {}, child?: Child): Element  {
 
   const visible = () => dot || text() !== "";
 
-  return h("span", { ...rest, class: mergeClass("sp-badge-wrap", cls) }, [
+  return h("span", { ...rest, class: mergeClass("ig-badge-wrap", cls) }, [
     child ?? null,
     () => visible()
       ? h("span", {
           class: () => {
             const v = readProp(variant);
-            return cn("sp-badge", `sp-badge--${v}`, `sp-badge--${position}`, dot && "sp-badge--dot");
+            return cn("ig-badge", `ig-badge--${v}`, `ig-badge--${position}`, dot && "ig-badge--dot");
           },
         }, dot ? null : text())
       : null,

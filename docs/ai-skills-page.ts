@@ -18,11 +18,11 @@ import {
   ul,
 } from "./dom.ts";
 
-const GITHUB_URL = "https://github.com/natxocc/sigproui";
+const GITHUB_URL = "https://github.com/natxocc/ignaUI";
 
 /**
  * AI Skills page: how to use SKILL.md with AI coding agents and why the
- * SigPro + sigproui model is the most efficient stack for AI-built apps.
+ * ignaJS + ignaUI model is the most efficient stack for AI-built apps.
  *
  * Bundle numbers are measured, not promised: every stack below was bundled
  * with the same toolchain (bun --minify) from a minimal reactive counter.
@@ -39,7 +39,7 @@ export function aiSkillsPage(apps: { id: string; title: string }[]): Element {
       h2("AI Skills"),
       p(
         { class: "demo-desc" },
-        "sigproui ships as an agent skill: one compact SKILL.md that teaches any AI coding agent the entire library. Built on SigPro — no virtual DOM, no compiler, no build step — it is the most resource-efficient way to generate large applications with AI.",
+        "ignaUI ships as an agent skill: one compact SKILL.md that teaches any AI coding agent the entire library. Built on ignaJS — no virtual DOM, no compiler, no build step — it is the most resource-efficient way to generate large applications with AI.",
       ),
     ]),
 
@@ -54,11 +54,11 @@ export function aiSkillsPage(apps: { id: string; title: string }[]): Element {
       pre(
         { class: "demo-code" },
         code(`# Option A — skills.sh (open agent-skills ecosystem)
-# Browse and install the sigproui skill with the skills CLI:
-npx skills            # discover → install "sigproui"
+# Browse and install the ignaui skill with the skills CLI:
+npx skills            # discover → install "ignaui"
 
 # Option B — copy the file into your project's skill folder
-#   Claude Code:            .claude/skills/sigproui/SKILL.md
+#   Claude Code:            .claude/skills/ignaui/SKILL.md
 #   Other Agent-Skills agents: your agent's skills directory
 # Full file: ${GITHUB_URL}/blob/main/SKILL.md
 
@@ -67,15 +67,15 @@ npx skills            # discover → install "sigproui"
       ),
       p(
         { class: "demo-example-desc", style: "margin-top:.75rem;" },
-        "Because the whole API fits in a tiny context footprint, agents generate correct sigproui code on the first attempt — no scaffolding, no config files, no framework incantations to memorize.",
+        "Because the whole API fits in a tiny context footprint, agents generate correct ignaUI code on the first attempt — no scaffolding, no config files, no framework incantations to memorize.",
       ),
     ]),
 
     div({ class: "demo-example" }, [
-      h3({ class: "demo-example-title" }, "Why SigPro + sigproui for AI-built apps"),
+      h3({ class: "demo-example-title" }, "Why ignaJS + ignaUI for AI-built apps"),
       ul({ class: "demo-example-desc" }, [
         li("No build step, no compiler, no JSX/SFC. Plain functions returning DOM — the code the agent writes is exactly the code the browser runs. Edit and refresh."),
-        li("No virtual DOM. SigPro signals update the exact text node that changed: minimal CPU, minimal memory, no diffing, no re-render storms in large apps."),
+        li("No virtual DOM. ignaJS signals update the exact text node that changed: minimal CPU, minimal memory, no diffing, no re-render storms in large apps."),
         li("Small, modular, tree-shakeable. Every component is an independent function; whatever you don't import never reaches the bundle."),
         li("One SKILL.md instead of a docs sprawl. Agents get the entire library in a single compact file — ideal for vibe coding and long sessions."),
         li("Zero lock-in. The same files run in a browser with no tooling, inside Vite or any bundler, or on Node/Deno/Bun. Start without a build step; add one later only if you want."),
@@ -86,7 +86,7 @@ npx skills            # discover → install "sigproui"
       h3({ class: "demo-example-title" }, "Measured, not promised"),
       p(
         { class: "demo-example-desc" },
-        "Every stack below was bundled with the same toolchain (bun --minify) from a minimal reactive counter app. Framework figures are runtime-only; sigproui's figure is a real app shipping 8 components (Button, Input, Select, Dialog, DataTable, Card, Toaster) on top of the SigPro runtime:",
+        "Every stack below was bundled with the same toolchain (bun --minify) from a minimal reactive counter app. Framework figures are runtime-only; ignaUI's figure is a real app shipping 8 components (Button, Input, Select, Dialog, DataTable, Card, Toaster) on top of the ignaJS runtime:",
       ),
       table({ class: "options-table" }, [
         thead([
@@ -94,7 +94,7 @@ npx skills            # discover → install "sigproui"
         ]),
         tbody([
           tr([
-            td(code("SigPro + sigproui")),
+            td(code("ignaJS + ignaUI")),
             td("10 KB · 3.9 KB (runtime) — 157 KB · 49 KB with the 8-component app above"),
             td("None — plain ESM, runs as-is"),
             td("Signals → direct DOM writes"),
@@ -119,7 +119,7 @@ npx skills            # discover → install "sigproui"
           ]),
           tr([
             td(code("Solid 2")),
-            td("Fine-grained signals like SigPro, but the toolchain is mandatory"),
+            td("Fine-grained signals like ignaJS, but the toolchain is mandatory"),
             td("Bundler + JSX"),
             td("Signals → direct DOM writes"),
           ]),
@@ -127,7 +127,7 @@ npx skills            # discover → install "sigproui"
       ]),
       p(
         { class: "demo-example-desc", style: "margin-top:.75rem;" },
-        "The SigPro runtime alone is smaller than any framework's empty baseline — and a full sigproui app with a data table, dialogs and toasts weighs less than a bare React app that renders nothing.",
+        "The ignaJS runtime alone is smaller than any framework's empty baseline — and a full ignaUI app with a data table, dialogs and toasts weighs less than a bare React app that renders nothing.",
       ),
     ]),
 
@@ -135,7 +135,7 @@ npx skills            # discover → install "sigproui"
       h3({ class: "demo-example-title" }, "Two ways to ship"),
       p(
         { class: "demo-example-desc" },
-        "Closed ecosystems (Vite, etc.): npm install sigproui sigpro, import the CSS once, and everything tree-shakes like any other ESM library. No framework lock-in — mix it with anything, or with nothing.",
+        "Closed ecosystems (Vite, etc.): npm install ignaui ignajs, import the CSS once, and everything tree-shakes like any other ESM library. No framework lock-in — mix it with anything, or with nothing.",
       ),
       p(
         { class: "demo-example-desc", style: "margin-top:.5rem;" },
@@ -152,7 +152,7 @@ npx skills            # discover → install "sigproui"
       appLinks,
       p(
         { class: "demo-example-desc", style: "margin-top:.75rem;" },
-        "That is the SigPro bet in practice: large, resource-efficient applications — low memory footprint, tiny bundles, instant startup — that teams can build in a fraction of the time because the toolchain never gets in the way.",
+        "That is the ignaJS bet in practice: large, resource-efficient applications — low memory footprint, tiny bundles, instant startup — that teams can build in a fraction of the time because the toolchain never gets in the way.",
       ),
     ]),
   ]);

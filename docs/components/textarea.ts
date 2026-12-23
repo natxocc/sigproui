@@ -8,8 +8,8 @@ export const textareaPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Textarea } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Textarea } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
   Textarea({ size: "sm", placeholder: "Small", rows: 2 }),
@@ -20,8 +20,8 @@ return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
     {
       id: "states",
       label: "States",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Textarea } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Textarea } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
   Textarea({ placeholder: "Default", rows: 2 }),

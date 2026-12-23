@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { readProp } from "../core/props.ts";
 import type { Align, Side } from "../primitives/popper.ts";
@@ -46,7 +46,7 @@ export function SplitButton(props: SplitButtonProps): Element {
 
   const mainBtn = h("button", {
     type: "button",
-    class: mergeClass(buttonStyles({ variant, size }), "sp-split-btn-main"),
+    class: mergeClass(buttonStyles({ variant, size }), "ig-split-btn-main"),
     disabled,
     onclick: onClick,
   }, label) as HTMLButtonElement;
@@ -56,17 +56,17 @@ export function SplitButton(props: SplitButtonProps): Element {
     trigger: (api) =>
       h("button", {
         type: "button",
-        class: mergeClass(buttonStyles({ variant, size }), "sp-split-btn-toggle"),
+        class: mergeClass(buttonStyles({ variant, size }), "ig-split-btn-toggle"),
         disabled,
         "aria-haspopup": "menu",
         "aria-expanded": () => (api.open() ? "true" : "false"),
-        "aria-label": t("sp.moreOptions"),
+        "aria-label": t("ig.moreOptions"),
       }, CARET()) as HTMLButtonElement,
     content: (api) =>
       Menu({
         items,
         framed: true,
-        class: "sp-split-btn-menu",
+        class: "ig-split-btn-menu",
         // The dropdown follows the button size (icon buttons use the default).
         size: () => {
           const s = readProp(size);
@@ -94,7 +94,7 @@ export function SplitButton(props: SplitButtonProps): Element {
 
   root = h("div", {
     ...rest,
-    class: mergeClass("sp-split-btn", cls),
+    class: mergeClass("ig-split-btn", cls),
     role: "group",
   }, [mainBtn, popup.root]) as Element;
   return root;

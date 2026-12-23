@@ -1,7 +1,7 @@
 import type { ComponentPage } from "../page.ts";
 
-const demoCode = `// import { History, createHistoryDemo } from "sigproui/apps";
-// import "sigproui/apps.css";
+const demoCode = `// import { History, createHistoryDemo } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const demo = createHistoryDemo();
 
@@ -43,7 +43,7 @@ export const historyPage: ComponentPage = {
   title: "History",
   kind: "app",
   description:
-    "Read-only audit panel for access events, database writes, user actions and system activity. It composes existing sigproui components — ToggleGroup, Input, DatePickerRange, Select, Combobox, DataTable, Pagination, Drawer, Tabs, Alert, Empty and Tooltip — over a transport-agnostic gateway with filters, date range, live tail, detail drawer with before/after changes and CSV/XLSX export. `InMemoryHistoryService` and `createHistoryDemo()` provide a complete fixture with live append support.",
+    "Read-only audit panel for access events, database writes, user actions and system activity. It composes existing ignaui components — ToggleGroup, Input, DatePickerRange, Select, Combobox, DataTable, Pagination, Drawer, Tabs, Alert, Empty and Tooltip — over a transport-agnostic gateway with filters, date range, live tail, detail drawer with before/after changes and CSV/XLSX export. `InMemoryHistoryService` and `createHistoryDemo()` provide a complete fixture with live append support.",
   demos: [
     { id: "history", label: "Audit panel", code: demoCode },
   ],
@@ -65,7 +65,7 @@ export const historyPage: ComponentPage = {
       name: "title",
       type: "string",
       default: "\"History\"",
-      description: "Header title. Labels and dates follow the active sigproui locale.",
+      description: "Header title. Labels and dates follow the active ignaUI locale.",
     },
     {
       name: "subtitle",
@@ -88,7 +88,7 @@ export const historyPage: ComponentPage = {
     {
       name: "class",
       type: "string | (() => string | undefined)",
-      description: "Merged into the root `.sp-history` element.",
+      description: "Merged into the root `.ig-history` element.",
     },
   ],
   events: [

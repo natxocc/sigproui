@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { createDnd } from "../core/dnd.ts";
@@ -53,7 +53,7 @@ export function Drag(props: DragProps, ...kids: Child[]): Element {
     {
       ...rest,
       ...dnd,
-      class: mergeClass(() => cn("sp-drag", dragging() && "is-dragging"), cls),
+      class: mergeClass(() => cn("ig-drag", dragging() && "is-dragging"), cls),
       "data-drag-id": id,
     },
     body,

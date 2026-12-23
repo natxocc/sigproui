@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
@@ -12,7 +12,7 @@ export interface JoinProps {
 export function Join(props: JoinProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as JoinProps; }
   const { class: cls, ...rest } = props as JoinProps;
-  return h("div", { ...rest, class: mergeClass("sp-join", cls) }, children);
+  return h("div", { ...rest, class: mergeClass("ig-join", cls) }, children);
 }
 
 export interface AddonProps {
@@ -24,5 +24,5 @@ export interface AddonProps {
 export function Addon(props: AddonProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as AddonProps; }
   const { class: cls, ...rest } = props as AddonProps;
-  return h("span", { ...rest, class: mergeClass("sp-join-addon", cls) }, children);
+  return h("span", { ...rest, class: mergeClass("ig-join-addon", cls) }, children);
 }

@@ -1,7 +1,7 @@
-import { h, signal, effect } from "sigpro";
+import { h, signal, effect } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { onCleanup } from "../primitives/dom.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
@@ -405,7 +405,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   /* -- surface (declared before emit/key handlers close over it) ---------- */
 
   const surface = h("div", {
-    class: "sp-editor-surface",
+    class: "ig-editor-surface",
     contenteditable: "true",
     role: "textbox",
     "aria-multiline": "true",
@@ -535,7 +535,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
 
   function scheduleColor(kind: "color" | "background-color", hex: string): void {
     const active = document.activeElement;
-    if (active instanceof HTMLInputElement && active.closest(".sp-color-picker-panel")) {
+    if (active instanceof HTMLInputElement && active.closest(".ig-color-picker-panel")) {
       // Typing a hex literal shouldn't yank focus to the surface on every
       // valid prefix: defer until the input blurs or a short pause.
       pendingColor = { kind, hex };
@@ -772,15 +772,15 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     if (!(table instanceof HTMLTableElement)) return [];
     const row = cell.parentElement instanceof HTMLTableRowElement ? cell.parentElement : null;
     return [
-      { label: t("sp.insertRowAbove"), onSelect: () => tableAction(cell, "row-above") },
-      { label: t("sp.insertRowBelow"), onSelect: () => tableAction(cell, "row-below") },
-      { label: t("sp.deleteRow"), disabled: table.rows.length <= 1, onSelect: () => tableAction(cell, "row-delete") },
+      { label: t("ig.insertRowAbove"), onSelect: () => tableAction(cell, "row-above") },
+      { label: t("ig.insertRowBelow"), onSelect: () => tableAction(cell, "row-below") },
+      { label: t("ig.deleteRow"), disabled: table.rows.length <= 1, onSelect: () => tableAction(cell, "row-delete") },
       "-",
-      { label: t("sp.insertColumnLeft"), onSelect: () => tableAction(cell, "col-left") },
-      { label: t("sp.insertColumnRight"), onSelect: () => tableAction(cell, "col-right") },
-      { label: t("sp.deleteColumn"), disabled: (row?.cells.length ?? 1) <= 1, onSelect: () => tableAction(cell, "col-delete") },
+      { label: t("ig.insertColumnLeft"), onSelect: () => tableAction(cell, "col-left") },
+      { label: t("ig.insertColumnRight"), onSelect: () => tableAction(cell, "col-right") },
+      { label: t("ig.deleteColumn"), disabled: (row?.cells.length ?? 1) <= 1, onSelect: () => tableAction(cell, "col-delete") },
       "-",
-      { label: t("sp.deleteTable"), onSelect: () => tableAction(cell, "table-delete") },
+      { label: t("ig.deleteTable"), onSelect: () => tableAction(cell, "table-delete") },
     ];
   }
 
@@ -928,20 +928,20 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   }) as HTMLInputElement;
 
   const stateActions: ToolAction[] = [
-    { id: "bold", icon: "bold", label: t("sp.bold"), state: "bold", run: () => exec("bold") },
-    { id: "italic", icon: "italic", label: t("sp.italic"), state: "italic", run: () => exec("italic") },
-    { id: "underline", icon: "underline", label: t("sp.underline"), state: "underline", run: () => exec("underline") },
-    { id: "strike", icon: "strikethrough", label: t("sp.strikeThrough"), state: "strikeThrough", run: () => exec("strikeThrough") },
-    { id: "ul", icon: "list", label: t("sp.bulletList"), state: "insertUnorderedList", run: () => exec("insertUnorderedList") },
-    { id: "ol", icon: "list-ordered", label: t("sp.numberedList"), state: "insertOrderedList", run: () => exec("insertOrderedList") },
+    { id: "bold", icon: "bold", label: t("ig.bold"), state: "bold", run: () => exec("bold") },
+    { id: "italic", icon: "italic", label: t("ig.italic"), state: "italic", run: () => exec("italic") },
+    { id: "underline", icon: "underline", label: t("ig.underline"), state: "underline", run: () => exec("underline") },
+    { id: "strike", icon: "strikethrough", label: t("ig.strikeThrough"), state: "strikeThrough", run: () => exec("strikeThrough") },
+    { id: "ul", icon: "list", label: t("ig.bulletList"), state: "insertUnorderedList", run: () => exec("insertUnorderedList") },
+    { id: "ol", icon: "list-ordered", label: t("ig.numberedList"), state: "insertOrderedList", run: () => exec("insertOrderedList") },
   ];
 
   const plainActions: ToolAction[] = [
-    { id: "quote", icon: "text-quote", label: t("sp.quote"), run: () => exec("formatBlock", "blockquote") },
+    { id: "quote", icon: "text-quote", label: t("ig.quote"), run: () => exec("formatBlock", "blockquote") },
     {
       id: "code",
       icon: "code",
-      label: t("sp.inlineCode"),
+      label: t("ig.inlineCode"),
       run: () => {
         const sel = window.getSelection();
         const text = sel && !sel.isCollapsed ? sel.toString() : "";
@@ -951,17 +951,17 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     {
       id: "link",
       icon: "link",
-      label: t("sp.link"),
+      label: t("ig.link"),
       run: () => {
-        const url = window.prompt(t("sp.linkPrompt")());
+        const url = window.prompt(t("ig.linkPrompt")());
         if (!url) return;
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed) exec("createLink", url);
         else insertHtml(`<a href="${escapeHtml(url)}">${escapeHtml(url)}</a>`);
       },
     },
-    { id: "image", icon: "image", label: t("sp.image"), run: () => fileInput.click() },
-    { id: "clear", icon: "eraser", label: t("sp.clearFormatting"), run: () => exec("removeFormat") },
+    { id: "image", icon: "image", label: t("ig.image"), run: () => fileInput.click() },
+    { id: "clear", icon: "eraser", label: t("ig.clearFormatting"), run: () => exec("removeFormat") },
   ];
 
   const actions: ToolAction[] = [...stateActions, ...plainActions];
@@ -979,7 +979,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       "button",
       {
         type: "button",
-        class: "sp-editor-tool",
+        class: "ig-editor-tool",
         "aria-label": opts.label,
         disabled: opts.disabled,
         onmousedown: (e: MouseEvent) => e.preventDefault(),
@@ -1000,8 +1000,8 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
 
   const stateGroup = ToggleGroup({
     multiple: true,
-    class: "sp-editor-state-group",
-    itemClass: "sp-editor-tool",
+    class: "ig-editor-state-group",
+    itemClass: "ig-editor-tool",
     items: stateActions.map((action) => ({
       value: action.id,
       label: Icon({ name: action.icon, size: 16 }),
@@ -1031,10 +1031,10 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
         applyFontFamily(next);
       },
       size: "sm",
-      class: "sp-editor-font",
-      "aria-label": t("sp.fontFamily"),
+      class: "ig-editor-font",
+      "aria-label": t("ig.fontFamily"),
     }),
-    t("sp.fontFamily"),
+    t("ig.fontFamily"),
   );
 
   const sizeSelect = withTooltip(
@@ -1047,10 +1047,10 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
         applyFontSize(next);
       },
       size: "sm",
-      class: "sp-editor-size",
-      "aria-label": t("sp.fontSize"),
+      class: "ig-editor-size",
+      "aria-label": t("ig.fontSize"),
     }),
-    t("sp.fontSize"),
+    t("ig.fontSize"),
   );
 
   /* color pickers (compact triggers: icon + swatch dot) */
@@ -1066,7 +1066,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       size: "sm",
       mode: "palette",
       presets: kind === "background-color" ? EDITOR_BG_PRESETS : EDITOR_PRESETS,
-      class: "sp-editor-color-trigger",
+      class: "ig-editor-color-trigger",
       "aria-label": label,
       value: read,
       onValueChange: (hex: string) => {
@@ -1074,18 +1074,18 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
         scheduleColor(kind, hex);
       },
     });
-    const group = h("span", { class: "sp-editor-color" }, [
-      h("span", { class: "sp-editor-color-icon", "aria-hidden": "true" }, Icon({ name: icon, size: 13 })),
+    const group = h("span", { class: "ig-editor-color" }, [
+      h("span", { class: "ig-editor-color-icon", "aria-hidden": "true" }, Icon({ name: icon, size: 13 })),
       picker,
     ]);
     return withTooltip(group, label);
   };
 
   const textColorPicker = makeColorPicker(
-    "color", "baseline", t("sp.textColor"), () => currentColor(), (hex) => currentColor(hex),
+    "color", "baseline", t("ig.textColor"), () => currentColor(), (hex) => currentColor(hex),
   );
   const backgroundPicker = makeColorPicker(
-    "background-color", "paint-bucket", t("sp.backgroundColor"), () => currentBackground(), (hex) => currentBackground(hex),
+    "background-color", "paint-bucket", t("ig.backgroundColor"), () => currentBackground(), (hex) => currentBackground(hex),
   );
 
   /* table picker */
@@ -1093,13 +1093,13 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   const tableGuard = createDismissGuard();
   const tableButtonEl = makeToolButtonEl({
     icon: "table",
-    label: t("sp.insertTable"),
+    label: t("ig.insertTable"),
     onclick: () => {
       if (tableGuard.recent()) return;
       tablePickerOpen(!tablePickerOpen());
     },
   });
-  const tableButton = withTooltip(tableButtonEl, t("sp.insertTable"));
+  const tableButton = withTooltip(tableButtonEl, t("ig.insertTable"));
 
   const tableGridCells: Element[] = [];
   for (let r = 1; r <= TABLE_PICKER_ROWS; r++) {
@@ -1109,12 +1109,12 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
           type: "button",
           class: () => {
             const cur = tablePickerHover();
-            return "sp-editor-table-cell" + (r <= cur.rows && c <= cur.cols ? " is-active" : "");
+            return "ig-editor-table-cell" + (r <= cur.rows && c <= cur.cols ? " is-active" : "");
           },
           "data-r": r,
           "data-c": c,
           tabindex: "-1",
-          "aria-label": t("sp.rowsByCols", { rows: r, cols: c }),
+          "aria-label": t("ig.rowsByCols", { rows: r, cols: c }),
         }),
       );
     }
@@ -1137,9 +1137,9 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
   const tablePickerEl = h(
     "div",
     {
-      class: "sp-editor-table-picker",
+      class: "ig-editor-table-picker",
       role: "dialog",
-      "aria-label": t("sp.insertTable"),
+      "aria-label": t("ig.insertTable"),
       tabindex: "-1",
       onkeydown: (e: KeyboardEvent) => {
         const cur = tablePickerHover();
@@ -1162,7 +1162,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       h(
         "div",
         {
-          class: "sp-editor-table-grid",
+          class: "ig-editor-table-grid",
           onpointerdown: (e: PointerEvent) => {
             const cell = hoverFromEvent(e);
             if (!cell) return;
@@ -1185,7 +1185,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
         },
         tableGridCells,
       ),
-      h("div", { class: "sp-editor-table-size" }, () => `${tablePickerHover().rows} × ${tablePickerHover().cols}`),
+      h("div", { class: "ig-editor-table-size" }, () => `${tablePickerHover().rows} × ${tablePickerHover().cols}`),
     ],
   );
 
@@ -1256,8 +1256,8 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
       @page { margin: 16mm; }
       html, body { margin: 0; padding: 0; background: #fff; color: #000; }
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .sp-editor-surface { min-height: 0; max-height: none; overflow: visible; padding: 0; font-family: var(--sp-font-sans); font-size: 0.875rem; line-height: 1.55; white-space: pre-wrap; }
-    </style></head><body><div class="sp-editor-surface">${body}</div></body></html>`);
+      .ig-editor-surface { min-height: 0; max-height: none; overflow: visible; padding: 0; font-family: var(--ig-font-sans); font-size: 0.875rem; line-height: 1.55; white-space: pre-wrap; }
+    </style></head><body><div class="ig-editor-surface">${body}</div></body></html>`);
     doc.close();
     let printed = false;
     const go = (): void => {
@@ -1274,9 +1274,9 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
     window.setTimeout(go, 900);
   }
 
-  const undoButton = makeToolButton({ icon: "undo-2", label: t("sp.undo"), onclick: () => undo(), disabled: () => !canUndo() });
-  const redoButton = makeToolButton({ icon: "redo-2", label: t("sp.redo"), onclick: () => redo(), disabled: () => !canRedo() });
-  const printButton = makeToolButton({ icon: "printer", label: t("sp.print"), onclick: () => printDocument() });
+  const undoButton = makeToolButton({ icon: "undo-2", label: t("ig.undo"), onclick: () => undo(), disabled: () => !canUndo() });
+  const redoButton = makeToolButton({ icon: "redo-2", label: t("ig.redo"), onclick: () => redo(), disabled: () => !canRedo() });
+  const printButton = makeToolButton({ icon: "printer", label: t("ig.print"), onclick: () => printDocument() });
 
   const sep = (): Element =>
     Separator({
@@ -1287,9 +1287,9 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
 
   const toolbarEl = Toolbar(
     {
-      class: "sp-editor-toolbar",
+      class: "ig-editor-toolbar",
       role: "toolbar",
-      "aria-label": t("sp.formatting"),
+      "aria-label": t("ig.formatting"),
       // Keep the selection in the editable surface when using toolbar controls.
       onmousedown: (e: MouseEvent) => e.preventDefault(),
     },
@@ -1388,7 +1388,7 @@ export function Editor(props: EditorProps | Child = {}, ...children: Child[]): E
 
   const el = h(
     "div",
-    { ...rest, class: mergeClass("sp-editor", cls) },
+    { ...rest, class: mergeClass("ig-editor", cls) },
     [toolbar ? toolbarEl : null, surface, fileInput, ...(children as Child[])],
   );
 

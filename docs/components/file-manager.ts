@@ -1,7 +1,7 @@
 import type { ComponentPage } from "../page.ts";
 
-const demoCode = `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { FileManager } from "sigproui";
+const demoCode = `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { FileManager } from "ignaui";
 
 const now = Date.now();
 const entries = [
@@ -9,7 +9,7 @@ const entries = [
   { id: "photos", name: "Photos", kind: "folder", parentId: null, modifiedAt: now - 3600000, favorite: true },
   { id: "reports", name: "Reports", kind: "folder", parentId: "docs", modifiedAt: now - 86400000 },
   { id: "welcome", name: "welcome.md", kind: "file", parentId: "docs", size: 2400, mime: "text/markdown", modifiedAt: now - 5400000,
-    content: "# Welcome\\n\\nThis **FileManager** is composed entirely from existing sigproui components.\\n\\n- Navigate folders from the tree or breadcrumb\\n- Select with click, Shift+click or Ctrl/Cmd+click\\n- Rename with F2 or the context menu\\n- Drag files onto folders to move them\\n- Drop files from your desktop to upload\\n- Star items to see them under Favorites" },
+    content: "# Welcome\\n\\nThis **FileManager** is composed entirely from existing ignaui components.\\n\\n- Navigate folders from the tree or breadcrumb\\n- Select with click, Shift+click or Ctrl/Cmd+click\\n- Rename with F2 or the context menu\\n- Drag files onto folders to move them\\n- Drop files from your desktop to upload\\n- Star items to see them under Favorites" },
   { id: "budget", name: "budget.xlsx", kind: "file", parentId: "docs", size: 48200, mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", modifiedAt: now - 86400000 * 3 },
   { id: "manual", name: "manual.pdf", kind: "file", parentId: "docs", size: 1280000, mime: "application/pdf", modifiedAt: now - 86400000 * 5 },
   { id: "mountain", name: "mountain.jpg", kind: "file", parentId: "photos", size: 284000, mime: "image/jpeg", modifiedAt: now - 7200000,
@@ -40,7 +40,7 @@ export const fileManagerPage: ComponentPage = {
   title: "FileManager",
   kind: "app",
   description:
-    "Nextcloud-style file browser composed from existing sigproui components: Resizable sidebar with a folder Tree and quick locations, Breadcrumb navigation, toolbar with search, sort, layout switch and selection actions, grid and list views, context and dropdown menus, inline rename, new-folder and upload dialogs, drag files onto folders to move, drop files from the desktop to upload, image/audio/video/PDF/text/Markdown/HTML preview panel (Drawer on small screens), Viewer lightbox, favorites, recent, trash with restore/delete, loading skeletons and empty states. Data is a plain `FileManagerEntry[]` (uncontrolled) or a reactive getter (controlled); every mutation emits onEntriesChange plus a specific callback so a backend adapter can be layered on later.",
+    "Nextcloud-style file browser composed from existing ignaui components: Resizable sidebar with a folder Tree and quick locations, Breadcrumb navigation, toolbar with search, sort, layout switch and selection actions, grid and list views, context and dropdown menus, inline rename, new-folder and upload dialogs, drag files onto folders to move, drop files from the desktop to upload, image/audio/video/PDF/text/Markdown/HTML preview panel (Drawer on small screens), Viewer lightbox, favorites, recent, trash with restore/delete, loading skeletons and empty states. Data is a plain `FileManagerEntry[]` (uncontrolled) or a reactive getter (controlled); every mutation emits onEntriesChange plus a specific callback so a backend adapter can be layered on later.",
   demos: [{ id: "workspace", label: "File workspace", code: demoCode }],
   usage: `<FileManager({
   entries,              // FileManagerEntry[] or () => FileManagerEntry[]
@@ -91,7 +91,7 @@ export const fileManagerPage: ComponentPage = {
     { name: "loading", type: "boolean | (() => boolean)", default: "false", description: "Shows skeleton tiles/rows instead of the listing." },
     { name: "title", type: "string", default: 'i18n "Files"', description: "Root label in the sidebar, breadcrumb and mobile drawer." },
     { name: "fill", type: "boolean", default: "true", description: "Fill the container height; false uses the default 42rem height." },
-    { name: "class", type: "string", description: "Extra classes on the root `.sp-file-manager`." },
+    { name: "class", type: "string", description: "Extra classes on the root `.ig-file-manager`." },
   ],
   events: [
     { name: "onFolderChange", type: "(folderId: string | null) => void", description: "Called when the current folder changes." },

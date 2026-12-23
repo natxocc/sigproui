@@ -1,6 +1,6 @@
-import { effect, h } from "sigpro";
+import { effect, h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
@@ -49,12 +49,12 @@ export function Tabs(props: TabsProps): Element {
     (readProp(closable) ?? false);
   const first = getItems()[0]?.value ?? "";
   const state = useStateValue<string>(value, first, onValueChange);
-  const base = uid("sp-tabs");
+  const base = uid("ig-tabs");
   const variantValue = (): TabsVariant =>
     readProp(variant);
 
   // If the active item disappears (e.g. its tab was closed), fall back to the
-  // first enabled one. Removed nodes are unmounted by SigPro's cleanup, so
+  // first enabled one. Removed nodes are unmounted by ignaJS's cleanup, so
   // their effects/scopes are disposed — no leaked subscriptions.
   effect(() => {
     const list = getItems();
@@ -71,7 +71,7 @@ export function Tabs(props: TabsProps): Element {
   const buttons = (): HTMLButtonElement[] =>
     Array.from(
       (list as HTMLElement | undefined)?.querySelectorAll<HTMLButtonElement>(
-        ".sp-tabs-trigger",
+        ".ig-tabs-trigger",
       ) ?? [],
     );
 
@@ -105,8 +105,8 @@ export function Tabs(props: TabsProps): Element {
     {
       class: () =>
         cn(
-          "sp-tabs-list",
-          variantValue() === "line" && "sp-tabs-list--line",
+          "ig-tabs-list",
+          variantValue() === "line" && "ig-tabs-list--line",
         ),
       role: "tablist",
       "data-variant": variantValue,
@@ -119,7 +119,7 @@ export function Tabs(props: TabsProps): Element {
           {
             type: "button",
             id: `${base}-tab-${i}`,
-            class: "sp-tabs-trigger",
+            class: "ig-tabs-trigger",
             role: "tab",
             disabled: item.disabled,
             "aria-selected": () => (state.read() === item.value ? "true" : "false"),
@@ -134,13 +134,13 @@ export function Tabs(props: TabsProps): Element {
               h(
                 "span",
                 {
-                  class: "sp-tabs-close",
+                  class: "ig-tabs-close",
                   role: "button",
                   tabindex: "-1",
                   "aria-label":
                     typeof item.label === "string"
-                      ? t("sp.closeTabNamed", { name: item.label })
-                      : t("sp.closeTab"),
+                      ? t("ig.closeTabNamed", { name: item.label })
+                      : t("ig.closeTab"),
                   onclick: (e: MouseEvent) => {
                     e.stopPropagation();
                     if (!item.disabled) onClose?.(item.value);
@@ -156,7 +156,7 @@ export function Tabs(props: TabsProps): Element {
   const panel = h(
     "div",
     {
-      class: "sp-tabs-panel",
+      class: "ig-tabs-panel",
       role: "tabpanel",
       tabindex: "0",
       "aria-labelledby": () => {
@@ -176,7 +176,7 @@ export function Tabs(props: TabsProps): Element {
     {
       ...rest,
       class: mergeClass(
-        () => cn("sp-tabs", variantValue() === "boxed" && "sp-tabs--boxed"),
+        () => cn("ig-tabs", variantValue() === "boxed" && "ig-tabs--boxed"),
         cls,
       ),
     },

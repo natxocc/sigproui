@@ -1,6 +1,6 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { onCleanup } from "../primitives/dom.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { watchScroll } from "../core/scroller.ts";
 
@@ -40,16 +40,16 @@ export function Nav(props: NavProps = {}): Element {
     "header",
     {
       ...rest,
-      class: mergeClass(() => cn("sp-nav", sticky && "sp-nav--sticky", compacted() && "sp-nav--compact"), cls),
+      class: mergeClass(() => cn("ig-nav", sticky && "ig-nav--sticky", compacted() && "ig-nav--compact"), cls),
     },
     [
-      h("div", { class: "sp-nav-inner" }, [
-        start != null ? h("div", { class: "sp-nav-start" }, start) : null,
-        center != null ? h("div", { class: "sp-nav-center" }, center) : null,
-        end != null ? h("div", { class: "sp-nav-end" }, end) : null,
+      h("div", { class: "ig-nav-inner" }, [
+        start != null ? h("div", { class: "ig-nav-start" }, start) : null,
+        center != null ? h("div", { class: "ig-nav-center" }, center) : null,
+        end != null ? h("div", { class: "ig-nav-end" }, end) : null,
       ]),
       h("div", {
-        class: "sp-nav-progress",
+        class: "ig-nav-progress",
         style: () => `width:${(ratio() * 100).toFixed(3)}%`,
       }),
     ],

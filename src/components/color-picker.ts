@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { DEFAULT_COLOR, normalizeHex } from "../core/color.ts";
 import { readProp } from "../core/props.ts";
@@ -43,7 +43,7 @@ export function ColorPicker(props: ColorPickerProps): Element {
   const panel = (api: PopupApi): HTMLElement =>
     h(
       "div",
-      { class: "sp-color-picker-panel", role: "dialog", tabindex: "-1" },
+      { class: "ig-color-picker-panel", role: "dialog", tabindex: "-1" },
       Color({
         value: () => hex() ?? DEFAULT_COLOR,
         onValueChange: (v: string) => {
@@ -76,7 +76,7 @@ export function ColorPicker(props: ColorPickerProps): Element {
           class: mergeClass(
             () => {
               const s = readProp(size);
-              return cn("sp-color-picker-trigger", s === "sm" && "sp-color-picker--sm", s === "lg" && "sp-color-picker--lg");
+              return cn("ig-color-picker-trigger", s === "sm" && "ig-color-picker--sm", s === "lg" && "ig-color-picker--lg");
             },
             cls as any,
           ),
@@ -84,7 +84,7 @@ export function ColorPicker(props: ColorPickerProps): Element {
           "aria-label": raw,
           ...rest,
         },
-        h("span", { class: "sp-color-picker-dot", style: () => `background:${raw()};` }),
+        h("span", { class: "ig-color-picker-dot", style: () => `background:${raw()};` }),
       ) as HTMLButtonElement;
     },
     content: panel,

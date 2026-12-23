@@ -8,8 +8,8 @@ export const tooltipPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Tooltip } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Tooltip } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   Tooltip(
@@ -25,8 +25,8 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "sides",
       label: "Sides",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Tooltip } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Tooltip } from "ignaui";
 
 const tip = (side) =>
   Tooltip(
@@ -44,8 +44,8 @@ return div({ class: "flex flex-wrap items-center gap-2 p-8" }, [
     {
       id: "delay",
       label: "Delay",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Tooltip } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Tooltip } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   Tooltip(

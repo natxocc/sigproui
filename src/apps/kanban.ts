@@ -1,6 +1,6 @@
-import { effect, h, signal } from "sigpro";
+import { effect, h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import {
@@ -164,12 +164,12 @@ const SOFT_PRESETS = [NEUTRAL, "#BFDBFE", "#BBF7D0", "#FDE68A", "#FECACA", "#DDD
 const priorityLabel = (priority: KanbanPriority): (() => string) => {
   const key =
     priority === "low"
-      ? "sp.priorityLow"
+      ? "ig.priorityLow"
       : priority === "medium"
-        ? "sp.priorityMedium"
+        ? "ig.priorityMedium"
         : priority === "high"
-          ? "sp.priorityHigh"
-          : "sp.priorityUrgent";
+          ? "ig.priorityHigh"
+          : "ig.priorityUrgent";
   return t(key);
 };
 
@@ -489,7 +489,7 @@ export function Kanban(props: KanbanProps = {}): Element {
           ? error.message
           : typeof error === "string" && error
             ? error
-            : t("sp.saveFailed")();
+            : t("ig.saveFailed")();
       batchError(message);
     };
     if (typeof onSave !== "function") {
@@ -531,7 +531,7 @@ export function Kanban(props: KanbanProps = {}): Element {
   };
 
   const addColumn = (): void => {
-    commit([...getColumns(), { id: uid("sp-kanban-col"), title: t("sp.newGroup")() }]);
+    commit([...getColumns(), { id: uid("ig-kanban-col"), title: t("ig.newGroup")() }]);
   };
 
   const deleteColumn = (id: string): void => {
@@ -594,7 +594,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     }
     drafts({});
     bulkRename(true);
-    requestAnimationFrame(() => boardRoot?.querySelector<HTMLInputElement>(".sp-kanban-rename")?.focus());
+    requestAnimationFrame(() => boardRoot?.querySelector<HTMLInputElement>(".ig-kanban-rename")?.focus());
   };
 
   /* ---- quick card CRUD (editable boards) --------------------------------- */
@@ -604,7 +604,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     addDraft("");
     addDescriptionDraft("");
     requestAnimationFrame(() =>
-      boardRoot?.querySelector<HTMLInputElement>(".sp-kanban-add-input")?.focus(),
+      boardRoot?.querySelector<HTMLInputElement>(".ig-kanban-add-input")?.focus(),
     );
   };
 
@@ -620,7 +620,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     const description = addDescriptionDraft().trim();
     commit(
       addKanbanCard(getColumns(), columnId, {
-        id: uid("sp-kanban-card"),
+        id: uid("ig-kanban-card"),
         title,
         ...(description ? { description } : {}),
       }),
@@ -632,7 +632,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     editingCard(card.id);
     editDraft(typeof card.title === "string" ? card.title : "");
     requestAnimationFrame(() =>
-      boardRoot?.querySelector<HTMLInputElement>(".sp-kanban-card-edit")?.focus(),
+      boardRoot?.querySelector<HTMLInputElement>(".ig-kanban-card-edit")?.focus(),
     );
   };
 
@@ -648,7 +648,7 @@ export function Kanban(props: KanbanProps = {}): Element {
   };
 
   const duplicateCard = (cardId: string): void => {
-    commit(duplicateKanbanCard(getColumns(), cardId, uid("sp-kanban-card")));
+    commit(duplicateKanbanCard(getColumns(), cardId, uid("ig-kanban-card")));
   };
 
   const openCardDetail = (cardId: string): void => {
@@ -900,7 +900,7 @@ export function Kanban(props: KanbanProps = {}): Element {
           })),
         {
           key: "__unassigned__",
-          label: t("sp.unassigned")(),
+          label: t("ig.unassigned")(),
           match: (card: KanbanCard) => (card.assignees ?? []).length === 0,
         },
       ];
@@ -915,7 +915,7 @@ export function Kanban(props: KanbanProps = {}): Element {
         })),
         {
           key: "__none__",
-          label: t("sp.noPriority")(),
+          label: t("ig.noPriority")(),
           match: (card: KanbanCard) => !card.priority,
         },
       ];
@@ -934,7 +934,7 @@ export function Kanban(props: KanbanProps = {}): Element {
       })),
       {
         key: "__unlabeled__",
-        label: t("sp.unlabeled")(),
+        label: t("ig.unlabeled")(),
         match: (card: KanbanCard) => cardLabels(card).length === 0,
       },
     ];
@@ -970,12 +970,12 @@ export function Kanban(props: KanbanProps = {}): Element {
   const duplicateColumn = (col: KanbanColumn): void => {
     const copy: KanbanColumn = {
       ...col,
-      id: uid("sp-kanban-col"),
-      title: `${childText(col.title)} (${t("sp.copy")()})`,
+      id: uid("ig-kanban-col"),
+      title: `${childText(col.title)} (${t("ig.copy")()})`,
       archived: false,
       cards: cardsOf(col).map((card) => ({
         ...card,
-        id: uid("sp-kanban-card"),
+        id: uid("ig-kanban-card"),
         archived: false,
       })),
     };
@@ -990,7 +990,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     renamingColumn(col.id);
     renameDraft(childText(col.title));
     requestAnimationFrame(() =>
-      boardRoot?.querySelector<HTMLInputElement>(".sp-kanban-rename-single")?.focus(),
+      boardRoot?.querySelector<HTMLInputElement>(".ig-kanban-rename-single")?.focus(),
     );
   };
 
@@ -1015,7 +1015,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     editingWip(col.id);
     wipDraft(col.wipLimit != null ? String(col.wipLimit) : "");
     requestAnimationFrame(() =>
-      boardRoot?.querySelector<HTMLInputElement>(".sp-kanban-wip-input")?.focus(),
+      boardRoot?.querySelector<HTMLInputElement>(".ig-kanban-wip-input")?.focus(),
     );
   };
 
@@ -1040,7 +1040,7 @@ export function Kanban(props: KanbanProps = {}): Element {
   const titleNode = (col: KanbanColumn): Child => {
     if (bulkRename()) {
       return Input({
-        class: "sp-kanban-rename",
+        class: "ig-kanban-rename",
         type: "text",
         value: () => drafts()[col.id] ?? (typeof col.title === "string" ? col.title : ""),
         draggable: false,
@@ -1053,7 +1053,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     }
     if (renamingColumn() === col.id) {
       return Input({
-        class: "sp-kanban-rename sp-kanban-rename-single",
+        class: "ig-kanban-rename ig-kanban-rename-single",
         type: "text",
         value: () => renameDraft(),
         draggable: false,
@@ -1069,7 +1069,7 @@ export function Kanban(props: KanbanProps = {}): Element {
         },
       });
     }
-    return h("span", { class: "sp-kanban-col-title" }, col.title ?? "");
+    return h("span", { class: "ig-kanban-col-title" }, col.title ?? "");
   };
 
   /* ---- cards ------------------------------------------------------------------ */
@@ -1223,7 +1223,7 @@ export function Kanban(props: KanbanProps = {}): Element {
       onValueChange: (next: string) => onChange(next),
       placeholder: t(placeholderKey)(),
       size: "sm",
-      class: "sp-kanban-filter",
+      class: "ig-kanban-filter",
     });
 
   /* ---- WIP limits & announcements --------------------------------------------- */
@@ -1312,7 +1312,7 @@ export function Kanban(props: KanbanProps = {}): Element {
       dragKey(card.id);
       touchGhost = h(
         "div",
-        { class: "sp-kanban-drag-ghost", "aria-hidden": "true" },
+        { class: "ig-kanban-drag-ghost", "aria-hidden": "true" },
         childText(card.title) || card.id,
       ) as HTMLElement;
       const rect = el.getBoundingClientRect();
@@ -1337,7 +1337,7 @@ export function Kanban(props: KanbanProps = {}): Element {
         if (source && source.col.id === targetLoc.col.id && source.index < toIndex) {
           toIndex -= 1;
         }
-        const message = t("sp.cardMoved", {
+        const message = t("ig.cardMoved", {
           card: childText(card.title) || card.id,
           column: columnTitle(targetLoc.col),
         })();
@@ -1346,7 +1346,7 @@ export function Kanban(props: KanbanProps = {}): Element {
       } else {
         const targetCol = getColumns().find((c) => c.id === target.id);
         if (!targetCol || exceedsWip(targetCol, fromId)) return;
-        const message = t("sp.cardMoved", {
+        const message = t("ig.cardMoved", {
           card: childText(card.title) || card.id,
           column: columnTitle(targetCol),
         })();
@@ -1453,7 +1453,7 @@ export function Kanban(props: KanbanProps = {}): Element {
             // Same-column moves shift indices once the card is removed.
             const source = locate(move.fromId);
             if (source && source.col.id === target.col.id && source.index < toIndex) toIndex -= 1;
-            const message = t("sp.cardMoved", {
+            const message = t("ig.cardMoved", {
               card: childText(card.title) || card.id,
               column: columnTitle(target.col),
             })();
@@ -1483,7 +1483,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     const attrs: Record<string, unknown> = {
       class: () =>
         cn(
-          "sp-kanban-card",
+          "ig-kanban-card",
           dragKey() === card.id && "is-dragging",
           clickable && "is-clickable",
           selectableEnabled && selection().has(card.id) && "is-selected",
@@ -1521,7 +1521,7 @@ export function Kanban(props: KanbanProps = {}): Element {
             const nextIndex = location.index + (event.key === "ArrowDown" ? 1 : -1);
             if (nextIndex < 0 || nextIndex >= list.length) return;
             event.preventDefault();
-            const message = t("sp.cardMoved", {
+            const message = t("ig.cardMoved", {
               card: childText(card.title) || card.id,
               column: columnTitle(location.col),
             })();
@@ -1540,7 +1540,7 @@ export function Kanban(props: KanbanProps = {}): Element {
           const target = cols[colIndex + (event.key === "ArrowRight" ? 1 : -1)];
           if (!target || exceedsWip(target, card.id)) return;
           event.preventDefault();
-          const message = t("sp.cardMoved", {
+          const message = t("ig.cardMoved", {
             card: childText(card.title) || card.id,
             column: columnTitle(target),
           })();
@@ -1567,7 +1567,7 @@ export function Kanban(props: KanbanProps = {}): Element {
       card.avatar != null && card.avatar !== false
         ? h(
             "span",
-            { class: "sp-kanban-card-avatar" },
+            { class: "ig-kanban-card-avatar" },
             isChildArg(card.avatar) ? (card.avatar as Child) : Avatar(card.avatar as AvatarProps),
           )
         : null;
@@ -1577,7 +1577,7 @@ export function Kanban(props: KanbanProps = {}): Element {
     const selectNode = selectableEnabled
       ? h(
           "span",
-          { class: "sp-kanban-card-select" },
+          { class: "ig-kanban-card-select" },
           Checkbox({
             size: "sm",
             checked: () => selection().has(card.id),
@@ -1585,14 +1585,14 @@ export function Kanban(props: KanbanProps = {}): Element {
             onclick: stopAction,
             onpointerdown: stopAction,
             draggable: false,
-            "aria-label": t("sp.selectCard"),
+            "aria-label": t("ig.selectCard"),
           }),
         )
       : null;
 
     const titleNode = editing
       ? Input({
-          class: "sp-kanban-card-edit",
+          class: "ig-kanban-card-edit",
           type: "text",
           value: () => editDraft(),
           draggable: false,
@@ -1609,7 +1609,7 @@ export function Kanban(props: KanbanProps = {}): Element {
             }
           },
         })
-      : h("span", { class: "sp-kanban-card-title" }, card.title);
+      : h("span", { class: "ig-kanban-card-title" }, card.title);
 
     const actionChildren: Element[] = [];
     if ((editable || archivable) && !editing) {
@@ -1620,9 +1620,9 @@ export function Kanban(props: KanbanProps = {}): Element {
               {
                 variant: "ghost",
                 size: "icon",
-                class: "sp-kanban-card-action",
+                class: "ig-kanban-card-action",
                 draggable: false,
-                "aria-label": t("sp.editCard"),
+                "aria-label": t("ig.editCard"),
                 onpointerdown: stopAction,
                 onclick: (event: MouseEvent) => {
                   event.stopPropagation();
@@ -1632,16 +1632,16 @@ export function Kanban(props: KanbanProps = {}): Element {
               },
               Icon({ name: "pencil", size: "sm" }),
             ),
-            t("sp.editCard"),
+            t("ig.editCard"),
           ),
           tip(
             Button(
               {
                 variant: "ghost",
                 size: "icon",
-                class: "sp-kanban-card-action",
+                class: "ig-kanban-card-action",
                 draggable: false,
-                "aria-label": t("sp.duplicate"),
+                "aria-label": t("ig.duplicate"),
                 onpointerdown: stopAction,
                 onclick: (event: MouseEvent) => {
                   event.stopPropagation();
@@ -1650,7 +1650,7 @@ export function Kanban(props: KanbanProps = {}): Element {
               },
               Icon({ name: "copy", size: "sm" }),
             ),
-            t("sp.duplicate"),
+            t("ig.duplicate"),
           ),
         );
       }
@@ -1661,18 +1661,18 @@ export function Kanban(props: KanbanProps = {}): Element {
               {
                 variant: "ghost",
                 size: "icon",
-                class: "sp-kanban-card-action",
+                class: "ig-kanban-card-action",
                 draggable: false,
-                "aria-label": t("sp.deleteCard"),
+                "aria-label": t("ig.deleteCard"),
                 onpointerdown: stopAction,
                 onclick: (event: MouseEvent) => {
                   event.stopPropagation();
                   requestDeleteCard(card);
                 },
               },
-              Icon({ name: "trash-2", size: "sm", class: "sp-kanban-trash" }),
+              Icon({ name: "trash-2", size: "sm", class: "ig-kanban-trash" }),
             ),
-            t("sp.deleteCard"),
+            t("ig.deleteCard"),
           ),
         );
       }
@@ -1683,9 +1683,9 @@ export function Kanban(props: KanbanProps = {}): Element {
               {
                 variant: "ghost",
                 size: "icon",
-                class: "sp-kanban-card-action",
+                class: "ig-kanban-card-action",
                 draggable: false,
-                "aria-label": t("sp.archive"),
+                "aria-label": t("ig.archive"),
                 onpointerdown: stopAction,
                 onclick: (event: MouseEvent) => {
                   event.stopPropagation();
@@ -1694,28 +1694,28 @@ export function Kanban(props: KanbanProps = {}): Element {
               },
               Icon({ name: "archive", size: "sm" }),
             ),
-            t("sp.archive"),
+            t("ig.archive"),
           ),
         );
       }
     }
     const actionsNode =
       actionChildren.length > 0
-        ? h("span", { class: "sp-kanban-card-actions" }, actionChildren)
+        ? h("span", { class: "ig-kanban-card-actions" }, actionChildren)
         : null;
 
     const hasTitle = card.title != null && card.title !== false;
     const content: Child[] = [];
     if (card.cover) {
       content.push(
-        h("div", { class: "sp-kanban-card-cover" }, [
+        h("div", { class: "ig-kanban-card-cover" }, [
           h("img", { src: card.cover, alt: "", loading: "lazy" }),
         ]),
       );
     }
     if (hasTitle || avatarNode || actionsNode || selectNode) {
       content.push(
-        h("div", { class: "sp-kanban-card-head" }, [
+        h("div", { class: "ig-kanban-card-head" }, [
           selectNode,
           avatarNode,
           titleNode,
@@ -1724,10 +1724,10 @@ export function Kanban(props: KanbanProps = {}): Element {
       );
     }
     if (card.description != null && card.description !== false) {
-      content.push(h("div", { class: "sp-kanban-card-description" }, card.description));
+      content.push(h("div", { class: "ig-kanban-card-description" }, card.description));
     }
     if (card.tags && card.tags.length > 0) {
-      content.push(h("div", { class: "sp-kanban-card-tags" }, card.tags.map(renderTag)));
+      content.push(h("div", { class: "ig-kanban-card-tags" }, card.tags.map(renderTag)));
     }
 
     const stats = kanbanChecklistStats(card.checklist);
@@ -1747,12 +1747,12 @@ export function Kanban(props: KanbanProps = {}): Element {
           Tag(
             {
               variant,
-              class: "sp-kanban-card-type",
+              class: "ig-kanban-card-type",
               "data-type": card.type,
             },
-            t(`sp.cardType_${card.type}`),
+            t(`ig.cardType_${card.type}`),
           ),
-          t("sp.cardType"),
+          t("ig.cardType"),
         ),
       );
     }
@@ -1762,11 +1762,11 @@ export function Kanban(props: KanbanProps = {}): Element {
           h(
             "span",
             {
-              class: "sp-kanban-card-meta-item sp-kanban-card-estimate",
+              class: "ig-kanban-card-meta-item ig-kanban-card-estimate",
             },
-            `${card.estimate} ${t("sp.points")()}`,
+            `${card.estimate} ${t("ig.points")()}`,
           ),
-          t("sp.estimate"),
+          t("ig.estimate"),
         ),
       );
     }
@@ -1776,12 +1776,12 @@ export function Kanban(props: KanbanProps = {}): Element {
           h(
             "span",
             {
-              class: "sp-kanban-card-meta-item sp-kanban-card-priority",
+              class: "ig-kanban-card-meta-item ig-kanban-card-priority",
               "data-priority": card.priority,
             },
             priorityLabel(card.priority),
           ),
-          t("sp.priority"),
+          t("ig.priority"),
         ),
       );
     }
@@ -1793,13 +1793,13 @@ export function Kanban(props: KanbanProps = {}): Element {
             {
               class: () =>
                 cn(
-                  "sp-kanban-card-meta-item sp-kanban-card-due",
+                  "ig-kanban-card-meta-item ig-kanban-card-due",
                   due.getTime() < Date.now() && "is-overdue",
                 ),
             },
             [Icon({ name: "calendar", size: 13 }), formatDate(due)],
           ),
-          t("sp.dueDate"),
+          t("ig.dueDate"),
         ),
       );
     }
@@ -1809,7 +1809,7 @@ export function Kanban(props: KanbanProps = {}): Element {
           h(
             "span",
             {
-              class: "sp-kanban-card-meta-item sp-kanban-card-assignees",
+              class: "ig-kanban-card-meta-item ig-kanban-card-assignees",
             },
             AvatarGroup(
               {},
@@ -1821,7 +1821,7 @@ export function Kanban(props: KanbanProps = {}): Element {
               ),
             ),
           ),
-          t("sp.assignees"),
+          t("ig.assignees"),
         ),
       );
     }
@@ -1831,11 +1831,11 @@ export function Kanban(props: KanbanProps = {}): Element {
           h(
             "span",
             {
-              class: "sp-kanban-card-meta-item sp-kanban-card-checklist",
+              class: "ig-kanban-card-meta-item ig-kanban-card-checklist",
             },
             [Icon({ name: "list", size: 13 }), `${stats.done}/${stats.total}`],
           ),
-          t("sp.checklist"),
+          t("ig.checklist"),
         ),
       );
     }
@@ -1846,11 +1846,11 @@ export function Kanban(props: KanbanProps = {}): Element {
           h(
             "span",
             {
-              class: "sp-kanban-card-meta-item",
+              class: "ig-kanban-card-meta-item",
             },
             [Icon({ name: "paperclip", size: 13 }), String(attachmentCount)],
           ),
-          t("sp.attachments"),
+          t("ig.attachments"),
         ),
       );
     }
@@ -1861,20 +1861,20 @@ export function Kanban(props: KanbanProps = {}): Element {
           h(
             "span",
             {
-              class: "sp-kanban-card-meta-item",
+              class: "ig-kanban-card-meta-item",
             },
             [COMMENT_SVG(), String(commentCount)],
           ),
-          t("sp.comments"),
+          t("ig.comments"),
         ),
       );
     }
     if (meta.length > 0) {
-      content.push(h("div", { class: "sp-kanban-card-meta" }, meta));
+      content.push(h("div", { class: "ig-kanban-card-meta" }, meta));
     }
 
     if (card.footer != null && card.footer !== false) {
-      content.push(h("div", { class: "sp-kanban-card-footer" }, card.footer));
+      content.push(h("div", { class: "ig-kanban-card-footer" }, card.footer));
     }
 
     const el = h("div", attrs, content) as HTMLElement;
@@ -1888,12 +1888,12 @@ export function Kanban(props: KanbanProps = {}): Element {
     if (!editable || !permAddCard(col)) return null;
     if (addingColumn() === col.id) {
       const stopAction = (event: Event): void => event.stopPropagation();
-      return h("div", { class: "sp-kanban-add sp-kanban-add-form" }, [
-        h("div", { class: "sp-kanban-add-row" }, [
+      return h("div", { class: "ig-kanban-add ig-kanban-add-form" }, [
+        h("div", { class: "ig-kanban-add-row" }, [
           Input({
-            class: "sp-kanban-add-input",
+            class: "ig-kanban-add-input",
             type: "text",
-            placeholder: t("sp.addCard"),
+            placeholder: t("ig.addCard"),
             value: () => addDraft(),
             draggable: false,
             onclick: stopAction,
@@ -1915,12 +1915,12 @@ export function Kanban(props: KanbanProps = {}): Element {
                 variant: "ghost",
                 size: "icon",
                 draggable: false,
-                "aria-label": t("sp.add"),
+                "aria-label": t("ig.add"),
                 onclick: () => commitAddCard(col.id),
               },
               Icon({ name: "check", size: "sm" }),
             ),
-            t("sp.add"),
+            t("ig.add"),
           ),
           tip(
             Button(
@@ -1928,18 +1928,18 @@ export function Kanban(props: KanbanProps = {}): Element {
                 variant: "ghost",
                 size: "icon",
                 draggable: false,
-                "aria-label": t("sp.cancel"),
+                "aria-label": t("ig.cancel"),
                 onclick: cancelAddCard,
               },
               Icon({ name: "x", size: "sm" }),
             ),
-            t("sp.cancel"),
+            t("ig.cancel"),
           ),
         ]),
         Textarea({
-          class: "sp-kanban-add-desc",
+          class: "ig-kanban-add-desc",
           rows: 2,
-          placeholder: t("sp.descriptionOptional"),
+          placeholder: t("ig.descriptionOptional"),
           value: () => addDescriptionDraft(),
           draggable: false,
           onclick: stopAction,
@@ -1962,11 +1962,11 @@ export function Kanban(props: KanbanProps = {}): Element {
       {
         variant: "ghost",
         size: "sm",
-        class: "sp-kanban-add-btn",
+        class: "ig-kanban-add-btn",
         draggable: false,
         onclick: () => startAddCard(col.id),
       },
-      [Icon({ name: "plus", size: "sm" }), t("sp.addCard")],
+      [Icon({ name: "plus", size: "sm" }), t("ig.addCard")],
     );
   };
 
@@ -1976,19 +1976,19 @@ export function Kanban(props: KanbanProps = {}): Element {
     if (editable && permManageColumns) {
       items.push(
         {
-          label: t("sp.rename"),
+          label: t("ig.rename"),
           onSelect: () => startRenameColumn(col),
         },
         {
-          label: t("sp.wipLimit"),
+          label: t("ig.wipLimit"),
           onSelect: () => startEditWip(col),
         },
         {
-          label: t("sp.duplicate"),
+          label: t("ig.duplicate"),
           onSelect: () => duplicateColumn(col),
         },
         {
-          label: t("sp.archiveCards"),
+          label: t("ig.archiveCards"),
           disabled: activeCards(col).length === 0,
           onSelect: () => archiveCardsInColumn(col.id),
         },
@@ -1996,34 +1996,34 @@ export function Kanban(props: KanbanProps = {}): Element {
     }
     if (archivable && permManageColumns) {
       items.push({
-        label: t("sp.archive"),
+        label: t("ig.archive"),
         onSelect: () => archiveColumn(col.id),
       });
     }
     if (editable && permDeleteColumn(col)) {
       if (items.length > 0) items.push("-");
       items.push({
-        label: t("sp.delete"),
+        label: t("ig.delete"),
         onSelect: () => requestDeleteColumn(col),
       });
     }
     if (items.length === 0) return null;
     const trigger = h(
       "span",
-      { class: "sp-kanban-col-menu-anchor" },
+      { class: "ig-kanban-col-menu-anchor" },
       tip(
         Button(
           {
             variant: "ghost",
             size: "icon",
-            class: "sp-kanban-col-menu",
+            class: "ig-kanban-col-menu",
             draggable: false,
-            "aria-label": t("sp.moreOptions"),
+            "aria-label": t("ig.moreOptions"),
             onpointerdown: (event: Event) => event.stopPropagation(),
           },
           Icon({ name: "more-horizontal", size: "sm" }),
         ),
-        t("sp.moreOptions"),
+        t("ig.moreOptions"),
         "bottom",
       ),
     );
@@ -2074,7 +2074,7 @@ export function Kanban(props: KanbanProps = {}): Element {
             if (!canMove) return;
             dragKey(null);
             if (exceedsWip(col, move.fromId)) return;
-            const message = t("sp.cardMoved", {
+            const message = t("ig.cardMoved", {
               card: childText(findCardById(move.fromId)?.title) || move.fromId,
               column: columnTitle(col),
             })();
@@ -2141,7 +2141,7 @@ export function Kanban(props: KanbanProps = {}): Element {
       {
         class: () =>
           cn(
-            "sp-kanban-col",
+            "ig-kanban-col",
             readProp(col.class),
             colDragKey() === col.id && "is-dragging",
             isCollapsed() && "is-collapsed",
@@ -2151,17 +2151,17 @@ export function Kanban(props: KanbanProps = {}): Element {
         ...(trackDnd ?? {}),
       },
       [
-        h("div", { class: "sp-kanban-col-header", ...(headerDnd ?? {}) }, [
+        h("div", { class: "ig-kanban-col-header", ...(headerDnd ?? {}) }, [
           collapsible
             ? tip(
                 Button(
                   {
                     variant: "ghost",
                     size: "icon",
-                    class: "sp-kanban-col-collapse",
+                    class: "ig-kanban-col-collapse",
                     draggable: false,
                     "aria-label": () =>
-                      t(isCollapsed() ? "sp.expandColumn" : "sp.collapseColumn")(),
+                      t(isCollapsed() ? "ig.expandColumn" : "ig.collapseColumn")(),
                     onclick: toggleCollapse,
                   },
                   Icon({
@@ -2169,13 +2169,13 @@ export function Kanban(props: KanbanProps = {}): Element {
                     size: "sm",
                   }),
                 ),
-                () => t(isCollapsed() ? "sp.expandColumn" : "sp.collapseColumn")(),
+                () => t(isCollapsed() ? "ig.expandColumn" : "ig.collapseColumn")(),
               )
             : null,
           titleNode(col),
           editingWip() === col.id
             ? Input({
-                class: "sp-kanban-wip-input",
+                class: "ig-kanban-wip-input",
                 type: "number",
                 min: "1",
                 value: () => wipDraft(),
@@ -2198,7 +2198,7 @@ export function Kanban(props: KanbanProps = {}): Element {
                 {
                   class: () =>
                     cn(
-                      "sp-kanban-col-count",
+                      "ig-kanban-col-count",
                       col.wipLimit != null &&
                         totalCards() === col.wipLimit &&
                         "is-full",
@@ -2221,7 +2221,7 @@ export function Kanban(props: KanbanProps = {}): Element {
                 presets: SOFT_PRESETS,
                 value: () => col.color ?? NEUTRAL,
                 onValueChange: (hex: string) => setColor(col.id, hex),
-                class: "sp-kanban-col-color",
+                class: "ig-kanban-col-color",
                 draggable: false,
               })
             : null,
@@ -2229,7 +2229,7 @@ export function Kanban(props: KanbanProps = {}): Element {
         h(
           "div",
           {
-            class: "sp-kanban-col-body",
+            class: "ig-kanban-col-body",
             "data-kanban-column-id": col.id,
             ...(bodyDnd ?? {}),
           },
@@ -2242,10 +2242,10 @@ export function Kanban(props: KanbanProps = {}): Element {
             nodes.push(
               h(
                 "div",
-                { class: "sp-kanban-col-empty" },
+                { class: "ig-kanban-col-empty" },
                 filterActive()
-                  ? t("sp.noResults")
-                  : t(draggable ? "sp.dropCardHere" : "sp.noCards"),
+                  ? t("ig.noResults")
+                  : t(draggable ? "ig.dropCardHere" : "ig.noCards"),
               ),
             );
           }
@@ -2276,27 +2276,27 @@ export function Kanban(props: KanbanProps = {}): Element {
   const archivedCount = (): number => archivedColumns().length + archivedCards().length;
 
   const boardHeader = showHeader
-    ? h("div", { class: "sp-kanban-board-header" }, [
-        hasTitle ? h("span", { class: "sp-kanban-board-title" }, title) : null,
+    ? h("div", { class: "ig-kanban-board-header" }, [
+        hasTitle ? h("span", { class: "ig-kanban-board-title" }, title) : null,
         editable || archivable || undoable || batch || showViewSwitch
-          ? h("span", { class: "sp-kanban-board-actions" }, [
+          ? h("span", { class: "ig-kanban-board-actions" }, [
               ...(showViewSwitch
                 ? [
                     tip(
                       Select({
                         items: [
-                          { value: "board", label: t("sp.viewBoard")() },
-                          { value: "gantt", label: t("sp.viewGantt")() },
+                          { value: "board", label: t("ig.viewBoard")() },
+                          { value: "gantt", label: t("ig.viewGantt")() },
                         ],
                         value: () => viewState.read(),
                         onValueChange: (value: string) =>
                           viewState.write(value as KanbanView),
-                        placeholder: t("sp.view")(),
+                        placeholder: t("ig.view")(),
                         size: "sm",
-                        class: "sp-kanban-view-select",
-                        "aria-label": t("sp.view"),
+                        class: "ig-kanban-view-select",
+                        "aria-label": t("ig.view"),
                       }),
-                      t("sp.view"),
+                      t("ig.view"),
                       "bottom",
                     ),
                   ]
@@ -2308,17 +2308,17 @@ export function Kanban(props: KanbanProps = {}): Element {
                       if (!dirty && !batchSaving() && !batchError()) return null;
                       const status = (): string =>
                         batchSaving()
-                          ? t("sp.saving")()
+                          ? t("ig.saving")()
                           : batchError()
                             ? batchError()!
-                            : t("sp.unsavedChanges")();
-                      return h("span", { class: "sp-kanban-save-bar" }, [
+                            : t("ig.unsavedChanges")();
+                      return h("span", { class: "ig-kanban-save-bar" }, [
                         h(
                           "span",
                           {
                             class: () =>
                               cn(
-                                "sp-kanban-save-status",
+                                "ig-kanban-save-status",
                                 batchError() && !batchSaving() && "is-error",
                               ),
                           },
@@ -2329,10 +2329,10 @@ export function Kanban(props: KanbanProps = {}): Element {
                               {
                                 variant: "default",
                                 size: "sm",
-                                class: "sp-kanban-batch-save",
+                                class: "ig-kanban-batch-save",
                                 onclick: () => void saveBatch(),
                               },
-                              () => t(batchError() ? "sp.retry" : "sp.save")(),
+                              () => t(batchError() ? "ig.retry" : "ig.save")(),
                             )
                           : null,
                         dirty && !batchSaving()
@@ -2340,10 +2340,10 @@ export function Kanban(props: KanbanProps = {}): Element {
                               {
                                 variant: "ghost",
                                 size: "sm",
-                                class: "sp-kanban-batch-discard",
+                                class: "ig-kanban-batch-discard",
                                 onclick: discardBatch,
                               },
-                              t("sp.discard"),
+                              t("ig.discard"),
                             )
                           : null,
                       ]);
@@ -2357,28 +2357,28 @@ export function Kanban(props: KanbanProps = {}): Element {
                         {
                           variant: "ghost",
                           size: "icon",
-                          class: "sp-kanban-undo",
+                          class: "ig-kanban-undo",
                           disabled: () => undoStack().length === 0,
-                          "aria-label": t("sp.undo"),
+                          "aria-label": t("ig.undo"),
                           onclick: undo,
                         },
                         Icon({ name: "undo-2", size: "sm" }),
                       ),
-                      t("sp.undo"),
+                      t("ig.undo"),
                     ),
                     tip(
                       Button(
                         {
                           variant: "ghost",
                           size: "icon",
-                          class: "sp-kanban-redo",
+                          class: "ig-kanban-redo",
                           disabled: () => redoStack().length === 0,
-                          "aria-label": t("sp.redo"),
+                          "aria-label": t("ig.redo"),
                           onclick: redo,
                         },
                         Icon({ name: "redo-2", size: "sm" }),
                       ),
-                      t("sp.redo"),
+                      t("ig.redo"),
                     ),
                   ]
                 : []),
@@ -2391,12 +2391,12 @@ export function Kanban(props: KanbanProps = {}): Element {
                               {
                                 variant: "ghost",
                                 size: "icon",
-                                "aria-label": t("sp.newGroup"),
+                                "aria-label": t("ig.newGroup"),
                                 onclick: addColumn,
                               },
                               Icon({ name: "plus", size: "sm" }),
                             ),
-                            t("sp.newGroup"),
+                            t("ig.newGroup"),
                           ),
                         ]
                       : []),
@@ -2407,13 +2407,13 @@ export function Kanban(props: KanbanProps = {}): Element {
                               {
                                 variant: "ghost",
                                 size: "icon",
-                                class: "sp-kanban-bulk-toggle",
-                                "aria-label": t("sp.editGroups"),
+                                class: "ig-kanban-bulk-toggle",
+                                "aria-label": t("ig.editGroups"),
                                 onclick: toggleBulk,
                               },
                               Icon({ name: () => (bulkRename() ? "check" : "pencil"), size: "sm" }),
                             ),
-                            t("sp.editGroups"),
+                            t("ig.editGroups"),
                           ),
                         ]
                       : []),
@@ -2426,14 +2426,14 @@ export function Kanban(props: KanbanProps = {}): Element {
                         {
                           variant: "ghost",
                           size: "icon",
-                          class: "sp-kanban-archive-toggle",
+                          class: "ig-kanban-archive-toggle",
                           "aria-label": () =>
-                            `${t("sp.archive")()} (${archivedCount()})`,
+                            `${t("ig.archive")()} (${archivedCount()})`,
                           onclick: () => showArchive(true),
                         },
                         Icon({ name: "archive", size: "sm" }),
                       ),
-                      () => `${t("sp.archive")()} (${archivedCount()})`,
+                      () => `${t("ig.archive")()} (${archivedCount()})`,
                     ),
                   ]
                 : []),
@@ -2444,12 +2444,12 @@ export function Kanban(props: KanbanProps = {}): Element {
 
   const toolbarNode =
     searchable || filterable || sortable || showSwimlanes || selectableEnabled
-      ? h("div", { class: "sp-kanban-toolbar" }, [
+      ? h("div", { class: "ig-kanban-toolbar" }, [
           searchable
             ? Input({
-                class: "sp-kanban-search",
+                class: "ig-kanban-search",
                 type: "search",
-                placeholder: t("sp.searchCards"),
+                placeholder: t("ig.searchCards"),
                 value: () => queryState.read(),
                 oninput: (event: Event) =>
                   queryState.write((event.target as HTMLInputElement).value),
@@ -2459,7 +2459,7 @@ export function Kanban(props: KanbanProps = {}): Element {
             ? filterSelect(
                 () => filtersState.read().label ?? "",
                 (value) => setFilter("label", value),
-                "sp.allLabels",
+                "ig.allLabels",
                 () => allLabels().map((label) => ({ value: label, label })),
               )
             : null,
@@ -2467,7 +2467,7 @@ export function Kanban(props: KanbanProps = {}): Element {
             ? filterSelect(
                 () => filtersState.read().assignee ?? "",
                 (value) => setFilter("assignee", value),
-                "sp.allAssignees",
+                "ig.allAssignees",
                 () => allAssignees(),
               )
             : null,
@@ -2475,7 +2475,7 @@ export function Kanban(props: KanbanProps = {}): Element {
             ? filterSelect(
                 () => filtersState.read().priority ?? "",
                 (value) => setFilter("priority", value as KanbanPriority | ""),
-                "sp.allPriorities",
+                "ig.allPriorities",
                 () =>
                   (["low", "medium", "high", "urgent"] as KanbanPriority[]).map((priority) => ({
                     value: priority,
@@ -2487,11 +2487,11 @@ export function Kanban(props: KanbanProps = {}): Element {
             ? filterSelect(
                 () => filtersState.read().due ?? "",
                 (value) => setFilter("due", value as KanbanDueFilter),
-                "sp.anyDue",
+                "ig.anyDue",
                 () => [
-                  { value: "overdue", label: t("sp.dueOverdue")() },
-                  { value: "today", label: t("sp.dueToday")() },
-                  { value: "week", label: t("sp.dueWeek")() },
+                  { value: "overdue", label: t("ig.dueOverdue")() },
+                  { value: "today", label: t("ig.dueToday")() },
+                  { value: "week", label: t("ig.dueWeek")() },
                 ],
               )
             : null,
@@ -2499,19 +2499,19 @@ export function Kanban(props: KanbanProps = {}): Element {
             ? tip(
                 Select({
                   items: [
-                    { value: "manual", label: t("sp.sortManual")() },
-                    { value: "title", label: t("sp.sortTitle")() },
-                    { value: "priority", label: t("sp.sortPriority")() },
-                    { value: "due", label: t("sp.sortDue")() },
+                    { value: "manual", label: t("ig.sortManual")() },
+                    { value: "title", label: t("ig.sortTitle")() },
+                    { value: "priority", label: t("ig.sortPriority")() },
+                    { value: "due", label: t("ig.sortDue")() },
                   ],
                   value: () => sortMode(),
                   onValueChange: (value: string) => applySort(value as KanbanSort),
-                  placeholder: t("sp.sortManual")(),
+                  placeholder: t("ig.sortManual")(),
                   size: "sm",
-                  class: "sp-kanban-filter sp-kanban-sort",
-                  "aria-label": t("sp.sortCards"),
+                  class: "ig-kanban-filter ig-kanban-sort",
+                  "aria-label": t("ig.sortCards"),
                 }),
-                t("sp.sortCards"),
+                t("ig.sortCards"),
                 "bottom",
               )
             : null,
@@ -2519,20 +2519,20 @@ export function Kanban(props: KanbanProps = {}): Element {
             ? tip(
                 Select({
                   items: [
-                    { value: "none", label: t("sp.noSwimlanes")() },
-                    { value: "assignee", label: t("sp.swimlaneAssignee")() },
-                    { value: "priority", label: t("sp.swimlanePriority")() },
-                    { value: "label", label: t("sp.swimlaneLabel")() },
+                    { value: "none", label: t("ig.noSwimlanes")() },
+                    { value: "assignee", label: t("ig.swimlaneAssignee")() },
+                    { value: "priority", label: t("ig.swimlanePriority")() },
+                    { value: "label", label: t("ig.swimlaneLabel")() },
                   ],
                   value: () => swimlanesState.read(),
                   onValueChange: (value: string) =>
                     swimlanesState.write(value as KanbanSwimlaneBy | "none"),
-                  placeholder: t("sp.noSwimlanes")(),
+                  placeholder: t("ig.noSwimlanes")(),
                   size: "sm",
-                  class: "sp-kanban-filter sp-kanban-swimlane-select",
-                  "aria-label": t("sp.swimlanes"),
+                  class: "ig-kanban-filter ig-kanban-swimlane-select",
+                  "aria-label": t("ig.swimlanes"),
                 }),
-                t("sp.swimlanes"),
+                t("ig.swimlanes"),
                 "bottom",
               )
             : null,
@@ -2541,14 +2541,14 @@ export function Kanban(props: KanbanProps = {}): Element {
                 {
                   variant: "ghost",
                   size: "sm",
-                  class: "sp-kanban-select-all",
+                  class: "ig-kanban-select-all",
                   onclick: selectAll,
                 },
                 () => {
                   const all = existingCardIds().size;
                   return selectedIds().length === all && all > 0
-                    ? t("sp.clearSelection")()
-                    : t("sp.selectAll")();
+                    ? t("ig.clearSelection")()
+                    : t("ig.selectAll")();
                 },
               )
             : null,
@@ -2558,24 +2558,24 @@ export function Kanban(props: KanbanProps = {}): Element {
                   {
                     variant: "ghost",
                     size: "sm",
-                    class: "sp-kanban-clear-filters",
+                    class: "ig-kanban-clear-filters",
                     onclick: clearFilters,
                   },
-                  [Icon({ name: "x", size: "sm" }), t("sp.clearFilters")],
+                  [Icon({ name: "x", size: "sm" }), t("ig.clearFilters")],
                 )
               : null,
         ])
       : null;
 
   const selectionBar = selectableEnabled
-    ? h("div", { class: "sp-kanban-selection-bar" }, () => {
+    ? h("div", { class: "ig-kanban-selection-bar" }, () => {
         const ids = selectedIds();
         if (ids.length === 0) return null;
         return [
           h(
             "span",
-            { class: "sp-kanban-selection-count" },
-            t("sp.selectedCount", { rows: ids.length }),
+            { class: "ig-kanban-selection-count" },
+            t("ig.selectedCount", { rows: ids.length }),
           ),
           tip(
             Select({
@@ -2588,22 +2588,22 @@ export function Kanban(props: KanbanProps = {}): Element {
                   })),
               value: () => bulkTarget() || null,
               onValueChange: (value: string) => bulkTarget(value),
-              placeholder: t("sp.moveTo")(),
+              placeholder: t("ig.moveTo")(),
               size: "sm",
-              class: "sp-kanban-bulk-target",
-              "aria-label": t("sp.moveTo"),
+              class: "ig-kanban-bulk-target",
+              "aria-label": t("ig.moveTo"),
             }),
-            t("sp.moveTo"),
+            t("ig.moveTo"),
             "bottom",
           ),
           Button(
-            { variant: "outline", size: "sm", class: "sp-kanban-bulk-move", onclick: bulkMove },
-            t("sp.moveSelected"),
+            { variant: "outline", size: "sm", class: "ig-kanban-bulk-move", onclick: bulkMove },
+            t("ig.moveSelected"),
           ),
           Input({
-            class: "sp-kanban-bulk-label",
+            class: "ig-kanban-bulk-label",
             type: "text",
-            placeholder: t("sp.addLabel"),
+            placeholder: t("ig.addLabel"),
             value: () => bulkLabel(),
             oninput: (event: Event) =>
               bulkLabel((event.target as HTMLInputElement).value),
@@ -2616,7 +2616,7 @@ export function Kanban(props: KanbanProps = {}): Element {
           }),
           Button(
             { variant: "ghost", size: "sm", onclick: bulkAddLabel },
-            t("sp.addLabel"),
+            t("ig.addLabel"),
           ),
           tip(
             Select({
@@ -2631,24 +2631,24 @@ export function Kanban(props: KanbanProps = {}): Element {
                 bulkSetPriority(value as KanbanPriority);
                 bulkPriority("");
               },
-              placeholder: t("sp.setPriority")(),
+              placeholder: t("ig.setPriority")(),
               size: "sm",
-              class: "sp-kanban-bulk-priority",
-              "aria-label": t("sp.setPriority"),
+              class: "ig-kanban-bulk-priority",
+              "aria-label": t("ig.setPriority"),
             }),
-            t("sp.setPriority"),
+            t("ig.setPriority"),
             "bottom",
           ),
           ...(archivable
-            ? [Button({ variant: "ghost", size: "sm", onclick: bulkArchive }, t("sp.archive"))]
+            ? [Button({ variant: "ghost", size: "sm", onclick: bulkArchive }, t("ig.archive"))]
             : []),
           Button(
             { variant: "error", size: "sm", onclick: bulkDelete },
-            t("sp.delete"),
+            t("ig.delete"),
           ),
           Button(
             { variant: "ghost", size: "sm", onclick: clearSelection },
-            t("sp.cancel"),
+            t("ig.cancel"),
           ),
         ];
       })
@@ -2674,28 +2674,28 @@ export function Kanban(props: KanbanProps = {}): Element {
     "div",
     {
       class: () =>
-        cn("sp-kanban-tracks", showSwimlanes && "sp-kanban-tracks--swimlanes"),
+        cn("ig-kanban-tracks", showSwimlanes && "ig-kanban-tracks--swimlanes"),
       role: "list",
       "aria-roledescription": "kanban",
-      "aria-label": t("sp.kanbanBoard"),
+      "aria-label": t("ig.kanbanBoard"),
       ondragover: autoScrollOnDrag,
     },
     () => {
       const cols = getColumns().filter((col) => !col.archived);
       if (cols.length === 0) {
-        return h("div", { class: "sp-kanban-col-empty sp-kanban-board-empty" }, t("sp.noColumns"));
+        return h("div", { class: "ig-kanban-col-empty ig-kanban-board-empty" }, t("ig.noColumns"));
       }
       const lanes = swimlaneList();
       if (lanes.length === 0) return cols.map((col) => columnNode(col));
       return h(
         "div",
-        { class: "sp-kanban-swimlanes" },
+        { class: "ig-kanban-swimlanes" },
         lanes.map((lane) =>
-          h("section", { class: "sp-kanban-swimlane", "data-swimlane": lane.key }, [
-            h("div", { class: "sp-kanban-swimlane-head" }, lane.label),
+          h("section", { class: "ig-kanban-swimlane", "data-swimlane": lane.key }, [
+            h("div", { class: "ig-kanban-swimlane-head" }, lane.label),
             h(
               "div",
-              { class: "sp-kanban-swimlane-cols" },
+              { class: "ig-kanban-swimlane-cols" },
               cols.map((col) => columnNode(col, lane)),
             ),
           ]),
@@ -2756,7 +2756,7 @@ export function Kanban(props: KanbanProps = {}): Element {
           onOpenChange: (open: boolean) => {
             if (!open) showArchive(false);
           },
-          title: t("sp.archived"),
+          title: t("ig.archived"),
           defaultSize: { width: 460, height: 420 },
           minWidth: 300,
           minHeight: 200,
@@ -2766,25 +2766,25 @@ export function Kanban(props: KanbanProps = {}): Element {
               size: "sm",
               onclick: () => showArchive(false),
             },
-            t("sp.close"),
+            t("ig.close"),
           ),
         },
         () => {
           const cols = archivedColumns();
           const cards = archivedCards();
           if (cols.length === 0 && cards.length === 0) {
-            return h("p", { class: "sp-kanban-detail-empty" }, t("sp.noArchived"));
+            return h("p", { class: "ig-kanban-detail-empty" }, t("ig.noArchived"));
           }
-          return h("div", { class: "sp-kanban-archive" }, [
+          return h("div", { class: "ig-kanban-archive" }, [
             ...(cols.length > 0
               ? [
-                  h("div", { class: "sp-kanban-archive-section" }, [
-                    h("h3", { class: "sp-kanban-detail-label" }, t("sp.columns")),
+                  h("div", { class: "ig-kanban-archive-section" }, [
+                    h("h3", { class: "ig-kanban-detail-label" }, t("ig.columns")),
                     ...cols.map((col) =>
-                      h("div", { class: "sp-kanban-archive-row" }, [
+                      h("div", { class: "ig-kanban-archive-row" }, [
                         h(
                           "span",
-                          { class: "sp-kanban-archive-name" },
+                          { class: "ig-kanban-archive-name" },
                           col.title ?? col.id,
                         ),
                         permManageColumns
@@ -2794,7 +2794,7 @@ export function Kanban(props: KanbanProps = {}): Element {
                                 size: "sm",
                                 onclick: () => restoreColumn(col.id),
                               },
-                              [Icon({ name: "undo-2", size: "sm" }), t("sp.unarchive")],
+                              [Icon({ name: "undo-2", size: "sm" }), t("ig.unarchive")],
                             )
                           : null,
                       ]),
@@ -2804,13 +2804,13 @@ export function Kanban(props: KanbanProps = {}): Element {
               : []),
             ...(cards.length > 0
               ? [
-                  h("div", { class: "sp-kanban-archive-section" }, [
-                    h("h3", { class: "sp-kanban-detail-label" }, t("sp.cards")),
+                  h("div", { class: "ig-kanban-archive-section" }, [
+                    h("h3", { class: "ig-kanban-detail-label" }, t("ig.cards")),
                     ...cards.map(({ card, col }) =>
-                      h("div", { class: "sp-kanban-archive-row" }, [
-                        h("span", { class: "sp-kanban-archive-name" }, [
-                          h("span", { class: "sp-kanban-archive-card-title" }, card.title ?? card.id),
-                          h("span", { class: "sp-kanban-archive-col-name" }, col.title ?? col.id),
+                      h("div", { class: "ig-kanban-archive-row" }, [
+                        h("span", { class: "ig-kanban-archive-name" }, [
+                          h("span", { class: "ig-kanban-archive-card-title" }, card.title ?? card.id),
+                          h("span", { class: "ig-kanban-archive-col-name" }, col.title ?? col.id),
                         ]),
                         permArchiveCard(card, col)
                           ? Button(
@@ -2819,7 +2819,7 @@ export function Kanban(props: KanbanProps = {}): Element {
                                 size: "sm",
                                 onclick: () => restoreCard(card.id),
                               },
-                              [Icon({ name: "undo-2", size: "sm" }), t("sp.unarchive")],
+                              [Icon({ name: "undo-2", size: "sm" }), t("ig.unarchive")],
                             )
                           : null,
                       ]),
@@ -2839,7 +2839,7 @@ export function Kanban(props: KanbanProps = {}): Element {
           onOpenChange: (open: boolean) => {
             if (!open) pendingDelete(null);
           },
-          title: t("sp.confirmDelete"),
+          title: t("ig.confirmDelete"),
           defaultSize: { width: 380, height: 190 },
           minWidth: 280,
           minHeight: 150,
@@ -2850,7 +2850,7 @@ export function Kanban(props: KanbanProps = {}): Element {
                 size: "sm",
                 onclick: () => pendingDelete(null),
               },
-              t("sp.cancel"),
+              t("ig.cancel"),
             ),
             Button(
               {
@@ -2858,7 +2858,7 @@ export function Kanban(props: KanbanProps = {}): Element {
                 size: "sm",
                 onclick: confirmPendingDelete,
               },
-              t("sp.delete"),
+              t("ig.delete"),
             ),
           ],
         },
@@ -2867,8 +2867,8 @@ export function Kanban(props: KanbanProps = {}): Element {
           return pending
             ? h(
                 "p",
-                { class: "sp-kanban-confirm-text" },
-                t("sp.confirmDeleteNamed", { name: pending.title })(),
+                { class: "ig-kanban-confirm-text" },
+                t("ig.confirmDeleteNamed", { name: pending.title })(),
               )
             : null;
         },
@@ -2878,7 +2878,7 @@ export function Kanban(props: KanbanProps = {}): Element {
   const boardView = h(
     "div",
     {
-      class: "sp-kanban-board-view",
+      class: "ig-kanban-board-view",
       hidden: () => viewState.read() === "gantt",
     },
     [toolbarNode, selectionBar, tracksEl],
@@ -2887,7 +2887,7 @@ export function Kanban(props: KanbanProps = {}): Element {
   const ganttView = h(
     "div",
     {
-      class: "sp-kanban-gantt-view",
+      class: "ig-kanban-gantt-view",
       hidden: () => viewState.read() !== "gantt",
     },
     [
@@ -2905,13 +2905,13 @@ export function Kanban(props: KanbanProps = {}): Element {
     ],
   );
 
-  boardRoot = h("div", { ...rest, class: mergeClass("sp-kanban", cls) }, [
+  boardRoot = h("div", { ...rest, class: mergeClass("ig-kanban", cls) }, [
     boardHeader,
     boardView,
     ganttView,
     h(
       "div",
-      { class: "sp-kanban-live", "aria-live": "polite", "aria-atomic": "true" },
+      { class: "ig-kanban-live", "aria-live": "polite", "aria-atomic": "true" },
       () => liveMessage(),
     ),
     archiveDialog,

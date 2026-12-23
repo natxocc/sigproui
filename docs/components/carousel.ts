@@ -8,9 +8,9 @@ export const carouselPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { h } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Carousel } from "sigproui";
+      code: `// import { h } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Carousel } from "ignaui";
 
 const slide = (title, text) =>
   div([
@@ -30,9 +30,9 @@ return Carousel({
     {
       id: "controls",
       label: "Controls & dots",
-      code: `// import { h } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Carousel } from "sigproui";
+      code: `// import { h } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Carousel } from "ignaui";
 
 const slide = (title, text) =>
   div([

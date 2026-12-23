@@ -50,9 +50,9 @@ export const treePage: ComponentPage = {
     {
       id: "basic",
       label: "File tree",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Icon, Tree } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Icon, Tree } from "ignaui";
 
 ${projectItems}
 
@@ -76,9 +76,9 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "checkable",
       label: "Checkboxes",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Icon, Tree } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Icon, Tree } from "ignaui";
 
 ${projectItems}
 
@@ -98,7 +98,7 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "search",
       label: "Quick search",
-      code: `// import { Icon, Tree } from "sigproui";
+      code: `// import { Icon, Tree } from "ignaui";
 
 ${projectItems}
 
@@ -112,7 +112,7 @@ return Tree({
     {
       id: "no-search",
       label: "Without search",
-      code: `// import { Icon, Tree } from "sigproui";
+      code: `// import { Icon, Tree } from "ignaui";
 
 ${projectItems}
 
@@ -121,7 +121,7 @@ return Tree({ items, searchable: false, expanded: ["docs"] });`,
     {
       id: "disabled",
       label: "Disabled node",
-      code: `// import { Tree } from "sigproui";
+      code: `// import { Tree } from "ignaui";
 
 return Tree({
   items: [
@@ -146,9 +146,9 @@ return Tree({
     {
       id: "controlled",
       label: "Controlled",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Icon, Tree } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Icon, Tree } from "ignaui";
 
 ${projectItems}
 
@@ -172,8 +172,8 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "dnd",
       label: "Drag and drop",
-      code: `// import { signal } from "sigpro";
-// import { Icon, moveTreeItem, Tree } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { Icon, moveTreeItem, Tree } from "ignaui";
 
 const items = signal([
   { id: "src", label: "src", icon: () => Icon({ name: "folder", size: 16 }), children: [

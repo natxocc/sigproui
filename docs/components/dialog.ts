@@ -9,9 +9,9 @@ export const dialogPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Dialog } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Dialog } from "ignaui";
 
 const open = signal(false);
 
@@ -35,9 +35,9 @@ return div([
     {
       id: "nested",
       label: "Nested popups",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Combobox, DatePicker, Dialog, toast } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Combobox, DatePicker, Dialog, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 const open = signal(false);
@@ -85,9 +85,9 @@ return div([
     {
       id: "width",
       label: "Full width & fullscreen",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Dialog } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Dialog } from "ignaui";
 
 const wide = signal(false);
 const full = signal(false);
@@ -122,9 +122,9 @@ return div({ class: "flex flex-wrap gap-2" }, [
     {
       id: "blocking",
       label: "Non-dismissible",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Dialog } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Dialog } from "ignaui";
 
 const open = signal(false);
 

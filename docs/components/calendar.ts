@@ -9,9 +9,9 @@ export const calendarPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Calendar } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Calendar } from "ignaui";
 
 const date = signal(new Date());
 
@@ -23,8 +23,8 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Calendar } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Calendar } from "ignaui";
 
 return div({ class: "flex flex-wrap gap-6 items-start" }, [
   div({ class: "flex flex-col gap-2" }, [
@@ -44,8 +44,8 @@ return div({ class: "flex flex-wrap gap-6 items-start" }, [
     {
       id: "week-start",
       label: "Week start",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Calendar } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Calendar } from "ignaui";
 
 const sample = (label, weekStartsOn) =>
   div({ class: "flex flex-col gap-2" }, [
@@ -62,9 +62,9 @@ return div({ class: "flex flex-wrap gap-6" }, [
     {
       id: "range",
       label: "Range",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { CalendarRange } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { CalendarRange } from "ignaui";
 
 const range = signal(null);
 
@@ -85,7 +85,7 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "bounds",
       label: "Date bounds",
-      code: `// import { Calendar } from "sigproui";
+      code: `// import { Calendar } from "ignaui";
 
 const today = new Date();
 const max = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
@@ -95,9 +95,9 @@ return Calendar({ min: today, max });`,
     {
       id: "time",
       label: "With hours (time)",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Calendar, CalendarRange } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Calendar, CalendarRange } from "ignaui";
 
 const date = signal(null);
 const range = signal(null);

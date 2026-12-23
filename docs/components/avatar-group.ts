@@ -9,7 +9,7 @@ export const avatarGroupPage: ComponentPage = {
     {
       id: "team",
       label: "Team",
-      code: `// import { Avatar, AvatarGroup } from "sigproui";
+      code: `// import { Avatar, AvatarGroup } from "ignaui";
 
 return AvatarGroup({ "aria-label": "Team" },
   Avatar({ src: "https://i.pravatar.cc/80?img=12", alt: "Ada Lovelace" }),
@@ -21,8 +21,8 @@ return AvatarGroup({ "aria-label": "Team" },
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Avatar, AvatarGroup } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Avatar, AvatarGroup } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 items-start" }, [
   AvatarGroup({ "aria-label": "Small team" },

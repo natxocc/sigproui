@@ -1,4 +1,4 @@
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import type { AvatarProps } from "../components/avatar.ts";
 import type { ListTagInput } from "../components/list.ts";
 import type { FileItem } from "../components/_file-chip.ts";

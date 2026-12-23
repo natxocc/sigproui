@@ -1,4 +1,4 @@
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import type { Align, Side } from "../primitives/popper.ts";
 import { createPopup } from "./_popup.ts";
 import { Menu, type MenuEntry, type MenuSize } from "./menu.ts";

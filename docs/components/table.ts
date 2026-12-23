@@ -14,7 +14,7 @@ export const tablePage: ComponentPage = {
     {
       id: "custom",
       label: "Custom cells",
-      code: `// import { Table, Tag } from "sigproui";
+      code: `// import { Table, Tag } from "ignaui";
 
 ${rowsCode}
 
@@ -38,7 +38,7 @@ return Table({
     {
       id: "caption",
       label: "Caption & alignment",
-      code: `// import { Table } from "sigproui";
+      code: `// import { Table } from "ignaui";
 
 ${rowsCode}
 
@@ -54,7 +54,7 @@ return Table({
     {
       id: "empty",
       label: "Empty",
-      code: `// import { Table } from "sigproui";
+      code: `// import { Table } from "ignaui";
 
 return Table({
   columns: [{ key: "name", header: "Name" }],

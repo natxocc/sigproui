@@ -9,9 +9,9 @@ export const inputOtpPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { InputOTP } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { InputOTP } from "ignaui";
 
 const otp = signal("");
 
@@ -28,8 +28,8 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "modes",
       label: "Modes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { InputOTP } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { InputOTP } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 items-start" }, [
   p({ class: "demo-desc" }, "Numeric · 4 digits"),
@@ -43,7 +43,7 @@ return div({ class: "flex flex-col gap-4 items-start" }, [
     {
       id: "disabled",
       label: "Disabled",
-      code: `// import { InputOTP } from "sigproui";
+      code: `// import { InputOTP } from "ignaui";
 
 return InputOTP({ length: 6, value: "123456", disabled: true });`,
     },

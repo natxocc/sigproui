@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 
 export interface ResizableProps {
@@ -37,14 +37,14 @@ export function Resizable(props: ResizableProps): Element {
   const firstPanel = h(
     "div",
     {
-      class: "sp-resizable-panel sp-resizable-panel--first",
+      class: "ig-resizable-panel ig-resizable-panel--first",
       style: (): Record<string, string> => ({ flexBasis: `${size()}%` }),
     },
     first,
   );
 
   const handle = h("div", {
-    class: "sp-resizable-handle",
+    class: "ig-resizable-handle",
     role: "separator",
     "aria-orientation": orientation === "horizontal" ? "vertical" : "horizontal",
     "aria-valuenow": () => Math.round(size()),
@@ -89,11 +89,11 @@ export function Resizable(props: ResizableProps): Element {
     {
       ...rest,
       class: mergeClass(
-        cn("sp-resizable", orientation === "vertical" && "sp-resizable--vertical"),
+        cn("ig-resizable", orientation === "vertical" && "ig-resizable--vertical"),
         cls,
       ),
     },
-    [firstPanel, handle, h("div", { class: "sp-resizable-panel" }, second)],
+    [firstPanel, handle, h("div", { class: "ig-resizable-panel" }, second)],
   ) as HTMLElement;
 
   return root;

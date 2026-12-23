@@ -1,4 +1,4 @@
-import type { Child } from "sigpro";
+import type { Child } from "ignajs";
 import type { IconName } from "../components/icon.ts";
 
 /** Cell position and size of a widget on the dashboard grid. */

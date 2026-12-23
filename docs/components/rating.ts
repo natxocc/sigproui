@@ -8,9 +8,9 @@ export const ratingPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Rating } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Rating } from "ignaui";
 
 const value = signal(3);
 
@@ -22,8 +22,8 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Rating } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Rating } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Rating({ value: 3, size: "sm" }),
@@ -34,9 +34,9 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "heart",
       label: "Custom icon",
-      code: `// import { h, signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Rating } from "sigproui";
+      code: `// import { h, signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Rating } from "ignaui";
 
 const Heart = () =>
   h("svg", {
@@ -47,7 +47,7 @@ const Heart = () =>
   }, [
     h("path", {
       d: "M12 21s-6.7-4.35-9.33-7.02C.52 11.83.5 8.6 2.34 6.34A5.5 5.5 0 0 1 11 5.6l1 1.1 1-1.1a5.5 5.5 0 0 1 8.66.74c1.84 2.26 1.82 5.49-.33 7.64C18.7 16.65 12 21 12 21Z",
-      class: "sp-rating-star-shape",
+      class: "ig-rating-star-shape",
       "stroke-width": "1.4",
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
@@ -64,8 +64,8 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "max",
       label: "Max & disabled",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Rating } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Rating } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Rating({ value: 7, max: 10 }),

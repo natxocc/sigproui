@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { unmount } from "sigpro";
+import { unmount } from "ignajs";
 import { locale } from "../src/lang/index.ts";
 import { Notifier } from "../src/apps/notifier.ts";
 import { createNotifierDemo } from "../src/apps/notifier-demo.ts";
@@ -16,7 +16,7 @@ function buttonByText(root: ParentNode, text: string): HTMLButtonElement | undef
 }
 
 function filterByText(root: ParentNode, text: string): HTMLButtonElement | undefined {
-  return Array.from(root.querySelectorAll<HTMLButtonElement>(".sp-notifier-filter")).find((button) =>
+  return Array.from(root.querySelectorAll<HTMLButtonElement>(".ig-notifier-filter")).find((button) =>
     button.textContent?.replace(/\s+/g, " ").trim().startsWith(text),
   );
 }
@@ -45,22 +45,22 @@ describe("Notifier component", () => {
     document.body.appendChild(root);
     await wait(0);
 
-    const bubble = root.querySelector<HTMLButtonElement>(".sp-notifier-bubble")!;
+    const bubble = root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!;
     expect(bubble.getAttribute("aria-label")).toBe("Notifications: 5 unread");
-    expect(root.querySelector(".sp-notifier-badge")?.textContent).toBe("5");
-    expect(root.querySelector(".sp-notifier-peek")).toBeNull();
+    expect(root.querySelector(".ig-notifier-badge")?.textContent).toBe("5");
+    expect(root.querySelector(".ig-notifier-peek")).toBeNull();
     expect(root.classList.contains("is-open")).toBe(false);
 
     bubble.click();
     await wait(0);
     expect(root.classList.contains("is-compact")).toBe(true);
-    const panel = root.querySelector(".sp-notifier-panel")!;
+    const panel = root.querySelector(".ig-notifier-panel")!;
     expect(panel.textContent).toContain("Recommended next");
-    expect(panel.querySelector(".sp-notifier-recommend")?.textContent).toContain("Claim conversation");
-    expect(panel.querySelector(".sp-notifier-recommend")?.textContent).toContain("nadie la ha reclamado");
+    expect(panel.querySelector(".ig-notifier-recommend")?.textContent).toContain("Claim conversation");
+    expect(panel.querySelector(".ig-notifier-recommend")?.textContent).toContain("nadie la ha reclamado");
     expect(panel.textContent).toContain("Relevant alerts can interrupt you.");
     expect(panel.textContent).toContain("Chatwoot");
-    expect(panel.querySelectorAll(".sp-notifier-item").length).toBeGreaterThanOrEqual(4);
+    expect(panel.querySelectorAll(".ig-notifier-item").length).toBeGreaterThanOrEqual(4);
     unmount(root);
   });
 
@@ -74,16 +74,16 @@ describe("Notifier component", () => {
     document.body.appendChild(root);
     await wait(0);
 
-    root.querySelector<HTMLButtonElement>(".sp-notifier-bubble")!.click();
+    root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
     await wait(0);
-    const panel = root.querySelector(".sp-notifier-panel")!;
+    const panel = root.querySelector(".ig-notifier-panel")!;
     buttonByText(panel, "Open in Chat")!.click();
     await wait(20);
 
     expect(opened).toHaveLength(1);
     expect(opened[0]!.target.path).toBe("/chat/launch");
     expect(opened[0]!.target.source).toBe("chat");
-    expect(root.querySelector(".sp-notifier-badge")?.textContent).toBe("4");
+    expect(root.querySelector(".ig-notifier-badge")?.textContent).toBe("4");
     expect(root.classList.contains("is-compact")).toBe(false);
     unmount(root);
   });
@@ -94,17 +94,17 @@ describe("Notifier component", () => {
     document.body.appendChild(root);
     await wait(0);
 
-    root.querySelector<HTMLButtonElement>(".sp-notifier-bubble")!.click();
+    root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
     await wait(0);
-    const panel = root.querySelector(".sp-notifier-panel")!;
+    const panel = root.querySelector(".ig-notifier-panel")!;
     buttonByText(panel, "Claim conversation")!.click();
     await wait(40);
 
-    expect(panel.querySelector(".sp-notifier-feedback")?.textContent).toContain(
+    expect(panel.querySelector(".ig-notifier-feedback")?.textContent).toContain(
       "Conversation claimed in Chatwoot.",
     );
-    expect(root.querySelector(".sp-notifier-badge")?.textContent).toBe("4");
-    expect(panel.querySelector(".sp-notifier-recommend")?.textContent).toContain("Factura duplicada de marzo");
+    expect(root.querySelector(".ig-notifier-badge")?.textContent).toBe("4");
+    expect(panel.querySelector(".ig-notifier-recommend")?.textContent).toContain("Factura duplicada de marzo");
     expect(panel.textContent).not.toContain("Conversación sin responder: Carlos Méndez");
     unmount(root);
   });
@@ -117,21 +117,21 @@ describe("Notifier component", () => {
 
     demo.chat.push(liveNotice({ id: "live-high", groupKey: "live-high", title: "Nueva mención urgente" }));
     await wait(0);
-    let peek = root.querySelector(".sp-notifier-peek");
+    let peek = root.querySelector(".ig-notifier-peek");
     expect(peek).not.toBeNull();
     expect(peek?.textContent).toContain("Nueva mención urgente");
-    expect(root.querySelector(".sp-notifier-badge")?.textContent).toBe("6");
-    root.querySelector<HTMLButtonElement>(".sp-notifier-peek-close")!.click();
+    expect(root.querySelector(".ig-notifier-badge")?.textContent).toBe("6");
+    root.querySelector<HTMLButtonElement>(".ig-notifier-peek-close")!.click();
     await wait(0);
-    expect(root.querySelector(".sp-notifier-peek")).toBeNull();
+    expect(root.querySelector(".ig-notifier-peek")).toBeNull();
 
     // Switch to Focus from the compact panel's mode selector.
-    root.querySelector<HTMLButtonElement>(".sp-notifier-bubble")!.click();
+    root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
     await wait(0);
-    const panel = root.querySelector(".sp-notifier-panel")!;
-    panel.querySelector<HTMLButtonElement>(".sp-notifier-mode-select .sp-select-trigger")!.click();
+    const panel = root.querySelector(".ig-notifier-panel")!;
+    panel.querySelector<HTMLButtonElement>(".ig-notifier-mode-select .ig-select-trigger")!.click();
     await wait(0);
-    const focusOption = Array.from(document.querySelectorAll<HTMLElement>(".sp-select-option")).find(
+    const focusOption = Array.from(document.querySelectorAll<HTMLElement>(".ig-select-option")).find(
       (option) => option.textContent?.trim() === "Focus",
     );
     expect(focusOption).toBeDefined();
@@ -141,12 +141,12 @@ describe("Notifier component", () => {
     expect(panel.textContent).toContain("Only critical alerts interrupt you.");
 
     // Close the panel; a high-priority notice is muted, a critical one peeks through.
-    root.querySelector<HTMLButtonElement>(".sp-notifier-bubble")!.click();
+    root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
     await wait(0);
     demo.chat.push(liveNotice({ id: "focus-high", groupKey: "focus-high", title: "Aviso alto en enfoque", priority: "high" }));
     await wait(0);
-    expect(root.querySelector(".sp-notifier-peek")).toBeNull();
-    expect(root.querySelector(".sp-notifier-badge")?.textContent).toBe("7");
+    expect(root.querySelector(".ig-notifier-peek")).toBeNull();
+    expect(root.querySelector(".ig-notifier-badge")?.textContent).toBe("7");
 
     demo.chat.push(
       liveNotice({
@@ -158,7 +158,7 @@ describe("Notifier component", () => {
       }),
     );
     await wait(0);
-    peek = root.querySelector(".sp-notifier-peek");
+    peek = root.querySelector(".ig-notifier-peek");
     expect(peek).not.toBeNull();
     expect(peek?.textContent).toContain("Crítico en enfoque");
     unmount(root);
@@ -170,32 +170,32 @@ describe("Notifier component", () => {
     document.body.appendChild(root);
     await wait(0);
 
-    root.querySelector<HTMLButtonElement>(".sp-notifier-bubble")!.click();
+    root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
     await wait(0);
-    buttonByText(root.querySelector(".sp-notifier-panel")!, "View all notifications")!.click();
+    buttonByText(root.querySelector(".ig-notifier-panel")!, "View all notifications")!.click();
     await wait(0);
     expect(root.classList.contains("is-full")).toBe(true);
-    const center = root.querySelector(".sp-notifier-center")!;
+    const center = root.querySelector(".ig-notifier-center")!;
     expect(center.textContent).toContain("Notification center");
-    expect(center.querySelectorAll(".sp-notifier-item").length).toBe(5);
+    expect(center.querySelectorAll(".ig-notifier-item").length).toBe(5);
 
     const search = center.querySelector<HTMLInputElement>('input[type="search"]')!;
     search.value = "duplicada";
     search.dispatchEvent(new Event("input", { bubbles: true }));
     await wait(0);
-    expect(center.querySelectorAll(".sp-notifier-item").length).toBe(1);
-    expect(center.querySelector(".sp-notifier-item")?.textContent).toContain("Factura duplicada de marzo");
+    expect(center.querySelectorAll(".ig-notifier-item").length).toBe(1);
+    expect(center.querySelector(".ig-notifier-item")?.textContent).toContain("Factura duplicada de marzo");
 
     search.value = "";
     search.dispatchEvent(new Event("input", { bubbles: true }));
     await wait(0);
-    filterByText(center.querySelector(".sp-notifier-filters")!, "Snoozed")!.click();
+    filterByText(center.querySelector(".ig-notifier-filters")!, "Snoozed")!.click();
     await wait(0);
-    expect(center.querySelectorAll(".sp-notifier-item").length).toBe(0);
-    expect(center.querySelector(".sp-notifier-empty")?.textContent).toContain("No notifications match these filters.");
-    filterByText(center.querySelector(".sp-notifier-filters")!, "All")!.click();
+    expect(center.querySelectorAll(".ig-notifier-item").length).toBe(0);
+    expect(center.querySelector(".ig-notifier-empty")?.textContent).toContain("No notifications match these filters.");
+    filterByText(center.querySelector(".ig-notifier-filters")!, "All")!.click();
     await wait(0);
-    expect(center.querySelectorAll(".sp-notifier-item").length).toBe(5);
+    expect(center.querySelectorAll(".ig-notifier-item").length).toBe(5);
 
     center.querySelector<HTMLButtonElement>('button[aria-label="Back"]')!.click();
     await wait(0);
@@ -212,28 +212,28 @@ describe("Notifier component", () => {
     document.body.appendChild(root);
     await wait(0);
 
-    root.querySelector<HTMLButtonElement>(".sp-notifier-bubble")!.click();
+    root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
     await wait(0);
-    const panel = root.querySelector(".sp-notifier-panel")!;
-    const item = panel.querySelector(".sp-notifier-item")!;
-    const title = item.querySelector(".sp-notifier-item-title")!.textContent!;
+    const panel = root.querySelector(".ig-notifier-panel")!;
+    const item = panel.querySelector(".ig-notifier-item")!;
+    const title = item.querySelector(".ig-notifier-item-title")!.textContent!;
     buttonByText(item, "Snooze 1 hour")!.click();
     await wait(20);
-    expect(panel.querySelectorAll(".sp-notifier-item").length).toBe(3);
-    expect(root.querySelector(".sp-notifier-badge")?.textContent).toBe("4");
+    expect(panel.querySelectorAll(".ig-notifier-item").length).toBe(3);
+    expect(root.querySelector(".ig-notifier-badge")?.textContent).toBe("4");
 
     buttonByText(panel, "View all notifications")!.click();
     await wait(0);
-    const center = root.querySelector(".sp-notifier-center")!;
-    filterByText(center.querySelector(".sp-notifier-filters")!, "Snoozed")!.click();
+    const center = root.querySelector(".ig-notifier-center")!;
+    filterByText(center.querySelector(".ig-notifier-filters")!, "Snoozed")!.click();
     await wait(0);
-    const snoozed = center.querySelectorAll(".sp-notifier-item");
+    const snoozed = center.querySelectorAll(".ig-notifier-item");
     expect(snoozed.length).toBe(1);
     expect(snoozed[0]!.textContent).toContain(title);
     buttonByText(snoozed[0]!, "Wake now")!.click();
     await wait(20);
-    expect(center.querySelectorAll(".sp-notifier-item").length).toBe(0);
-    expect(center.querySelector(".sp-notifier-filters")?.textContent).toContain("Snoozed0");
+    expect(center.querySelectorAll(".ig-notifier-item").length).toBe(0);
+    expect(center.querySelector(".ig-notifier-filters")?.textContent).toContain("Snoozed0");
     unmount(root);
   });
 
@@ -243,14 +243,14 @@ describe("Notifier component", () => {
     document.body.appendChild(root);
     await wait(0);
 
-    root.querySelector<HTMLButtonElement>(".sp-notifier-bubble")!.click();
+    root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
     await wait(0);
-    const panel = root.querySelector(".sp-notifier-panel")!;
+    const panel = root.querySelector(".ig-notifier-panel")!;
     buttonByText(panel, "Mark all read")!.click();
     await wait(0);
-    expect(root.querySelector(".sp-notifier-badge")?.textContent).toBe("");
-    expect(panel.querySelector(".sp-notifier-feedback")?.textContent).toContain("marked as read");
-    expect(panel.querySelectorAll(".sp-notifier-item").length).toBeGreaterThan(0);
+    expect(root.querySelector(".ig-notifier-badge")?.textContent).toBe("");
+    expect(panel.querySelector(".ig-notifier-feedback")?.textContent).toContain("marked as read");
+    expect(panel.querySelectorAll(".ig-notifier-item").length).toBeGreaterThan(0);
     unmount(root);
   });
 });

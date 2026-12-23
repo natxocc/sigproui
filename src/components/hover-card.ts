@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { onCleanup } from "../primitives/dom.ts";
@@ -35,7 +35,7 @@ export function HoverCard(props: HoverCardProps, ...kids: Child[]): Element {
 
   const panel = h(
     "div",
-    { class: mergeClass("sp-hovercard", cls), tabindex: "-1" },
+    { class: mergeClass("ig-hovercard", cls), tabindex: "-1" },
     flattenChildren(kids),
   ) as HTMLElement;
 

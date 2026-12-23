@@ -1,4 +1,4 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import {
   code,
   div,

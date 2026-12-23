@@ -4,14 +4,14 @@ export const reactivityPage: ComponentPage = {
   id: "helpers-reactivity",
   title: "Reactivity",
   description:
-    "Helpers used internally to build sigproui components: read reactive props, keep attribute getters reactive, bridge controlled/uncontrolled state and accept content as the first argument.",
+    "Helpers used internally to build ignaui components: read reactive props, keep attribute getters reactive, bridge controlled/uncontrolled state and accept content as the first argument.",
   demos: [
     {
       id: "read-prop",
       label: "readProp & isChildArg",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, isChildArg, readProp } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, isChildArg, readProp } from "ignaui";
 
 const label = signal("Hello");
 

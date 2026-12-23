@@ -10,20 +10,20 @@ export const layoutPage: ComponentPage = {
   id: "layout",
   title: "Layout (CSS)",
   description:
-    'sigproui positioning utilities (import "sigproui/layout.css"): flexbox and a 12-column grid, plus spacing and sizes with compact classes like gap-4 or max-w-104. The grid uses grid-cols-1..12 and col-span-* for distribution. The scale is --sp-spacing (0.25rem) multiplied by the number.',
-  usage: `import "sigproui/layout.css"
+    'ignaui positioning utilities (import "ignaui/layout.css"): flexbox and a 12-column grid, plus spacing and sizes with compact classes like gap-4 or max-w-104. The grid uses grid-cols-1..12 and col-span-* for distribution. The scale is --ig-spacing (0.25rem) multiplied by the number.',
+  usage: `import "ignaui/layout.css"
 tag({ class: PROPS }, CONTENT)`,
   content: {
     type: "Child | Child[]",
     description:
-      "The content to arrange goes here: any sigproui component, DOM element or text placed inside the tag. The utility classes lay out these children; the CSS itself renders nothing.",
+      "The content to arrange goes here: any ignaUI component, DOM element or text placed inside the tag. The utility classes lay out these children; the CSS itself renders nothing.",
   },
   demos: [
     {
       id: "flex",
       label: "Flex",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/layout.css";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/layout.css";
 
 ${boxCode}
 
@@ -36,8 +36,8 @@ return div({ class: "flex flex-wrap items-center justify-between gap-4 w-full h-
     {
       id: "basic",
       label: "Basic flexbox",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/layout.css";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/layout.css";
 
 ${boxCode}
 
@@ -57,8 +57,8 @@ return div({ class: "flex flex-col gap-4 w-full" }, [
     {
       id: "alignment",
       label: "Alignment",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/layout.css";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/layout.css";
 
 ${boxCode}
 
@@ -71,8 +71,8 @@ return div({ class: "flex items-center justify-between h-24 p-2 w-full max-w-96"
     {
       id: "grid",
       label: "Grid (12 columns)",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/layout.css";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/layout.css";
 
 ${boxCode}
 
@@ -91,8 +91,8 @@ return div({ class: "grid grid-cols-12 gap-2 w-full" }, [
     {
       id: "simple-grid",
       label: "Simple grid",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/layout.css";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/layout.css";
 
 ${boxCode}
 
@@ -107,8 +107,8 @@ return div({ class: "grid grid-cols-3 gap-2 w-full max-w-96" }, [
     {
       id: "spacing",
       label: "Spacing & sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/layout.css";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/layout.css";
 
 ${boxCode}
 
@@ -129,8 +129,8 @@ return div({ class: "flex flex-col gap-4 w-full" }, [
     {
       id: "position",
       label: "Position",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/layout.css";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/layout.css";
 
 ${boxCode}
 
@@ -142,8 +142,8 @@ return div({ class: "relative h-32 w-full max-w-96", style: "border:1px dashed v
     {
       id: "order",
       label: "Order & growth",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/layout.css";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/layout.css";
 
 ${boxCode}
 
@@ -157,7 +157,7 @@ return div({ class: "flex gap-2 w-full max-w-96" }, [
   props: [
     { name: "flex / grid / block / hidden", type: "display", description: "display: flex, grid, block, inline-flex, inline-grid, none…" },
     { name: "flex-row / flex-col / flex-wrap", type: "flex-direction / flex-wrap", description: "Direction and wrapping of the flex container." },
-    { name: "gap-* · gap-x-* · gap-y-*", type: "0…32 (× --sp-spacing)", description: "Gap between children; gap-4 = 1rem." },
+    { name: "gap-* · gap-x-* · gap-y-*", type: "0…32 (× --ig-spacing)", description: "Gap between children; gap-4 = 1rem." },
     { name: "p-* / px-* / py-* / m-* …", type: "0…32 and auto (margin)", description: "Padding and margin on all axes and sides." },
     { name: "w-* / h-*", type: "numeric, fractions, full, screen, auto, fit", description: "w-64 = 16rem; w-1/2 = 50%; w-full = 100%." },
     { name: "max-w-* / min-w-* / max-h-* / min-h-*", type: "numeric, fractions, full, prose, none", description: "Size limits; max-w-104 = 26rem." },
@@ -165,6 +165,6 @@ return div({ class: "flex gap-2 w-full max-w-96" }, [
     { name: "items-* / justify-* / place-*", type: "start, center, end, between, stretch…", description: "Alignment on both axes (flex and grid)." },
     { name: "order-* / flex-1 / grow / shrink", type: "0…12, first, last + flex", description: "Visual order and growth of children." },
     { name: "relative / absolute / inset-* / top-*…", type: "position + inset", description: "Absolute and relative positioning." },
-    { name: "--sp-spacing", type: "0.25rem (token)", description: "Base unit of the entire numeric scale; redefine it in your CSS." },
+    { name: "--ig-spacing", type: "0.25rem (token)", description: "Base unit of the entire numeric scale; redefine it in your CSS." },
   ],
 };

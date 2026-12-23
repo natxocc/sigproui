@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { readProp } from "../core/props.ts";
 import { onCleanup } from "../primitives/dom.ts";
@@ -45,7 +45,7 @@ export interface EmojiPickerProps {
   [key: string]: unknown;
 }
 
-const STORE_KEY = "sigproui:emoji-frequent";
+const STORE_KEY = "ignaui:emoji-frequent";
 const CELL_REM = 1.65;
 /** Cells rendered up front and per scroll batch (the dataset is ~680). */
 const INITIAL_CELLS = 120;
@@ -83,7 +83,7 @@ export function Emoji(props: EmojiProps = {}): Element {
       "button",
       {
         type: "button",
-        class: "sp-emoji-cell",
+        class: "ig-emoji-cell",
         role: option ? "option" : undefined,
         onclick: () => pick(emoji),
       },
@@ -103,8 +103,8 @@ export function Emoji(props: EmojiProps = {}): Element {
     const out: string[] = [];
     const cols = readProp(columns);
     const rowCount = readProp(rows);
-    if (cols && cols > 0) out.push(`--sp-emoji-cols:${cols}`);
-    if (rowCount && rowCount > 0) out.push(`--sp-emoji-max:${rowCount * CELL_REM}rem`);
+    if (cols && cols > 0) out.push(`--ig-emoji-cols:${cols}`);
+    if (rowCount && rowCount > 0) out.push(`--ig-emoji-max:${rowCount * CELL_REM}rem`);
     return out.join(";");
   };
 
@@ -112,14 +112,14 @@ export function Emoji(props: EmojiProps = {}): Element {
   // Batches are appended imperatively (never re-rendering the list) so the
   // scroll position survives; a sentinel loads the next one as it comes into view.
   const lazy = typeof IntersectionObserver !== "undefined";
-  const sentinel = h("div", { class: "sp-emoji-sentinel", "aria-hidden": "true" });
+  const sentinel = h("div", { class: "ig-emoji-sentinel", "aria-hidden": "true" });
   const initial = lazy ? emojiData.slice(0, INITIAL_CELLS) : emojiData;
   let rendered = initial.length;
   const gridChildren: Element[] = initial.map((entry) => cell(entry, true));
   if (rendered < emojiData.length) gridChildren.push(sentinel);
   const grid = h(
     "div",
-    { class: "sp-emoji-grid", role: "listbox" },
+    { class: "ig-emoji-grid", role: "listbox" },
     gridChildren,
   ) as HTMLElement;
 
@@ -152,9 +152,9 @@ export function Emoji(props: EmojiProps = {}): Element {
 
   return h(
     "div",
-    { ...rest, class: mergeClass("sp-emoji-picker", cls), style: gridStyle },
+    { ...rest, class: mergeClass("ig-emoji-picker", cls), style: gridStyle },
     [
-      h("div", { class: "sp-emoji-frequent" }, frequentRow),
+      h("div", { class: "ig-emoji-frequent" }, frequentRow),
       grid,
     ],
   );

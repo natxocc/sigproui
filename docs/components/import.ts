@@ -9,9 +9,9 @@ export const importPage: ComponentPage = {
     {
       id: "basic",
       label: "CSV / XLSX to JSON",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Import } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Import } from "ignaui";
 
 const result = signal(null);
 const error = signal("");
@@ -38,9 +38,9 @@ return div({ class: "flex flex-col gap-3 w-full max-w-104" }, [
     {
       id: "sheet",
       label: "Pick an Excel sheet",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Import } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Import } from "ignaui";
 
 const result = signal(null);
 

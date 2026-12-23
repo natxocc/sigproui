@@ -9,8 +9,8 @@ export const scrollTopPage: ComponentPage = {
     {
       id: "basic",
       label: "Back to top",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ScrollTop } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ScrollTop } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 w-full" }, [
   ScrollTop({ threshold: 400 }),

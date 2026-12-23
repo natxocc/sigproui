@@ -1,18 +1,18 @@
 {
-  "name": "sigproui",
-  "version": "2.1.3",
-  "description": "UI component library for SigPro — self-styling reactive components, zero CSS frameworks.",
+  "name": "ignaui",
+  "version": "1.0.0",
+  "description": "UI component library for ignaJS — self-styling reactive components, zero CSS frameworks.",
   "type": "module",
   "license": "MIT",
   "author": {
     "name": "NatxoCC",
-    "email": "sigpro@natxocc.com",
-    "url": "https://sigpro.natxocc.com"
+    "email": "igna@natxocc.com",
+    "url": "https://github.com/natxocc/ignaUI"
   },
-  "homepage": "https://sigproui.natxocc.com/#/",
+  "homepage": "https://ignaui.natxocc.com/#/",
   "repository": {
     "type": "git",
-    "url": "https://git.natxocc.com/natxocc/sigproui"
+    "url": "https://github.com/natxocc/ignaUI"
   },
   "module": "./dist/index.js",
   "main": "./dist/index.js",
@@ -65,7 +65,7 @@
     "build:docs": "bun run scripts/build-docs.ts"
   },
   "peerDependencies": {
-    "sigpro": "^2.1.0",
+    "ignajs": "^1.0.0",
     "livekit-client": "^2.0.0"
   },
   "peerDependenciesMeta": {

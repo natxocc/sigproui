@@ -19,12 +19,12 @@ describe("FileUpload size", () => {
   test("rows rendered by the upload list carry data-size", async () => {
     const el = FileUpload({ size: "sm", label: "Files" }) as unknown as HTMLElement;
     document.body.append(el);
-    const input = el.querySelector<HTMLInputElement>(".sp-file-upload-input")!;
+    const input = el.querySelector<HTMLInputElement>(".ig-file-upload-input")!;
     const file = new File(["hello"], "note.txt", { type: "text/plain" });
     Object.defineProperty(input, "files", { value: [file], configurable: true });
     input.dispatchEvent(new Event("change"));
     await Promise.resolve();
-    const rows = document.querySelectorAll(".sp-file-upload-item[data-size='sm']");
+    const rows = document.querySelectorAll(".ig-file-upload-item[data-size='sm']");
     expect(rows.length).toBe(1);
     el.remove();
     document.body.innerHTML = "";
@@ -42,7 +42,7 @@ describe("FileList size", () => {
     }) as unknown as HTMLElement;
     document.body.append(el);
     expect(el.getAttribute("data-size")).toBe("sm");
-    const items = el.querySelectorAll(".sp-file-upload-item[data-size='sm'], .sp-message-file[data-size='sm']");
+    const items = el.querySelectorAll(".ig-file-upload-item[data-size='sm'], .ig-message-file[data-size='sm']");
     expect(items.length).toBe(2);
     el.remove();
     document.body.innerHTML = "";

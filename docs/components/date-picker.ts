@@ -9,9 +9,9 @@ export const datePickerPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { DatePicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { DatePicker } from "ignaui";
 
 const date = signal(null);
 
@@ -27,9 +27,9 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "week-start",
       label: "Week start",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { DatePicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { DatePicker } from "ignaui";
 
 const date = signal(null);
 
@@ -53,8 +53,8 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { DatePicker } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { DatePicker } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   DatePicker({ size: "sm", placeholder: "Small" }),
@@ -65,9 +65,9 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "custom-trigger",
       label: "Custom trigger",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, DatePicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, DatePicker } from "ignaui";
 
 const date = signal(null);
 
@@ -84,9 +84,9 @@ return DatePicker({
     {
       id: "time",
       label: "With hours (time)",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { DatePicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { DatePicker } from "ignaui";
 
 const date = signal(null);
 
@@ -98,9 +98,9 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "in-winbox",
       label: "Inside Winbox",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, DatePicker, Winbox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, DatePicker, Winbox } from "ignaui";
 
 const open = signal(false);
 const date = signal(null);
@@ -126,9 +126,9 @@ return div([
     {
       id: "in-dialog",
       label: "Inside Dialog",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, DatePicker, Dialog } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, DatePicker, Dialog } from "ignaui";
 
 const open = signal(false);
 const date = signal(null);
@@ -163,7 +163,7 @@ return div([
     { name: "time", type: "boolean", description: "Show an hour slider below the calendar (0–23h, step 1h); picked dates carry the hour and the trigger shows it." },
     { name: "trigger", type: "Element | ((state) => Element)", description: "Custom trigger element, or a builder receiving { open, label, isPlaceholder, value }. Default: a button with the calendar icon and formatted date. When passed, the default trigger props (class, style, size, rest) are ignored." },
     { name: "open", type: "boolean | (() => boolean)", description: "Controlled open state; pair with onOpenChange (e.g. to close from a custom trigger or another field)." },
-    { name: "class", type: "string | (() => string)", description: "Extra classes on the default trigger, merged with sp-datepicker-trigger." },
+    { name: "class", type: "string | (() => string)", description: "Extra classes on the default trigger, merged with ig-datepicker-trigger." },
     { name: "style / …rest", type: "unknown", description: "Other props (style, disabled, id, aria-*, data-*) are forwarded to the default trigger button." },
   ],
   events: [

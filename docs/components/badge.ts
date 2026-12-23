@@ -8,8 +8,8 @@ export const badgePage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Badge, Button } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Badge, Button } from "ignaui";
 
 const variants = ["default", "secondary", "info", "success", "warning", "error"];
 
@@ -22,8 +22,8 @@ return div({ class: "flex flex-wrap items-center gap-8 p-4" },
     {
       id: "positions",
       label: "Positions",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Avatar, Badge } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Avatar, Badge } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-8 p-4" }, [
   Badge({ value: 1, position: "top-right" }, Avatar({ text: "NC" })),
@@ -35,9 +35,9 @@ return div({ class: "flex flex-wrap items-center gap-8 p-4" }, [
     {
       id: "dots",
       label: "Dots",
-      code: `// import { h } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Avatar, Badge, Button } from "sigproui";
+      code: `// import { h } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Avatar, Badge, Button } from "ignaui";
 
 const Bell = () =>
   h("svg", {
@@ -64,8 +64,8 @@ return div({ class: "flex items-center gap-8 p-4" }, [
     {
       id: "values",
       label: "Counts & max",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Avatar, Badge, Button } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Avatar, Badge, Button } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-8 p-4" }, [
   Badge({ value: 0 }, Button({ variant: "outline" }, "Zero hidden")),

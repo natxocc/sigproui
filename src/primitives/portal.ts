@@ -1,4 +1,4 @@
-import { effect, unmount, untrack } from "sigpro";
+import { effect, unmount, untrack } from "ignajs";
 import { animateIn, animateOut, type AnimKind, type AnimationHandle } from "./animation.ts";
 
 export interface PortalOptions {
@@ -28,7 +28,7 @@ export interface PortalOptions {
  *
  * Closing only detaches — content keeps its listeners and scopes so reused
  * nodes survive reopenings; the returned disposer releases them once via
- * SigPro's `unmount`.
+ * ignaJS's `unmount`.
  */
 export function createPortal(options: PortalOptions): () => void {
   const parent = options.parent ?? document.body;

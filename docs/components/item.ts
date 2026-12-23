@@ -9,8 +9,8 @@ export const itemPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Badge, Icon, Item } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Badge, Icon, Item } from "ignaui";
 
 return div({ class: "flex flex-col gap-0 w-full", style: "max-width:28rem;" }, [
   Item({
@@ -34,8 +34,8 @@ return div({ class: "flex flex-col gap-0 w-full", style: "max-width:28rem;" }, [
     {
       id: "notification",
       label: "Notification row",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Card, Icon, Item } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Card, Icon, Item } from "ignaui";
 
 return Card({ title: "Notifications" },
   div({ class: "flex flex-col" }, [

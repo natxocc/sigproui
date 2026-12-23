@@ -9,9 +9,9 @@ export const emojiPage: ComponentPage = {
     {
       id: "panel",
       label: "Emoji panel",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Emoji } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Emoji } from "ignaui";
 
 const picked = signal("");
 
@@ -23,7 +23,7 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "grid-size",
       label: "Columns and rows",
-      code: `// import { Emoji } from "sigproui";
+      code: `// import { Emoji } from "ignaui";
 
 return Emoji({ columns: 10, rows: 3 });`,
     },

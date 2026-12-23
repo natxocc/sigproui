@@ -16,7 +16,7 @@ export const splitButtonPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { SplitButton, toast } from "sigproui";
+      code: `// import { SplitButton, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
@@ -30,8 +30,8 @@ return SplitButton({
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { SplitButton, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { SplitButton, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
@@ -46,8 +46,8 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { SplitButton, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { SplitButton, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}

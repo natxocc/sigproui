@@ -1,10 +1,10 @@
-/* Docs site layout — uses sigproui tokens so it follows light/dark themes. */
+/* Docs site layout — uses ignaui tokens so it follows light/dark themes. */
 
 body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--sp-font-sans);
+  font-family: var(--ig-font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -29,7 +29,7 @@ body {
   color: var(--muted-foreground);
   font-size: 0.8rem;
 }
-/* Language selector in the header bar (sigproui Select, compact). */
+/* Language selector in the header bar (ignaui Select, compact). */
 .docs-lang-select {
   width: 4.75rem;
   flex: none;
@@ -156,7 +156,7 @@ body {
 
 /* Mobile navigation drawer: the sidebar is hidden below 900px, so its content
    is reused inside a Drawer panel instead of being sticky/scrollable itself. */
-.docs-nav-drawer .sp-overlay-content {
+.docs-nav-drawer .ig-overlay-content {
   padding: 0.5rem 1.25rem 1.25rem;
 }
 .docs-nav--drawer {
@@ -442,36 +442,36 @@ body {
 .live-playground-main {
   grid-template-columns: minmax(0, 1fr);
 }
-.live-playground-main.sp-resizable {
+.live-playground-main.ig-resizable {
   min-height: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   overflow: hidden;
 }
-.live-playground-main.sp-resizable > .sp-resizable-panel {
+.live-playground-main.ig-resizable > .ig-resizable-panel {
   display: flex;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
 }
-.live-playground-main.sp-resizable > .sp-resizable-panel > .live-playground-pane {
+.live-playground-main.ig-resizable > .ig-resizable-panel > .live-playground-pane {
   flex: 1 1 auto;
   min-height: 0;
 }
-.live-playground-main.sp-resizable .live-playground-preview {
+.live-playground-main.ig-resizable .live-playground-preview {
   flex: 1;
 }
-.live-playground-main.sp-resizable > .sp-resizable-handle:hover {
+.live-playground-main.ig-resizable > .ig-resizable-handle:hover {
   background: var(--ring);
 }
-.live-playground-main.sp-resizable--vertical {
+.live-playground-main.ig-resizable--vertical {
   height: 56rem;
 }
-.live-playground-main.sp-resizable--vertical .live-playground-editor-wrap,
-.live-playground-main.sp-resizable--vertical .live-playground-editor,
-.live-playground-main.sp-resizable--vertical .live-playground-highlight,
-.live-playground-main.sp-resizable--vertical .live-playground-preview {
+.live-playground-main.ig-resizable--vertical .live-playground-editor-wrap,
+.live-playground-main.ig-resizable--vertical .live-playground-editor,
+.live-playground-main.ig-resizable--vertical .live-playground-highlight,
+.live-playground-main.ig-resizable--vertical .live-playground-preview {
   min-height: 0;
 }
 @media (min-width: 980px) {
@@ -515,8 +515,8 @@ body {
   align-items: center;
   gap: 0.125rem;
 }
-.live-playground-actions .sp-btn--icon,
-.live-playground-toolbar-end .sp-btn--icon {
+.live-playground-actions .ig-btn--icon,
+.live-playground-toolbar-end .ig-btn--icon {
   width: 1.75rem;
   height: 1.75rem;
 }
@@ -612,7 +612,7 @@ body {
 .live-playground.is-fullscreen {
   position: fixed;
   inset: 1rem;
-  /* Keep below sigproui overlays/menus (--sp-z-overlay: 100 and up): popups
+  /* Keep below ignaui overlays/menus (--ig-z-overlay: 100 and up): popups
      portal to <body>, so a higher fullscreen layer would cover them. */
   z-index: 60;
   margin: 0;
@@ -624,10 +624,10 @@ body {
   flex: 1;
   min-height: 0;
 }
-.live-playground.is-fullscreen .live-playground-main.sp-resizable--vertical {
+.live-playground.is-fullscreen .live-playground-main.ig-resizable--vertical {
   height: auto;
 }
-.live-playground.is-fullscreen .live-playground-main.sp-resizable > .sp-resizable-panel {
+.live-playground.is-fullscreen .live-playground-main.ig-resizable > .ig-resizable-panel {
   height: 100%;
   overflow: hidden;
 }
@@ -727,7 +727,7 @@ body {
   align-items: center;
   gap: 0.375rem;
 }
-.typing-actions .sp-btn {
+.typing-actions .ig-btn {
   gap: 0.35rem;
 }
 @media (max-width: 979px) {

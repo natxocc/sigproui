@@ -1,16 +1,16 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { t } from "../lang/index.ts";
 import { Icon } from "./icon.ts";
 
-const inputStyles = cva("sp-input", {
+const inputStyles = cva("ig-input", {
   variants: {
     size: {
-      sm: "sp-input--sm",
-      lg: "sp-input--lg",
+      sm: "ig-input--sm",
+      lg: "ig-input--lg",
     },
   },
 });
@@ -52,7 +52,7 @@ export function Input(props: InputProps = {}): Element {
   const input = h("input", {
     ...rest,
     type: isPassword && passwordToggle ? inputType : type,
-    class: mergeClass(inputStyles({ size }), hasWrap ? "sp-input--inner" : cls),
+    class: mergeClass(inputStyles({ size }), hasWrap ? "ig-input--inner" : cls),
     "aria-invalid": ariaInvalid,
   });
 
@@ -60,15 +60,15 @@ export function Input(props: InputProps = {}): Element {
 
   return h("div", { class: mergeClass(() => {
     const sz = readProp(size);
-    return ["sp-input-wrap", sz === "sm" ? "sp-input-wrap--sm" : sz === "lg" ? "sp-input-wrap--lg" : ""].filter(Boolean).join(" ");
+    return ["ig-input-wrap", sz === "sm" ? "ig-input-wrap--sm" : sz === "lg" ? "ig-input-wrap--lg" : ""].filter(Boolean).join(" ");
   }, cls) }, [
-    leading ? h("span", { class: "sp-input-icon" }, leading) : null,
+    leading ? h("span", { class: "ig-input-icon" }, leading) : null,
     input,
     isPassword && passwordToggle
       ? h("button", {
           type: "button",
-          class: "sp-input-toggle",
-          "aria-label": () => (show() ? t("sp.hidePassword")() : t("sp.showPassword")()),
+          class: "ig-input-toggle",
+          "aria-label": () => (show() ? t("ig.hidePassword")() : t("ig.showPassword")()),
           onclick: () => show(!show()),
         }, () => (show() ? EYE_OFF() : EYE()))
       : null,
@@ -98,7 +98,7 @@ export function Textarea(props: TextareaProps = {}): Element {
     class: mergeClass(
       () => {
         const s = readProp(size);
-        return ["sp-textarea", s === "sm" ? "sp-textarea--sm" : s === "lg" ? "sp-textarea--lg" : ""]
+        return ["ig-textarea", s === "sm" ? "ig-textarea--sm" : s === "lg" ? "ig-textarea--lg" : ""]
           .filter(Boolean)
           .join(" ");
       },

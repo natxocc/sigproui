@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import type { Align, Side } from "../primitives/popper.ts";
@@ -45,7 +45,7 @@ export function Popover(props: PopoverProps, ...kids: Child[]): Element {
   const panel = h(
     "div",
     {
-      class: mergeClass("sp-popover", cls),
+      class: mergeClass("ig-popover", cls),
       role: "dialog",
       tabindex: "-1",
     },

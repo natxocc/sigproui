@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { Icon } from "./icon.ts";
 
@@ -42,17 +42,17 @@ export function Steps(props: StepsProps): Element {
 
   return h("ol", {
     ...rest,
-    class: mergeClass(cn("sp-steps", orientation === "vertical" && "sp-steps--vertical"), cls),
+    class: mergeClass(cn("ig-steps", orientation === "vertical" && "ig-steps--vertical"), cls),
   }, items.map((step, i) => {
     const status = () => i < cur() ? "complete" : i === cur() ? "current" : "upcoming";
-    const colorStyle = () => step.color ? `--sp-step-color:${step.color};` : undefined;
+    const colorStyle = () => step.color ? `--ig-step-color:${step.color};` : undefined;
     const interactive = onValueChange != null && !step.disabled;
     const activate = (): void => {
       if (onValueChange != null && !step.disabled) onValueChange(i);
     };
     return h("li", {
       class: () => cn(
-        "sp-steps-step",
+        "ig-steps-step",
         `is-${status()}`,
         step.disabled && "is-disabled",
         interactive && "is-clickable",
@@ -71,13 +71,13 @@ export function Steps(props: StepsProps): Element {
           }
         : undefined,
     }, [
-      h("div", { class: "sp-steps-indicator" }, [
-        h("span", { class: "sp-steps-circle" }, () => step.icon ?? (status() === "complete" ? CHECK() : String(i + 1))),
-        i < items.length - 1 ? h("span", { class: "sp-steps-line", "aria-hidden": "true" }) : null,
+      h("div", { class: "ig-steps-indicator" }, [
+        h("span", { class: "ig-steps-circle" }, () => step.icon ?? (status() === "complete" ? CHECK() : String(i + 1))),
+        i < items.length - 1 ? h("span", { class: "ig-steps-line", "aria-hidden": "true" }) : null,
       ]),
-      h("div", { class: "sp-steps-content" }, [
-        h("span", { class: "sp-steps-label" }, step.label),
-        step.description ? h("span", { class: "sp-steps-desc" }, step.description) : null,
+      h("div", { class: "ig-steps-content" }, [
+        h("span", { class: "ig-steps-label" }, step.label),
+        step.description ? h("span", { class: "ig-steps-desc" }, step.description) : null,
       ]),
     ]);
   }));

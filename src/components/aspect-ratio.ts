@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
@@ -18,9 +18,9 @@ export function AspectRatio(props: AspectRatioProps | Child = {}, ...children: C
     "div",
     {
       ...rest,
-      class: mergeClass("sp-aspect-ratio", cls),
+      class: mergeClass("ig-aspect-ratio", cls),
       style: `aspect-ratio: ${ratio}`,
     },
-    h("div", { class: "sp-aspect-ratio-inner" }, children),
+    h("div", { class: "ig-aspect-ratio-inner" }, children),
   );
 }

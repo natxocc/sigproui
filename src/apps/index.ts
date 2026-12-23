@@ -1,14 +1,14 @@
 /* ==========================================================================
-   sigproui — Apps public API
+   ignaui — Apps public API
    The full applications: Chat, Dashboard, FileManager, Gantt, History,
    Kanban, Mail, Notifier, Scheduler. Import the components from
-   "sigproui/apps" and the Apps stylesheet with:
+   "ignaui/apps" and the Apps stylesheet with:
 
-     import "sigproui/theme.css";
-     import "sigproui/components.css";
-     import "sigproui/apps.css";
+     import "ignaui/theme.css";
+     import "ignaui/components.css";
+     import "ignaui/apps.css";
 
-   The root entry "sigproui" re-exports the same names (plus every component),
+   The root entry "ignaui" re-exports the same names (plus every component),
    so either entry works — pick the one that matches your mental model.
    ========================================================================== */
 

@@ -10,7 +10,7 @@ export const dropdownMenuPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { Button, DropdownMenu, toast } from "sigproui";
+      code: `// import { Button, DropdownMenu, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
@@ -29,8 +29,8 @@ return DropdownMenu({
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, DropdownMenu, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, DropdownMenu, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
@@ -49,8 +49,8 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "placement",
       label: "Placement",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, DropdownMenu } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, DropdownMenu } from "ignaui";
 
 const items = [
   { label: "Edit" },

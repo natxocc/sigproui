@@ -9,9 +9,9 @@ export const listPage: ComponentPage = {
     {
       id: "inbox",
       label: "Inbox",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Icon, List } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Icon, List } from "ignaui";
 
 // Every field is optional: avatar (AvatarProps or custom node), title,
 // subtitle, description preview, time, icons, tags, unread emphasis,
@@ -36,7 +36,7 @@ const emails = [
     id: "github",
     avatar: { text: "GH" },
     title: "GitHub",
-    subtitle: "[sigproui] PR #42 merged",
+    subtitle: "[ignaUI] PR #42 merged",
     description: "Your pull request was merged into main.",
     time: "09:10",
     tags: [{ label: "Notifications", variant: "secondary" }],
@@ -69,9 +69,9 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:34rem;" }, [
     {
       id: "compact",
       label: "Compact without dividers",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { List } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { List } from "ignaui";
 
 // dividers: false removes row separators; icons, tags and custom
 // children compose any row layout.
@@ -93,9 +93,9 @@ return div({ class: "w-full", style: "max-width:26rem;" }, [
     {
       id: "playlist",
       label: "Playlist actions",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, List } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, List } from "ignaui";
 
 // The third column (trailing) holds actions. Here a play button per row:
 // buttons inside a row never trigger selection.
@@ -137,9 +137,9 @@ return div({ class: "w-full", style: "max-width:28rem;" }, [
     {
       id: "reorder",
       label: "Drag and drop",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { List } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { List } from "ignaui";
 
 // Enable draggable rows and reorder the source array on drop.
 const items = signal([

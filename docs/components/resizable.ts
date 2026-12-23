@@ -14,8 +14,8 @@ export const resizablePage: ComponentPage = {
     {
       id: "horizontal",
       label: "Horizontal",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Resizable } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Resizable } from "ignaui";
 
 ${paneCode}
 
@@ -31,8 +31,8 @@ return div({ class: "w-full max-w-136" }, [
     {
       id: "vertical",
       label: "Vertical",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Resizable } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Resizable } from "ignaui";
 
 ${paneCode}
 
@@ -48,8 +48,8 @@ return div({ class: "w-full max-w-136" }, [
     {
       id: "nested",
       label: "Mixed layout",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Resizable } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Resizable } from "ignaui";
 
 ${paneCode}
 

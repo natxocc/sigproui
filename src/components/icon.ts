@@ -1,6 +1,6 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp, propGetter } from "../core/props.ts";
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { builtinIcons } from "./icon-data.ts";
 
@@ -113,7 +113,7 @@ export function Icon(props: IconProps = {}): Element {
       "stroke-linejoin": "round",
       "aria-hidden": labelled ? undefined : "true",
       ...rest,
-      class: mergeClass("sp-icon", cls),
+      class: mergeClass("ig-icon", cls),
     },
     () => iconNodes(nameOf()),
   );

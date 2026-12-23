@@ -9,9 +9,9 @@ export const modalPage: ComponentPage = {
     {
       id: "confirm",
       label: "Confirm deletion",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Modal } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Modal } from "ignaui";
 
 const open = signal(false);
 
@@ -32,9 +32,9 @@ return div([
     {
       id: "fullwidth",
       label: "Full width",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Modal } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Modal } from "ignaui";
 
 const open = signal(false);
 
@@ -53,9 +53,9 @@ return div([
     {
       id: "fullscreen",
       label: "Fullscreen",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Modal } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Modal } from "ignaui";
 
 const open = signal(false);
 

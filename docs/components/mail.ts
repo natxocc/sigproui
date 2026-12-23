@@ -1,7 +1,7 @@
 import type { ComponentPage } from "../page.ts";
 
-const workspaceCode = `// import { Mail, createMailDemo } from "sigproui/apps";
-// import "sigproui/apps.css";
+const workspaceCode = `// import { Mail, createMailDemo } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const demo = createMailDemo();
 const store = demo.store;
@@ -23,10 +23,10 @@ return div({ style: "width:100%;max-width:1180px;height:760px;display:flex;" }, 
   }),
 ]);`;
 
-const gatewayCode = `// import { Mail, createMailStore } from "sigproui/apps";
-// import "sigproui/apps.css";
-// import { createMailDemoSeed, createMemoryMailGateway } from "sigproui/apps";
-// import "sigproui/apps.css";
+const gatewayCode = `// import { Mail, createMailStore } from "ignaui/apps";
+// import "ignaui/apps.css";
+// import { createMailDemoSeed, createMemoryMailGateway } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 // Any MailGateway works here. For a real server:
 //   const gateway = createJmapGateway({
@@ -152,7 +152,7 @@ export const mailPage: ComponentPage = {
     {
       name: "class",
       type: "PropValue<string>",
-      description: "Extra classes on the root `.sp-mail` element.",
+      description: "Extra classes on the root `.ig-mail` element.",
     },
   ],
   events: [

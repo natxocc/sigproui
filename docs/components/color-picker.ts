@@ -8,9 +8,9 @@ export const colorPickerPage: ComponentPage = {
     {
       id: "picker",
       label: "ColorPicker",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ColorPicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ColorPicker } from "ignaui";
 
 const color = signal("#7C3AED");
 
@@ -25,9 +25,9 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "presets",
       label: "Presets",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ColorPicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ColorPicker } from "ignaui";
 
 const color = signal("#0EA5E9");
 
@@ -43,9 +43,9 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "palette",
       label: "Palette mode",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ColorPicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ColorPicker } from "ignaui";
 
 const color = signal("#22C55E");
 
@@ -62,8 +62,8 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ColorPicker } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ColorPicker } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-4" }, [
   ColorPicker({ size: "sm", value: "#7C3AED" }),
@@ -74,8 +74,8 @@ return div({ class: "flex flex-wrap items-center gap-4" }, [
     {
       id: "custom-trigger",
       label: "Custom trigger",
-      code: `// import { signal } from "sigpro";
-// import { Button, ColorPicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { Button, ColorPicker } from "ignaui";
 
 const color = signal("#7C3AED");
 

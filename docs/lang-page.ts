@@ -4,13 +4,13 @@ export const langPage: ComponentPage = {
   id: "lang",
   title: "Language (i18n)",
   description:
-    "Reactive i18n built into sigproui. Register dictionaries with addLang, read/change locale with locale, and translate with t(). Dictionaries merge per locale: app keys are flat, library keys carry the sp.* prefix — no collisions. Built-in locales: en (default), es, ca.",
+    "Reactive i18n built into ignaUI. Register dictionaries with addLang, read/change locale with locale, and translate with t(). Dictionaries merge per locale: app keys are flat, library keys carry the ig.* prefix — no collisions. Built-in locales: en (default), es, ca.",
   demos: [
     {
       id: "basic",
       label: "Basic usage",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { addLang, Button, locale, t } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { addLang, Button, locale, t } from "ignaui";
 
 addLang({
   en: { greeting: "Hello", save: "Save", welcome: "Welcome, {name}" },
@@ -33,8 +33,8 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "merge",
       label: "Merge translations",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { addLang, Button, locale, t } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { addLang, Button, locale, t } from "ignaui";
 
 // addLang() merges dictionaries per locale and can be called multiple times.
 addLang({
@@ -62,7 +62,7 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     { name: "addLang(obj)", type: "(obj: Record<string, Record<string, string>>) => void", description: "Registers/merges translation dictionaries per locale. Multiple calls and JSON imports are merged." },
     { name: 't("key", vars?)', type: "(key: string, vars?: Record<string, string | number>) => () => string", description:
         "Returns a reactive getter for the key. Supports {name} interpolation. Fallback: current locale → en → key." },
-    { name: "Key convention", type: "sp.* vs flat", description:
-        "Built-in library keys are prefixed with sp. (e.g., t(\"sp.close\"), t(\"sp.search\")). App keys live flat in the same dictionaries and cannot collide with them by accident. To override a library string, register \"sp.<key>\" via addLang." },
+    { name: "Key convention", type: "ig.* vs flat", description:
+        "Built-in library keys are prefixed with ig. (e.g., t(\"ig.close\"), t(\"ig.search\")). App keys live flat in the same dictionaries and cannot collide with them by accident. To override a library string, register \"ig.<key>\" via addLang." },
   ],
 };

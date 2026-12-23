@@ -9,9 +9,9 @@ export const hoverCardPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { h } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Avatar, Button, HoverCard } from "sigproui";
+      code: `// import { h } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Avatar, Button, HoverCard } from "ignaui";
 
 return HoverCard(
   { trigger: Avatar({ alt: "Ada Lovelace" }) },
@@ -25,9 +25,9 @@ return HoverCard(
     {
       id: "sides",
       label: "Sides",
-      code: `// import { h } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, HoverCard } from "sigproui";
+      code: `// import { h } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, HoverCard } from "ignaui";
 
 const card = (title) => [
   h("strong", {}, title),

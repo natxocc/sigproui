@@ -1,15 +1,15 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
 import { cva } from "../core/variants.ts";
 
-const paginationStyles = cva("sp-pagination", {
+const paginationStyles = cva("ig-pagination", {
   variants: {
     size: {
-      sm: "sp-pagination--sm",
-      lg: "sp-pagination--lg",
+      sm: "ig-pagination--sm",
+      lg: "ig-pagination--lg",
     },
   },
 });
@@ -98,23 +98,23 @@ export function Pagination(props: PaginationProps): Element {
   return h(
     "nav",
     {
-      "aria-label": t("sp.pagination"),
+      "aria-label": t("ig.pagination"),
       ...rest,
       // Expose the digit count of the largest page number so every numbered
-      // button can share one fixed width (see .sp-pagination-num in CSS).
+      // button can share one fixed width (see .ig-pagination-num in CSS).
       style: (): Record<string, string> => ({
-        "--sp-pagination-digits": `${String(count()).length}`,
+        "--ig-pagination-digits": `${String(count()).length}`,
       }),
       class: mergeClass(paginationStyles({ size }), cls),
     },
-    h("ul", { class: "sp-pagination-list" }, [
+    h("ul", { class: "ig-pagination-list" }, [
       h("li", {}, [
         h(
           "button",
           {
             type: "button",
-            class: "sp-pagination-btn",
-            "aria-label": t("sp.previousPage"),
+            class: "ig-pagination-btn",
+            "aria-label": t("ig.previousPage"),
             disabled: () => read() <= 1,
             onclick: () => go(read() - 1),
           },
@@ -126,14 +126,14 @@ export function Pagination(props: PaginationProps): Element {
           ? h(
               "li",
               {},
-              h("span", { class: "sp-pagination-ellipsis", "aria-hidden": "true" }, "…"),
+              h("span", { class: "ig-pagination-ellipsis", "aria-hidden": "true" }, "…"),
             )
           : h("li", {}, [
               h(
                 "button",
                 {
                   type: "button",
-                  class: "sp-pagination-btn sp-pagination-num",
+                  class: "ig-pagination-btn ig-pagination-num",
                   "aria-current": () => (read() === p ? "page" : undefined),
                   onclick: () => go(p),
                 },
@@ -146,8 +146,8 @@ export function Pagination(props: PaginationProps): Element {
           "button",
           {
             type: "button",
-            class: "sp-pagination-btn",
-            "aria-label": t("sp.nextPage"),
+            class: "ig-pagination-btn",
+            "aria-label": t("ig.nextPage"),
             disabled: () => read() >= count(),
             onclick: () => go(read() + 1),
           },

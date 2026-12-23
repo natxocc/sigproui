@@ -9,9 +9,9 @@ export const viewerPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Viewer } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Viewer } from "ignaui";
 
 const open = signal(false);
 const images = [
@@ -28,9 +28,9 @@ return div([
     {
       id: "captions",
       label: "Captions & controlled index",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Viewer } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Viewer } from "ignaui";
 
 const open = signal(false);
 const index = signal(0);

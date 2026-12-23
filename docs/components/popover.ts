@@ -9,8 +9,8 @@ export const popoverPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Input, Label, Popover } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Input, Label, Popover } from "ignaui";
 
 return Popover(
   {
@@ -27,8 +27,8 @@ return Popover(
     {
       id: "sides",
       label: "Sides",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Popover } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Popover } from "ignaui";
 
 const pop = (side) =>
   Popover(
@@ -48,9 +48,9 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Popover } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Popover } from "ignaui";
 
 const open = signal(false);
 

@@ -9,7 +9,7 @@ export const fileListPage: ComponentPage = {
     {
       id: "rows",
       label: "Upload rows",
-      code: `// import { FileList } from "sigproui";
+      code: `// import { FileList } from "ignaui";
 
 return div({ class: "w-full", style: "max-width:28rem;" }, [
   FileList({
@@ -26,7 +26,7 @@ return div({ class: "w-full", style: "max-width:28rem;" }, [
     {
       id: "chips",
       label: "Inline attachment chips",
-      code: `// import { FileList } from "sigproui";
+      code: `// import { FileList } from "ignaui";
 
 return div({ class: "w-full", style: "max-width:28rem;" }, [
   FileList({
@@ -41,7 +41,7 @@ return div({ class: "w-full", style: "max-width:28rem;" }, [
     {
       id: "sizes",
       label: "Sizes (form mode)",
-      code: `// import { FileList, Input } from "sigproui";
+      code: `// import { FileList, Input } from "ignaui";
 
 // size matches Input/Button controls — mix lists with form fields in one row.
 return div({ class: "flex flex-col gap-3 w-full", style: "max-width:28rem;" }, [
@@ -59,6 +59,6 @@ return div({ class: "flex flex-col gap-3 w-full", style: "max-width:28rem;" }, [
     { name: "removable", type: "boolean | (() => boolean)", default: "false", description: "Show a remove action on each item." },
     { name: "onRemove", type: "(file: FileItem, index: number) => void", description: "Called when the remove action is pressed." },
     { name: "onDownload", type: "(file: FileItem, index: number) => void", description: "Called for row items without `href` when the download button is pressed." },
-    { name: "class", type: "string", description: "Extra classes on the root `.sp-file-list`." },
+    { name: "class", type: "string", description: "Extra classes on the root `.ig-file-list`." },
   ],
 };

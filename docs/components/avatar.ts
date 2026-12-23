@@ -8,8 +8,8 @@ export const avatarPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Avatar } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Avatar } from "ignaui";
 
 return div({ class: "flex items-center gap-3" }, [
   Avatar({ src: "https://i.pravatar.cc/80?img=12", alt: "User", size: "sm" }),
@@ -20,8 +20,8 @@ return div({ class: "flex items-center gap-3" }, [
     {
       id: "fallback",
       label: "Fallback",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Avatar } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Avatar } from "ignaui";
 
 return div({ class: "flex items-center gap-3" }, [
   Avatar({ alt: "Ada Lovelace" }),

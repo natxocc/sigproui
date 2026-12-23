@@ -1,7 +1,7 @@
 import type { ComponentPage } from "../page.ts";
 
 const itemsCode = `const items = [
-  { value: "sigpro", label: "SigPro" },
+  { value: "ignajs", label: "ignaJS" },
   { value: "react", label: "React" },
   { value: "svelte", label: "Svelte" },
   { value: "vue", label: "Vue", disabled: true },
@@ -16,8 +16,8 @@ export const selectPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Select } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Select } from "ignaui";
 
 ${itemsCode}
 
@@ -30,9 +30,9 @@ return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Select } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Select } from "ignaui";
 
 ${itemsCode}
 
@@ -51,13 +51,13 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "multiple",
       label: "Multiple",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Select } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Select } from "ignaui";
 
 ${itemsCode}
 
-const values = signal(["sigpro"]);
+const values = signal(["ignajs"]);
 
 return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Select({
@@ -73,8 +73,8 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "side",
       label: "Opening side",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Select } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Select } from "ignaui";
 
 ${itemsCode}
 
@@ -86,8 +86,8 @@ return div({ class: "flex flex-wrap items-center gap-4 p-12" }, [
     {
       id: "icons",
       label: "Item icons",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Select } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Select } from "ignaui";
 
 const dot = (color) => span({ style: \`display:inline-block;width:.7rem;height:.7rem;border-radius:999px;background:\${color};\` });
 

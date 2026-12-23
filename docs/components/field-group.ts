@@ -9,8 +9,8 @@ export const fieldGroupPage: ComponentPage = {
     {
       id: "columns",
       label: "Columns",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Field, FieldGroup, Input } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Field, FieldGroup, Input } from "ignaui";
 
 return div({ class: "flex flex-col gap-6 w-full max-w-120" }, [
   p({ class: "demo-desc" }, "2 columns"),
@@ -30,8 +30,8 @@ return div({ class: "flex flex-col gap-6 w-full max-w-120" }, [
     {
       id: "legend",
       label: "Semantic grouping (legend)",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Field, FieldGroup, Input } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Field, FieldGroup, Input } from "ignaui";
 
 return div({ class: "flex flex-col gap-6 w-full max-w-120" }, [
   p({ class: "demo-desc" }, "legend renders a real <fieldset>, grouping the fields semantically:"),
@@ -47,8 +47,8 @@ return div({ class: "flex flex-col gap-6 w-full max-w-120" }, [
     {
       id: "vertical",
       label: "One column",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Field, FieldGroup, Input } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Field, FieldGroup, Input } from "ignaui";
 
 return div({ class: "w-full max-w-80" }, [
   FieldGroup(

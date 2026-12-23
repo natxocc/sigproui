@@ -7,7 +7,7 @@
  * inline string. No external libraries, works in browser and Bun/Node.
  *
  * @example
- * import { downloadXlsx } from "sigproui";
+ * import { downloadXlsx } from "ignaui";
  *
  * downloadXlsx("people.xlsx", {
  *   columns: [{ key: "name", header: "Name" }, { key: "age", header: "Age" }],

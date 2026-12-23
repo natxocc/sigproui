@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { PropValue } from "ignajs";
 import { cn } from "../core/cn.ts";
 import { fold } from "../core/text.ts";
 import { useStateValue } from "../core/state.ts";
@@ -106,13 +106,13 @@ export function TokenInput(props: TokenInputProps): Element {
     }
     const check = validate?.(value);
     if (check === false || typeof check === "string") {
-      error(typeof check === "string" ? check : t("sp.tokenInvalid")());
+      error(typeof check === "string" ? check : t("ig.tokenInvalid")());
       return false;
     }
     if (!creatable && !fromSuggestion) {
       const exact = matches().find((s) => s.value === value || (s.label ?? "") === value);
       if (!exact) {
-        error(t("sp.tokenInvalid")());
+        error(t("ig.tokenInvalid")());
         return false;
       }
       error("");
@@ -205,11 +205,11 @@ export function TokenInput(props: TokenInputProps): Element {
     ...rest,
     id,
     name,
-    class: "sp-token-input-field",
+    class: "ig-token-input-field",
     value: () => query(),
     disabled: () => isDisabled(),
     placeholder,
-    "aria-label": ariaLabel ?? placeholder ?? t("sp.tokenInput"),
+    "aria-label": ariaLabel ?? placeholder ?? t("ig.tokenInput"),
     invalid: () => Boolean(error()),
     "aria-expanded": () => (open() && activeOptions().length > 0 ? "true" : "false"),
     role: "combobox",
@@ -220,7 +220,7 @@ export function TokenInput(props: TokenInputProps): Element {
       if (!isDisabled()) open(true);
     },
     onblur: (e: FocusEvent) => {
-      const root = (e.currentTarget as HTMLElement).closest(".sp-token-input");
+      const root = (e.currentTarget as HTMLElement).closest(".ig-token-input");
       const next = e.relatedTarget as Node | null;
       if (!next || !root?.contains(next)) {
         open(false);
@@ -232,7 +232,7 @@ export function TokenInput(props: TokenInputProps): Element {
   const panel = h(
     "div",
     {
-      class: "sp-token-panel",
+      class: "ig-token-panel",
       role: "listbox",
       style: () => (open() && activeOptions().length > 0 ? undefined : { display: "none" }),
     },
@@ -240,7 +240,7 @@ export function TokenInput(props: TokenInputProps): Element {
       activeOptions().map((item, index) =>
         Button({
           variant: "ghost",
-          class: () => (highlight() === index ? "sp-token-option is-active" : "sp-token-option"),
+          class: () => (highlight() === index ? "ig-token-option is-active" : "ig-token-option"),
           disabled: item.disabled,
           role: "option",
           "aria-selected": highlight() === index ? "true" : "false",
@@ -257,17 +257,17 @@ export function TokenInput(props: TokenInputProps): Element {
   return h(
     "div",
     {
-      class: () => cn("sp-token-input", isDisabled() && "is-disabled", typeof cls === "function" ? cls() : cls),
+      class: () => cn("ig-token-input", isDisabled() && "is-disabled", typeof cls === "function" ? cls() : cls),
     },
     [
       h(
         "div",
         {
-          class: "sp-token-input-shell",
+          class: "ig-token-input-shell",
           onclick: (e: MouseEvent) => {
             if (e.target === e.currentTarget) {
               (e.currentTarget as HTMLElement)
-                .querySelector<HTMLInputElement>(".sp-token-input-field")
+                .querySelector<HTMLInputElement>(".ig-token-input-field")
                 ?.focus();
             }
           },
@@ -275,26 +275,26 @@ export function TokenInput(props: TokenInputProps): Element {
         [
           () =>
             values().map((token, index) =>
-              h("span", { class: "sp-token-chip" }, [
+              h("span", { class: "ig-token-chip" }, [
                 Tag({}, token),
                 Button({
                   variant: "ghost",
                   size: "icon",
-                  class: "sp-token-remove",
+                  class: "ig-token-remove",
                   disabled: () => isDisabled(),
-                  "aria-label": t("sp.removeToken", { value: token }),
+                  "aria-label": t("ig.removeToken", { value: token }),
                   onclick: () => remove(index),
                 }, Icon({ name: "x", size: 12 })),
               ]),
             ),
-          h("span", { class: "sp-token-field" }, field),
+          h("span", { class: "ig-token-field" }, field),
         ],
       ),
       panel,
       h(
         "span",
         {
-          class: "sp-token-error",
+          class: "ig-token-error",
           role: "alert",
           style: () => (error() ? undefined : { display: "none" }),
         },

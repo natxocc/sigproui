@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { propGetter } from "../core/props.ts";
 import { isChildArg, flattenChildren } from "../core/args.ts";
@@ -42,7 +42,7 @@ export function Separator(props: SeparatorProps | Child = {}, ...children: Child
     {
       ...rest,
       class: mergeClass(
-        () => cn("sp-separator", labeled && "sp-separator--labeled"),
+        () => cn("ig-separator", labeled && "ig-separator--labeled"),
         cls,
       ),
       "data-orientation": dir,
@@ -52,6 +52,6 @@ export function Separator(props: SeparatorProps | Child = {}, ...children: Child
         return dir();
       },
     },
-    labeled ? [h("span", { class: "sp-separator-label" }, body)] : null,
+    labeled ? [h("span", { class: "ig-separator-label" }, body)] : null,
   );
 }

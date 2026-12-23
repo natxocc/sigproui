@@ -1,6 +1,6 @@
-import { effect, h, signal } from "sigpro";
+import { effect, h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { t } from "../lang/index.ts";
@@ -326,7 +326,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     id ? getCalendars().find((c) => c.id === id) : undefined;
   /** Color dot shown before the calendar name in Select options. */
   const calIcon = (c: CalendarInfo): Child | undefined =>
-    c.color ? h("span", { class: "sp-scheduler-manage-swatch", style: `background:${c.color};` }) : undefined;
+    c.color ? h("span", { class: "ig-scheduler-manage-swatch", style: `background:${c.color};` }) : undefined;
   const defaultCalendar = (): CalendarInfo | undefined => {
     const list = getCalendars();
     return findCalendar(calendarState.read()) ?? list[0];
@@ -503,10 +503,10 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   const eventVars = (ev: { tags?: CalendarEventTag[]; calendarId?: string }): string => {
     const calBg = findCalendar(ev.calendarId)?.color;
     const accent = tagAccent(ev);
-    return [calBg ? `--sp-cal-bg:${calBg};` : "", accent ? `--sp-tag-accent:${accent};` : ""].join("");
+    return [calBg ? `--ig-cal-bg:${calBg};` : "", accent ? `--ig-tag-accent:${accent};` : ""].join("");
   };
   const tagsRow = (ev: { tags?: CalendarEventTag[] }): Element | null =>
-    ev.tags && ev.tags.length ? h("div", { class: "sp-scheduler-tags" }, ev.tags.map((tg) => Tag({ variant: tg.variant || "secondary", color: tg.color }, tg.label))) : null;
+    ev.tags && ev.tags.length ? h("div", { class: "ig-scheduler-tags" }, ev.tags.map((tg) => Tag({ variant: tg.variant || "secondary", color: tg.color }, tg.label))) : null;
 
   const openEventDetail = (ev: NormEvent) => {
     selected(ev);
@@ -517,21 +517,21 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   const eventChip = (ev: NormEvent, compact = false): Element =>
     h("button", {
       type: "button",
-      class: cn("sp-scheduler-event", compact && "is-compact", ev.allDay && "is-allday"),
+      class: cn("ig-scheduler-event", compact && "is-compact", ev.allDay && "is-allday"),
       style: eventVars(ev),
       onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
       onpointerdown: (e: PointerEvent) => startMonthDrag(ev, e),
       title: ev._title || undefined,
     }, [
-      !ev.allDay && !compact ? h("span", { class: "sp-scheduler-event-time" }, fmtTime(ev._start, locale)) : null,
-      h("span", { class: "sp-scheduler-event-title" }, ev.title),
+      !ev.allDay && !compact ? h("span", { class: "ig-scheduler-event-time" }, fmtTime(ev._start, locale)) : null,
+      h("span", { class: "ig-scheduler-event-title" }, ev.title),
     ].filter(Boolean) as Child[]);
 
   const renderMonth = (): Element => {
     const days = getWeekDays(current(), weekStartsOn);
-    return h("div", { class: "sp-scheduler-month" }, [
-      h("div", { class: "sp-scheduler-month-head" }, days.map((d) => h("div", { class: "sp-scheduler-weekday" }, dayLabel(d, locale)))),
-      h("div", { class: "sp-scheduler-month-weeks" }, () => {
+    return h("div", { class: "ig-scheduler-month" }, [
+      h("div", { class: "ig-scheduler-month-head" }, days.map((d) => h("div", { class: "ig-scheduler-weekday" }, dayLabel(d, locale)))),
+      h("div", { class: "ig-scheduler-month-weeks" }, () => {
         const d = current();
         const cells = getMonthCells(d, weekStartsOn);
         const all = getEvents();
@@ -581,12 +581,12 @@ export function Scheduler(props: SchedulerProps = {}): Element {
             const isDropTarget = !!(mdrag && mdrag.dayKey === dayKey);
             const ghostEv = mdrag && mdrag.dayKey === dayKey ? all.find((ev) => ev.id === mdrag.evId) : null;
             return h("div", {
-              class: cn("sp-scheduler-cell", !inMonth && "is-outside", sameDay(day, today) && "is-today", inRange && "is-selected", isDropTarget && "is-drop-target"),
+              class: cn("ig-scheduler-cell", !inMonth && "is-outside", sameDay(day, today) && "is-today", inRange && "is-selected", isDropTarget && "is-drop-target"),
               "data-day": dayKey,
               onpointerdown: (e: PointerEvent) => {
                 if (!canCreate() || e.button !== 0) return;
                 const target = e.target as HTMLElement;
-                if (target.closest(".sp-scheduler-event") || target.closest(".sp-scheduler-daynum")) return;
+                if (target.closest(".ig-scheduler-event") || target.closest(".ig-scheduler-daynum")) return;
                 const startKey = dayKey;
                 monthRange({ start: startKey, end: startKey });
                 const onMove = (me: PointerEvent) => {
@@ -614,13 +614,13 @@ export function Scheduler(props: SchedulerProps = {}): Element {
                 onSlotClick?.(start, end);
               },
             }, [
-              h("div", { class: "sp-scheduler-cell-top" }, [
-                h("button", { type: "button", class: "sp-scheduler-daynum", onclick: (e: Event) => { e.stopPropagation(); dateState.write(day); viewState.write("day"); } }, dayNum(day, locale)),
+              h("div", { class: "ig-scheduler-cell-top" }, [
+                h("button", { type: "button", class: "ig-scheduler-daynum", onclick: (e: Event) => { e.stopPropagation(); dateState.write(day); viewState.write("day"); } }, dayNum(day, locale)),
               ]),
-              h("div", { class: "sp-scheduler-cell-events", style: `padding-top:${laneCount * 1.55}rem;` }, [
+              h("div", { class: "ig-scheduler-cell-events", style: `padding-top:${laneCount * 1.55}rem;` }, [
                 ...visible.map((ev) => eventChip(ev, true)),
-                ghostEv ? h("div", { class: "sp-scheduler-event is-compact is-ghost", style: eventVars(ghostEv) }, [h("span", { class: "sp-scheduler-event-title" }, ghostEv.title)]) : null,
-                more > 0 ? h("div", { class: "sp-scheduler-more" }, `+${more}`) : null,
+                ghostEv ? h("div", { class: "ig-scheduler-event is-compact is-ghost", style: eventVars(ghostEv) }, [h("span", { class: "ig-scheduler-event-title" }, ghostEv.title)]) : null,
+                more > 0 ? h("div", { class: "ig-scheduler-more" }, `+${more}`) : null,
               ].filter(Boolean) as Child[]),
             ]);
           });
@@ -634,16 +634,16 @@ export function Scheduler(props: SchedulerProps = {}): Element {
             const width = ((evEnd - evStart + 1) / 7) * 100;
             return h("button", {
               type: "button",
-              class: "sp-scheduler-event sp-scheduler-event--span",
+              class: "ig-scheduler-event ig-scheduler-event--span",
               style: `left:calc(${left}% + 2px);width:calc(${width}% - 4px);top:${2.1 + lane * 1.55}rem;${eventVars(ev)}`,
               onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
               onpointerdown: (e: PointerEvent) => startMonthDrag(ev, e),
               title: ev._title || undefined,
-            }, [h("span", { class: "sp-scheduler-event-title" }, ev.title)]);
+            }, [h("span", { class: "ig-scheduler-event-title" }, ev.title)]);
           }).filter(Boolean) as Child[];
 
-          return h("div", { class: "sp-scheduler-week-row" }, [
-            h("div", { class: "sp-scheduler-week-cells" }, dayCells),
+          return h("div", { class: "ig-scheduler-week-row" }, [
+            h("div", { class: "ig-scheduler-week-cells" }, dayCells),
             ...bars,
           ]);
         });
@@ -665,7 +665,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     const onColPointerDown = (e: PointerEvent, day: Date) => {
       if (!canCreate() || e.button !== 0) return;
       const target = e.target as HTMLElement;
-      if (target.closest(".sp-scheduler-event") || target.closest(".sp-scheduler-resize-handle")) return;
+      if (target.closest(".ig-scheduler-event") || target.closest(".ig-scheduler-resize-handle")) return;
       const col = e.currentTarget as HTMLElement;
       const stepMin = step();
       const maxMin = (endHour + 1) * 60;
@@ -710,7 +710,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
       const grabOffset = (clamp((e.clientY - rect0.top) / Math.max(1, rect0.height), 0, 1) * total + startHour * 60) - startMin0;
       let moved = false;
       const resolveDayCol = (clientX: number, clientY: number): { day: Date; col: HTMLElement } => {
-        const el = document.elementFromPoint(clientX, clientY)?.closest?.(".sp-scheduler-daycol[data-day]") as HTMLElement | null;
+        const el = document.elementFromPoint(clientX, clientY)?.closest?.(".ig-scheduler-daycol[data-day]") as HTMLElement | null;
         if (el?.dataset.day) return { day: new Date(el.dataset.day), col: el };
         return { day, col };
       };
@@ -759,33 +759,33 @@ export function Scheduler(props: SchedulerProps = {}): Element {
       window.addEventListener("pointerup", onUp);
     };
 
-    return h("div", { class: "sp-scheduler-timegrid", style: `--sp-scheduler-days:${days.length};` }, [
-      h("div", { class: "sp-scheduler-timegrid-head" }, [
-        h("div", { class: "sp-scheduler-gutter sp-scheduler-gutter-head" }),
-        ...days.map((day) => h("div", { class: cn("sp-scheduler-dayhead", sameDay(day, today) && "is-today") }, [
-          h("div", { class: "sp-scheduler-dayhead-name" }, dayLabel(day, locale)),
-          h("button", { type: "button", class: "sp-scheduler-dayhead-num", onclick: () => { dateState.write(day); viewState.write("day"); } }, dayNum(day, locale)),
+    return h("div", { class: "ig-scheduler-timegrid", style: `--ig-scheduler-days:${days.length};` }, [
+      h("div", { class: "ig-scheduler-timegrid-head" }, [
+        h("div", { class: "ig-scheduler-gutter ig-scheduler-gutter-head" }),
+        ...days.map((day) => h("div", { class: cn("ig-scheduler-dayhead", sameDay(day, today) && "is-today") }, [
+          h("div", { class: "ig-scheduler-dayhead-name" }, dayLabel(day, locale)),
+          h("button", { type: "button", class: "ig-scheduler-dayhead-num", onclick: () => { dateState.write(day); viewState.write("day"); } }, dayNum(day, locale)),
         ])),
       ]),
-      h("div", { class: "sp-scheduler-allday-row" }, [
-        h("div", { class: "sp-scheduler-gutter sp-scheduler-allday-label" }, t("sp.allDay")),
-        ...days.map((day) => h("div", { class: "sp-scheduler-allday-cell", "data-day": startOfDay(day).toISOString() }, () => {
+      h("div", { class: "ig-scheduler-allday-row" }, [
+        h("div", { class: "ig-scheduler-gutter ig-scheduler-allday-label" }, t("ig.allDay")),
+        ...days.map((day) => h("div", { class: "ig-scheduler-allday-cell", "data-day": startOfDay(day).toISOString() }, () => {
           const all = getEvents().filter((ev) => ev.allDay && overlapsDay(ev, day));
           return all.map((ev) => eventChip(ev, true));
         })),
       ]),
-      h("div", { class: "sp-scheduler-timegrid-body" }, [
-        h("div", { class: "sp-scheduler-hours" }, hours.map((hr) => h("div", { class: "sp-scheduler-hour" }, timeLabel(hr)))),
+      h("div", { class: "ig-scheduler-timegrid-body" }, [
+        h("div", { class: "ig-scheduler-hours" }, hours.map((hr) => h("div", { class: "ig-scheduler-hour" }, timeLabel(hr)))),
         ...days.map((day) => {
           const dayKey = startOfDay(day).toISOString();
-          return h("div", { class: "sp-scheduler-daycol", "data-day": dayKey, onpointerdown: (e: PointerEvent) => onColPointerDown(e, day) }, () => {
+          return h("div", { class: "ig-scheduler-daycol", "data-day": dayKey, onpointerdown: (e: PointerEvent) => onColPointerDown(e, day) }, () => {
             const allBase = getEvents().filter((ev) => !ev.allDay && overlapsDay(ev, day));
             const ghost = dragGhost();
             const ghostEv = ghost && ghost.dayKey === dayKey ? getEvents().find((ev) => ev.id === ghost.evId && !ev.allDay) : null;
             const all = ghostEv && !allBase.some((ev) => ev.id === ghostEv.id) ? [...allBase, ghostEv] : allBase;
             const rs = rangeSel();
             return [
-              ...hours.map((hr) => h("div", { class: "sp-scheduler-slot", "data-hour": String(hr), onclick: () => {
+              ...hours.map((hr) => h("div", { class: "ig-scheduler-slot", "data-hour": String(hr), onclick: () => {
                 if (canCreate()) return;
                 const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hr, 0, 0, 0);
                 const end = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hr + 1, 0, 0, 0);
@@ -795,7 +795,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
                 const total = (endHour + 1 - startHour) * 60;
                 const top = ((rs.startMin - startHour * 60) / total) * 100;
                 const height = ((rs.endMin - rs.startMin) / total) * 100;
-                return h("div", { class: "sp-scheduler-selection", style: `top:${top}%;height:${height}%;` });
+                return h("div", { class: "ig-scheduler-selection", style: `top:${top}%;height:${height}%;` });
               })() : null,
               ...all.map((ev) => {
                 const dayStart = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, 0, 0, 0);
@@ -812,14 +812,14 @@ export function Scheduler(props: SchedulerProps = {}): Element {
                 const total = (endHour + 1 - startHour) * 60;
                 const top = ((topMin - minMin) / total) * 100;
                 const height = Math.max(((botMin - topMin) / total) * 100, 2.5);
-                return h("div", { class: cn("sp-scheduler-event is-placed", g && "is-ghost"), style: `top:${top}%;height:${height}%;${eventVars(ev)}`,
+                return h("div", { class: cn("ig-scheduler-event is-placed", g && "is-ghost"), style: `top:${top}%;height:${height}%;${eventVars(ev)}`,
                   onclick: (e: Event) => { e.stopPropagation(); if (Date.now() < suppressClickUntil || confirmMove()) return; openEventDetail(ev); },
                   onpointerdown: (e: PointerEvent) => { if (canEditEvent(ev)) startMoveEvent(e, ev, day, (e.currentTarget as HTMLElement).parentElement as HTMLElement); },
                   title: ev._title || undefined,
                 }, [
-                  h("span", { class: "sp-scheduler-event-time" }, fmtTime(ev._start, locale)),
-                  h("span", { class: "sp-scheduler-event-title" }, ev.title),
-                  canEditEvent(ev) ? h("span", { class: "sp-scheduler-resize-handle", onpointerdown: (e: PointerEvent) => startResizeEvent(e, ev, day, (e.currentTarget as HTMLElement).closest(".sp-scheduler-daycol") as HTMLElement) }) : null,
+                  h("span", { class: "ig-scheduler-event-time" }, fmtTime(ev._start, locale)),
+                  h("span", { class: "ig-scheduler-event-title" }, ev.title),
+                  canEditEvent(ev) ? h("span", { class: "ig-scheduler-resize-handle", onpointerdown: (e: PointerEvent) => startResizeEvent(e, ev, day, (e.currentTarget as HTMLElement).closest(".ig-scheduler-daycol") as HTMLElement) }) : null,
                 ].filter(Boolean) as Child[]);
               }).filter(Boolean) as Child[],
             ];
@@ -836,22 +836,22 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     const year = current().getFullYear();
     const today = startOfDay(new Date());
     const months = Array.from({ length: 12 }, (_, i) => new Date(year, i, 1));
-    return h("div", { class: "sp-scheduler-year" }, () => {
+    return h("div", { class: "ig-scheduler-year" }, () => {
       const all = getEvents();
       return months.map((monthDate) => {
         const cells = getMonthCells(monthDate, weekStartsOn);
         const weekHead = getWeekDays(monthDate, weekStartsOn);
-        return h("div", { class: "sp-scheduler-year-month" }, [
-          h("button", { type: "button", class: "sp-scheduler-year-month-title", onclick: () => { dateState.write(monthDate); viewState.write("month"); } }, monthShort(monthDate, locale)),
-          h("div", { class: "sp-scheduler-year-weekdays" }, weekHead.map((d) => h("span", { class: "sp-scheduler-year-weekday" }, dayLabel(d, locale).slice(0, 2)))),
-          h("div", { class: "sp-scheduler-year-grid" }, cells.map((day) => {
+        return h("div", { class: "ig-scheduler-year-month" }, [
+          h("button", { type: "button", class: "ig-scheduler-year-month-title", onclick: () => { dateState.write(monthDate); viewState.write("month"); } }, monthShort(monthDate, locale)),
+          h("div", { class: "ig-scheduler-year-weekdays" }, weekHead.map((d) => h("span", { class: "ig-scheduler-year-weekday" }, dayLabel(d, locale).slice(0, 2)))),
+          h("div", { class: "ig-scheduler-year-grid" }, cells.map((day) => {
             const inMonth = day.getMonth() === monthDate.getMonth();
             const hasEvents = inMonth && all.some((ev) => overlapsDay(ev, day));
             const isToday = sameDay(day, today);
             const isCurrent = sameDay(day, current());
-            return h("button", { type: "button", class: cn("sp-scheduler-year-day", !inMonth && "is-outside", isToday && "is-today", isCurrent && "is-current", hasEvents && "has-events"), onclick: () => { dateState.write(day); viewState.write("day"); } }, [
-              h("span", { class: "sp-scheduler-year-daynum" }, String(day.getDate())),
-              hasEvents ? h("span", { class: "sp-scheduler-year-dot" }) : null,
+            return h("button", { type: "button", class: cn("ig-scheduler-year-day", !inMonth && "is-outside", isToday && "is-today", isCurrent && "is-current", hasEvents && "has-events"), onclick: () => { dateState.write(day); viewState.write("day"); } }, [
+              h("span", { class: "ig-scheduler-year-daynum" }, String(day.getDate())),
+              hasEvents ? h("span", { class: "ig-scheduler-year-dot" }) : null,
             ].filter(Boolean) as Child[]);
           })),
         ]);
@@ -863,21 +863,21 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     const start = startOfDay(current());
     const days = Array.from({ length: Math.max(1, agendaDays) }, (_, i) => addDays(start, i));
     const today = startOfDay(new Date());
-    return h("div", { class: "sp-scheduler-agenda" }, () => {
+    return h("div", { class: "ig-scheduler-agenda" }, () => {
       const all = getEvents().slice().sort((a, b) => a._start.getTime() - b._start.getTime() || a._end.getTime() - b._end.getTime());
       const groups = days.map((day) => ({ day, items: all.filter((ev) => overlapsDay(ev, day)) })).filter((g) => g.items.length > 0);
-      if (groups.length === 0) return h("div", { class: "sp-scheduler-agenda-empty" }, t("sp.noEvents"));
-      return groups.map(({ day, items }) => h("div", { class: cn("sp-scheduler-agenda-group", sameDay(day, today) && "is-today") }, [
-        h("div", { class: "sp-scheduler-agenda-date" }, [
-          h("button", { type: "button", class: "sp-scheduler-agenda-date-btn", onclick: () => { dateState.write(day); viewState.write("day"); } }, [
-            h("span", { class: "sp-scheduler-agenda-weekday" }, dayLabel(day, locale)),
-            h("span", { class: "sp-scheduler-agenda-daynum" }, dayNum(day, locale)),
-            h("span", { class: "sp-scheduler-agenda-month" }, monthLabel(day, locale)),
+      if (groups.length === 0) return h("div", { class: "ig-scheduler-agenda-empty" }, t("ig.noEvents"));
+      return groups.map(({ day, items }) => h("div", { class: cn("ig-scheduler-agenda-group", sameDay(day, today) && "is-today") }, [
+        h("div", { class: "ig-scheduler-agenda-date" }, [
+          h("button", { type: "button", class: "ig-scheduler-agenda-date-btn", onclick: () => { dateState.write(day); viewState.write("day"); } }, [
+            h("span", { class: "ig-scheduler-agenda-weekday" }, dayLabel(day, locale)),
+            h("span", { class: "ig-scheduler-agenda-daynum" }, dayNum(day, locale)),
+            h("span", { class: "ig-scheduler-agenda-month" }, monthLabel(day, locale)),
           ]),
         ]),
-        h("div", { class: "sp-scheduler-agenda-items" }, items.map((ev) => h("button", { type: "button", class: cn("sp-scheduler-agenda-item", ev.allDay && "is-allday"), style: eventVars(ev), onclick: () => openEventDetail(ev) }, [
-          h("span", { class: "sp-scheduler-agenda-time" }, ev.allDay ? t("sp.allDay") : `${fmtTime(ev._start, locale)}${ev.end ? ` – ${fmtTime(ev._end, locale)}` : ""}`),
-          h("span", { class: "sp-scheduler-agenda-title" }, ev.title),
+        h("div", { class: "ig-scheduler-agenda-items" }, items.map((ev) => h("button", { type: "button", class: cn("ig-scheduler-agenda-item", ev.allDay && "is-allday"), style: eventVars(ev), onclick: () => openEventDetail(ev) }, [
+          h("span", { class: "ig-scheduler-agenda-time" }, ev.allDay ? t("ig.allDay") : `${fmtTime(ev._start, locale)}${ev.end ? ` – ${fmtTime(ev._end, locale)}` : ""}`),
+          h("span", { class: "ig-scheduler-agenda-title" }, ev.title),
           tagsRow(ev),
         ].filter(Boolean) as Child[]))),
       ]));
@@ -885,13 +885,13 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   };
 
   const views: SchedulerView[] = ["month", "week", "day", "year", "agenda"];
-  const viewLabel = (name: SchedulerView): (() => string) => t(name === "month" ? "sp.month" : name === "week" ? "sp.week" : name === "day" ? "sp.day" : name === "year" ? "sp.year" : "sp.agenda");
+  const viewLabel = (name: SchedulerView): (() => string) => t(name === "month" ? "ig.month" : name === "week" ? "ig.week" : name === "day" ? "ig.day" : name === "year" ? "ig.year" : "ig.agenda");
 
   const detailWinbox = Winbox(
     {
       open: () => detailOpen(),
       onOpenChange: (o) => { detailOpen(o); if (!o) selected(null); },
-      title: () => selected()?._title || t("sp.newEvent")(),
+      title: () => selected()?._title || t("ig.newEvent")(),
       defaultSize: { width: 360, height: 280 },
     },
     () => {
@@ -899,20 +899,20 @@ export function Scheduler(props: SchedulerProps = {}): Element {
       if (!ev) return null;
       const cal = ev.calendarId ? findCalendar(ev.calendarId) : undefined;
       const color = tagAccent(ev) ?? cal?.color;
-      return h("div", { class: "sp-scheduler-event-detail" }, [
-        h("div", { class: "sp-scheduler-event-detail-head" }, [
-          h("span", { class: "sp-scheduler-event-dot", style: color ? `background:${color};` : "" }),
-          h("div", { class: "sp-scheduler-event-detail-title" }, ev.title),
+      return h("div", { class: "ig-scheduler-event-detail" }, [
+        h("div", { class: "ig-scheduler-event-detail-head" }, [
+          h("span", { class: "ig-scheduler-event-dot", style: color ? `background:${color};` : "" }),
+          h("div", { class: "ig-scheduler-event-detail-title" }, ev.title),
         ]),
-        h("div", { class: "sp-scheduler-event-detail-meta" }, ev.allDay ? t("sp.allDay")() : `${fmtDateTime(ev._start, locale)} – ${fmtDateTime(ev._end, locale)}`),
-        cal ? h("div", { class: "sp-scheduler-event-detail-calendar" }, [
+        h("div", { class: "ig-scheduler-event-detail-meta" }, ev.allDay ? t("ig.allDay")() : `${fmtDateTime(ev._start, locale)} – ${fmtDateTime(ev._end, locale)}`),
+        cal ? h("div", { class: "ig-scheduler-event-detail-calendar" }, [
           cal.color ? Tag({ variant: "outline", color: cal.color }, cal.name) : Tag({ variant: "outline" }, cal.name),
         ]) : null,
-        ev._description ? h("div", { class: "sp-scheduler-event-detail-desc" }, ev.description) : null,
+        ev._description ? h("div", { class: "ig-scheduler-event-detail-desc" }, ev.description) : null,
         tagsRow(ev),
-        canEditEvent(ev) ? h("div", { class: "sp-scheduler-event-detail-actions" }, [
-          Button({ size: "sm", variant: "outline", onclick: () => openEditor({ ...cleanEvent(ev), title: ev._title, description: ev._description, start: ev._start, end: ev._end }) }, t("sp.editEvent")),
-          Button({ size: "sm", variant: "ghost", onclick: () => { const cur = selected(); detailOpen(false); if (cur) onEventDelete?.(cleanEvent(cur)); } }, t("sp.delete")),
+        canEditEvent(ev) ? h("div", { class: "ig-scheduler-event-detail-actions" }, [
+          Button({ size: "sm", variant: "outline", onclick: () => openEditor({ ...cleanEvent(ev), title: ev._title, description: ev._description, start: ev._start, end: ev._end }) }, t("ig.editEvent")),
+          Button({ size: "sm", variant: "ghost", onclick: () => { const cur = selected(); detailOpen(false); if (cur) onEventDelete?.(cleanEvent(cur)); } }, t("ig.delete")),
         ]) : null,
       ].filter(Boolean) as Child[]);
     },
@@ -921,11 +921,11 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   const confirmDialog = Dialog({
     open: () => !!confirmMove(),
     onOpenChange: (o) => { if (!o) confirmMove(null); },
-    title: t("sp.moveEvent"),
-    description: () => { const m = confirmMove(); return m ? t("sp.moveEventConfirm", { title: m.ev._title || t("sp.newEvent")(), date: fmtDateTime(m.start, locale) })() : ""; },
-    footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
-      Button({ variant: "outline", onclick: () => confirmMove(null) }, t("sp.cancel")),
-      Button({ onclick: applyMove }, t("sp.confirm")),
+    title: t("ig.moveEvent"),
+    description: () => { const m = confirmMove(); return m ? t("ig.moveEventConfirm", { title: m.ev._title || t("ig.newEvent")(), date: fmtDateTime(m.start, locale) })() : ""; },
+    footer: h("div", { class: "ig-scheduler-event-detail-actions" }, [
+      Button({ variant: "outline", onclick: () => confirmMove(null) }, t("ig.cancel")),
+      Button({ onclick: applyMove }, t("ig.confirm")),
     ]),
   });
 
@@ -956,22 +956,22 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     {
       open: () => tagsDialogOpen(),
       onOpenChange: (o) => { if (!o) tagsDialogOpen(false); },
-      title: t("sp.manageTags"),
-      footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
-        Button({ variant: "outline", onclick: () => tagsDialogOpen(false) }, t("sp.cancel")),
-        Button({ onclick: () => { setTagDefs(tagDraft()); tagsDialogOpen(false); } }, t("sp.save")),
+      title: t("ig.manageTags"),
+      footer: h("div", { class: "ig-scheduler-event-detail-actions" }, [
+        Button({ variant: "outline", onclick: () => tagsDialogOpen(false) }, t("ig.cancel")),
+        Button({ onclick: () => { setTagDefs(tagDraft()); tagsDialogOpen(false); } }, t("ig.save")),
       ]),
     },
-    () => h("div", { class: "sp-scheduler-manage" }, [
-      h("div", { class: "sp-scheduler-manage-list" }, () => tagDraft().map((def, i) => h("div", { class: "sp-scheduler-manage-row" }, [
+    () => h("div", { class: "ig-scheduler-manage" }, [
+      h("div", { class: "ig-scheduler-manage-list" }, () => tagDraft().map((def, i) => h("div", { class: "ig-scheduler-manage-row" }, [
         Input({ value: () => tagDraft()[i]?.label ?? "", oninput: (e: any) => { const val = (e.target as HTMLInputElement).value; tagDraft(tagDraft().map((d, j) => (j === i ? { ...d, label: val } : d))); } }),
         ColorPicker({ value: () => tagDraft()[i]?.color ?? "#3b82f6", onValueChange: (c: string) => tagDraft(tagDraft().map((d, j) => (j === i ? { ...d, color: c } : d))) }),
-        Button({ variant: "ghost", size: "icon", "aria-label": t("sp.delete")(), onclick: () => tagDraft(tagDraft().filter((_, j) => j !== i)) }, "×"),
+        Button({ variant: "ghost", size: "icon", "aria-label": t("ig.delete")(), onclick: () => tagDraft(tagDraft().filter((_, j) => j !== i)) }, "×"),
       ]))),
-      h("div", { class: "sp-scheduler-manage-row" }, [
-        Input({ value: () => newTagName(), oninput: (e: any) => newTagName((e.target as HTMLInputElement).value), placeholder: t("sp.addTag")(), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); addDraftTag(); } } }),
+      h("div", { class: "ig-scheduler-manage-row" }, [
+        Input({ value: () => newTagName(), oninput: (e: any) => newTagName((e.target as HTMLInputElement).value), placeholder: t("ig.addTag")(), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); addDraftTag(); } } }),
         ColorPicker({ value: () => newTagColor(), onValueChange: (c: string) => newTagColor(c) }),
-        Button({ variant: "outline", size: "sm", onclick: addDraftTag }, t("sp.add")),
+        Button({ variant: "outline", size: "sm", onclick: addDraftTag }, t("ig.add")),
       ]),
     ]),
   );
@@ -1009,21 +1009,21 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     {
       open: () => calendarsDialogOpen(),
       onOpenChange: (o) => { if (!o) calendarsDialogOpen(false); },
-      title: t("sp.manageCalendars"),
-      footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
-        Button({ variant: "outline", onclick: () => calendarsDialogOpen(false) }, t("sp.cancel")),
-        Button({ onclick: applyCalendarOverrides }, t("sp.save")),
+      title: t("ig.manageCalendars"),
+      footer: h("div", { class: "ig-scheduler-event-detail-actions" }, [
+        Button({ variant: "outline", onclick: () => calendarsDialogOpen(false) }, t("ig.cancel")),
+        Button({ onclick: applyCalendarOverrides }, t("ig.save")),
       ]),
     },
-    () => h("div", { class: "sp-scheduler-manage" }, [
-      h("div", { class: "sp-scheduler-manage-list" }, () => getCalendars().map((c) => h("div", { class: "sp-scheduler-manage-row" }, [
+    () => h("div", { class: "ig-scheduler-manage" }, [
+      h("div", { class: "ig-scheduler-manage-list" }, () => getCalendars().map((c) => h("div", { class: "ig-scheduler-manage-row" }, [
         c.readOnly
           ? [
-              h("span", { class: "sp-scheduler-manage-name" }, [
-                c.color ? h("span", { class: "sp-scheduler-manage-swatch", style: `background:${c.color};` }) : null,
+              h("span", { class: "ig-scheduler-manage-name" }, [
+                c.color ? h("span", { class: "ig-scheduler-manage-swatch", style: `background:${c.color};` }) : null,
                 c.name,
               ]),
-              Tag({ variant: "outline" }, t("sp.readOnly")()),
+              Tag({ variant: "outline" }, t("ig.readOnly")()),
             ]
           : [
               Input({ value: () => calNameDraft()[c.id] ?? c.name, oninput: (e: any) => { const val = (e.target as HTMLInputElement).value; calNameDraft({ ...calNameDraft(), [c.id]: val }); } }),
@@ -1042,27 +1042,27 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   };
   const toolsPopover = Popover(
     {
-      trigger: Button({ variant: "ghost", size: "icon", "aria-label": t("sp.tools")() }, Icon({ name: "settings", size: 16 })),
+      trigger: Button({ variant: "ghost", size: "icon", "aria-label": t("ig.tools")() }, Icon({ name: "settings", size: 16 })),
       open: () => toolsOpen(),
       onOpenChange: (o) => toolsOpen(o),
       align: "end",
-      class: "sp-scheduler-tools-popover",
+      class: "ig-scheduler-tools-popover",
     },
-    () => h("div", { class: "sp-scheduler-tools-panel" }, [
-      h("div", { class: "sp-scheduler-tools-section" }, [
-        h("div", { class: "sp-scheduler-tools-heading" }, t("sp.tags")),
-        Button({ variant: "outline", size: "sm", onclick: openTagsDialog }, t("sp.manageTags")),
+    () => h("div", { class: "ig-scheduler-tools-panel" }, [
+      h("div", { class: "ig-scheduler-tools-section" }, [
+        h("div", { class: "ig-scheduler-tools-heading" }, t("ig.tags")),
+        Button({ variant: "outline", size: "sm", onclick: openTagsDialog }, t("ig.manageTags")),
       ]),
-      h("div", { class: "sp-scheduler-tools-section" }, [
-        h("div", { class: "sp-scheduler-tools-heading" }, t("sp.calendar")),
-        Button({ variant: "outline", size: "sm", onclick: openCalendarsDialog }, t("sp.manageCalendars")),
+      h("div", { class: "ig-scheduler-tools-section" }, [
+        h("div", { class: "ig-scheduler-tools-heading" }, t("ig.calendar")),
+        Button({ variant: "outline", size: "sm", onclick: openCalendarsDialog }, t("ig.manageCalendars")),
       ]),
-      h("div", { class: "sp-scheduler-tools-sep" }),
-      h("div", { class: "sp-scheduler-tools-section" }, [
-        h("div", { class: "sp-scheduler-tools-heading" }, t("sp.visibleCalendars")),
+      h("div", { class: "ig-scheduler-tools-sep" }),
+      h("div", { class: "ig-scheduler-tools-section" }, [
+        h("div", { class: "ig-scheduler-tools-heading" }, t("ig.visibleCalendars")),
         Select({
           multiple: true,
-          items: getCalendars().map((c) => ({ value: c.id, icon: calIcon(c), label: c.readOnly ? `${c.name} · ${t("sp.readOnly")()}` : c.name })),
+          items: getCalendars().map((c) => ({ value: c.id, icon: calIcon(c), label: c.readOnly ? `${c.name} · ${t("ig.readOnly")()}` : c.name })),
           value: () => visibleCalState.read() ?? getCalendars().map((c) => c.id),
           onValueChange: (val: unknown) => {
             const ids = (Array.isArray(val) ? val : [val]).map(String);
@@ -1078,53 +1078,53 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     {
       open: () => editorOpen(),
       onOpenChange: (o) => { if (!o) closeEditor(); else editorOpen(true); },
-      title: () => (editing() ? t("sp.editEvent")() : t("sp.newEvent")()),
+      title: () => (editing() ? t("ig.editEvent")() : t("ig.newEvent")()),
       defaultSize: { width: 460, height: 560 },
-      footer: h("div", { class: "sp-scheduler-event-detail-actions" }, [
-        Button({ variant: "outline", onclick: closeEditor }, t("sp.cancel")),
-        Button({ onclick: saveEditor, disabled: () => !draftTitle().trim() }, t("sp.save")),
+      footer: h("div", { class: "ig-scheduler-event-detail-actions" }, [
+        Button({ variant: "outline", onclick: closeEditor }, t("ig.cancel")),
+        Button({ onclick: saveEditor, disabled: () => !draftTitle().trim() }, t("ig.save")),
       ]),
     },
     () => {
       const calList = getCalendars();
-      return h("div", { class: "sp-scheduler-form" }, [
-        h("label", { class: "sp-scheduler-field" }, [
-          h("span", { class: "sp-scheduler-label" }, [t("sp.eventTitle"), " *"]),
-          Input({ value: () => draftTitle(), oninput: (e: any) => draftTitle((e.target as HTMLInputElement).value), placeholder: t("sp.newEvent")(), required: true }),
+      return h("div", { class: "ig-scheduler-form" }, [
+        h("label", { class: "ig-scheduler-field" }, [
+          h("span", { class: "ig-scheduler-label" }, [t("ig.eventTitle"), " *"]),
+          Input({ value: () => draftTitle(), oninput: (e: any) => draftTitle((e.target as HTMLInputElement).value), placeholder: t("ig.newEvent")(), required: true }),
         ]),
-        showField("description") ? h("label", { class: "sp-scheduler-field" }, [
-          h("span", { class: "sp-scheduler-label" }, "Description"),
+        showField("description") ? h("label", { class: "ig-scheduler-field" }, [
+          h("span", { class: "ig-scheduler-label" }, "Description"),
           Textarea({ value: () => draftDescription(), oninput: (e: any) => draftDescription((e.target as HTMLTextAreaElement).value), placeholder: "Description (optional)", rows: 3 }),
         ]) : null,
-        showField("calendar") && calList.length > 1 ? h("div", { class: "sp-scheduler-field" }, [
-          h("span", { class: "sp-scheduler-label" }, t("sp.calendar")),
+        showField("calendar") && calList.length > 1 ? h("div", { class: "ig-scheduler-field" }, [
+          h("span", { class: "ig-scheduler-label" }, t("ig.calendar")),
           Select({
-            items: calList.map((c) => ({ value: c.id, icon: calIcon(c), label: c.readOnly ? `${c.name} · ${t("sp.readOnly")()}` : c.name, disabled: !!c.readOnly })),
+            items: calList.map((c) => ({ value: c.id, icon: calIcon(c), label: c.readOnly ? `${c.name} · ${t("ig.readOnly")()}` : c.name, disabled: !!c.readOnly })),
             value: () => draftCalendarId() ?? calList[0]?.id ?? "",
             onValueChange: (val: unknown) => {
               draftCalendarId(String(Array.isArray(val) ? val[0] : val));
             },
           }),
         ]) : null,
-        h("div", { class: "sp-scheduler-field" }, [
-          h("div", { class: "sp-scheduler-field-row sp-scheduler-field-row--between" }, [
-            h("span", { class: "sp-scheduler-label" }, "Date / time"),
-            h("label", { class: "sp-scheduler-check" }, [Checkbox({ checked: () => draftAllDay(), onCheckedChange: (v: boolean) => draftAllDay(v) }), h("span", {}, t("sp.allDay"))]),
+        h("div", { class: "ig-scheduler-field" }, [
+          h("div", { class: "ig-scheduler-field-row ig-scheduler-field-row--between" }, [
+            h("span", { class: "ig-scheduler-label" }, "Date / time"),
+            h("label", { class: "ig-scheduler-check" }, [Checkbox({ checked: () => draftAllDay(), onCheckedChange: (v: boolean) => draftAllDay(v) }), h("span", {}, t("ig.allDay"))]),
           ]),
           draftAllDay()
             ? DatePickerRange({ value: () => draftRange(), onValueChange: (r: any) => draftRange(r) })
             : DatePickerRange({ value: () => draftRange(), onValueChange: (r: any) => draftRange(r), time: true }),
         ]),
-        showField("tags") ? h("div", { class: "sp-scheduler-field" }, [
-          h("span", { class: "sp-scheduler-label" }, t("sp.tags")),
+        showField("tags") ? h("div", { class: "ig-scheduler-field" }, [
+          h("span", { class: "ig-scheduler-label" }, t("ig.tags")),
           tagDefsState.read().length
-            ? h("div", { class: "sp-scheduler-tags sp-scheduler-tags--toggle" }, () =>
+            ? h("div", { class: "ig-scheduler-tags ig-scheduler-tags--toggle" }, () =>
                 tagDefsState.read().map((def) => {
                   const active = draftTags().includes(def.label);
                   return h("button", {
                     type: "button",
-                    class: cn("sp-scheduler-tag-toggle", active && "is-active"),
-                    style: def.color ? `--sp-tag-color:${def.color};` : "",
+                    class: cn("ig-scheduler-tag-toggle", active && "is-active"),
+                    style: def.color ? `--ig-tag-color:${def.color};` : "",
                     "aria-pressed": active ? "true" : "false",
                     onclick: () => toggleTag(def.label),
                   }, Tag({ variant: active ? "default" : "outline", color: def.color }, def.label));
@@ -1136,15 +1136,15 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     },
   );
 
-  return h("div", { ...rest, class: mergeClass("sp-scheduler", cls) }, [
-    Toolbar({ class: "sp-scheduler-toolbar" }, [
-      Toolbar({ group: true, class: "sp-scheduler-nav" }, [
-        Button({ variant: "outline", size: "sm", onclick: goToday }, t("sp.today")),
-        Button({ variant: "ghost", size: "icon", onclick: goPrev, "aria-label": t("sp.previous")() }, "‹"),
-        Button({ variant: "ghost", size: "icon", onclick: goNext, "aria-label": t("sp.next")() }, "›"),
-        h("div", { class: "sp-scheduler-title" }, headerTitle),
+  return h("div", { ...rest, class: mergeClass("ig-scheduler", cls) }, [
+    Toolbar({ class: "ig-scheduler-toolbar" }, [
+      Toolbar({ group: true, class: "ig-scheduler-nav" }, [
+        Button({ variant: "outline", size: "sm", onclick: goToday }, t("ig.today")),
+        Button({ variant: "ghost", size: "icon", onclick: goPrev, "aria-label": t("ig.previous")() }, "‹"),
+        Button({ variant: "ghost", size: "icon", onclick: goNext, "aria-label": t("ig.next")() }, "›"),
+        h("div", { class: "ig-scheduler-title" }, headerTitle),
       ]),
-      Toolbar({ group: true, class: "sp-scheduler-toolbar-end" }, [
+      Toolbar({ group: true, class: "ig-scheduler-toolbar-end" }, [
         ToggleGroup({
           size: "sm",
           variant: "outline",
@@ -1158,7 +1158,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         toolsPopover,
       ]),
     ]),
-    h("div", { class: "sp-scheduler-body" }, () => {
+    h("div", { class: "ig-scheduler-body" }, () => {
       const viewName = v();
       if (viewName === "day") return renderDayView();
       if (viewName === "week") return renderWeek();

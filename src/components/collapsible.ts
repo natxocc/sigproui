@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { useStateValue } from "../core/state.ts";
@@ -18,22 +18,22 @@ export interface CollapsibleProps {
 export function Collapsible(props: CollapsibleProps, ...kids: Child[]): Element {
   const { open, onOpenChange, trigger, class: cls, ...rest } = props;
   const state = useStateValue<boolean>(open, false, onOpenChange);
-  const id = uid("sp-collapsible");
+  const id = uid("ig-collapsible");
 
   return h(
     "div",
     {
       ...rest,
-      class: mergeClass("sp-collapsible", cls),
+      class: mergeClass("ig-collapsible", cls),
       "data-state": () => (state.read() ? "open" : "closed"),
     },
     [
-      h("div", { class: "sp-collapsible-trigger-slot" }, [
+      h("div", { class: "ig-collapsible-trigger-slot" }, [
         h(
           "button",
           {
             type: "button",
-            class: "sp-collapsible-trigger",
+            class: "ig-collapsible-trigger",
             id: `${id}-trigger`,
             "aria-expanded": () => (state.read() ? "true" : "false"),
             "aria-controls": `${id}-content`,
@@ -41,20 +41,20 @@ export function Collapsible(props: CollapsibleProps, ...kids: Child[]): Element 
           },
           [
             h("span", {}, trigger),
-            Icon({ name: "chevron-down", size: 16, class: "sp-collapsible-chevron" }),
+            Icon({ name: "chevron-down", size: 16, class: "ig-collapsible-chevron" }),
           ],
         ),
       ]),
       h(
         "div",
         {
-          class: "sp-collapsible-content",
+          class: "ig-collapsible-content",
           id: `${id}-content`,
           role: "region",
           "aria-labelledby": `${id}-trigger`,
           inert: () => !state.read(),
         },
-        h("div", { class: "sp-collapsible-inner" }, flattenChildren(kids)),
+        h("div", { class: "ig-collapsible-inner" }, flattenChildren(kids)),
       ),
     ],
   );

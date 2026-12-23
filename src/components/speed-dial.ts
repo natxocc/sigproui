@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { t } from "../lang/index.ts";
@@ -37,27 +37,27 @@ export function SpeedDial(props: SpeedDialProps): Element {
   const state = useStateValue<boolean>(open, false, onOpenChange);
   const toggle = () => state.write(!state.read());
 
-  return h("div", { ...rest, class: mergeClass(cn("sp-speed-dial", `sp-speed-dial--${direction}`), cls), "data-open": () => state.read() ? "true" : "false" }, [
-    h("div", { class: "sp-speed-dial-actions", "aria-hidden": () => state.read() ? "false" : "true" },
+  return h("div", { ...rest, class: mergeClass(cn("ig-speed-dial", `ig-speed-dial--${direction}`), cls), "data-open": () => state.read() ? "true" : "false" }, [
+    h("div", { class: "ig-speed-dial-actions", "aria-hidden": () => state.read() ? "false" : "true" },
       actions.map((a) => h("button", {
         type: "button",
-        class: "sp-speed-dial-action",
+        class: "ig-speed-dial-action",
         title: a.label,
         "aria-label": a.label,
         disabled: a.disabled || undefined,
         onclick: () => { a.onClick?.(); state.write(false); },
         tabindex: () => state.read() ? "0" : "-1",
       }, [
-        h("span", { class: "sp-speed-dial-action-icon" }, asChild(a.icon)),
-        h("span", { class: "sp-speed-dial-action-label" }, a.label),
+        h("span", { class: "ig-speed-dial-action-icon" }, asChild(a.icon)),
+        h("span", { class: "ig-speed-dial-action-label" }, a.label),
       ])),
     ),
     h("button", {
       type: "button",
-      class: "sp-speed-dial-trigger",
+      class: "ig-speed-dial-trigger",
       "aria-expanded": () => state.read() ? "true" : "false",
-      "aria-label": t("sp.speedDial"),
+      "aria-label": t("ig.speedDial"),
       onclick: toggle,
-    }, h("span", { class: () => cn("sp-speed-dial-trigger-icon", state.read() && "is-open") }, asChild(icon) ?? PLUS())),
+    }, h("span", { class: () => cn("ig-speed-dial-trigger-icon", state.read() && "is-open") }, asChild(icon) ?? PLUS())),
   ]);
 }

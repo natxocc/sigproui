@@ -1,11 +1,11 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { cn } from "../core/cn.ts";
 import { Icon } from "./icon.ts";
 
 /* ==========================================================================
    Internal pager parts shared by Carousel and Viewer: a row of position dots
    and a directional arrow button. Geometry lives in the shared CSS rules
-   (.sp-pager-dots / .sp-pager-dot); each component skins them with its own
+   (.ig-pager-dots / .ig-pager-dot); each component skins them with its own
    classes. Not exported publicly.
    ========================================================================== */
 
@@ -32,9 +32,9 @@ export function pagerDots(opts: PagerDotsOptions): HTMLElement {
     {
       class: () =>
         cn(
-          "sp-pager-dots",
+          "ig-pager-dots",
           opts.class,
-          opts.hideWhenSingle && opts.count() < 2 && "sp-pager-dots--hidden",
+          opts.hideWhenSingle && opts.count() < 2 && "ig-pager-dots--hidden",
         ),
     },
     () =>
@@ -42,7 +42,7 @@ export function pagerDots(opts: PagerDotsOptions): HTMLElement {
         h("button", {
           type: "button",
           class: () =>
-            cn("sp-pager-dot", opts.dotClass, opts.index() === i && "is-active"),
+            cn("ig-pager-dot", opts.dotClass, opts.index() === i && "is-active"),
           "aria-label": () => opts.label(i, opts.count()),
           "aria-current": () => (opts.index() === i ? "true" : undefined),
           onclick: () => opts.onSelect(i),
@@ -70,7 +70,7 @@ export function pagerArrow(opts: PagerArrowOptions): Element {
     "button",
     {
       type: "button",
-      class: () => cn("sp-pager-arrow", opts.class),
+      class: () => cn("ig-pager-arrow", opts.class),
       "aria-label": opts.label,
       disabled: () => opts.disabled?.() ?? false,
       onclick: opts.onSelect,

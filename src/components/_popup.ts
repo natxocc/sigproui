@@ -1,5 +1,5 @@
-import { effect, h } from "sigpro";
-import type { PropValue } from "sigpro";
+import { effect, h } from "ignajs";
+import type { PropValue } from "ignajs";
 import { useStateValue } from "../core/state.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import {
@@ -39,7 +39,7 @@ export interface PopupOptions {
   onEscape?: (api: PopupApi) => void;
   /** Extra per-open wiring (e.g. focus/keyboard on the content). */
   setup?: (api: PopupApi, els: { trigger: Element; content: HTMLElement }) => void | (() => void);
-  /** Wrap the trigger in `span.sp-popup-root` (default true). */
+  /** Wrap the trigger in `span.ig-popup-root` (default true). */
   wrap?: boolean;
   /**
    * Sets `aria-haspopup` on the trigger and keeps `aria-expanded` in sync with
@@ -161,7 +161,7 @@ export function createPopup(options: PopupOptions): PopupHandle {
   const root =
     options.wrap === false
       ? trigger
-      : (h("span", { class: "sp-popup-root" }, trigger) as Element);
+      : (h("span", { class: "ig-popup-root" }, trigger) as Element);
   onCleanup(root, ...cleanups);
   return { ...api, root };
 }

@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
 
@@ -38,9 +38,9 @@ export function Table<Row = Record<string, unknown>>(
 
   return h(
     "div",
-    { ...rest, class: mergeClass("sp-table-wrapper", cls) },
-    h("table", { class: "sp-table" }, [
-      caption ? h("caption", { class: "sp-table-caption" }, caption) : null,
+    { ...rest, class: mergeClass("ig-table-wrapper", cls) },
+    h("table", { class: "ig-table" }, [
+      caption ? h("caption", { class: "ig-table-caption" }, caption) : null,
       h(
         "thead",
         {},
@@ -53,7 +53,7 @@ export function Table<Row = Record<string, unknown>>(
               {
                 class: cn(
                   col.class,
-                  col.align && `sp-table--${col.align}`,
+                  col.align && `ig-table--${col.align}`,
                 ),
                 scope: "col",
               },
@@ -71,8 +71,8 @@ export function Table<Row = Record<string, unknown>>(
               {},
               h(
                 "td",
-                { class: "sp-table-empty", colspan: String(columns.length) },
-                empty ?? t("sp.noResults"),
+                { class: "ig-table-empty", colspan: String(columns.length) },
+                empty ?? t("ig.noResults"),
               ),
             )
           : rows.map((row) =>
@@ -85,7 +85,7 @@ export function Table<Row = Record<string, unknown>>(
                     {
                       class: cn(
                         col.class,
-                        col.align && `sp-table--${col.align}`,
+                        col.align && `ig-table--${col.align}`,
                       ),
                     },
                     col.cell ? col.cell(row) : ((row as Record<string, unknown>)[col.key] as Child),

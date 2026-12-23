@@ -1,7 +1,7 @@
 import type { ComponentPage } from "../page.ts";
 
 const itemsCode = `const items = [
-  { value: "sigpro", label: "SigPro" },
+  { value: "ignajs", label: "ignaJS" },
   { value: "react", label: "React" },
   { value: "svelte", label: "Svelte" },
   { value: "vue", label: "Vue (disabled)", disabled: true },
@@ -16,8 +16,8 @@ export const comboboxPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Combobox } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Combobox } from "ignaui";
 
 ${itemsCode}
 
@@ -30,9 +30,9 @@ return div({ class: "flex flex-col gap-3 w-full max-w-88" }, [
     {
       id: "controlled",
       label: "Selected value",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Combobox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Combobox } from "ignaui";
 
 ${itemsCode}
 
@@ -51,9 +51,9 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "creatable",
       label: "Creatable",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Combobox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Combobox } from "ignaui";
 
 ${itemsCode}
 
@@ -74,8 +74,8 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "accents",
       label: "Accent-insensitive search",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Combobox } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Combobox } from "ignaui";
 
 const people = [
   { value: "1", label: "García, Lola" },
@@ -92,9 +92,9 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "remote",
       label: "Remote search (onSearch)",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Combobox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Combobox } from "ignaui";
 
 const contacts = [
   "Álvaro Rubio", "Bea Nogueira", "Cañete, Lola", "Díaz, Carla",
@@ -127,9 +127,9 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "multiple",
       label: "Multiple selection",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Combobox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Combobox } from "ignaui";
 
 ${itemsCode}
 

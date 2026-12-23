@@ -9,8 +9,8 @@ export const indicatorPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Indicator } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Indicator } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-4" }, [
   Indicator({ variant: "success", label: "Online" }),
@@ -23,8 +23,8 @@ return div({ class: "flex flex-wrap items-center gap-4" }, [
     {
       id: "dots",
       label: "Dot only",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Indicator } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Indicator } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-4" }, [
   Indicator({ variant: "success", "aria-label": "Online" }),
@@ -36,8 +36,8 @@ return div({ class: "flex flex-wrap items-center gap-4" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Indicator } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Indicator } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-4" }, [
   Indicator({ size: "sm", variant: "success", label: "Small" }),
@@ -48,8 +48,8 @@ return div({ class: "flex flex-wrap items-center gap-4" }, [
     {
       id: "with-avatar",
       label: "With Avatar",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Avatar, Indicator } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Avatar, Indicator } from "ignaui";
 
 const users = [
   { name: "Ana López", initials: "AL", status: "success", label: "Online" },
@@ -72,8 +72,8 @@ return div({ class: "flex flex-col gap-3", style: "max-width:16rem;" },
     {
       id: "in-context",
       label: "In context",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Card, Indicator, Item } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Card, Indicator, Item } from "ignaui";
 
 return Card({ title: "Team" },
   div({ class: "flex flex-col" }, [

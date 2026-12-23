@@ -9,8 +9,8 @@ export const datesPage: ComponentPage = {
     {
       id: "formatting",
       label: "Formatting",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, formatDate, formatHour, formatWith, locale, toISO } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, formatDate, formatHour, formatWith, locale, toISO } from "ignaui";
 
 const sample = new Date(2026, 11, 23, 14, 5);
 
@@ -31,7 +31,7 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "math",
       label: "Date math",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
 // import {
 //   addDays,
 //   addMonths,
@@ -42,7 +42,7 @@ return div({ class: "flex flex-col gap-3" }, [
 //   startOfDay,
 //   startOfWeek,
 //   toISO,
-// } from "sigproui";
+// } from "ignaui";
 
 const sample = new Date(2026, 11, 23, 14, 5);
 

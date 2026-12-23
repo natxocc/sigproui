@@ -1,5 +1,5 @@
 /* ==========================================================================
-   sigproui — design tokens
+   ignaui — design tokens
    Override any token (e.g. --primary) in your own CSS; themes port 1:1.
    ========================================================================== */
 
@@ -43,9 +43,9 @@
 
   /* base radius; components derive smaller radii from it */
   --radius: 0.625rem;
-  /* spacing unit for layout.css utilities (sp-gap-4 = 4 × this = 1rem) */
-  --sp-spacing: 0.25rem;
-  --sp-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Rubik,
+  /* spacing unit for layout.css utilities (ig-gap-4 = 4 × this = 1rem) */
+  --ig-spacing: 0.25rem;
+  --ig-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Rubik,
     "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
 
@@ -95,51 +95,51 @@
   box-sizing: border-box;
 }
 
-.sp-btn,
-.sp-input,
-.sp-textarea,
-.sp-select-trigger,
-.sp-checkbox,
-.sp-radio-input,
-.sp-switch,
-.sp-slider,
-.sp-toggle,
-.sp-file-upload-dropzone,
-.sp-file-upload-remove,
-.sp-color-eyedropper,
-.sp-color-swatch,
-.sp-color-picker-trigger,
-.sp-input-toggle,
-.sp-command-input,
-.sp-command-item,
-.sp-menu-item,
-.sp-select-option,
-.sp-tabs-trigger,
-.sp-accordion-trigger,
-.sp-collapsible-trigger,
-.sp-pagination-btn,
-.sp-toast-action,
-.sp-toast-close,
-.sp-datepicker-trigger,
-.sp-range-preset,
-.sp-combobox-trigger,
-.sp-otp-slot,
-.sp-calendar-nav-btn,
-.sp-calendar-day,
-.sp-navmenu-link,
-.sp-carousel-arrow,
-.sp-carousel-dot,
-.sp-dt-filter-btn,
-.sp-dt-filter-close,
-.sp-sidebar-toggle,
-.sp-sidebar-item,
-.sp-winbox-action,
-.sp-speed-dial-trigger,
-.sp-speed-dial-action,
-.sp-rating-star,
-.sp-chart-legend-dot-btn,
-.sp-chart-legend-label,
-.sp-chart-reset,
-.sp-dock-item {
-  font-family: var(--sp-font-sans);
+.ig-btn,
+.ig-input,
+.ig-textarea,
+.ig-select-trigger,
+.ig-checkbox,
+.ig-radio-input,
+.ig-switch,
+.ig-slider,
+.ig-toggle,
+.ig-file-upload-dropzone,
+.ig-file-upload-remove,
+.ig-color-eyedropper,
+.ig-color-swatch,
+.ig-color-picker-trigger,
+.ig-input-toggle,
+.ig-command-input,
+.ig-command-item,
+.ig-menu-item,
+.ig-select-option,
+.ig-tabs-trigger,
+.ig-accordion-trigger,
+.ig-collapsible-trigger,
+.ig-pagination-btn,
+.ig-toast-action,
+.ig-toast-close,
+.ig-datepicker-trigger,
+.ig-range-preset,
+.ig-combobox-trigger,
+.ig-otp-slot,
+.ig-calendar-nav-btn,
+.ig-calendar-day,
+.ig-navmenu-link,
+.ig-carousel-arrow,
+.ig-carousel-dot,
+.ig-dt-filter-btn,
+.ig-dt-filter-close,
+.ig-sidebar-toggle,
+.ig-sidebar-item,
+.ig-winbox-action,
+.ig-speed-dial-trigger,
+.ig-speed-dial-action,
+.ig-rating-star,
+.ig-chart-legend-dot-btn,
+.ig-chart-legend-label,
+.ig-chart-reset,
+.ig-dock-item {
+  font-family: var(--ig-font-sans);
 }

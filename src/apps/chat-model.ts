@@ -582,9 +582,9 @@ export function chatConversationTitle(
 ): string {
   if (conversation.kind === "direct") {
     const other = chatDirectCounterpart(conversation, currentUserId);
-    return other ? chatUserName(users, other) : conversation.title ?? t("sp.chat.directChat")();
+    return other ? chatUserName(users, other) : conversation.title ?? t("ig.chat.directChat")();
   }
-  return conversation.title?.trim() || t("sp.chat.groupChat")();
+  return conversation.title?.trim() || t("ig.chat.groupChat")();
 }
 
 /** Avatar props for a conversation (group image or direct user's avatar). */
@@ -677,26 +677,26 @@ export function chatPermissions(
 
 /** Sidebar presence label for a user, including last connection time. */
 export function chatPresenceText(user: ChatUser | undefined, now: Date = new Date()): string {
-  if (!user) return t("sp.chat.offline")();
+  if (!user) return t("ig.chat.offline")();
   const presence = user.presence ?? "offline";
-  if (presence === "online") return t("sp.chat.online")();
-  if (presence === "away") return t("sp.chat.away")();
-  if (presence === "busy") return t("sp.chat.busy")();
-  if (presence === "dnd") return t("sp.chat.dnd")();
-  if (user.lastSeen == null) return t("sp.chat.offline")();
+  if (presence === "online") return t("ig.chat.online")();
+  if (presence === "away") return t("ig.chat.away")();
+  if (presence === "busy") return t("ig.chat.busy")();
+  if (presence === "dnd") return t("ig.chat.dnd")();
+  if (user.lastSeen == null) return t("ig.chat.offline")();
   const date = chatDate(user.lastSeen);
   const ref = new Date(now.getTime());
   if (sameDay(date, ref)) {
     const time = formatWith(date, { hour: "2-digit", minute: "2-digit" });
-    return t("sp.chat.lastSeenToday", { time })();
+    return t("ig.chat.lastSeenToday", { time })();
   }
   const yesterday = new Date(ref);
   yesterday.setDate(yesterday.getDate() - 1);
   if (sameDay(date, yesterday)) {
     const time = formatWith(date, { hour: "2-digit", minute: "2-digit" });
-    return t("sp.chat.lastSeenYesterday", { time })();
+    return t("ig.chat.lastSeenYesterday", { time })();
   }
-  return t("sp.chat.lastSeenOn", {
+  return t("ig.chat.lastSeenOn", {
     date: formatWith(date, { dateStyle: "medium", timeStyle: "short" }),
   })();
 }
@@ -954,7 +954,7 @@ export function chatThreadSummary(
 /** Plain-text preview of a message, stripping basic Markdown markers. */
 export function chatMessagePreview(message: ChatMessage | undefined, max = 96): string {
   if (!message) return "";
-  if (message.deletedAt) return t("sp.chat.deletedMessage")();
+  if (message.deletedAt) return t("ig.chat.deletedMessage")();
   let text = message.content
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`([^`]*)`/g, "$1")
@@ -964,13 +964,13 @@ export function chatMessagePreview(message: ChatMessage | undefined, max = 96): 
     .replace(/\s+/g, " ")
     .trim();
   if (message.attachments?.length) {
-    const extra = t("sp.chat.attachmentCount", { count: message.attachments.length })();
+    const extra = t("ig.chat.attachmentCount", { count: message.attachments.length })();
     text = text ? `${text} · ${extra}` : extra;
   } else if (message.images?.length) {
-    const extra = t("sp.chat.imageCount", { count: message.images.length })();
+    const extra = t("ig.chat.imageCount", { count: message.images.length })();
     text = text ? `${text} · ${extra}` : extra;
   }
-  if (!text) text = t("sp.chat.emptyMessage")();
+  if (!text) text = t("ig.chat.emptyMessage")();
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
@@ -1010,7 +1010,7 @@ export function chatConversationPresence(
     const user = chatUser(users, member.userId);
     return member.userId !== currentUserId && user.presence === "online";
   }).length;
-  return t("sp.chat.membersPresence", {
+  return t("ig.chat.membersPresence", {
     total: conversation.members.length,
     online,
   })();
@@ -1020,36 +1020,36 @@ export function chatConversationPresence(
 export function chatSystemText(message: ChatMessage, users: ChatUser[]): string {
   const event = message.system;
   if (!event) return message.content;
-  const actor = event.actorId ? chatUserName(users, event.actorId) : t("sp.chat.someone")();
+  const actor = event.actorId ? chatUserName(users, event.actorId) : t("ig.chat.someone")();
   const names = (event.targetIds ?? []).map((id) => chatUserName(users, id));
-  const targets = names.length > 0 ? names.join(", ") : t("sp.chat.someone")();
+  const targets = names.length > 0 ? names.join(", ") : t("ig.chat.someone")();
   switch (event.type) {
     case "group-created":
-      return t("sp.chat.systemGroupCreated", { actor, title: event.value ?? "" })();
+      return t("ig.chat.systemGroupCreated", { actor, title: event.value ?? "" })();
     case "group-updated":
-      return t("sp.chat.systemGroupUpdated", { actor })();
+      return t("ig.chat.systemGroupUpdated", { actor })();
     case "members-added":
-      return t("sp.chat.systemMembersAdded", { actor, names: targets })();
+      return t("ig.chat.systemMembersAdded", { actor, names: targets })();
     case "member-removed":
-      return t("sp.chat.systemMemberRemoved", { actor, name: targets })();
+      return t("ig.chat.systemMemberRemoved", { actor, name: targets })();
     case "member-role-changed":
-      return t("sp.chat.systemMemberRole", {
+      return t("ig.chat.systemMemberRole", {
         actor,
         name: targets,
         role: event.value ?? "",
       })();
     case "member-left":
-      return t("sp.chat.systemMemberLeft", { name: actor })();
+      return t("ig.chat.systemMemberLeft", { name: actor })();
     case "message-pinned":
-      return t("sp.chat.systemMessagePinned", { actor })();
+      return t("ig.chat.systemMessagePinned", { actor })();
     case "message-unpinned":
-      return t("sp.chat.systemMessageUnpinned", { actor })();
+      return t("ig.chat.systemMessageUnpinned", { actor })();
     case "call-started":
-      return t("sp.chat.systemCallStarted", { actor })();
+      return t("ig.chat.systemCallStarted", { actor })();
     case "call-ended":
-      return t("sp.chat.systemCallEnded", { actor })();
+      return t("ig.chat.systemCallEnded", { actor })();
     case "call-missed":
-      return t("sp.chat.systemCallMissed", { name: actor })();
+      return t("ig.chat.systemCallMissed", { name: actor })();
     default:
       return message.content;
   }

@@ -1,5 +1,5 @@
-import { effect, h, mount, signal, untrack } from "sigpro";
-import { exposeTags } from "sigpro/tags";
+import { effect, h, mount, signal, untrack } from "ignajs";
+import { exposeTags } from "ignajs/tags";
 import { Button, CommandDialog, Drawer, Icon, Select, Toaster, locale } from "../src/index.ts";
 import { pages } from "./components/index.ts";
 import { layoutPage } from "./layout-page.ts";
@@ -38,7 +38,7 @@ effect(() => {
 
 /* ------------------------------------------------------------------- lang -- */
 
-// The docs chrome stays in English; this only drives sigproui's locale signal,
+// The docs chrome stays in English; this only drives ignaui's locale signal,
 // so component-internal strings (demos and playgrounds) follow the selection.
 locale(localStorage.getItem("docs-lang") ?? "en");
 effect(() => {
@@ -69,7 +69,7 @@ const codeBlock = (src: string): Element => {
   return h("pre", { class: "demo-code" }, el);
 };
 
-const GITHUB_URL = "https://github.com/natxocc/sigproui";
+const GITHUB_URL = "https://github.com/natxocc/ignaUI";
 
 const GitHubIcon = () =>
   h("svg", { viewBox: "0 0 24 24", width: "18", height: "18", fill: "currentColor", "aria-hidden": "true" },
@@ -107,16 +107,16 @@ const liveDemo = (): Element => {
 
 const homePage = section({ class: "demo hero-page" }, [
   div({ class: "hero" }, [
-    p({ class: "demo-label", style: "margin-bottom:.75rem; letter-spacing:.08em; text-transform:uppercase;" }, "Pure JS · Powered by SigPro"),
+    p({ class: "demo-label", style: "margin-bottom:.75rem; letter-spacing:.08em; text-transform:uppercase;" }, "Pure JS · Powered by ignaJS"),
     h1({ style: "font-size:clamp(2rem,5vw,3.5rem); line-height:1.05; max-width:52rem;" }, "UI components that feel instant."),
     p({ class: "demo-desc", style: "font-size:1.1rem; max-width:46rem; margin-top:1rem;" },
-      "sigproui is a pure JavaScript component library for SigPro. No virtual DOM, no heavy runtime — just fast, lightweight, ergonomic UI you can actually enjoy building."
+      "ignaUI is a pure JavaScript component library for ignaJS. No virtual DOM, no heavy runtime — just fast, lightweight, ergonomic UI you can actually enjoy building."
     ),
     p({ class: "demo-desc", style: "max-width:46rem; margin-top:.5rem;" },
-      "Built on SigPro signals, every update is precise. Small bundles, direct code, real speed."
+      "Built on ignaJS signals, every update is precise. Small bundles, direct code, real speed."
     ),
     p({ class: "demo-desc", style: "max-width:46rem; margin-top:.5rem;" },
-      "Every example here is real, editable code running live in your browser — no compiler, no bundler, no virtual DOM. Svelte, Vue and Solid can't run their component code without a build step. SigPro just runs."
+      "Every example here is real, editable code running live in your browser — no compiler, no bundler, no virtual DOM. Svelte, Vue and Solid can't run their component code without a build step. ignaJS just runs."
     ),
     div({ style: "display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.5rem;" }, [
       h("a", { href: "#get-started", style: "text-decoration:none;" },
@@ -125,20 +125,20 @@ const homePage = section({ class: "demo hero-page" }, [
       h("a", { href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none;" },
         Button({ variant: "outline" }, [GitHubIcon(), "GitHub"])
       ),
-      h("a", { href: "https://sigpro.natxocc.com", target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none;" },
-        Button({ variant: "ghost" }, "SigPro docs")
+      h("a", { href: "https://ignajs.natxocc.com", target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none;" },
+        Button({ variant: "ghost" }, "ignaJS docs")
       ),
     ]),
   ]),
   div({ class: "grid gap-4", style: "margin-top:2.25rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));" }, [
-    div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "⚡ Pure JS. Real speed."), p({ class: "demo-example-desc" }, "SigPro + sigproui are extremely fast and lightweight. No virtual DOM overhead, just precise reactive updates.")]),
+    div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "⚡ Pure JS. Real speed."), p({ class: "demo-example-desc" }, "ignaJS + ignaUI are extremely fast and lightweight. No virtual DOM overhead, just precise reactive updates.")]),
     div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "🧩 Ergonomic by design"), p({ class: "demo-example-desc" }, "Simple APIs, predictable components, and code that reads clean. Build more, fight less.")]),
     div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "🎨 Styled, not locked in"), p({ class: "demo-example-desc" }, "Semantic CSS and theme variables. Customize everything without fighting a utility-class maze.")]),
     div({ class: "demo-example" }, [h3({ class: "demo-example-title" }, "▶ Live by nature"), p({ class: "demo-example-desc" }, "Real code runs in the browser with zero compile step. Edit any example on this site and watch it respond instantly — no REPL sandbox, no build pipeline.")]),
   ]),
   div({ style: "margin-top:1.5rem;" }, [
     h3({ class: "demo-example-title" }, "Live build — watch it type itself"),
-    p({ class: "demo-example-desc" }, "Real sigproui code typed live and mounted in your browser, one section at a time. Replay it, then hit Edit to change the code and watch it respond instantly — no compiler in the loop, no virtual DOM, no framework runtime."),
+    p({ class: "demo-example-desc" }, "Real ignaUI code typed live and mounted in your browser, one section at a time. Replay it, then hit Edit to change the code and watch it respond instantly — no compiler in the loop, no virtual DOM, no framework runtime."),
     liveDemo(),
   ]),
 ]);
@@ -146,26 +146,26 @@ const homePage = section({ class: "demo hero-page" }, [
 const getStartedPage = section({ id: "get-started", class: "demo" }, [
   header({ class: "demo-head" }, [
     h2("Get started"),
-    p({ class: "demo-desc" }, "Install sigproui and start building with SigPro."),
+    p({ class: "demo-desc" }, "Install ignaui and start building with ignaJS."),
   ]),
   div({ class: "demo-example" }, [
     h3({ class: "demo-example-title" }, "1. Install"),
-    codeBlock(`npm install sigproui sigpro
+    codeBlock(`npm install ignaui ignajs
 # or
-bun add sigproui sigpro`),
+bun add ignaui ignajs`),
   ]),
   div({ class: "demo-example" }, [
     h3({ class: "demo-example-title" }, "2. Import styles"),
     p({ class: "demo-example-desc" }, "Import the CSS once in your app entry."),
-    codeBlock(`import "sigproui/theme.css";
-import "sigproui/components.css";
-import "sigproui/layout.css";
-// import "sigproui/apps.css";   // only if you use the Apps (Chat, Mail, Kanban…)`),
+    codeBlock(`import "ignaui/theme.css";
+import "ignaui/components.css";
+import "ignaui/layout.css";
+// import "ignaui/apps.css";   // only if you use the Apps (Chat, Mail, Kanban…)`),
   ]),
   div({ class: "demo-example" }, [
     h3({ class: "demo-example-title" }, "3. Use components"),
-    codeBlock(`import { signal } from "sigpro";
-import { Button, Input, toast } from "sigproui";
+    codeBlock(`import { signal } from "ignajs";
+import { Button, Input, toast } from "ignaui";
 
 const name = signal("");
 
@@ -186,7 +186,7 @@ Button({ onclick: () => toast(\`Hello \${name()}\`) }, "Greet");`),
   --primary: oklch(0.72 0.18 250);
   --primary-foreground: oklch(0.145 0 0);
 }`),
-    p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "Common tokens: --background/--foreground, --card, --popover, --primary, --secondary, --muted, --accent, --info, --success, --warning, --error (each with -foreground), --border, --input, --ring, --radius, --sp-spacing, --sp-font-sans."),
+    p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "Common tokens: --background/--foreground, --card, --popover, --primary, --secondary, --muted, --accent, --info, --success, --warning, --error (each with -foreground), --border, --input, --ring, --radius, --ig-spacing, --ig-font-sans."),
     p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "To use a custom theme, create your own CSS file and import it after the base theme:"),
     codeBlock(`/* src/theme-custom.css */
 :root {
@@ -198,11 +198,11 @@ Button({ onclick: () => toast(\`Hello \${name()}\`) }, "Greet");`),
 .dark {
   --primary: oklch(0.72 0.18 145);
 }`),
-    codeBlock(`import "sigproui/theme.css";
+    codeBlock(`import "ignaui/theme.css";
 import "./theme-custom.css";   // your overrides
-import "sigproui/components.css";
-import "sigproui/layout.css";
-// import "sigproui/apps.css";   // only if you use the Apps`),
+import "ignaui/components.css";
+import "ignaui/layout.css";
+// import "ignaui/apps.css";   // only if you use the Apps`),
     p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "Scope tokens to a section with any selector (or nested selectors). You can also apply .dark on any element to force dark mode for that subtree:"),
     codeBlock(`.sidebar {
   --primary: oklch(0.6 0.2 250);
@@ -219,7 +219,7 @@ import "sigproui/layout.css";
   font-size: 15px; /* default is 16px */
 }`),
     p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "The Theme() component is a small helper that applies token overrides inline (useful for reactive values or quick scoping):"),
-    codeBlock(`import { Theme, Button, Card } from "sigproui";
+    codeBlock(`import { Theme, Button, Card } from "ignaui";
 
 Theme({ primary: "oklch(0.62 0.2 145)" },
   Card({ title: "Green section", footer: Button("Action") }, "Scoped content."));`),
@@ -361,7 +361,7 @@ const app = (): Element => {
   return div({ class: "docs" }, [
     header({ class: "docs-header flex items-center justify-between" }, [
       Button({ variant: "ghost", size: "icon", class: "docs-nav-toggle", "aria-label": "Open navigation", onclick: () => navOpen(true) }, Icon({ name: "menu", size: 18 })),
-      a({ class: "docs-title", href: "#" }, [h("strong", {}, "sigproui"), span(`v${pkg.version}`), span("· UI for SigPro")]),
+      a({ class: "docs-title", href: "#" }, [h("strong", {}, "ignaUI"), span(`v${pkg.version}`), span("· UI for ignaJS")]),
       div({ style: "display:flex; gap:.5rem; align-items:center; margin-left:auto;" }, [
         Button({ variant: "outline", size: "sm", onclick: () => searchOpen(true) }, "Search…"),
         h("a", { href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none; display:inline-flex;" },

@@ -1,21 +1,21 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { isChildArg, flattenChildren } from "../core/args.ts";
 
-const auraStyles = cva("sp-aura", {
+const auraStyles = cva("ig-aura", {
   variants: {
     variant: {
       default: "",
-      glow: "sp-aura--glow",
-      dual: "sp-aura--dual",
-      flash: "sp-aura--flash",
+      glow: "ig-aura--glow",
+      dual: "ig-aura--dual",
+      flash: "ig-aura--flash",
     },
     size: {
-      sm: "sp-aura--sm",
-      default: "sp-aura--default",
-      lg: "sp-aura--lg",
+      sm: "ig-aura--sm",
+      default: "ig-aura--default",
+      lg: "ig-aura--lg",
     },
   },
   defaultVariants: { variant: "default", size: "default" },

@@ -9,9 +9,9 @@ export const sidebarPage: ComponentPage = {
     {
       id: "basic",
       label: "Sidebar navigation",
-      code: `// import { h } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Sidebar } from "sigproui";
+      code: `// import { h } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Sidebar } from "ignaui";
 
 return Sidebar(
   {
@@ -33,9 +33,9 @@ return Sidebar(
     {
       id: "actions",
       label: "Actions, badges & disabled",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Sidebar } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Sidebar } from "ignaui";
 
 // Items work as buttons (onSelect) or links (href), with reactive active
 // state, badges and disabled entries. Call event.preventDefault() in onSelect
@@ -68,9 +68,9 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Sidebar } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Sidebar } from "ignaui";
 
 const collapsed = signal(false);
 

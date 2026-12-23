@@ -3,7 +3,7 @@
    - ONE Bun.build for all entry points with splitting:true, so shared modules
      (e.g. the i18n state in src/lang) become a single chunk imported by every
      entry — one instance per install, no split-brain between entries.
-   - sigpro stays external — it's a peer dep.
+   - ignajs stays external — it's a peer dep.
    - .d.ts declarations generated from source (tsc, mirrored tree under dist/)
    - CSS copied as-is (already plain CSS)
    Run via `bun run build` (also triggered automatically by npm publish).
@@ -27,7 +27,7 @@ const result = await Bun.build({
   format: "esm",
   minify: { whitespace: true, identifiers: true, syntax: true },
   sourcemap: "linked",
-  external: ["sigpro", "livekit-client"],
+  external: ["ignajs", "livekit-client"],
   splitting: true,
 });
 if (!result.success) {

@@ -11,11 +11,11 @@ const dashboard: TypingDemo = {
   label: "Dashboard",
   chunks: [
     {
-      code: `// import { h, signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/theme.css"; // + components.css / layout.css
+      code: `// import { h, signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/theme.css"; // + components.css / layout.css
 // import { Sidebar, Nav, Button, Card, Tabs, Table, Tag,
-//          AvatarGroup, Avatar, Input, Switch, Toaster, toast } from "sigproui";
+//          AvatarGroup, Avatar, Input, Switch, Toaster, toast } from "ignaui";
 
 // Layout shell
 const collapsed = signal(true);
@@ -155,10 +155,10 @@ const chat: TypingDemo = {
   label: "Messages",
   chunks: [
     {
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/theme.css"; // + components.css / layout.css
-// import { Card, Message, Input, Button } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/theme.css"; // + components.css / layout.css
+// import { Card, Message, Input, Button } from "ignaui";
 
 // Team chat
 const thread = signal([
@@ -209,7 +209,7 @@ const composer = () =>
     Input({
       size: "sm",
       placeholder: "Write a message…",
-      bind: draft, // sigpro-native two-way binding
+      bind: draft, // ignajs-native two-way binding
     }),
     Button({ size: "sm", onclick: send }, "Send"),
   ]);
@@ -236,10 +236,10 @@ const analytics: TypingDemo = {
   label: "Analytics",
   chunks: [
     {
-      code: `// import { h, signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import "sigproui/theme.css"; // + components.css / layout.css
-// import { Nav, Select, Card, Chart, Progress } from "sigproui";
+      code: `// import { h, signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import "ignaui/theme.css"; // + components.css / layout.css
+// import { Nav, Select, Card, Chart, Progress } from "ignaui";
 
 // Analytics
 const range = signal("7");

@@ -1,4 +1,4 @@
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 
 /** Reads a prop that may be static or a reactive getter. */
 export function readProp<T>(value: PropValue<T> | undefined, fallback?: T): T {

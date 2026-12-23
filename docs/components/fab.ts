@@ -9,9 +9,9 @@ export const fabPage: ComponentPage = {
     {
       id: "overview",
       label: "Overview",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Badge, Button, Fab } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Badge, Button, Fab } from "ignaui";
 
 // Fab has no position of its own — place it with a class or inline styles.
 const show = signal(true);
@@ -34,8 +34,8 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "positioning",
       label: "Positioning",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Fab } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Fab } from "ignaui";
 
 // Position is up to you: absolute inside a container, fixed to the viewport
 // (scrollTop mode), or inline.
@@ -50,8 +50,8 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "scroll-top",
       label: "Back to top",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Fab } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Fab } from "ignaui";
 
 // scrollTop turns Fab into a scroll-aware back-to-top button:
 // true uses the default 400px threshold, a number sets a custom one.
@@ -66,8 +66,8 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "scroll-top-custom",
       label: "Custom threshold & position",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Fab } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Fab } from "ignaui";
 
 // A numeric scrollTop is the threshold in px; style (or class) overrides
 // the default bottom-right docking.

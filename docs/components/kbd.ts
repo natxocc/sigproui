@@ -8,8 +8,8 @@ export const kbdPage: ComponentPage = {
     {
       id: "keys",
       label: "Keys",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Kbd } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Kbd } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   Kbd("⌘"),
@@ -20,8 +20,8 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "shortcut",
       label: "Shortcut",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Kbd } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Kbd } from "ignaui";
 
 return div({ class: "flex items-center gap-2" }, [
   span("Press"),

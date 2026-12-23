@@ -1,6 +1,6 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { uid } from "../primitives/dom.ts";
@@ -72,10 +72,10 @@ const allLeaves = (items: TreeItem[]): string[] => {
 };
 
 const SEARCH_SVG = (): Element =>
-  Icon({ name: "search", size: 16, class: "sp-tree-search-icon" });
+  Icon({ name: "search", size: 16, class: "ig-tree-search-icon" });
 
 const CHEVRON_SVG = (): Element =>
-  Icon({ name: "chevron-right", size: 14, class: "sp-tree-chevron-icon" });
+  Icon({ name: "chevron-right", size: 14, class: "ig-tree-chevron-icon" });
 
 /**
  * Tree — nested, collapsible tree with optional tri-state checkboxes and a
@@ -133,7 +133,7 @@ export function Tree(props: TreeProps): Element {
     onSelect ? (v) => { if (v != null) { const n = nodeById().get(v); if (n) onSelect(v, n); } } : undefined,
   );
   const query = signal("");
-  const listId = uid("sp-tree");
+  const listId = uid("ig-tree");
   const order = (): string[] => allLeaves(getItems());
   const dragId = signal<string | null>(null);
 
@@ -221,12 +221,12 @@ export function Tree(props: TreeProps): Element {
     isBranch(node) && (searching() || expandedState.read().includes(node.id));
 
   const renderLabel = (label: string): Element | string | (string | Element)[] =>
-    highlightText(label, query(), "sp-tree-highlight");
+    highlightText(label, query(), "ig-tree-highlight");
 
   const visibleRows = (el: Element): HTMLElement[] => {
-    const tree = el.closest(".sp-tree");
+    const tree = el.closest(".ig-tree");
     if (!tree) return [];
-    return Array.from(tree.querySelectorAll<HTMLElement>(".sp-tree-row")).filter(
+    return Array.from(tree.querySelectorAll<HTMLElement>(".ig-tree-row")).filter(
       (r) => r.offsetParent !== null,
     );
   };
@@ -258,8 +258,8 @@ export function Tree(props: TreeProps): Element {
         toggleExpand(node);
         return;
       }
-      const parent = row.closest(".sp-tree-node")?.parentElement?.closest(".sp-tree-node");
-      parent?.querySelector<HTMLElement>(":scope > .sp-tree-row")?.focus();
+      const parent = row.closest(".ig-tree-node")?.parentElement?.closest(".ig-tree-node");
+      parent?.querySelector<HTMLElement>(":scope > .ig-tree-row")?.focus();
       return;
     }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -290,7 +290,7 @@ export function Tree(props: TreeProps): Element {
       {
         class: () =>
           cn(
-            "sp-tree-row",
+            "ig-tree-row",
             selectedState.read() === node.id && "is-selected",
             node.disabled && "is-disabled",
             dragId() === node.id && "is-dragging",
@@ -321,10 +321,10 @@ export function Tree(props: TreeProps): Element {
               "button",
               {
                 type: "button",
-                class: "sp-tree-chevron",
+                class: "ig-tree-chevron",
                 tabindex: "-1",
                 "aria-label": () =>
-                  isExpanded(node) ? t("sp.collapse")() : t("sp.expand")(),
+                  isExpanded(node) ? t("ig.collapse")() : t("ig.expand")(),
                 onclick: (e: Event) => {
                   e.stopPropagation();
                   if (!searching()) toggleExpand(node);
@@ -332,10 +332,10 @@ export function Tree(props: TreeProps): Element {
               },
               CHEVRON_SVG(),
             )
-          : h("span", { class: "sp-tree-spacer", "aria-hidden": "true" }),
+          : h("span", { class: "ig-tree-spacer", "aria-hidden": "true" }),
         checkable
           ? Checkbox({
-              class: "sp-tree-checkbox",
+              class: "ig-tree-checkbox",
               checked: () => isChecked(node),
               indeterminate: () => isIndeterminate(node),
               disabled: node.disabled,
@@ -344,14 +344,14 @@ export function Tree(props: TreeProps): Element {
             })
           : null,
         node.icon != null && node.icon !== false
-          ? h("span", { class: "sp-tree-icon", "aria-hidden": "true" }, node.icon instanceof Node ? node.icon.cloneNode(true) : node.icon)
+          ? h("span", { class: "ig-tree-icon", "aria-hidden": "true" }, node.icon instanceof Node ? node.icon.cloneNode(true) : node.icon)
           : null,
-        h("span", { class: "sp-tree-label" }, () => renderLabel(node.label)),
+        h("span", { class: "ig-tree-label" }, () => renderLabel(node.label)),
         node.badge != null && node.badge !== false
-          ? h("span", { class: "sp-tree-badge" }, node.badge)
+          ? h("span", { class: "ig-tree-badge" }, node.badge)
           : null,
         node.trailing != null && node.trailing !== false
-          ? h("span", { class: "sp-tree-trailing" }, node.trailing)
+          ? h("span", { class: "ig-tree-trailing" }, node.trailing)
           : null,
       ],
     );
@@ -361,7 +361,7 @@ export function Tree(props: TreeProps): Element {
       {
         class: () =>
           cn(
-            "sp-tree-node",
+            "ig-tree-node",
             isExpanded(node) && "is-expanded",
             visibleSet() !== null && !visibleSet()!.has(node.id) && "is-hidden",
           ),
@@ -369,20 +369,20 @@ export function Tree(props: TreeProps): Element {
       [
         row,
         branch
-          ? h("div", { class: "sp-tree-children", role: "group" }, node.children!.map(renderNode))
+          ? h("div", { class: "ig-tree-children", role: "group" }, node.children!.map(renderNode))
           : null,
       ],
     );
   };
 
   const searchBar = searchable
-    ? h("div", { class: "sp-tree-search" }, [
+    ? h("div", { class: "ig-tree-search" }, [
         SEARCH_SVG(),
         h("input", {
           type: "search",
-          class: "sp-tree-input",
-          placeholder: () => searchPlaceholder ?? t("sp.search")(),
-          "aria-label": () => searchPlaceholder ?? t("sp.search")(),
+          class: "ig-tree-input",
+          placeholder: () => searchPlaceholder ?? t("ig.search")(),
+          "aria-label": () => searchPlaceholder ?? t("ig.search")(),
           "aria-controls": listId,
           value: () => query(),
           oninput: (e: Event) => query((e.target as HTMLInputElement).value),
@@ -392,8 +392,8 @@ export function Tree(props: TreeProps): Element {
             } else if (e.key === "ArrowDown") {
               e.preventDefault();
               (e.currentTarget as HTMLElement)
-                .closest(".sp-tree")
-                ?.querySelector<HTMLElement>(".sp-tree-row")
+                .closest(".ig-tree")
+                ?.querySelector<HTMLElement>(".ig-tree-row")
                 ?.focus();
             }
           },
@@ -403,15 +403,15 @@ export function Tree(props: TreeProps): Element {
 
   const emptyEl = h(
     "div",
-    { class: () => cn("sp-tree-empty", !noMatches() && "is-hidden") },
-    empty ?? t("sp.noResults"),
+    { class: () => cn("ig-tree-empty", !noMatches() && "is-hidden") },
+    empty ?? t("ig.noResults"),
   );
 
-  return h("div", { ...rest, class: mergeClass("sp-tree", cls) }, [
+  return h("div", { ...rest, class: mergeClass("ig-tree", cls) }, [
     searchBar,
     h(
       "div",
-      { class: "sp-tree-list", role: "tree", id: listId },
+      { class: "ig-tree-list", role: "tree", id: listId },
       () => getItems().map(renderNode),
     ),
     emptyEl,

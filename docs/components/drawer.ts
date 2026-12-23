@@ -9,9 +9,9 @@ export const drawerPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Drawer } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Drawer } from "ignaui";
 
 const open = signal(false);
 
@@ -32,9 +32,9 @@ return div([
     {
       id: "sides",
       label: "Sides",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Drawer } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Drawer } from "ignaui";
 
 const open = signal(null);
 
@@ -59,9 +59,9 @@ return div({ class: "flex flex-wrap gap-2" }, [
     {
       id: "fullwidth",
       label: "Full width",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Drawer } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Drawer } from "ignaui";
 
 const open = signal(false);
 

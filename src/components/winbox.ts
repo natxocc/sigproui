@@ -1,5 +1,5 @@
-import { effect, h, signal, unmount } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { effect, h, signal, unmount } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { clamp } from "../core/math.ts";
@@ -18,7 +18,7 @@ export interface WinboxPosition {
 }
 
 export interface WinboxProps {
-  /** Reactive open state, typically a SigPro signal: `open: isOpen`. */
+  /** Reactive open state, typically a ignaJS signal: `open: isOpen`. */
   open: PropValue<boolean>;
   onOpenChange?: (open: boolean) => void;
   title?: Child;
@@ -71,7 +71,7 @@ const DIRECTIONS: ResizeDirection[] = [
   "sw",
 ];
 
-/** Title-bar height in px (matches `--sp-winbox-header`). */
+/** Title-bar height in px (matches `--ig-winbox-header`). */
 const HEADER_HEIGHT = 40;
 /** Pixels of the window that always stay on screen when moving/resizing. */
 const KEEP_VISIBLE = 96;
@@ -89,22 +89,22 @@ const icon = (contents: Element[], cls = ""): Element =>
       "stroke-linecap": "round",
       "stroke-linejoin": "round",
       "aria-hidden": "true",
-      class: cn("sp-winbox-ico", cls),
+      class: cn("ig-winbox-ico", cls),
     },
     contents,
   );
 
-const MINIMIZE_ICON = (): Element => icon([h("path", { d: "M5 12h14" })], "sp-winbox-ico--main");
-const RESTORE_ICON = (): Element => icon([h("path", { d: "m6 15 6-6 6 6" })], "sp-winbox-ico--alt");
+const MINIMIZE_ICON = (): Element => icon([h("path", { d: "M5 12h14" })], "ig-winbox-ico--main");
+const RESTORE_ICON = (): Element => icon([h("path", { d: "m6 15 6-6 6 6" })], "ig-winbox-ico--alt");
 const MAXIMIZE_ICON = (): Element =>
-  icon([h("rect", { x: "4", y: "4", width: "16", height: "16", rx: "2" })], "sp-winbox-ico--main");
+  icon([h("rect", { x: "4", y: "4", width: "16", height: "16", rx: "2" })], "ig-winbox-ico--main");
 const RESTORE_MAX_ICON = (): Element =>
   icon(
     [
       h("path", { d: "M8 8h11v11H8z" }),
       h("path", { d: "M5 16V5h11" }),
     ],
-    "sp-winbox-ico--alt",
+    "ig-winbox-ico--alt",
   );
 const CLOSE_ICON = (): Element =>
   icon([h("path", { d: "M18 6 6 18" }), h("path", { d: "m6 6 12 12" })]);
@@ -155,7 +155,7 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
     onMaximizeChange,
   } = props;
 
-  const titleId = uid("sp-winbox-title");
+  const titleId = uid("ig-winbox-title");
 
   /* ------------------------------------------------------------ state -- */
 
@@ -494,7 +494,7 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
       "button",
       {
         type: "button",
-        class: `sp-winbox-action sp-winbox-action--${kind}`,
+        class: `ig-winbox-action ig-winbox-action--${kind}`,
         "aria-label": label,
         title: label,
         onclick,
@@ -505,7 +505,7 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
   const header = h(
     "div",
     {
-      class: "sp-winbox-header",
+      class: "ig-winbox-header",
       onpointerdown: onHeaderPointerDown,
       onpointermove: onHeaderPointerMove,
       onpointerup: onHeaderPointerUp,
@@ -514,15 +514,15 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
       ondblclick: onHeaderDoubleClick,
     },
     [
-      titleIcon ? h("span", { class: "sp-winbox-icon" }, titleIcon) : null,
+      titleIcon ? h("span", { class: "ig-winbox-icon" }, titleIcon) : null,
       title
-        ? h("h2", { class: "sp-winbox-title", id: titleId }, title)
+        ? h("h2", { class: "ig-winbox-title", id: titleId }, title)
         : null,
-      h("div", { class: "sp-winbox-actions" }, [
+      h("div", { class: "ig-winbox-actions" }, [
         minimizable
           ? actionButton(
               "min",
-              () => (minimized() ? t("sp.restore")() : t("sp.minimize")()),
+              () => (minimized() ? t("ig.restore")() : t("ig.minimize")()),
               toggleMinimize,
               [MINIMIZE_ICON(), RESTORE_ICON()],
             )
@@ -530,13 +530,13 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
         maximizable
           ? actionButton(
               "max",
-              () => (maximized() ? t("sp.restore")() : t("sp.maximize")()),
+              () => (maximized() ? t("ig.restore")() : t("ig.maximize")()),
               toggleMaximize,
               [MAXIMIZE_ICON(), RESTORE_MAX_ICON()],
             )
           : null,
         closable
-          ? actionButton("close", t("sp.close"), close, [CLOSE_ICON()])
+          ? actionButton("close", t("ig.close"), close, [CLOSE_ICON()])
           : null,
       ]),
     ],
@@ -545,7 +545,7 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
   const root = h(
     "div",
     {
-      class: mergeClass("sp-winbox", cls),
+      class: mergeClass("ig-winbox", cls),
       role: "dialog",
       "aria-modal": "false",
       "aria-labelledby": title ? titleId : undefined,
@@ -567,14 +567,14 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
       header,
       h(
         "div",
-        { class: "sp-winbox-body" },
+        { class: "ig-winbox-body" },
         flattenChildren(kids),
       ),
-      footer ? h("div", { class: "sp-winbox-footer" }, footer) : null,
+      footer ? h("div", { class: "ig-winbox-footer" }, footer) : null,
       ...(resizable
         ? DIRECTIONS.map((dir) =>
             h("div", {
-              class: `sp-winbox-resize sp-winbox-resize--${dir}`,
+              class: `ig-winbox-resize ig-winbox-resize--${dir}`,
               "aria-hidden": "true",
               onpointerdown: (event: PointerEvent) => startResize(event, dir),
             }),
@@ -645,7 +645,7 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
   /* ----------------------------------------------------------- cleanup -- */
 
   const placeholder = h("span", {
-    class: "sp-winbox-root",
+    class: "ig-winbox-root",
     hidden: true,
   }) as Element;
 

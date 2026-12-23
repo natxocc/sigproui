@@ -1,6 +1,6 @@
-import { effect, h } from "sigpro";
+import { effect, h } from "ignajs";
 import { readProp, propGetter } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { onCleanup } from "../primitives/dom.ts";
@@ -152,25 +152,25 @@ export interface MessageProps {
 }
 
 const messageAvatar = (children: Child): Element =>
-  h("div", { class: "sp-message-avatar" }, children);
+  h("div", { class: "ig-message-avatar" }, children);
 
 /** Grid wrapper: avatar and the header/bubble column share row 1 (bottom-aligned,
  * so the avatar sits at the bubble's lower tip), while the footer occupies row 2
  * under the bubble's own column — never beside the avatar. */
 const messageGrid = (children: Child[]): Element =>
-  h("div", { class: "sp-message-grid" }, children);
+  h("div", { class: "ig-message-grid" }, children);
 
 const messageBody = (children: Child[]): Element =>
-  h("div", { class: "sp-message-body" }, children);
+  h("div", { class: "ig-message-body" }, children);
 
 const messageContent = (children: Child[]): Element =>
-  h("div", { class: "sp-message-content" }, children);
+  h("div", { class: "ig-message-content" }, children);
 
 const messageHeader = (children: Child[]): Element =>
-  h("div", { class: "sp-message-header" }, children);
+  h("div", { class: "ig-message-header" }, children);
 
 const messageFooter = (children: Child[]): Element =>
-  h("div", { class: "sp-message-footer" }, children);
+  h("div", { class: "ig-message-footer" }, children);
 
 /** Compute consecutive same-author groups. Returns one position per item:
  * "first"/"middle"/"last" for grouped bubbles, "single" otherwise. Only
@@ -281,8 +281,8 @@ const messageStatusTicks = (
       : () => status as MessageStatus;
   const label = (): string => {
     const value = get();
-    if (value === "failed") return t("sp.retry")();
-    if (value === "sending") return t("sp.messageSending")();
+    if (value === "failed") return t("ig.retry")();
+    if (value === "sending") return t("ig.messageSending")();
     return value;
   };
   const retryable = (): boolean => get() === "failed" && typeof onRetry === "function";
@@ -294,11 +294,11 @@ const messageStatusTicks = (
     {
       class: mergeClass(() =>
         cn(
-          "sp-message-status",
-          get() === "read" && "sp-message-status--read",
-          get() === "partial" && "sp-message-status--partial",
-          get() === "failed" && "sp-message-status--failed",
-          get() === "sending" && "sp-message-status--sending",
+          "ig-message-status",
+          get() === "read" && "ig-message-status--read",
+          get() === "partial" && "ig-message-status--partial",
+          get() === "failed" && "ig-message-status--failed",
+          get() === "sending" && "ig-message-status--sending",
         ),
       ),
       title: label,
@@ -330,7 +330,7 @@ const messageFiles = (file: MessageFile | MessageFile[] | undefined): Element | 
   if (files.length === 0) return null;
   return h(
     "div",
-    { class: "sp-message-files" },
+    { class: "ig-message-files" },
     files.map((f) => FileChip({ file: f, variant: "chip" })),
   );
 };
@@ -347,15 +347,15 @@ const messageImage = (
   if (list.length === 0) return null;
   if (list.length === 1) {
     const img = list[0]!;
-    return h("div", { class: "sp-message-media" }, [
+    return h("div", { class: "ig-message-media" }, [
       h("img", { src: img.src, alt: img.alt, loading: "lazy" }),
     ]);
   }
   return h(
     "div",
-    { class: "sp-message-gallery", "data-count": String(list.length) },
+    { class: "ig-message-gallery", "data-count": String(list.length) },
     list.map((img) =>
-      h("div", { class: "sp-message-media" }, [
+      h("div", { class: "ig-message-media" }, [
         h("img", { src: img.src, alt: img.alt, loading: "lazy" }),
       ]),
     ),
@@ -366,26 +366,26 @@ const messageLinkPreview = (preview: MessageLinkPreview): Element =>
   h(
     "a",
     {
-      class: "sp-message-link",
+      class: "ig-message-link",
       href: preview.url,
       target: "_blank",
       rel: "noopener noreferrer",
     },
     [
       preview.image
-        ? h("div", { class: "sp-message-link-media" }, [
+        ? h("div", { class: "ig-message-link-media" }, [
             h("img", { src: preview.image, alt: "", loading: "lazy" }),
           ])
         : null,
-      h("span", { class: "sp-message-link-body" }, [
+      h("span", { class: "ig-message-link-body" }, [
         preview.siteName != null && preview.siteName !== false
-          ? h("span", { class: "sp-message-link-site" }, preview.siteName)
+          ? h("span", { class: "ig-message-link-site" }, preview.siteName)
           : null,
         preview.title != null && preview.title !== false
-          ? h("span", { class: "sp-message-link-title" }, preview.title)
+          ? h("span", { class: "ig-message-link-title" }, preview.title)
           : null,
         preview.description != null && preview.description !== false
-          ? h("span", { class: "sp-message-link-desc" }, preview.description)
+          ? h("span", { class: "ig-message-link-desc" }, preview.description)
           : null,
       ]),
     ],
@@ -404,15 +404,15 @@ const messageReactionChip = (reaction: MessageReaction): Element => {
     "button",
     {
       type: "button",
-      class: () => cn("sp-bubble-reaction", active() && "is-active"),
+      class: () => cn("ig-bubble-reaction", active() && "is-active"),
       "aria-pressed": () => (active() ? "true" : "false"),
       title: reaction.title != null ? () => readProp(reaction.title) : undefined,
       onclick: reaction.onClick,
     },
     [
-      h("span", { class: "sp-bubble-reaction-emoji" }, reaction.emoji),
+      h("span", { class: "ig-bubble-reaction-emoji" }, reaction.emoji),
       reaction.count != null
-        ? h("span", { class: "sp-bubble-reaction-count" }, () => readProp(reaction.count))
+        ? h("span", { class: "ig-bubble-reaction-count" }, () => readProp(reaction.count))
         : null,
     ],
   );
@@ -426,7 +426,7 @@ const messageReactions = (
   if (values.length === 0) return null;
   return h(
     "div",
-    { class: "sp-bubble-reactions", "data-side": "bottom", "data-align": "end" },
+    { class: "ig-bubble-reactions", "data-side": "bottom", "data-align": "end" },
     values.map((reaction) =>
       isReactionObject(reaction) ? messageReactionChip(reaction) : (reaction as Child),
     ),
@@ -459,9 +459,9 @@ const bubbleSurface = (
     {
       class: mergeClass(() =>
         cn(
-          "sp-bubble",
-          kind() !== "default" && `sp-bubble--${kind()}`,
-          photoOnly && "sp-bubble--photo",
+          "ig-bubble",
+          kind() !== "default" && `ig-bubble--${kind()}`,
+          photoOnly && "ig-bubble--photo",
         ),
       ),
       "data-variant": kind,
@@ -470,7 +470,7 @@ const bubbleSurface = (
   );
 };
 
-/** Renders one item of the conversation as a `.sp-message` block. */
+/** Renders one item of the conversation as a `.ig-message` block. */
 export const messageNode = (
   item: MessageItem,
   format: MessageFormat = "plain",
@@ -486,13 +486,13 @@ export const messageNode = (
     return h(
       "div",
       {
-        class: "sp-message sp-message--divider",
+        class: "ig-message ig-message--divider",
         role: "separator",
         "data-group": group,
         "data-kind": kindValue,
         "data-message-id": item.id != null ? () => readProp(item.id) : undefined,
       },
-      h("span", { class: "sp-message-divider-label" }, label),
+      h("span", { class: "ig-message-divider-label" }, label),
     );
   }
 
@@ -501,19 +501,19 @@ export const messageNode = (
     const children: Child[] = [
       ...contentChildren,
       item.time != null && item.time !== false
-        ? h("span", { class: "sp-message-time" }, item.time)
+        ? h("span", { class: "ig-message-time" }, item.time)
         : null,
     ];
     return h(
       "div",
       {
-        class: "sp-message sp-message--system",
+        class: "ig-message ig-message--system",
         "data-group": group,
         "data-kind": kindValue,
         "data-variant": variant,
         "data-message-id": item.id != null ? () => readProp(item.id) : undefined,
       },
-      h("div", { class: "sp-message-system" }, children),
+      h("div", { class: "ig-message-system" }, children),
     );
   }
 
@@ -539,7 +539,7 @@ export const messageNode = (
   const editedValue = readProp(item.edited, false);
   const hasEdited = editedValue !== false && editedValue != null && editedValue !== "";
   const editedText =
-    typeof editedValue === "string" ? editedValue : t("sp.messageEdited");
+    typeof editedValue === "string" ? editedValue : t("ig.messageEdited");
 
   const hasHeader =
     showHeader &&
@@ -550,9 +550,9 @@ export const messageNode = (
     ? messageHeader([
         item.header != null && item.header !== false ? item.header : null,
         item.time != null && item.time !== false
-          ? h("span", { class: "sp-message-time" }, item.time)
+          ? h("span", { class: "ig-message-time" }, item.time)
           : null,
-        hasEdited ? h("span", { class: "sp-message-edited" }, editedText) : null,
+        hasEdited ? h("span", { class: "ig-message-edited" }, editedText) : null,
       ])
     : null;
 
@@ -560,15 +560,15 @@ export const messageNode = (
     ? [
         h(
           "em",
-          { class: "sp-message-deleted-text" },
-          typeof deletedValue === "string" ? deletedValue : t("sp.messageDeleted"),
+          { class: "ig-message-deleted-text" },
+          typeof deletedValue === "string" ? deletedValue : t("ig.messageDeleted"),
         ),
       ]
     : contentChildren;
   const finalContent: Child[] = streaming
     ? [
         ...deletedContent,
-        h("span", { class: "sp-message-streaming-cursor", "aria-hidden": "true" }),
+        h("span", { class: "ig-message-streaming-cursor", "aria-hidden": "true" }),
       ]
     : deletedContent;
 
@@ -582,13 +582,13 @@ export const messageNode = (
     !isDeleted && !typing && item.reply
       ? h(
           "button",
-          { type: "button", class: "sp-message-reply", onclick: item.reply.onClick },
+          { type: "button", class: "ig-message-reply", onclick: item.reply.onClick },
           [
             item.reply.author != null && item.reply.author !== false
-              ? h("span", { class: "sp-message-reply-author" }, item.reply.author)
+              ? h("span", { class: "ig-message-reply-author" }, item.reply.author)
               : null,
             item.reply.content != null && item.reply.content !== false
-              ? h("span", { class: "sp-message-reply-content" }, item.reply.content)
+              ? h("span", { class: "ig-message-reply-content" }, item.reply.content)
               : null,
           ],
         )
@@ -598,7 +598,7 @@ export const messageNode = (
      in a column. Text-only messages keep the bubble's natural inline flow. */
   let bodyChildren: Child[];
   if (typing) {
-    bodyChildren = [Spinner({ variant: "typing", label: t("sp.typing") })];
+    bodyChildren = [Spinner({ variant: "typing", label: t("ig.typing") })];
   } else if (
     imageNode != null ||
     filesNode != null ||
@@ -606,7 +606,7 @@ export const messageNode = (
     linkNode != null
   ) {
     bodyChildren = [
-      h("div", { class: "sp-message-stack" }, [
+      h("div", { class: "ig-message-stack" }, [
         ...(replyNode != null ? [replyNode] : []),
         ...(imageNode != null ? [imageNode] : []),
         ...(linkNode != null ? [linkNode] : []),
@@ -627,7 +627,7 @@ export const messageNode = (
     finalContent.length === 0;
 
   const bubbleNode = typing
-    ? h("div", { class: "sp-bubble sp-bubble--typing" }, bodyChildren)
+    ? h("div", { class: "ig-bubble ig-bubble--typing" }, bodyChildren)
     : bubbleSurface(
         item.variant,
         isDeleted ? undefined : item.reactions,
@@ -648,15 +648,15 @@ export const messageNode = (
       ? h(
           "div",
           {
-            class: "sp-message-actions",
+            class: "ig-message-actions",
             role: "toolbar",
-            "aria-label": t("sp.messageActions"),
+            "aria-label": t("ig.messageActions"),
           },
           actionChildren,
         )
       : null;
   const bubbleRowNode = actionsNode
-    ? h("div", { class: "sp-message-bubble-row" }, [bubbleNode, actionsNode])
+    ? h("div", { class: "ig-message-bubble-row" }, [bubbleNode, actionsNode])
     : bubbleNode;
 
   return h(
@@ -664,10 +664,10 @@ export const messageNode = (
     {
       class: mergeClass(() =>
         cn(
-          "sp-message",
-          isDeleted && "sp-message--deleted",
-          streaming && "sp-message--streaming",
-          highlighted && "sp-message--highlighted",
+          "ig-message",
+          isDeleted && "ig-message--deleted",
+          streaming && "ig-message--streaming",
+          highlighted && "ig-message--highlighted",
         ),
       ),
       "data-align": side,
@@ -714,7 +714,7 @@ export function Message(props: MessageProps = {}): Element {
     "div",
     {
       ...rest,
-      class: mergeClass("sp-message-group", cls),
+      class: mergeClass("ig-message-group", cls),
       role: () => (isLive() ? "log" : undefined),
       "aria-live": () => (isLive() ? "polite" : undefined),
     },

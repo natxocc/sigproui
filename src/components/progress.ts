@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 
 export interface ProgressProps {
@@ -26,14 +26,14 @@ export function Progress(props: ProgressProps = {}): Element {
     {
       role: "progressbar",
       ...rest,
-      class: mergeClass("sp-progress", cls),
+      class: mergeClass("ig-progress", cls),
       "aria-valuemin": 0,
       "aria-valuemax": max,
       "aria-valuenow": () => current(),
       "data-state": () => (current() == null ? "indeterminate" : "determinate"),
     },
     h("div", {
-      class: "sp-progress-indicator",
+      class: "ig-progress-indicator",
       style: (): Record<string, string> => {
         const v = current();
         return v == null ? {} : { width: `${(v / max) * 100}%` };

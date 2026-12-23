@@ -14,7 +14,7 @@ describe("Breadcrumb", () => {
         { label: "Reports" },
       ],
     });
-    const links = root.querySelectorAll<HTMLAnchorElement>(".sp-breadcrumb-link");
+    const links = root.querySelectorAll<HTMLAnchorElement>(".ig-breadcrumb-link");
     expect(links).toHaveLength(2);
     expect(links[0]!.getAttribute("href")).toBe("/home");
     expect(root.querySelector("[aria-current='page']")?.textContent).toBe("Reports");
@@ -28,7 +28,7 @@ describe("Breadcrumb", () => {
         { label: "Reports" },
       ],
     });
-    expect(root.querySelectorAll(".sp-breadcrumb-sep")).toHaveLength(2);
+    expect(root.querySelectorAll(".ig-breadcrumb-sep")).toHaveLength(2);
   });
 
   test("calls onNavigate with the crumb and allows preventing default", () => {
@@ -45,7 +45,7 @@ describe("Breadcrumb", () => {
       },
     });
     document.body.append(root);
-    const link = root.querySelector<HTMLAnchorElement>(".sp-breadcrumb-link")!;
+    const link = root.querySelector<HTMLAnchorElement>(".ig-breadcrumb-link")!;
     const event = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
     link.dispatchEvent(event);
     expect(calls).toEqual([{ label: "Home", index: 0 }]);
@@ -64,7 +64,7 @@ describe("Breadcrumb", () => {
         calls++;
       },
     });
-    const link = root.querySelector<HTMLAnchorElement>(".sp-breadcrumb-link")!;
+    const link = root.querySelector<HTMLAnchorElement>(".ig-breadcrumb-link")!;
     link.dispatchEvent(
       new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true }),
     );

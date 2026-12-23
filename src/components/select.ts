@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { readProp } from "../core/props.ts";
@@ -44,16 +44,16 @@ export interface SelectMultipleProps extends SelectSharedProps {
 export type SelectProps = SelectSingleProps | SelectMultipleProps;
 
 const CHECK_SVG = (): Element =>
-  Icon({ name: "check", size: 16, class: "sp-select-check" });
+  Icon({ name: "check", size: 16, class: "ig-select-check" });
 
 const CHEVRON_SVG = (): Element =>
-  Icon({ name: "chevron-down", size: 16, class: "sp-select-chevron" });
+  Icon({ name: "chevron-down", size: 16, class: "ig-select-chevron" });
 
-const selectStyles = cva("sp-select-root", {
+const selectStyles = cva("ig-select-root", {
   variants: {
     size: {
-      sm: "sp-select--sm",
-      lg: "sp-select--lg",
+      sm: "ig-select--sm",
+      lg: "ig-select--lg",
     },
   },
 });
@@ -84,7 +84,7 @@ export function Select(props: SelectProps): Element {
       | ((value: string | string[]) => void)
       | undefined,
   });
-  const menuId = uid("sp-select");
+  const menuId = uid("ig-select");
   let popup!: ReturnType<typeof createPopup>;
 
   const getItems = (): SelectItem[] => readProp(items);
@@ -101,7 +101,7 @@ export function Select(props: SelectProps): Element {
   };
 
   const visibleOptions = (): HTMLElement[] =>
-    Array.from(menu.querySelectorAll<HTMLElement>(".sp-select-option")).filter(
+    Array.from(menu.querySelectorAll<HTMLElement>(".ig-select-option")).filter(
       (el) => !el.hasAttribute("data-disabled"),
     );
 
@@ -118,7 +118,7 @@ export function Select(props: SelectProps): Element {
   const menu = h(
     "ul",
     {
-      class: "sp-select-menu sp-scroll-area",
+      class: "ig-select-menu ig-scroll-area",
       role: "listbox",
       id: menuId,
       tabindex: "-1",
@@ -130,7 +130,7 @@ export function Select(props: SelectProps): Element {
           "li",
           {
             role: "option",
-            class: "sp-select-option",
+            class: "ig-select-option",
             "aria-selected": () => (isSelected(item.value) ? "true" : "false"),
             "data-value": item.value,
             "data-disabled": item.disabled ? "" : undefined,
@@ -147,8 +147,8 @@ export function Select(props: SelectProps): Element {
             },
           },
           [
-            item.icon != null ? h("span", { class: "sp-select-option-icon" }, item.icon) : null,
-            h("span", { class: "sp-select-option-label" }, item.label),
+            item.icon != null ? h("span", { class: "ig-select-option-icon" }, item.icon) : null,
+            h("span", { class: "ig-select-option-label" }, item.label),
             CHECK_SVG(),
           ],
         ),
@@ -161,7 +161,7 @@ export function Select(props: SelectProps): Element {
         "button",
         {
           type: "button",
-          class: "sp-select-trigger",
+          class: "ig-select-trigger",
           "aria-haspopup": "listbox",
           "aria-expanded": () => (api.open() ? "true" : "false"),
           "aria-controls": menuId,
@@ -171,7 +171,7 @@ export function Select(props: SelectProps): Element {
         [
           h("span", {
             class: () =>
-              !hasValue() ? "sp-select-value sp-select-placeholder" : "sp-select-value",
+              !hasValue() ? "ig-select-value ig-select-placeholder" : "ig-select-value",
             "data-state": () => (!hasValue() ? "placeholder" : "value"),
           }, label),
           CHEVRON_SVG(),

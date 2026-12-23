@@ -9,7 +9,7 @@ export const emptyPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { Button, Empty, Icon } from "sigproui";
+      code: `// import { Button, Empty, Icon } from "ignaui";
 
 return Empty({
   icon: Icon({ name: "folder-open", size: 32 }),
@@ -21,7 +21,7 @@ return Empty({
     {
       id: "outline",
       label: "Outline",
-      code: `// import { Button, Empty, Icon } from "sigproui";
+      code: `// import { Button, Empty, Icon } from "ignaui";
 
 return Empty({
   variant: "outline",
@@ -34,7 +34,7 @@ return Empty({
     {
       id: "avatar",
       label: "Avatar media",
-      code: `// import { Avatar, Button, Empty } from "sigproui";
+      code: `// import { Avatar, Button, Empty } from "ignaui";
 
 return Empty({
   icon: Avatar({ alt: "Rocío López", size: "lg" }),
@@ -46,8 +46,8 @@ return Empty({
     {
       id: "default-title",
       label: "Default title",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Empty } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Empty } from "ignaui";
 
 return div({ class: "flex flex-col gap-4" }, [
   Empty(),
@@ -57,8 +57,8 @@ return div({ class: "flex flex-col gap-4" }, [
     {
       id: "reactive",
       label: "Reactive",
-      code: `// import { signal } from "sigpro";
-// import { Button, Empty, Icon } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { Button, Empty, Icon } from "ignaui";
 
 const count = signal(0);
 return Empty({

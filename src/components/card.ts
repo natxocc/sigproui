@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
@@ -18,19 +18,19 @@ export function Card(props: CardProps | Child = {}, ...children: Child[]): Eleme
 
   const header =
     title || description
-      ? h("div", { class: "sp-card-header" }, [
-          title ? h("h3", { class: "sp-card-title" }, title) : null,
+      ? h("div", { class: "ig-card-header" }, [
+          title ? h("h3", { class: "ig-card-title" }, title) : null,
           description
-            ? h("p", { class: "sp-card-description" }, description)
+            ? h("p", { class: "ig-card-description" }, description)
             : null,
         ])
       : null;
 
   const body = children;
 
-  return h("div", { ...rest, class: mergeClass("sp-card", cls) }, [
+  return h("div", { ...rest, class: mergeClass("ig-card", cls) }, [
     header,
-    h("div", { class: "sp-card-content" }, body),
-    footer ? h("div", { class: "sp-card-footer" }, footer) : null,
+    h("div", { class: "ig-card-content" }, body),
+    footer ? h("div", { class: "ig-card-footer" }, footer) : null,
   ]);
 }

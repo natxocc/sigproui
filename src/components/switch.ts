@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 
@@ -37,7 +37,7 @@ export function Switch(props: SwitchProps = {}): Element {
       class: mergeClass(
         () => {
           const s = readProp(size);
-          return cn("sp-switch", s === "sm" && "sp-switch--sm", s === "lg" && "sp-switch--lg");
+          return cn("ig-switch", s === "sm" && "ig-switch--sm", s === "lg" && "ig-switch--lg");
         },
         cls,
       ),
@@ -53,6 +53,6 @@ export function Switch(props: SwitchProps = {}): Element {
         state.write(!state.read());
       },
     },
-    h("span", { class: "sp-switch-thumb", "aria-hidden": "true" }),
+    h("span", { class: "ig-switch-thumb", "aria-hidden": "true" }),
   );
 }

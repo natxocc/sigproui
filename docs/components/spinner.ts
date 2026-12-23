@@ -9,8 +9,8 @@ export const spinnerPage: ComponentPage = {
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Spinner } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Spinner } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-4" }, [
   Spinner({ size: "sm" }),
@@ -21,8 +21,8 @@ return div({ class: "flex flex-wrap items-center gap-4" }, [
     {
       id: "typing",
       label: "Typing variant",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Spinner } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Spinner } from "ignaui";
 
 // Spinner({ variant: "typing" }) renders three bouncing dots — the chat
 // "someone is typing…" indicator. The label stays accessible-only; compose
@@ -42,8 +42,8 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "inline",
       label: "Inside components",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Spinner, Tag } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Spinner, Tag } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-2" }, [
   Button({ disabled: true }, [Spinner({ size: "sm" }), "Processing…"]),

@@ -1,7 +1,7 @@
 /**
  * Shared animation base. Components only add/remove a small set of classes
- * (`sp-anim`, `sp-anim-in|out`, `sp-anim-<kind>`); the timing lives in CSS
- * behind `--sp-anim-duration`, so consumers can retune every component at once.
+ * (`ig-anim`, `ig-anim-in|out`, `ig-anim-<kind>`); the timing lives in CSS
+ * behind `--ig-anim-duration`, so consumers can retune every component at once.
  *
  * Exit animations need the node to stay in the DOM until the animation ends,
  * hence `animateOut` returning a cancellable handle (essential when a popup is
@@ -24,7 +24,7 @@ export function prefersReducedMotion(): boolean {
 
 function durationOf(el: HTMLElement): number {
   const raw = getComputedStyle(el)
-    .getPropertyValue("--sp-anim-duration")
+    .getPropertyValue("--ig-anim-duration")
     .trim();
   if (!raw) return FALLBACK_DURATION;
   const value = parseFloat(raw);
@@ -39,16 +39,16 @@ export interface AnimationHandle {
 
 /** Plays the enter animation. Safe to call on every reopen. */
 export function animateIn(el: HTMLElement, kind: AnimKind = "popup"): void {
-  el.classList.remove("sp-anim-out");
-  el.classList.add("sp-anim", `sp-anim-${kind}`);
+  el.classList.remove("ig-anim-out");
+  el.classList.add("ig-anim", `ig-anim-${kind}`);
   if (prefersReducedMotion()) {
-    el.classList.remove("sp-anim-in");
+    el.classList.remove("ig-anim-in");
     return;
   }
   // Re-adding the class restarts the keyframes after a fast reopen.
-  el.classList.remove("sp-anim-in");
+  el.classList.remove("ig-anim-in");
   void el.offsetWidth;
-  el.classList.add("sp-anim-in");
+  el.classList.add("ig-anim-in");
 }
 
 /**
@@ -65,8 +65,8 @@ export function animateOut(
     return { cancel: () => {} };
   }
 
-  el.classList.remove("sp-anim-in");
-  el.classList.add("sp-anim", `sp-anim-${kind}`, "sp-anim-out");
+  el.classList.remove("ig-anim-in");
+  el.classList.add("ig-anim", `ig-anim-${kind}`, "ig-anim-out");
 
   let finished = false;
   let timer = 0;
@@ -74,7 +74,7 @@ export function animateOut(
     if (finished) return;
     finished = true;
     window.clearTimeout(timer);
-    el.classList.remove("sp-anim-out");
+    el.classList.remove("ig-anim-out");
     done();
   };
   timer = window.setTimeout(finish, durationOf(el) + SAFETY);
@@ -84,7 +84,7 @@ export function animateOut(
       if (finished) return;
       finished = true;
       window.clearTimeout(timer);
-      el.classList.remove("sp-anim-out");
+      el.classList.remove("ig-anim-out");
     },
   };
 }

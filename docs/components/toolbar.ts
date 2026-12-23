@@ -9,9 +9,9 @@ export const toolbarPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Toolbar } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Toolbar } from "ignaui";
 
 const last = signal("");
 
@@ -27,9 +27,9 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "groups",
       label: "Groups & separators",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Separator, Toolbar } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Separator, Toolbar } from "ignaui";
 
 const last = signal("");
 const sep = () => Separator({ orientation: "vertical", decorative: true });
@@ -58,8 +58,8 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "wrapping",
       label: "Wrapping",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Toolbar } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Toolbar } from "ignaui";
 
 const actions = ["Back", "Forward", "Reload", "Home", "Bookmarks", "History", "Downloads", "Settings"];
 
@@ -72,9 +72,9 @@ return div({ style: "width:100%;max-width:22rem;padding:1rem;border:1px solid va
     {
       id: "controls",
       label: "With controls",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Input, Select, Separator, Toolbar } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Input, Select, Separator, Toolbar } from "ignaui";
 
 const query = signal("");
 const mode = signal("all");
@@ -84,7 +84,7 @@ return Toolbar({ role: "toolbar", "aria-label": "Filters", class: "items-center"
   Toolbar({ group: true }, [
     Input({
       placeholder: "Search…",
-      bind: query, // sigpro-native two-way binding
+      bind: query, // ignajs-native two-way binding
       style: "width: 12rem",
     }),
   ]),

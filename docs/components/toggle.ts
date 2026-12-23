@@ -8,8 +8,8 @@ export const togglePage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Toggle } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Toggle } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-3" }, [
   Toggle({}, "★ Default"),
@@ -21,8 +21,8 @@ return div({ class: "flex flex-wrap items-center gap-3" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Toggle } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Toggle } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-3" }, [
   Toggle({ size: "sm", checked: true }, "★ Small"),
@@ -33,9 +33,9 @@ return div({ class: "flex flex-wrap items-center gap-3" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Toggle } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Toggle } from "ignaui";
 
 const favorite = signal(false);
 

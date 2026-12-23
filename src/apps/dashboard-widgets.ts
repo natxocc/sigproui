@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { Child, Signal } from "sigpro";
+import { h, signal } from "ignajs";
+import type { Child, Signal } from "ignajs";
 import { addLang, t } from "../lang/index.ts";
 import { Icon } from "../components/icon.ts";
 import { Indicator } from "../components/indicator.ts";
@@ -26,7 +26,7 @@ const bind =
   };
 
 const settingsHint = (): Child =>
-  h("p", { class: "sp-dashboard-settings-hint" }, t("sp.dashboard.settingsHint"));
+  h("p", { class: "ig-dashboard-settings-hint" }, t("ig.dashboard.settingsHint"));
 
 /* ----------------------------------------------------------------- app link -- */
 
@@ -45,15 +45,15 @@ export function appLinkWidget(options: AppLinkWidgetOptions = {}): DashboardWidg
   const { check } = options;
   return {
     id: "app-link",
-    title: t("sp.dashboard.appLink"),
-    description: t("sp.dashboard.appLinkDesc"),
+    title: t("ig.dashboard.appLink"),
+    description: t("ig.dashboard.appLinkDesc"),
     icon: "external-link",
     defaultSize: { w: 3, h: 1 },
     minSize: { w: 2, h: 1 },
     maxSize: { w: 6, h: 2 },
     defaultConfig: () => ({ label: "App", href: "#", icon: "external-link" }),
     getTitle: (widget) =>
-      configString(widget, "label") ? configString(widget, "label") : t("sp.dashboard.appLink"),
+      configString(widget, "label") ? configString(widget, "label") : t("ig.dashboard.appLink"),
     render: (widget, api) => {
       const status = signal<"unknown" | "up" | "down">("unknown");
       if (check) {
@@ -64,14 +64,14 @@ export function appLinkWidget(options: AppLinkWidgetOptions = {}): DashboardWidg
       }
       const statusLabel = (): string =>
         status() === "up"
-          ? t("sp.dashboard.statusUp")()
+          ? t("ig.dashboard.statusUp")()
           : status() === "down"
-            ? t("sp.dashboard.statusDown")()
+            ? t("ig.dashboard.statusDown")()
             : "";
       return h(
         "a",
         {
-          class: "sp-dashboard-app-link",
+          class: "ig-dashboard-app-link",
           href: configString(widget, "href") || "#",
           onclick: (e: MouseEvent) => {
             if (api.editable) {
@@ -85,11 +85,11 @@ export function appLinkWidget(options: AppLinkWidgetOptions = {}): DashboardWidg
           },
         },
         [
-          h("span", { class: "sp-dashboard-app-icon" }, Icon({ name: configString(widget, "icon") || "external-link" })),
-          h("span", { class: "sp-dashboard-app-text" }, [
-            h("span", { class: "sp-dashboard-app-label" }, configString(widget, "label")),
+          h("span", { class: "ig-dashboard-app-icon" }, Icon({ name: configString(widget, "icon") || "external-link" })),
+          h("span", { class: "ig-dashboard-app-text" }, [
+            h("span", { class: "ig-dashboard-app-label" }, configString(widget, "label")),
             configString(widget, "description")
-              ? h("span", { class: "sp-dashboard-app-desc" }, configString(widget, "description"))
+              ? h("span", { class: "ig-dashboard-app-desc" }, configString(widget, "description"))
               : null,
           ]),
           check
@@ -110,11 +110,11 @@ export function appLinkWidget(options: AppLinkWidgetOptions = {}): DashboardWidg
       const href = signal(String(config.href ?? ""));
       const description = signal(String(config.description ?? ""));
       const icon = signal(String(config.icon ?? "external-link"));
-      return h("div", { class: "sp-dashboard-settings" }, [
-        Field({ label: t("sp.dashboard.label") }, Input({ value: label, oninput: bind(label, api, "label") })),
-        Field({ label: t("sp.dashboard.href") }, Input({ value: href, oninput: bind(href, api, "href") })),
-        Field({ label: t("sp.dashboard.description") }, Input({ value: description, oninput: bind(description, api, "description") })),
-        Field({ label: t("sp.dashboard.icon") }, Input({ value: icon, oninput: bind(icon, api, "icon") })),
+      return h("div", { class: "ig-dashboard-settings" }, [
+        Field({ label: t("ig.dashboard.label") }, Input({ value: label, oninput: bind(label, api, "label") })),
+        Field({ label: t("ig.dashboard.href") }, Input({ value: href, oninput: bind(href, api, "href") })),
+        Field({ label: t("ig.dashboard.description") }, Input({ value: description, oninput: bind(description, api, "description") })),
+        Field({ label: t("ig.dashboard.icon") }, Input({ value: icon, oninput: bind(icon, api, "icon") })),
         settingsHint(),
       ]);
     },
@@ -137,7 +137,7 @@ const sparkline = (values: number[]): Element => {
   return h(
     "svg",
     {
-      class: "sp-dashboard-spark",
+      class: "ig-dashboard-spark",
       viewBox: `0 0 ${width} ${height}`,
       preserveAspectRatio: "none",
       "aria-hidden": "true",
@@ -165,26 +165,26 @@ const trendValues = (widget: DashboardWidget): number[] =>
 export function kpiWidget(): DashboardWidgetType {
   return {
     id: "kpi",
-    title: t("sp.dashboard.kpi"),
-    description: t("sp.dashboard.kpiDesc"),
+    title: t("ig.dashboard.kpi"),
+    description: t("ig.dashboard.kpiDesc"),
     icon: "arrow-up",
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 1 },
     defaultConfig: () => ({ label: "Metric", value: "0" }),
     getTitle: (widget) =>
-      configString(widget, "label") ? configString(widget, "label") : t("sp.dashboard.kpi"),
+      configString(widget, "label") ? configString(widget, "label") : t("ig.dashboard.kpi"),
     render: (widget) => {
       const trend = trendValues(widget);
       const rawDelta = widget.config?.delta;
       const delta = Number(rawDelta);
       const hasDelta = rawDelta !== undefined && rawDelta !== "" && Number.isFinite(delta);
-      return h("div", { class: "sp-dashboard-kpi" }, [
-        h("div", { class: "sp-dashboard-kpi-label" }, configString(widget, "label")),
-        h("div", { class: "sp-dashboard-kpi-value" }, configString(widget, "value") || "0"),
+      return h("div", { class: "ig-dashboard-kpi" }, [
+        h("div", { class: "ig-dashboard-kpi-label" }, configString(widget, "label")),
+        h("div", { class: "ig-dashboard-kpi-value" }, configString(widget, "value") || "0"),
         hasDelta
           ? h(
               "div",
-              { class: "sp-dashboard-kpi-delta", "data-trend": delta >= 0 ? "up" : "down" },
+              { class: "ig-dashboard-kpi-delta", "data-trend": delta >= 0 ? "up" : "down" },
               [
                 Icon({ name: delta >= 0 ? "arrow-up" : "arrow-down", size: 14 }),
                 `${delta > 0 ? "+" : ""}${delta}${configString(widget, "suffix")}`,
@@ -209,12 +209,12 @@ export function kpiWidget(): DashboardWidgetType {
           .filter((n) => Number.isFinite(n));
         api.updateConfig({ trend: parsed });
       };
-      return h("div", { class: "sp-dashboard-settings" }, [
-        Field({ label: t("sp.dashboard.label") }, Input({ value: label, oninput: bind(label, api, "label") })),
-        Field({ label: t("sp.dashboard.value") }, Input({ value, oninput: bind(value, api, "value") })),
-        Field({ label: t("sp.dashboard.delta") }, Input({ value: delta, oninput: bind(delta, api, "delta") })),
-        Field({ label: t("sp.dashboard.suffix") }, Input({ value: suffix, oninput: bind(suffix, api, "suffix") })),
-        Field({ label: t("sp.dashboard.trend") }, Input({ value: trend, oninput: commitTrend })),
+      return h("div", { class: "ig-dashboard-settings" }, [
+        Field({ label: t("ig.dashboard.label") }, Input({ value: label, oninput: bind(label, api, "label") })),
+        Field({ label: t("ig.dashboard.value") }, Input({ value, oninput: bind(value, api, "value") })),
+        Field({ label: t("ig.dashboard.delta") }, Input({ value: delta, oninput: bind(delta, api, "delta") })),
+        Field({ label: t("ig.dashboard.suffix") }, Input({ value: suffix, oninput: bind(suffix, api, "suffix") })),
+        Field({ label: t("ig.dashboard.trend") }, Input({ value: trend, oninput: commitTrend })),
         settingsHint(),
       ]);
     },
@@ -227,22 +227,22 @@ export function kpiWidget(): DashboardWidgetType {
 export function noteWidget(): DashboardWidgetType {
   return {
     id: "note",
-    title: t("sp.dashboard.note"),
-    description: t("sp.dashboard.noteDesc"),
+    title: t("ig.dashboard.note"),
+    description: t("ig.dashboard.noteDesc"),
     icon: "file-text",
     defaultSize: { w: 4, h: 2 },
     minSize: { w: 2, h: 1 },
     defaultConfig: () => ({ text: "" }),
-    getTitle: () => t("sp.dashboard.note"),
+    getTitle: () => t("ig.dashboard.note"),
     render: (widget) =>
       configString(widget, "text")
         ? Markdown({ content: configString(widget, "text") })
-        : h("p", { class: "sp-dashboard-note-empty" }, t("sp.dashboard.noteEmpty")),
+        : h("p", { class: "ig-dashboard-note-empty" }, t("ig.dashboard.noteEmpty")),
     settings: (widget, api) => {
       const text = signal(String(widget.config?.text ?? ""));
-      return h("div", { class: "sp-dashboard-settings" }, [
+      return h("div", { class: "ig-dashboard-settings" }, [
         Field(
-          { label: t("sp.dashboard.text") },
+          { label: t("ig.dashboard.text") },
           Textarea({ rows: 5, value: text, oninput: bind(text, api, "text") }),
         ),
         settingsHint(),

@@ -8,8 +8,8 @@ export const separatorPage: ComponentPage = {
     {
       id: "basic",
       label: "Horizontal",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Separator } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Separator } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
   span("Above the divider"),
@@ -20,8 +20,8 @@ return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
     {
       id: "labeled",
       label: "Labeled",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Separator } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Separator } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
   Separator("Today"),
@@ -31,8 +31,8 @@ return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
     {
       id: "vertical",
       label: "Vertical",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Separator } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Separator } from "ignaui";
 
 return div({ class: "flex items-center gap-4 h-12" }, [
   span("One"),
@@ -45,8 +45,8 @@ return div({ class: "flex items-center gap-4 h-12" }, [
     {
       id: "decorative",
       label: "Decorative",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Separator } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Separator } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
   span("Hidden from assistive tech"),

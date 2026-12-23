@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { propGetter } from "../core/props.ts";
 import { isChildArg, flattenChildren } from "../core/args.ts";
@@ -27,7 +27,7 @@ export function ScrollArea(props: ScrollAreaProps | Child = {}, ...children: Chi
     "div",
     {
       ...rest,
-      class: mergeClass("sp-scroll-area", cls),
+      class: mergeClass("ig-scroll-area", cls),
       "data-orientation": axis,
     },
     flattenChildren(children),

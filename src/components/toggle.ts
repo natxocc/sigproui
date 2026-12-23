@@ -1,20 +1,20 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
 import { isChildArg } from "../core/args.ts";
 
-const toggleStyles = cva("sp-toggle", {
+const toggleStyles = cva("ig-toggle", {
   variants: {
     variant: {
-      default: "sp-toggle--default",
-      outline: "sp-toggle--outline",
+      default: "ig-toggle--default",
+      outline: "ig-toggle--outline",
     },
     size: {
-      sm: "sp-toggle--sm",
-      lg: "sp-toggle--lg",
+      sm: "ig-toggle--sm",
+      lg: "ig-toggle--lg",
     },
   },
   defaultVariants: { variant: "default" },

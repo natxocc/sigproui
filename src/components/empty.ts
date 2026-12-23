@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { readProp } from "../core/props.ts";
@@ -10,7 +10,7 @@ export type EmptyVariant = "default" | "outline";
 export interface EmptyProps {
   /** Media above the title: an icon, an Avatar, an emoji… `null` hides the media slot. */
   icon?: Child | null;
-  /** Main line. Defaults to the i18n `sp.empty` message; `null` hides it. */
+  /** Main line. Defaults to the i18n `ig.empty` message; `null` hides it. */
   title?: Child | null;
   /** Supporting text below the title. */
   description?: Child;
@@ -28,27 +28,27 @@ export function Empty(props: EmptyProps | Child = {}, ...children: Child[]): Ele
   const { icon, title, description, action, variant, class: cls, ...rest } = props as EmptyProps;
 
   const internalClass = (): string =>
-    cn("sp-empty", readProp(variant) === "outline" && "sp-empty--outline");
+    cn("ig-empty", readProp(variant) === "outline" && "ig-empty--outline");
 
   const mediaNode = (): Child =>
     icon === null || icon === undefined
       ? null
-      : h("div", { class: "sp-empty-media" }, icon);
+      : h("div", { class: "ig-empty-media" }, icon);
 
   const titleNode = (): Child => {
     if (title === null || title === false) return null;
-    return h("div", { class: "sp-empty-title" }, title ?? t("sp.empty"));
+    return h("div", { class: "ig-empty-title" }, title ?? t("ig.empty"));
   };
 
   const descriptionNode = (): Child =>
     description == null || description === false
       ? null
-      : h("div", { class: "sp-empty-description" }, description);
+      : h("div", { class: "ig-empty-description" }, description);
 
   const actionNode = (): Child =>
     action == null || action === false
       ? null
-      : h("div", { class: "sp-empty-action" }, action);
+      : h("div", { class: "ig-empty-action" }, action);
 
   return h(
     "div",

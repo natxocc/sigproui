@@ -1,4 +1,4 @@
-import { signal } from "sigpro";
+import { signal } from "ignajs";
 import type { ToasterPosition } from "../../src/index.ts";
 import type { ComponentPage } from "../page.ts";
 
@@ -14,8 +14,8 @@ export const toastPage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 return div({ class: "flex flex-wrap items-center gap-2" }, [
@@ -57,8 +57,8 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "options",
       label: "Options",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 const eventToast = () => toast({
@@ -94,8 +94,8 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "outline",
       label: "Outline style",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 return div({ class: "flex flex-wrap items-center gap-2" }, [
@@ -144,7 +144,7 @@ return div({ class: "flex flex-wrap items-center gap-2" }, [
     {
       id: "toaster",
       label: "Toaster setup",
-      code: `// import { Button, toast } from "sigproui";
+      code: `// import { Button, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "top-left", style: "outline" }) once in your app
 return Button({

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   sigproui — public API
+   ignaui — public API
    ========================================================================== */
 
 // Core utilities (useful when building custom components)

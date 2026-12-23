@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { readProp } from "../core/props.ts";
 import { parseMarkdown } from "../core/markdown.ts";
@@ -76,7 +76,7 @@ export function Markdown(props: MarkdownProps = {}): Element {
   const { content = "", class: cls, ...rest } = props;
   return h(
     "div",
-    { ...rest, class: mergeClass("sp-markdown", cls) },
+    { ...rest, class: mergeClass("ig-markdown", cls) },
     () => {
       const source = readProp(content, "");
       return parseMarkdown(typeof source === "string" ? source : String(source ?? "")).map(renderBlock);

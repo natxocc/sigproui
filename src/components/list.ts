@@ -1,6 +1,6 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 import { createDnd } from "../core/dnd.ts";
@@ -165,9 +165,9 @@ export function List(props: ListProps = {}): Element {
 
     if (selectable && (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End")) {
       e.preventDefault();
-      const root = row.closest(".sp-list");
+      const root = row.closest(".ig-list");
       const rows = root
-        ? Array.from(root.querySelectorAll<HTMLElement>(".sp-list-item")).filter(
+        ? Array.from(root.querySelectorAll<HTMLElement>(".ig-list-item")).filter(
             (el) => el.getAttribute("aria-disabled") !== "true",
           )
         : [];
@@ -204,14 +204,14 @@ export function List(props: ListProps = {}): Element {
         : (Avatar(item.avatar as AvatarProps) as unknown as Child)
       : null;
     const box = Checkbox({
-      class: "sp-list-checkbox",
+      class: "ig-list-checkbox",
       checked: () => isRowChecked(key),
       disabled: item.disabled,
-      "aria-label": t("sp.selectRow"),
+      "aria-label": t("ig.selectRow"),
       onCheckedChange: (checked) => toggleRow(key, checked),
       onclick: (e: Event) => e.stopPropagation(),
     });
-    return h("span", { class: "sp-list-leading" }, [box, avatarNode]);
+    return h("span", { class: "ig-list-leading" }, [box, avatarNode]);
   };
 
   const rowNode = (item: ListItem, index: number): Element => {
@@ -286,7 +286,7 @@ export function List(props: ListProps = {}): Element {
           h(
             "div",
             {
-              class: "sp-list-section-label",
+              class: "ig-list-section-label",
               role: "presentation",
             },
             section.label,
@@ -302,7 +302,7 @@ export function List(props: ListProps = {}): Element {
         h(
           "div",
           {
-            class: "sp-list-section",
+            class: "ig-list-section",
             role: "group",
             "data-section": section.id,
           },
@@ -317,7 +317,7 @@ export function List(props: ListProps = {}): Element {
     "div",
     {
       ...rest,
-      class: mergeClass(cn("sp-list", !dividers && "sp-list--no-dividers"), cls),
+      class: mergeClass(cn("ig-list", !dividers && "ig-list--no-dividers"), cls),
       role: selectable || checkboxMode ? "listbox" : "list",
     },
     () => (getSections() ? renderSections() : renderFlat()),

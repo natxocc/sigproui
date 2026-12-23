@@ -8,8 +8,8 @@ export const formatPage: ComponentPage = {
     {
       id: "file-size",
       label: "formatFileSize",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { formatFileSize } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { formatFileSize } from "ignaui";
 
 const values = [0, 512, 1536, 1048576, 2147483648, -1, NaN];
 

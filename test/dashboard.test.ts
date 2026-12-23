@@ -1,6 +1,6 @@
 import "./dom-setup.ts";
 import { describe, expect, test } from "bun:test";
-import { signal } from "sigpro";
+import { signal } from "ignajs";
 import {
   Dashboard,
   addDashboardWidget,
@@ -103,7 +103,7 @@ describe("Dashboard component", () => {
     });
     document.body.appendChild(root);
 
-    expect(root.querySelectorAll(".sp-dashboard-widget")).toHaveLength(2);
+    expect(root.querySelectorAll(".ig-dashboard-widget")).toHaveLength(2);
     expect(root.textContent).toContain("Mail");
     expect(root.textContent).toContain("42");
 
@@ -113,11 +113,11 @@ describe("Dashboard component", () => {
     );
     click(editButton);
     await wait();
-    expect(root.querySelector(".sp-dashboard-widget")?.getAttribute("data-editable")).toBe("true");
-    expect(root.querySelector<HTMLElement>(".sp-dashboard-widget")?.style.gridColumn).toBe("1 / span 3");
+    expect(root.querySelector(".ig-dashboard-widget")?.getAttribute("data-editable")).toBe("true");
+    expect(root.querySelector<HTMLElement>(".ig-dashboard-widget")?.style.gridColumn).toBe("1 / span 3");
 
     // Keyboard: arrows move the focused widget in edit mode.
-    const header = root.querySelector<HTMLElement>(".sp-dashboard-widget-header")!;
+    const header = root.querySelector<HTMLElement>(".ig-dashboard-widget-header")!;
     header.dispatchEvent(
       new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
     );
@@ -130,12 +130,12 @@ describe("Dashboard component", () => {
     );
     click(addButton);
     await wait();
-    const catalogItems = Array.from(document.querySelectorAll(".sp-dashboard-catalog-item"));
+    const catalogItems = Array.from(document.querySelectorAll(".ig-dashboard-catalog-item"));
     expect(catalogItems).toHaveLength(3);
     click(catalogItems[2]);
     await wait();
     expect(changes.at(-1)).toHaveLength(3);
-    expect(root.querySelectorAll(".sp-dashboard-widget")).toHaveLength(3);
+    expect(root.querySelectorAll(".ig-dashboard-widget")).toHaveLength(3);
 
     // Existing widget content stays reactive after the layout changed.
     widgets(
@@ -150,17 +150,17 @@ describe("Dashboard component", () => {
 
     // Remove through the widget menu.
     const actions = root.querySelector<HTMLButtonElement>(
-      '.sp-dashboard-widget-actions button[aria-label="Widget actions"]',
+      '.ig-dashboard-widget-actions button[aria-label="Widget actions"]',
     );
     click(actions);
     await wait();
-    const remove = Array.from(document.querySelectorAll(".sp-menu-item")).find(
+    const remove = Array.from(document.querySelectorAll(".ig-menu-item")).find(
       (item) => item.textContent?.trim() === "Remove",
     );
     click(remove);
     await wait();
     expect(changes.at(-1)).toHaveLength(2);
-    expect(root.querySelectorAll(".sp-dashboard-widget")).toHaveLength(2);
+    expect(root.querySelectorAll(".ig-dashboard-widget")).toHaveLength(2);
 
     root.remove();
   });
@@ -168,8 +168,8 @@ describe("Dashboard component", () => {
   test("shows the empty state and stays in sync with an uncontrolled array", async () => {
     const root = Dashboard({ widgets: [], catalog: [noteWidget()] });
     document.body.appendChild(root);
-    expect(root.querySelector(".sp-dashboard-empty")?.textContent).toContain("No widgets yet");
-    expect(root.querySelectorAll(".sp-dashboard-widget")).toHaveLength(0);
+    expect(root.querySelector(".ig-dashboard-empty")?.textContent).toContain("No widgets yet");
+    expect(root.querySelectorAll(".ig-dashboard-widget")).toHaveLength(0);
     root.remove();
   });
 });

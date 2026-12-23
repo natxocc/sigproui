@@ -8,8 +8,8 @@ export const progressPage: ComponentPage = {
     {
       id: "values",
       label: "Values",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Progress } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Progress } from "ignaui";
 
 return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Progress({ value: 0 }),
@@ -21,9 +21,9 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "dynamic",
       label: "Dynamic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Progress } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Progress } from "ignaui";
 
 const value = signal(35);
 

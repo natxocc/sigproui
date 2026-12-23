@@ -1,12 +1,12 @@
 ---
-name: sigproui
-description: Build UI with sigproui, a self-styling SigPro component library. Use when writing code with sigproui components, theming tokens, or the docs gallery.
+name: ignaui
+description: Build UI with ignaUI, a self-styling ignaJS component library. Use when writing code with ignaui components, theming tokens, or the docs gallery.
 ---
 
-# sigproui
+# ignaUI
 
-Self-styling components for SigPro. No Tailwind, no CSS-in-JS: semantic
-`sp-*` classes hide behind plain functions that return DOM nodes.
+Self-styling components for ignaJS. No Tailwind, no CSS-in-JS: semantic
+`ig-*` classes hide behind plain functions that return DOM nodes.
 
 Read when a prop is not listed here: `src/index.ts` (exports),
 `src/components/<name>.ts` (full props), `src/apps/<name>.ts` (the Apps:
@@ -15,16 +15,16 @@ chat, mail, kanban…), `docs/components/<name>.ts` (live usage).
 ## Import
 
 ```ts
-import "sigproui/theme.css";      // tokens (:root + .dark)
-import "sigproui/components.css"; // component styles
-// import "sigproui/apps.css";     // Apps styles — only if you use the Apps
-import "sigproui/layout.css";     // optional Tailwind-like utilities
-import { Button, Dialog, toast, Toaster } from "sigproui";
-// import { Chat, Mail, Kanban } from "sigproui/apps"; // Apps-only entry (same names)
+import "ignaui/theme.css";      // tokens (:root + .dark)
+import "ignaui/components.css"; // component styles
+// import "ignaui/apps.css";     // Apps styles — only if you use the Apps
+import "ignaui/layout.css";     // optional Tailwind-like utilities
+import { Button, Dialog, toast, Toaster } from "ignaui";
+// import { Chat, Mail, Kanban } from "ignaui/apps"; // Apps-only entry (same names)
 ```
 
 In this repo: `import { ... } from "../src/index.ts"` (see `docs/main.ts`).
-Peer dependency: `sigpro`.
+Peer dependency: `ignajs`.
 
 ## Mental model
 
@@ -112,7 +112,7 @@ Component(props?, ...children) → Element
 - `Card({title, description, footer}, body…)`.
 - `Alert({variant, style: "soft"|"outline", title, description, icon, time, accent})`.
 - `Empty({icon, title, description, action, variant: "default"|"outline"})` — empty-state block (media + title + description + actions); title defaults to the i18n message, `null` hides it. Positional children render below the action row.
-- `Aura({variant: "default"|"glow"|"dual"|"flash", size}, element)` — glow wrapper (size: `sm | default | lg`); `flash` hard-blinks the frame (rhythm via `--sp-aura-duration`, default 1s).
+- `Aura({variant: "default"|"glow"|"dual"|"flash", size}, element)` — glow wrapper (size: `sm | default | lg`); `flash` hard-blinks the frame (rhythm via `--ig-aura-duration`, default 1s).
 - `Avatar({src, alt, text, size})`, `AvatarGroup({"aria-label": "Team"}, Avatar(…), Avatar({alt: "", text: "+3"}))` — size: `sm | default | lg`;
 - `Item({leading, title, subtitle, description, meta, icons, tags, trailing, unread, selected, disabled, interactive})` — composable row primitive (notifications, inbox, activity, file rows). `List` renders it internally.
 - `Indicator({variant, size, pulse, label})` — status dot/label (online/success/warning/error/info/neutral; pulse for live state).
@@ -226,7 +226,7 @@ Component(props?, ...children) → Element
   are `call:start`, `call:accept`, `call:decline`, `call:leave` and
   `call:invite`; helpers: `chatActiveCall`, `chatCallDuration`,
   `chatCallInvited`, `createSimulatedCallConnection`.
-- `sigproui/livekit` — optional LiveKit adapter (peer `livekit-client`):
+- `ignaui/livekit` — optional LiveKit adapter (peer `livekit-client`):
   `createLiveKitCallMedia({serverUrl, token, roomName?, roomOptions?,
   connectOptions?, autoPublish?, participants?, createRoom?})` returns a
   `ChatCallMediaFactory` for `Chat({callMedia})`. `token({call, kind, userId,
@@ -316,10 +316,10 @@ Component(props?, ...children) → Element
   dictionaries (multiple calls / JSON imports merge per locale).
 - `t("key", vars?)` — returns a reactive getter `() => string` (fallback: current locale → en → key).
   Supports `{name}` interpolation.
-- Keys: sigproui uses simple reserved words (`close`, `next`, `search`...). App translations can be added in the same dictionaries; use your own prefix for app keys if you want to avoid collisions.
+- Keys: ignaui uses simple reserved words (`close`, `next`, `search`...). App translations can be added in the same dictionaries; use your own prefix for app keys if you want to avoid collisions.
 
 ```ts
-import { Fetch, locale, addLang, t } from "sigproui";
+import { Fetch, locale, addLang, t } from "ignaui";
 
 addLang({
   en: { hello: "Hello", welcome: "Welcome, {name}" },
@@ -382,7 +382,7 @@ DataTable({
 - Override in app CSS: `--background --foreground --card --popover --primary
   --primary-foreground --secondary --muted --accent --info --success --warning
   --error` (each with `-foreground`), `--border --input --ring --radius
-  --sp-spacing`.
+  --ig-spacing`.
 - Prefer tokens over patching `components.css`; use `class` only for local
   tweaks. `layout.css` provides `flex`, `grid`, `gap-*`, `p-*`, `w-*`, etc.
 
@@ -391,7 +391,7 @@ DataTable({
 A page is a `ComponentPage` in `docs/components/<id>.ts`
 (`{id, title, description, demos?, props?, events?}`), registered in
 `docs/components/index.ts`. `demos` is a list of `{id, label, code}` examples
-rendered in a Playground whose scope exposes SigPro (`signal`, `computed`,
-`effect`, `h`, tags) and all sigproui exports; every `code` snippet must
+rendered in a Playground whose scope exposes ignaJS (`signal`, `computed`,
+`effect`, `h`, tags) and all ignaui exports; every `code` snippet must
 `return` a node or array. Build/serve with `bun run scripts/serve-docs.ts` →
 http://localhost:4173 (rebuilds on save).

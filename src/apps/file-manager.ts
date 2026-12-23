@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { readProp } from "../core/props.ts";
 import { useStateValue } from "../core/state.ts";
@@ -93,29 +93,29 @@ export interface FileManagerProps {
 }
 
 const L = (key: string, vars?: Record<string, string | number>): string =>
-  t(key.startsWith("sp.") ? key : `sp.fileManager.${key}`, vars)();
+  t(key.startsWith("ig.") ? key : `ig.fileManager.${key}`, vars)();
 
 const VIEW_META: Record<FileManagerView, { icon: string; label: string }> = {
-  files: { icon: "folder", label: "sp.fileManager.files" },
-  favorites: { icon: "star", label: "sp.fileManager.favorites" },
-  recent: { icon: "clock", label: "sp.fileManager.recent" },
-  trash: { icon: "trash-2", label: "sp.fileManager.trash" },
+  files: { icon: "folder", label: "ig.fileManager.files" },
+  favorites: { icon: "star", label: "ig.fileManager.favorites" },
+  recent: { icon: "clock", label: "ig.fileManager.recent" },
+  trash: { icon: "trash-2", label: "ig.fileManager.trash" },
 };
 
 const KIND_LABEL: Record<FileManagerKind, string> = {
-  folder: "sp.fileManager.folderType",
-  image: "sp.fileManager.imageType",
-  audio: "sp.fileManager.audioType",
-  video: "sp.fileManager.videoType",
-  pdf: "sp.fileManager.pdfType",
-  archive: "sp.fileManager.archiveType",
-  code: "sp.fileManager.codeType",
-  spreadsheet: "sp.fileManager.spreadsheetType",
-  presentation: "sp.fileManager.presentationType",
-  markdown: "sp.fileManager.markdownType",
-  html: "sp.fileManager.htmlType",
-  text: "sp.fileManager.textType",
-  other: "sp.fileManager.otherType",
+  folder: "ig.fileManager.folderType",
+  image: "ig.fileManager.imageType",
+  audio: "ig.fileManager.audioType",
+  video: "ig.fileManager.videoType",
+  pdf: "ig.fileManager.pdfType",
+  archive: "ig.fileManager.archiveType",
+  code: "ig.fileManager.codeType",
+  spreadsheet: "ig.fileManager.spreadsheetType",
+  presentation: "ig.fileManager.presentationType",
+  markdown: "ig.fileManager.markdownType",
+  html: "ig.fileManager.htmlType",
+  text: "ig.fileManager.textType",
+  other: "ig.fileManager.otherType",
 };
 
 let entryCounter = 0;
@@ -131,7 +131,7 @@ const isNarrowViewport = (): boolean =>
   window.matchMedia("(max-width: 900px)").matches;
 
 /**
- * FileManager — Nextcloud-style file browser composed from existing sigproui
+ * FileManager — Nextcloud-style file browser composed from existing ignaui
  * components (`Resizable`, `Tree`, `Breadcrumb`, `Toolbar`, `ContextMenu`,
  * `DropdownMenu`, `Dialog`, `Drawer`, `FileUpload`, `Viewer`, `Markdown`,
  * `HtmlContent`, `Empty`, `Skeleton`).
@@ -650,23 +650,23 @@ export function FileManager(props: FileManagerProps): Element {
     const items: MenuEntry[] = [];
     if (!entry.trashed) {
       if (entry.kind === "folder") {
-        items.push({ label: t("sp.fileManager.open"), onSelect: () => openEntry(entry) });
+        items.push({ label: t("ig.fileManager.open"), onSelect: () => openEntry(entry) });
       } else {
-        items.push({ label: t("sp.fileManager.preview"), onSelect: () => openEntry(entry) });
+        items.push({ label: t("ig.fileManager.preview"), onSelect: () => openEntry(entry) });
         if (entry.previewUrl ?? entry.url) {
-          items.push({ label: t("sp.fileManager.open"), onSelect: () => openEntry(entry) });
+          items.push({ label: t("ig.fileManager.open"), onSelect: () => openEntry(entry) });
         }
       }
       if (entry.kind === "file" && (entry.url || onDownload)) {
         items.push({
-          label: t("sp.fileManager.download"),
+          label: t("ig.fileManager.download"),
           onSelect: () => targets.filter((target) => target.kind === "file").forEach(downloadEntry),
         });
       }
       items.push("-");
       if (single && !entry.readOnly) {
         items.push({
-          label: t("sp.fileManager.rename"),
+          label: t("ig.fileManager.rename"),
           shortcut: "F2",
           onSelect: () => startRename(entry),
         });
@@ -674,24 +674,24 @@ export function FileManager(props: FileManagerProps): Element {
       const allFavorite = targets.every((target) => target.favorite);
       items.push({
         label: allFavorite
-          ? t("sp.fileManager.removeFavorite")
-          : t("sp.fileManager.addFavorite"),
+          ? t("ig.fileManager.removeFavorite")
+          : t("ig.fileManager.addFavorite"),
         onSelect: () => toggleFavorite(targets),
       });
       items.push("-");
       items.push({
-        label: t("sp.fileManager.delete"),
+        label: t("ig.fileManager.delete"),
         shortcut: "Del",
         disabled: targets.some((target) => target.readOnly),
         onSelect: () => requestDelete(targets),
       });
     } else {
       items.push({
-        label: t("sp.fileManager.restore"),
+        label: t("ig.fileManager.restore"),
         onSelect: () => restoreEntries(targets),
       });
       items.push({
-        label: t("sp.fileManager.deletePermanent"),
+        label: t("ig.fileManager.deletePermanent"),
         onSelect: () => requestDelete(targets),
       });
     }
@@ -704,12 +704,12 @@ export function FileManager(props: FileManagerProps): Element {
     if (entry) return itemMenuEntries(entry);
     const items: MenuEntry[] = [];
     if (view() === "files") {
-      items.push({ label: t("sp.fileManager.newFolder"), onSelect: openNewFolderDialog });
-      items.push({ label: t("sp.fileManager.upload"), onSelect: () => uploadOpen(true) });
+      items.push({ label: t("ig.fileManager.newFolder"), onSelect: openNewFolderDialog });
+      items.push({ label: t("ig.fileManager.upload"), onSelect: () => uploadOpen(true) });
     }
-    items.push({ label: t("sp.fileManager.selectAll"), onSelect: selectAllVisible });
+    items.push({ label: t("ig.fileManager.selectAll"), onSelect: selectAllVisible });
     if (onRefresh) {
-      items.push({ label: t("sp.fileManager.refresh"), onSelect: () => onRefresh() });
+      items.push({ label: t("ig.fileManager.refresh"), onSelect: () => onRefresh() });
     }
     return items;
   };
@@ -717,11 +717,11 @@ export function FileManager(props: FileManagerProps): Element {
   /* ------------------------------ icons / bits --------------------------- */
 
   const iconFor = (entry: FileManagerEntry, size = 20): Element =>
-    Icon({ name: fileManagerIcon(entry), size, class: "sp-file-manager-kind-icon" });
+    Icon({ name: fileManagerIcon(entry), size, class: "ig-file-manager-kind-icon" });
 
   const kindBadge = (entry: FileManagerEntry): Element =>
     h("span", {
-      class: "sp-file-manager-kind",
+      class: "ig-file-manager-kind",
       "data-kind": fileManagerKind(entry),
     }, iconFor(entry, 20));
 
@@ -730,12 +730,12 @@ export function FileManager(props: FileManagerProps): Element {
       variant: "ghost",
       size: "icon",
       class: () => cn(
-        "sp-file-manager-icon-btn sp-file-manager-favorite-btn",
+        "ig-file-manager-icon-btn ig-file-manager-favorite-btn",
         Boolean(entry.favorite) && "is-active",
       ),
       "aria-label": entry.favorite
-        ? t("sp.fileManager.removeFavorite")
-        : t("sp.fileManager.addFavorite"),
+        ? t("ig.fileManager.removeFavorite")
+        : t("ig.fileManager.addFavorite"),
       "aria-pressed": () => String(Boolean(entry.favorite)),
       onclick: (event: MouseEvent) => {
         event.preventDefault();
@@ -750,8 +750,8 @@ export function FileManager(props: FileManagerProps): Element {
       trigger: Button({
         variant: "ghost",
         size: "icon",
-        class: "sp-file-manager-icon-btn",
-        "aria-label": t("sp.moreOptions"),
+        class: "ig-file-manager-icon-btn",
+        "aria-label": t("ig.moreOptions"),
         onclick: (event: MouseEvent) => event.stopPropagation(),
         ondblclick: (event: MouseEvent) => event.stopPropagation(),
       }, Icon({ name: "more-vertical", size: 16 })),
@@ -764,7 +764,7 @@ export function FileManager(props: FileManagerProps): Element {
     h(
       "span",
       {
-        class: "sp-file-manager-check",
+        class: "ig-file-manager-check",
         onclick: (event: MouseEvent) => event.stopPropagation(),
         ondblclick: (event: MouseEvent) => event.stopPropagation(),
       },
@@ -772,7 +772,7 @@ export function FileManager(props: FileManagerProps): Element {
         size: "sm",
         checked: () => selectedIds().includes(entry.id),
         onCheckedChange: (checked: boolean) => setSelected(entry.id, checked),
-        "aria-label": t("sp.fileManager.selectItem", { name: entry.name }),
+        "aria-label": t("ig.fileManager.selectItem", { name: entry.name }),
       }),
     );
 
@@ -780,7 +780,7 @@ export function FileManager(props: FileManagerProps): Element {
     const input = Input({
       type: "text",
       size: "sm",
-      class: "sp-file-manager-rename-input",
+      class: "ig-file-manager-rename-input",
       value: () => renameValue(),
       oninput: (event: Event) => renameValue((event.target as HTMLInputElement).value),
       onkeydown: (event: KeyboardEvent) => {
@@ -808,7 +808,7 @@ export function FileManager(props: FileManagerProps): Element {
 
   const nameView = (entry: FileManagerEntry): Child => {
     if (renamingId() === entry.id) return inlineRenameInput(entry);
-    return h("span", { class: "sp-file-manager-name", title: entry.name }, entry.name);
+    return h("span", { class: "ig-file-manager-name", title: entry.name }, entry.name);
   };
 
   const metaFor = (entry: FileManagerEntry): string => {
@@ -906,7 +906,7 @@ export function FileManager(props: FileManagerProps): Element {
       {
         ...itemHandlers(entry),
         class: () => cn(
-          "sp-file-manager-tile",
+          "ig-file-manager-tile",
           selectedIds().includes(entry.id) && "is-selected",
           Boolean(entry.favorite) && "is-favorite",
           dropTargetId() === entry.id && "is-drop-target",
@@ -916,9 +916,9 @@ export function FileManager(props: FileManagerProps): Element {
         ),
       },
       [
-        h("div", { class: "sp-file-manager-tile-top" }, [
+        h("div", { class: "ig-file-manager-tile-top" }, [
           selectBox(entry),
-          h("span", { class: "sp-file-manager-tile-actions" }, [
+          h("span", { class: "ig-file-manager-tile-actions" }, [
             favoriteButton(entry),
             moreButton(entry),
           ]),
@@ -926,7 +926,7 @@ export function FileManager(props: FileManagerProps): Element {
         h(
           "div",
           {
-            class: "sp-file-manager-tile-thumb",
+            class: "ig-file-manager-tile-thumb",
             "data-kind": kind,
             onclick: (event: MouseEvent) => {
               if (entry.kind === "file" && thumbSrc) {
@@ -939,8 +939,8 @@ export function FileManager(props: FileManagerProps): Element {
             ? h("img", { src: thumbSrc, alt: "", loading: "lazy" })
             : iconFor(entry, 34),
         ),
-        h("div", { class: "sp-file-manager-tile-name" }, () => nameView(entry)),
-        h("div", { class: "sp-file-manager-tile-meta" }, () => metaFor(entry)),
+        h("div", { class: "ig-file-manager-tile-name" }, () => nameView(entry)),
+        h("div", { class: "ig-file-manager-tile-meta" }, () => metaFor(entry)),
       ],
     );
   };
@@ -953,7 +953,7 @@ export function FileManager(props: FileManagerProps): Element {
       {
         ...itemHandlers(entry),
         class: () => cn(
-          "sp-file-manager-row",
+          "ig-file-manager-row",
           selectedIds().includes(entry.id) && "is-selected",
           Boolean(entry.favorite) && "is-favorite",
           dropTargetId() === entry.id && "is-drop-target",
@@ -966,22 +966,22 @@ export function FileManager(props: FileManagerProps): Element {
         selectBox(entry),
         h(
           "div",
-          { class: "sp-file-manager-row-main" },
+          { class: "ig-file-manager-row-main" },
           [
             h(
               "span",
-              { class: "sp-file-manager-row-thumb", "data-kind": kind },
+              { class: "ig-file-manager-row-thumb", "data-kind": kind },
               thumbSrc
                 ? h("img", { src: thumbSrc, alt: "", loading: "lazy" })
                 : iconFor(entry, 18),
             ),
-            h("div", { class: "sp-file-manager-row-name" }, () => nameView(entry)),
-            entry.shared ? h("span", { class: "sp-file-manager-row-badge" }, "↗") : null,
+            h("div", { class: "ig-file-manager-row-name" }, () => nameView(entry)),
+            entry.shared ? h("span", { class: "ig-file-manager-row-badge" }, "↗") : null,
           ],
         ),
-        h("div", { class: "sp-file-manager-row-size" }, () => metaFor(entry)),
-        h("div", { class: "sp-file-manager-row-modified" }, () => modifiedLabel(entry)),
-        h("span", { class: "sp-file-manager-row-actions" }, [
+        h("div", { class: "ig-file-manager-row-size" }, () => metaFor(entry)),
+        h("div", { class: "ig-file-manager-row-modified" }, () => modifiedLabel(entry)),
+        h("span", { class: "ig-file-manager-row-actions" }, [
           favoriteButton(entry),
           moreButton(entry),
         ]),
@@ -993,7 +993,7 @@ export function FileManager(props: FileManagerProps): Element {
     Button({
       variant: "ghost",
       size: "sm",
-      class: cn("sp-file-manager-sort-btn", className),
+      class: cn("ig-file-manager-sort-btn", className),
       onclick: () => {
         if (sortKey() === key) sortDir(sortDir() === "asc" ? "desc" : "asc");
         else {
@@ -1004,11 +1004,11 @@ export function FileManager(props: FileManagerProps): Element {
     }, () => `${L(labelKey)}${sortKey() === key ? (sortDir() === "asc" ? " ▲" : " ▼") : ""}`);
 
   const listView = (list: FileManagerEntry[]): Element =>
-    h("div", { class: "sp-file-manager-list", role: "list" }, [
-      h("div", { class: "sp-file-manager-list-header" }, [
+    h("div", { class: "ig-file-manager-list", role: "list" }, [
+      h("div", { class: "ig-file-manager-list-header" }, [
         Checkbox({
           size: "sm",
-          class: "sp-file-manager-select-all",
+          class: "ig-file-manager-select-all",
           checked: () => list.length > 0 && list.every((entry) => selectedIds().includes(entry.id)),
           indeterminate: () => {
             const count = list.filter((entry) => selectedIds().includes(entry.id)).length;
@@ -1018,18 +1018,18 @@ export function FileManager(props: FileManagerProps): Element {
             if (checked) selectAllVisible();
             else clearSelection();
           },
-          "aria-label": t("sp.fileManager.selectAll"),
+          "aria-label": t("ig.fileManager.selectAll"),
         }),
-        sortHeaderButton("name", "sp.fileManager.nameColumn", "sp-file-manager-col-name"),
-        sortHeaderButton("size", "sp.fileManager.sizeColumn", "sp-file-manager-col-size"),
-        sortHeaderButton("modifiedAt", "sp.fileManager.modifiedColumn", "sp-file-manager-col-modified"),
-        h("span", { class: "sp-file-manager-col-actions", "aria-hidden": "true" }),
+        sortHeaderButton("name", "ig.fileManager.nameColumn", "ig-file-manager-col-name"),
+        sortHeaderButton("size", "ig.fileManager.sizeColumn", "ig-file-manager-col-size"),
+        sortHeaderButton("modifiedAt", "ig.fileManager.modifiedColumn", "ig-file-manager-col-modified"),
+        h("span", { class: "ig-file-manager-col-actions", "aria-hidden": "true" }),
       ]),
       list.map(row),
     ]);
 
   const gridView = (list: FileManagerEntry[]): Element =>
-    h("div", { class: "sp-file-manager-grid", role: "list" }, list.map(tile));
+    h("div", { class: "ig-file-manager-grid", role: "list" }, list.map(tile));
 
   /* ------------------------------ empty / loading ------------------------ */
 
@@ -1037,28 +1037,28 @@ export function FileManager(props: FileManagerProps): Element {
     const query = search().trim();
     const v = view();
     let iconName = "folder-open";
-    let titleKey = "sp.fileManager.emptyFolder";
-    let descKey = "sp.fileManager.emptyFolderHint";
+    let titleKey = "ig.fileManager.emptyFolder";
+    let descKey = "ig.fileManager.emptyFolderHint";
     let showUpload = true;
     if (query) {
       iconName = "search";
-      titleKey = "sp.fileManager.noResults";
-      descKey = "sp.fileManager.noResultsHint";
+      titleKey = "ig.fileManager.noResults";
+      descKey = "ig.fileManager.noResultsHint";
       showUpload = false;
     } else if (v === "favorites") {
       iconName = "star";
-      titleKey = "sp.fileManager.emptyFavorites";
-      descKey = "sp.fileManager.emptyFavoritesHint";
+      titleKey = "ig.fileManager.emptyFavorites";
+      descKey = "ig.fileManager.emptyFavoritesHint";
       showUpload = false;
     } else if (v === "recent") {
       iconName = "clock";
-      titleKey = "sp.fileManager.emptyRecent";
-      descKey = "sp.fileManager.emptyRecentHint";
+      titleKey = "ig.fileManager.emptyRecent";
+      descKey = "ig.fileManager.emptyRecentHint";
       showUpload = false;
     } else if (v === "trash") {
       iconName = "trash-2";
-      titleKey = "sp.fileManager.emptyTrash";
-      descKey = "sp.fileManager.emptyTrashHint";
+      titleKey = "ig.fileManager.emptyTrash";
+      descKey = "ig.fileManager.emptyTrashHint";
       showUpload = false;
     }
     const actions: Element[] = [];
@@ -1078,27 +1078,27 @@ export function FileManager(props: FileManagerProps): Element {
       description: () => L(descKey),
       action: actions.length ? Toolbar({ group: true }, actions) : undefined,
       variant: "outline",
-      class: "sp-file-manager-empty",
+      class: "ig-file-manager-empty",
     });
   };
 
   const loadingState = (): Element => {
     const count = 8;
     if (layoutState.read() === "list") {
-      return h("div", { class: "sp-file-manager-list sp-file-manager-list-skeleton" },
-        Array.from({ length: count }, () => h("div", { class: "sp-file-manager-row sp-file-manager-row-skeleton" }, [
-          Skeleton({ class: "sp-file-manager-skeleton-check" }),
-          Skeleton({ class: "sp-file-manager-skeleton-thumb" }),
-          Skeleton({ class: "sp-file-manager-skeleton-line" }),
-          Skeleton({ class: "sp-file-manager-skeleton-line sp-file-manager-skeleton-short" }),
+      return h("div", { class: "ig-file-manager-list ig-file-manager-list-skeleton" },
+        Array.from({ length: count }, () => h("div", { class: "ig-file-manager-row ig-file-manager-row-skeleton" }, [
+          Skeleton({ class: "ig-file-manager-skeleton-check" }),
+          Skeleton({ class: "ig-file-manager-skeleton-thumb" }),
+          Skeleton({ class: "ig-file-manager-skeleton-line" }),
+          Skeleton({ class: "ig-file-manager-skeleton-line ig-file-manager-skeleton-short" }),
         ])),
       );
     }
-    return h("div", { class: "sp-file-manager-grid sp-file-manager-grid-skeleton" },
-      Array.from({ length: count }, () => h("div", { class: "sp-file-manager-skeleton-tile" }, [
-        Skeleton({ class: "sp-file-manager-skeleton-thumb-lg" }),
-        Skeleton({ class: "sp-file-manager-skeleton-line" }),
-        Skeleton({ class: "sp-file-manager-skeleton-line sp-file-manager-skeleton-short" }),
+    return h("div", { class: "ig-file-manager-grid ig-file-manager-grid-skeleton" },
+      Array.from({ length: count }, () => h("div", { class: "ig-file-manager-skeleton-tile" }, [
+        Skeleton({ class: "ig-file-manager-skeleton-thumb-lg" }),
+        Skeleton({ class: "ig-file-manager-skeleton-line" }),
+        Skeleton({ class: "ig-file-manager-skeleton-line ig-file-manager-skeleton-short" }),
       ])),
     );
   };
@@ -1118,36 +1118,36 @@ export function FileManager(props: FileManagerProps): Element {
     const body = (): Child => {
       if (kind === "image" && src) {
         return h("img", {
-          class: "sp-file-manager-preview-image",
+          class: "ig-file-manager-preview-image",
           src,
           alt: entry.name,
           onclick: () => openViewer(entry),
         });
       }
       if (kind === "audio" && src) {
-        return h("audio", { controls: true, src, class: "sp-file-manager-preview-audio" });
+        return h("audio", { controls: true, src, class: "ig-file-manager-preview-audio" });
       }
       if (kind === "video" && src) {
-        return h("video", { controls: true, src, class: "sp-file-manager-preview-video" });
+        return h("video", { controls: true, src, class: "ig-file-manager-preview-video" });
       }
       if (kind === "pdf" && src) {
-        return h("iframe", { src, title: entry.name, class: "sp-file-manager-preview-pdf" });
+        return h("iframe", { src, title: entry.name, class: "ig-file-manager-preview-pdf" });
       }
       if (kind === "markdown" && entry.content != null) {
-        return h("div", { class: "sp-file-manager-preview-doc" }, Markdown({ content: entry.content }));
+        return h("div", { class: "ig-file-manager-preview-doc" }, Markdown({ content: entry.content }));
       }
       if (kind === "html" && entry.content != null) {
-        return h("div", { class: "sp-file-manager-preview-doc" }, HtmlContent({ html: entry.content }));
+        return h("div", { class: "ig-file-manager-preview-doc" }, HtmlContent({ html: entry.content }));
       }
       if (fileManagerIsTextPreview(kind) && entry.content != null) {
-        return h("pre", { class: "sp-file-manager-preview-text" }, entry.content);
+        return h("pre", { class: "ig-file-manager-preview-text" }, entry.content);
       }
       return Empty({
         icon: Icon({ name: fileManagerIcon(entry), size: 32 }),
         title: () => L("noPreview"),
         description: () => L("noPreviewHint"),
         variant: "outline",
-        class: "sp-file-manager-preview-empty",
+        class: "ig-file-manager-preview-empty",
       });
     };
     const actions: Element[] = [];
@@ -1170,37 +1170,37 @@ export function FileManager(props: FileManagerProps): Element {
       );
     }
     const metaRows: Array<[string, Child]> = [
-      [L("sp.fileManager.sortKind"), () => kindLabel(entry)],
+      [L("ig.fileManager.sortKind"), () => kindLabel(entry)],
       [
-        L("sp.fileManager.sizeColumn"),
-        () => (entry.kind === "folder" ? L("sp.fileManager.folderType") : formatFileSize(entry.size ?? 0)),
+        L("ig.fileManager.sizeColumn"),
+        () => (entry.kind === "folder" ? L("ig.fileManager.folderType") : formatFileSize(entry.size ?? 0)),
       ],
-      [L("sp.fileManager.modifiedColumn"), () => modifiedLabel(entry)],
+      [L("ig.fileManager.modifiedColumn"), () => modifiedLabel(entry)],
     ];
-    return h("div", { class: "sp-file-manager-preview-inner" }, [
-      h("div", { class: "sp-file-manager-preview-head" }, [
-        h("div", { class: "sp-file-manager-preview-title" }, [
+    return h("div", { class: "ig-file-manager-preview-inner" }, [
+      h("div", { class: "ig-file-manager-preview-head" }, [
+        h("div", { class: "ig-file-manager-preview-title" }, [
           kindBadge(entry),
           h("span", { title: entry.name }, entry.name),
         ]),
         Button({
           variant: "ghost",
           size: "icon",
-          class: "sp-file-manager-icon-btn",
-          "aria-label": t("sp.fileManager.previewClose"),
+          class: "ig-file-manager-icon-btn",
+          "aria-label": t("ig.fileManager.previewClose"),
           onclick: () => {
             previewId(null);
             previewDrawerOpen(false);
           },
         }, Icon({ name: "x", size: 16 })),
       ]),
-      h("div", { class: "sp-file-manager-preview-body" }, () => body()),
+      h("div", { class: "ig-file-manager-preview-body" }, () => body()),
       actions.length
-        ? Toolbar({ class: "sp-file-manager-preview-actions" }, actions)
+        ? Toolbar({ class: "ig-file-manager-preview-actions" }, actions)
         : null,
       h(
         "dl",
-        { class: "sp-file-manager-meta" },
+        { class: "ig-file-manager-meta" },
         metaRows.flatMap(([label, value]) => [
           h("dt", {}, label),
           h("dd", {}, () => typeof value === "function" ? value() : value),
@@ -1229,35 +1229,35 @@ export function FileManager(props: FileManagerProps): Element {
     Button({
       variant: "ghost",
       size: "sm",
-      class: () => cn("sp-file-manager-nav-btn", view() === v && "is-active"),
+      class: () => cn("ig-file-manager-nav-btn", view() === v && "is-active"),
       onclick: () => {
         if (v === "files") navigate("files", null);
         else navigate(v, currentFolder());
       },
     },
     Icon({ name: iconName, size: 16 }),
-    h("span", { class: "sp-file-manager-nav-label" }, () => L(VIEW_META[v].label)),
+    h("span", { class: "ig-file-manager-nav-label" }, () => L(VIEW_META[v].label)),
     count
-      ? h("span", { class: "sp-file-manager-nav-count" }, () => {
+      ? h("span", { class: "ig-file-manager-nav-count" }, () => {
           const value = count();
           return value > 0 ? String(value) : "";
         })
       : null);
 
   const sidebarBody = (): Element =>
-    h("div", { class: "sp-file-manager-sidebar" }, [
-      h("div", { class: "sp-file-manager-brand" }, [
-        h("div", { class: "sp-file-manager-brand-title" }, () => titleText()),
+    h("div", { class: "ig-file-manager-sidebar" }, [
+      h("div", { class: "ig-file-manager-brand" }, [
+        h("div", { class: "ig-file-manager-brand-title" }, () => titleText()),
       ]),
-      h("div", { class: "sp-file-manager-nav" }, [
-        h("div", { class: "sp-file-manager-section-label" }, () => L("locations")),
+      h("div", { class: "ig-file-manager-nav" }, [
+        h("div", { class: "ig-file-manager-section-label" }, () => L("locations")),
         navButton("files", "folder"),
         navButton("favorites", "star", favoriteCount),
         navButton("recent", "clock", recentCount),
         navButton("trash", "trash-2", trashCount),
       ]),
-      h("div", { class: "sp-file-manager-tree-wrap" }, [
-        h("div", { class: "sp-file-manager-section-label" }, () => L("folders")),
+      h("div", { class: "ig-file-manager-tree-wrap" }, [
+        h("div", { class: "ig-file-manager-section-label" }, () => L("folders")),
         Tree({
           items: treeItems,
           selected: () => (view() === "files" ? currentFolder() : null),
@@ -1276,7 +1276,7 @@ export function FileManager(props: FileManagerProps): Element {
   const pathView = (): Element => {
     if (view() !== "files") {
       const meta = VIEW_META[view()];
-      return h("div", { class: "sp-file-manager-view-title" }, [
+      return h("div", { class: "ig-file-manager-view-title" }, [
         Icon({ name: meta.icon, size: 18 }),
         h("span", {}, () => L(meta.label)),
       ]);
@@ -1313,45 +1313,45 @@ export function FileManager(props: FileManagerProps): Element {
   ];
 
   const topbar = Toolbar(
-    { class: "sp-file-manager-topbar", role: "toolbar", "aria-label": () => titleText() },
+    { class: "ig-file-manager-topbar", role: "toolbar", "aria-label": () => titleText() },
     Button({
       variant: "ghost",
       size: "icon",
-      class: "sp-file-manager-icon-btn sp-file-manager-menu-btn",
-      "aria-label": t("sp.fileManager.menu"),
+      class: "ig-file-manager-icon-btn ig-file-manager-menu-btn",
+      "aria-label": t("ig.fileManager.menu"),
       onclick: () => navOpen(true),
     }, Icon({ name: "menu", size: 18 })),
-    Toolbar({ group: true, class: "sp-file-manager-nav-tools" }, [
+    Toolbar({ group: true, class: "ig-file-manager-nav-tools" }, [
       Button({
         variant: "ghost",
         size: "icon",
-        class: "sp-file-manager-icon-btn",
-        "aria-label": t("sp.fileManager.back"),
+        class: "ig-file-manager-icon-btn",
+        "aria-label": t("ig.fileManager.back"),
         disabled: () => historyIndex() <= 0,
         onclick: goBack,
       }, Icon({ name: "arrow-left", size: 16 })),
       Button({
         variant: "ghost",
         size: "icon",
-        class: "sp-file-manager-icon-btn",
-        "aria-label": t("sp.fileManager.forward"),
+        class: "ig-file-manager-icon-btn",
+        "aria-label": t("ig.fileManager.forward"),
         disabled: () => historyIndex() >= navHistory().length - 1,
         onclick: goForward,
       }, Icon({ name: "arrow-right", size: 16 })),
       Button({
         variant: "ghost",
         size: "icon",
-        class: "sp-file-manager-icon-btn",
-        "aria-label": t("sp.fileManager.up"),
+        class: "ig-file-manager-icon-btn",
+        "aria-label": t("ig.fileManager.up"),
         disabled: () => view() !== "files" || currentFolder() === null,
         onclick: goUp,
       }, Icon({ name: "arrow-up", size: 16 })),
     ]),
-    h("div", { class: "sp-file-manager-path" }, () => pathView()),
+    h("div", { class: "ig-file-manager-path" }, () => pathView()),
     Input({
       type: "search",
       size: "sm",
-      class: "sp-file-manager-search",
+      class: "ig-file-manager-search",
       placeholder: L("search"),
       "aria-label": L("search"),
       value: () => search(),
@@ -1360,18 +1360,18 @@ export function FileManager(props: FileManagerProps): Element {
   );
 
   const actionsBar = Toolbar(
-    { class: "sp-file-manager-actions", role: "toolbar", "aria-label": () => L("actions") },
+    { class: "ig-file-manager-actions", role: "toolbar", "aria-label": () => L("actions") },
     Button({
       variant: "default",
       size: "sm",
-      class: "sp-file-manager-action-btn",
+      class: "ig-file-manager-action-btn",
       style: () => ({ display: view() === "files" ? "" : "none" }),
       onclick: () => uploadOpen(true),
     }, Icon({ name: "upload", size: 15 }), () => L("upload")),
     Button({
       variant: "outline",
       size: "sm",
-      class: "sp-file-manager-action-btn",
+      class: "ig-file-manager-action-btn",
       style: () => ({ display: view() === "files" ? "" : "none" }),
       onclick: openNewFolderDialog,
     }, Icon({ name: "folder-plus", size: 15 }), () => L("newFolder")),
@@ -1379,24 +1379,24 @@ export function FileManager(props: FileManagerProps): Element {
       ? Button({
           variant: "ghost",
           size: "icon",
-          class: "sp-file-manager-icon-btn",
-          "aria-label": t("sp.fileManager.refresh"),
+          class: "ig-file-manager-icon-btn",
+          "aria-label": t("ig.fileManager.refresh"),
           onclick: () => onRefresh(),
         }, Icon({ name: "refresh-cw", size: 16 }))
       : null,
-    h("span", { class: "sp-file-manager-actions-spacer" }),
+    h("span", { class: "ig-file-manager-actions-spacer" }),
     Select({
       items: sortItems,
       value: () => sortKey(),
       onValueChange: (value: string) => sortKey(value as FileManagerSortKey),
       size: "sm",
-      class: "sp-file-manager-sort-select",
+      class: "ig-file-manager-sort-select",
       "aria-label": L("sort"),
     }),
     Button({
       variant: "ghost",
       size: "icon",
-      class: "sp-file-manager-icon-btn",
+      class: "ig-file-manager-icon-btn",
       "aria-label": () => L(sortDir() === "asc" ? "sortAsc" : "sortDesc"),
       onclick: () => sortDir(sortDir() === "asc" ? "desc" : "asc"),
     }, Icon({
@@ -1412,7 +1412,7 @@ export function FileManager(props: FileManagerProps): Element {
       onValueChange: (value: string) => layoutState.write(value as FileManagerLayout),
       variant: "outline",
       size: "sm",
-      class: "sp-file-manager-layout-toggle",
+      class: "ig-file-manager-layout-toggle",
     }),
   );
 
@@ -1480,8 +1480,8 @@ export function FileManager(props: FileManagerProps): Element {
       }, Icon({ name: "x", size: 14 }), () => L("clearSelection")),
     );
     return Toolbar(
-      { class: "sp-file-manager-selection", role: "toolbar", "aria-label": () => L("selectedCount", { count: targets.length }) },
-      h("span", { class: "sp-file-manager-selection-count" }, () => L("selectedCount", { count: selectedEntries().length })),
+      { class: "ig-file-manager-selection", role: "toolbar", "aria-label": () => L("selectedCount", { count: targets.length }) },
+      h("span", { class: "ig-file-manager-selection-count" }, () => L("selectedCount", { count: selectedEntries().length })),
       Toolbar({ group: true }, buttons),
     );
   };
@@ -1490,7 +1490,7 @@ export function FileManager(props: FileManagerProps): Element {
     "div",
     {
       class: () => cn(
-        "sp-file-manager-viewport",
+        "ig-file-manager-viewport",
         dropOver() && "is-dropping",
       ),
       tabindex: "-1",
@@ -1542,7 +1542,7 @@ export function FileManager(props: FileManagerProps): Element {
   const previewAside = h(
     "aside",
     {
-      class: () => cn("sp-file-manager-preview", Boolean(previewEntry()) && "is-open"),
+      class: () => cn("ig-file-manager-preview", Boolean(previewEntry()) && "is-open"),
     },
     () => {
       const entry = previewEntry();
@@ -1550,17 +1550,17 @@ export function FileManager(props: FileManagerProps): Element {
     },
   );
 
-  const mainContent = h("div", { class: "sp-file-manager-main" }, [
-    h("div", { class: "sp-file-manager-top" }, [topbar]),
-    h("div", { class: "sp-file-manager-controls" }, [
+  const mainContent = h("div", { class: "ig-file-manager-main" }, [
+    h("div", { class: "ig-file-manager-top" }, [topbar]),
+    h("div", { class: "ig-file-manager-controls" }, [
       actionsBar,
       () => selectionBar(),
     ]),
-    h("div", { class: "sp-file-manager-work" }, [
-      h("div", { class: "sp-file-manager-viewport-wrap" }, [viewportRoot]),
+    h("div", { class: "ig-file-manager-work" }, [
+      h("div", { class: "ig-file-manager-viewport-wrap" }, [viewportRoot]),
       previewAside,
     ]),
-    h("div", { class: "sp-file-manager-status" }, [
+    h("div", { class: "ig-file-manager-status" }, [
       h("span", {}, () => {
         const selected = selectedEntries().length;
         if (selected > 0) return L("selectedCount", { count: selected });
@@ -1575,11 +1575,11 @@ export function FileManager(props: FileManagerProps): Element {
     open: uploadOpen,
     onOpenChange: (open: boolean) => uploadOpen(open),
     title: () => L("uploadTitle"),
-    class: "sp-file-manager-dialog",
+    class: "ig-file-manager-dialog",
     footer: Button({
       variant: "outline",
       onclick: () => uploadOpen(false),
-    }, t("sp.cancel")),
+    }, t("ig.cancel")),
   }, () => FileUpload({
     hideList: true,
     multiple: true,
@@ -1592,9 +1592,9 @@ export function FileManager(props: FileManagerProps): Element {
     open: newFolderOpen,
     onOpenChange: (open: boolean) => newFolderOpen(open),
     title: () => L("newFolderTitle"),
-    class: "sp-file-manager-dialog",
+    class: "ig-file-manager-dialog",
     footer: [
-      Button({ variant: "outline", onclick: () => newFolderOpen(false) }, t("sp.cancel")),
+      Button({ variant: "outline", onclick: () => newFolderOpen(false) }, t("ig.cancel")),
       Button({
         variant: "default",
         disabled: () => !newFolderName().trim(),
@@ -1625,9 +1625,9 @@ export function FileManager(props: FileManagerProps): Element {
     description: () => view() === "trash"
       ? L("deletePermanentDesc", { count: pendingDeleteIds().length })
       : L("deleteDesc", { count: pendingDeleteIds().length }),
-    class: "sp-file-manager-dialog",
+    class: "ig-file-manager-dialog",
     footer: [
-      Button({ variant: "outline", onclick: () => deleteOpen(false) }, t("sp.cancel")),
+      Button({ variant: "outline", onclick: () => deleteOpen(false) }, t("ig.cancel")),
       Button({
         variant: "error",
         onclick: confirmDelete,
@@ -1643,7 +1643,7 @@ export function FileManager(props: FileManagerProps): Element {
     },
     side: "right",
     title: () => previewEntry()?.name ?? L("preview"),
-    class: "sp-file-manager-preview-drawer",
+    class: "ig-file-manager-preview-drawer",
   }, () => {
     const entry = previewEntry();
     return entry ? previewPanel(entry) : null;
@@ -1654,19 +1654,19 @@ export function FileManager(props: FileManagerProps): Element {
     onOpenChange: (open: boolean) => navOpen(open),
     side: "left",
     title: () => titleText(),
-    class: "sp-file-manager-nav-drawer",
+    class: "ig-file-manager-nav-drawer",
   }, sidebarBody());
 
   const dropOverlay = h(
     "div",
     {
-      class: () => cn("sp-file-manager-drop", dropOver() && "is-visible"),
+      class: () => cn("ig-file-manager-drop", dropOver() && "is-visible"),
       "aria-hidden": () => String(!dropOver()),
     },
     Aura({
       variant: "glow",
-      class: "sp-file-manager-drop-aura",
-    }, h("div", { class: "sp-file-manager-drop-card" }, [
+      class: "ig-file-manager-drop-aura",
+    }, h("div", { class: "ig-file-manager-drop-card" }, [
       Icon({ name: "upload", size: 28 }),
       h("span", {}, () => L("dropHint")),
     ])),
@@ -1689,7 +1689,7 @@ export function FileManager(props: FileManagerProps): Element {
     "div",
     {
       ...rest,
-      class: mergeClass(() => cn("sp-file-manager", fill && "sp-file-manager--fill"), cls),
+      class: mergeClass(() => cn("ig-file-manager", fill && "ig-file-manager--fill"), cls),
       "data-view": () => view(),
       "data-layout": () => layoutState.read(),
       tabindex: "-1",
@@ -1729,7 +1729,7 @@ export function FileManager(props: FileManagerProps): Element {
         defaultSize: 22,
         min: 16,
         max: 34,
-        class: "sp-file-manager-split",
+        class: "ig-file-manager-split",
         first: sidebarBody(),
         second: mainContent,
       }),

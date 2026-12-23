@@ -1,4 +1,4 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { formatFileSize } from "../core/format.ts";
 import { t } from "../lang/index.ts";
@@ -49,18 +49,18 @@ export function FileChip(props: FileChipProps): Element {
     return h(
       tag,
       {
-        class: mergeClass("sp-message-file", cls),
+        class: mergeClass("ig-message-file", cls),
         "data-size": size,
         href: file.href,
         download: file.href != null ? "" : undefined,
       },
       [
-        h("span", { class: "sp-message-file-name" }, file.name),
+        h("span", { class: "ig-message-file-name" }, file.name),
         ...(file.size != null
           ? [
               h(
                 "span",
-                { class: "sp-message-file-size" },
+                { class: "ig-message-file-size" },
                 formatFileSize(file.size),
               ),
             ]
@@ -73,43 +73,43 @@ export function FileChip(props: FileChipProps): Element {
   return h(
     "div",
     {
-      class: mergeClass("sp-file-upload-item", cls),
+      class: mergeClass("ig-file-upload-item", cls),
       "data-status": status,
       "data-size": size,
     },
     [
       h(
         "span",
-        { class: "sp-file-upload-thumb" },
+        { class: "ig-file-upload-thumb" },
         preview ? h("img", { src: preview, alt: "" }) : Icon({ name: "file", size: 24 }),
       ),
-      h("span", { class: "sp-file-upload-meta" }, [
+      h("span", { class: "ig-file-upload-meta" }, [
         h(
           "span",
-          { class: "sp-file-upload-name", title: file.name },
+          { class: "ig-file-upload-name", title: file.name },
           file.name,
         ),
         h(
           "span",
-          { class: "sp-file-upload-size" },
+          { class: "ig-file-upload-size" },
           formatFileSize(file.size ?? 0),
         ),
         status === "error" && file.error
-          ? h("span", { class: "sp-file-upload-error" }, file.error)
+          ? h("span", { class: "ig-file-upload-error" }, file.error)
           : null,
       ]),
       status === "uploading"
         ? h("span", {
-            class: "sp-file-upload-spinner",
+            class: "ig-file-upload-spinner",
             role: "status",
-            "aria-label": t("sp.uploading"),
+            "aria-label": t("ig.uploading"),
           })
         : status === "done"
           ? h(
               "span",
               {
-                class: "sp-file-upload-status is-done",
-                "aria-label": t("sp.uploaded"),
+                class: "ig-file-upload-status is-done",
+                "aria-label": t("ig.uploaded"),
               },
               Icon({ name: "circle-check", size: 24 }),
             )
@@ -117,8 +117,8 @@ export function FileChip(props: FileChipProps): Element {
             ? h(
                 "span",
                 {
-                  class: "sp-file-upload-status is-error",
-                  "aria-label": t("sp.uploadError"),
+                  class: "ig-file-upload-status is-error",
+                  "aria-label": t("ig.uploadError"),
                 },
                 Icon({ name: "circle-alert", size: 24 }),
               )
@@ -128,8 +128,8 @@ export function FileChip(props: FileChipProps): Element {
             "button",
             {
               type: "button",
-              class: "sp-file-upload-remove",
-              "aria-label": t("sp.removeFile", { name: file.name }),
+              class: "ig-file-upload-remove",
+              "aria-label": t("ig.removeFile", { name: file.name }),
               onclick: onRemove,
             },
             Icon({ name: "x", size: 24 }),

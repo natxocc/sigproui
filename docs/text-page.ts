@@ -8,15 +8,15 @@ export const textPage: ComponentPage = {
     {
       id: "fold",
       label: "fold & clamp",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { clamp, fold, Input } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { clamp, fold, Input } from "ignaui";
 
 const text = signal("García");
 const value = signal(15);
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
-  Input({ bind: text }), // sigpro-native two-way binding
+  Input({ bind: text }), // ignajs-native two-way binding
   Input({ type: "number", value, oninput: (e) => value(Number(e.target.value)) }),
   p(() => "fold: " + fold(text())),
   p(() => "clamp(0, 10): " + clamp(value(), 0, 10)),

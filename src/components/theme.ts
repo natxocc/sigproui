@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
@@ -42,5 +42,5 @@ export function Theme(props: ThemeProps | Child = {}, ...children: Child[]): Ele
     return { ...vars, ...(u as Record<string, string>) };
   };
 
-  return h("div", { ...rest, class: mergeClass("sp-theme", cls), style: themeStyle }, children);
+  return h("div", { ...rest, class: mergeClass("ig-theme", cls), style: themeStyle }, children);
 }

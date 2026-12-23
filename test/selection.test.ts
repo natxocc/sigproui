@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { signal } from "sigpro";
+import { signal } from "ignajs";
 import { createSelection } from "../src/components/_selection.ts";
 
 describe("createSelection", () => {

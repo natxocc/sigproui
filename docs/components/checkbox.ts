@@ -9,8 +9,8 @@ export const checkboxPage: ComponentPage = {
     {
       id: "states",
       label: "States",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Checkbox } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Checkbox } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-6" }, [
   label({ class: "flex items-center gap-2" }, [Checkbox({}), "Unchecked"]),
@@ -23,8 +23,8 @@ return div({ class: "flex flex-wrap items-center gap-6" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Checkbox } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Checkbox } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-6" }, [
   label({ class: "flex items-center gap-2" }, [Checkbox({ size: "sm", checked: true }), "Small"]),
@@ -35,9 +35,9 @@ return div({ class: "flex flex-wrap items-center gap-6" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Checkbox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Checkbox } from "ignaui";
 
 const accepted = signal(false);
 
@@ -52,9 +52,9 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "select-all",
       label: "Select all",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Checkbox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Checkbox } from "ignaui";
 
 const options = signal([true, false]);
 

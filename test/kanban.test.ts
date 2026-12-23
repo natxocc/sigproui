@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { signal } from "sigpro";
+import { signal } from "ignajs";
 import {
   Kanban,
   addKanbanActivity,
@@ -170,10 +170,10 @@ describe("Kanban card helpers", () => {
 
   test("built-in editor opens from a card click and updates the card", () => {
     const pickSelect = (root: Element, value: string): void => {
-      const trigger = root.querySelector(".sp-select-trigger") as HTMLElement;
+      const trigger = root.querySelector(".ig-select-trigger") as HTMLElement;
       trigger.click();
       const menu = document.getElementById(trigger.getAttribute("aria-controls")!);
-      (menu!.querySelector(`.sp-select-option[data-value="${value}"]`) as HTMLElement).click();
+      (menu!.querySelector(`.ig-select-option[data-value="${value}"]`) as HTMLElement).click();
     };
     const cols = signal<KanbanColumn[]>(baseColumns());
     const board = Kanban({
@@ -186,33 +186,33 @@ describe("Kanban card helpers", () => {
     const card = board.querySelector('[data-kanban-card-id="a"]') as HTMLElement;
     card.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     const titleInput = document.querySelector(
-      ".sp-kanban-detail-title-input",
+      ".ig-kanban-detail-title-input",
     ) as HTMLInputElement | null;
     expect(titleInput).not.toBeNull();
     titleInput!.value = "A2";
     titleInput!.dispatchEvent(new Event("change", { bubbles: true }));
     expect(cols()[0]!.cards![0]!.title).toBe("A2");
 
-    const typeSelect = document.querySelector(".sp-kanban-detail-type") as Element;
+    const typeSelect = document.querySelector(".ig-kanban-detail-type") as Element;
     pickSelect(typeSelect, "bug");
     expect(cols()[0]!.cards![0]!.type).toBe("bug");
 
     const estimateInput = document.querySelector(
-      ".sp-kanban-detail-field-input[type='number']",
+      ".ig-kanban-detail-field-input[type='number']",
     ) as HTMLInputElement;
     estimateInput.value = "5";
     estimateInput.dispatchEvent(new Event("change", { bubbles: true }));
     expect(cols()[0]!.cards![0]!.estimate).toBe(5);
-    expect(document.querySelectorAll(".sp-kanban-detail-datepicker").length).toBe(2);
+    expect(document.querySelectorAll(".ig-kanban-detail-datepicker").length).toBe(2);
     expect(document.querySelectorAll("input[type='date']").length).toBe(0);
 
     const depSelect = document.querySelector(
-      ".sp-kanban-detail-dependency-select",
+      ".ig-kanban-detail-dependency-select",
     ) as HTMLElement;
-    const depTrigger = depSelect.querySelector(".sp-select-trigger") as HTMLElement;
+    const depTrigger = depSelect.querySelector(".ig-select-trigger") as HTMLElement;
     depTrigger.click();
     const depMenu = document.getElementById(depTrigger.getAttribute("aria-controls")!);
-    (depMenu!.querySelector('.sp-select-option[data-value="c"]') as HTMLElement).click();
+    (depMenu!.querySelector('.ig-select-option[data-value="c"]') as HTMLElement).click();
     expect(cols()[0]!.cards![0]!.dependsOn).toEqual(["c"]);
     board.remove();
   });
@@ -229,21 +229,21 @@ describe("Kanban card helpers", () => {
     card.dispatchEvent(
       new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true }),
     );
-    let columns = Array.from(board.querySelectorAll(".sp-kanban-col"));
+    let columns = Array.from(board.querySelectorAll(".ig-kanban-col"));
     expect(
       columns[1]!.querySelector('[data-kanban-card-id="a"]'),
     ).not.toBeNull();
 
-    const undo = board.querySelector(".sp-kanban-undo") as HTMLButtonElement;
+    const undo = board.querySelector(".ig-kanban-undo") as HTMLButtonElement;
     undo.click();
-    columns = Array.from(board.querySelectorAll(".sp-kanban-col"));
+    columns = Array.from(board.querySelectorAll(".ig-kanban-col"));
     expect(
       columns[0]!.querySelector('[data-kanban-card-id="a"]'),
     ).not.toBeNull();
 
-    const redo = board.querySelector(".sp-kanban-redo") as HTMLButtonElement;
+    const redo = board.querySelector(".ig-kanban-redo") as HTMLButtonElement;
     redo.click();
-    columns = Array.from(board.querySelectorAll(".sp-kanban-col"));
+    columns = Array.from(board.querySelectorAll(".ig-kanban-col"));
     expect(
       columns[1]!.querySelector('[data-kanban-card-id="a"]'),
     ).not.toBeNull();
@@ -261,18 +261,18 @@ describe("Kanban card helpers", () => {
     document.body.appendChild(board);
 
     const selectA = board.querySelector(
-      '[data-kanban-card-id="a"] .sp-kanban-card-select input',
+      '[data-kanban-card-id="a"] .ig-kanban-card-select input',
     ) as HTMLInputElement;
     selectA.checked = true;
     selectA.dispatchEvent(new Event("change", { bubbles: true }));
-    const bar = board.querySelector(".sp-kanban-selection-bar") as HTMLElement;
+    const bar = board.querySelector(".ig-kanban-selection-bar") as HTMLElement;
     expect(bar).not.toBeNull();
-    const target = bar.querySelector(".sp-kanban-bulk-target") as HTMLElement;
-    const trigger = target.querySelector(".sp-select-trigger") as HTMLElement;
+    const target = bar.querySelector(".ig-kanban-bulk-target") as HTMLElement;
+    const trigger = target.querySelector(".ig-select-trigger") as HTMLElement;
     trigger.click();
     const menu = document.getElementById(trigger.getAttribute("aria-controls")!);
-    (menu!.querySelector('.sp-select-option[data-value="done"]') as HTMLElement).click();
-    (bar.querySelector(".sp-kanban-bulk-move") as HTMLButtonElement).click();
+    (menu!.querySelector('.ig-select-option[data-value="done"]') as HTMLElement).click();
+    (bar.querySelector(".ig-kanban-bulk-move") as HTMLButtonElement).click();
     expect(cols()[1]!.cards!.some((c) => c.id === "a")).toBe(true);
     board.remove();
   });
@@ -287,7 +287,7 @@ describe("Kanban card helpers", () => {
       ],
       swimlanes: "assignee",
     }) as HTMLElement;
-    const lanes = board.querySelectorAll(".sp-kanban-swimlane");
+    const lanes = board.querySelectorAll(".ig-kanban-swimlane");
     expect(lanes.length).toBe(2);
     expect(board.textContent).toContain("Ana");
     expect(board.textContent).toContain("Unassigned");
@@ -399,14 +399,14 @@ describe("Kanban card helpers", () => {
         archive: false,
       },
     }) as HTMLElement;
-    expect(board.querySelector(".sp-kanban-add-btn")).toBeNull();
-    expect(board.querySelector(".sp-kanban-select-all")).toBeNull();
-    expect(board.querySelector(".sp-kanban-col-menu")).toBeNull();
+    expect(board.querySelector(".ig-kanban-add-btn")).toBeNull();
+    expect(board.querySelector(".ig-kanban-select-all")).toBeNull();
+    expect(board.querySelector(".ig-kanban-col-menu")).toBeNull();
     const cardA = board.querySelector('[data-kanban-card-id="a"]') as HTMLElement;
     const cardB = board.querySelector('[data-kanban-card-id="b"]') as HTMLElement;
     expect(cardA.hasAttribute("draggable")).toBe(false);
-    expect(cardA.querySelector(".sp-kanban-card-action")).toBeNull();
-    expect(cardB.querySelectorAll(".sp-kanban-card-action").length).toBe(2);
+    expect(cardA.querySelector(".ig-kanban-card-action")).toBeNull();
+    expect(cardB.querySelectorAll(".ig-kanban-card-action").length).toBe(2);
   });
 
   test("batch mode saves deltas and hides the save bar afterwards", () => {
@@ -422,18 +422,18 @@ describe("Kanban card helpers", () => {
       onDirtyChange: (dirty) => dirtyChanges.push(dirty),
     }) as HTMLElement;
     document.body.appendChild(board);
-    expect(board.querySelector(".sp-kanban-save-bar")).toBeNull();
+    expect(board.querySelector(".ig-kanban-save-bar")).toBeNull();
     const card = board.querySelector('[data-kanban-card-id="a"]') as HTMLElement;
     card.dispatchEvent(
       new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true }),
     );
-    expect(board.querySelector(".sp-kanban-save-bar")).not.toBeNull();
+    expect(board.querySelector(".ig-kanban-save-bar")).not.toBeNull();
     expect(dirtyChanges).toContain(true);
-    (board.querySelector(".sp-kanban-batch-save") as HTMLButtonElement).click();
+    (board.querySelector(".ig-kanban-batch-save") as HTMLButtonElement).click();
     expect(saved).toHaveLength(1);
     const payload = saved[0] as { changes: Array<{ kind: string }> };
     expect(payload.changes.some((c) => c.kind === "card.move")).toBe(true);
-    expect(board.querySelector(".sp-kanban-save-bar")).toBeNull();
+    expect(board.querySelector(".ig-kanban-save-bar")).toBeNull();
     expect(dirtyChanges[dirtyChanges.length - 1]).toBe(false);
     board.remove();
   });
@@ -450,11 +450,11 @@ describe("Kanban card helpers", () => {
     (board.querySelector('[data-kanban-card-id="a"]') as HTMLElement).dispatchEvent(
       new MouseEvent("click", { bubbles: true }),
     );
-    const select = document.querySelector(".sp-kanban-detail-assignee-select") as HTMLElement;
-    const trigger = select.querySelector(".sp-select-trigger") as HTMLElement;
+    const select = document.querySelector(".ig-kanban-detail-assignee-select") as HTMLElement;
+    const trigger = select.querySelector(".ig-select-trigger") as HTMLElement;
     trigger.click();
     const menu = document.getElementById(trigger.getAttribute("aria-controls")!);
-    (menu!.querySelector('.sp-select-option[data-value="u1"]') as HTMLElement).click();
+    (menu!.querySelector('.ig-select-option[data-value="u1"]') as HTMLElement).click();
     expect(cols()[0]!.cards![0]!.assignees?.[0]).toMatchObject({
       id: "u1",
       name: "Ana",
@@ -480,7 +480,7 @@ describe("Kanban card helpers", () => {
     );
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(saves).toBe(1);
-    expect(board.querySelector(".sp-kanban-save-bar")).toBeNull();
+    expect(board.querySelector(".ig-kanban-save-bar")).toBeNull();
     board.remove();
   });
 
@@ -498,19 +498,19 @@ describe("Kanban card helpers", () => {
     card.dispatchEvent(
       new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true }),
     );
-    let cols = Array.from(board.querySelectorAll(".sp-kanban-col"));
+    let cols = Array.from(board.querySelectorAll(".ig-kanban-col"));
     expect(cols[1]!.querySelector('[data-kanban-card-id="a"]')).not.toBeNull();
-    (board.querySelector(".sp-kanban-batch-save") as HTMLButtonElement).click();
+    (board.querySelector(".ig-kanban-batch-save") as HTMLButtonElement).click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(board.querySelector(".sp-kanban-save-status")!.textContent).toContain("Conflict");
-    expect(board.querySelector(".sp-kanban-save-bar")).not.toBeNull();
+    expect(board.querySelector(".ig-kanban-save-status")!.textContent).toContain("Conflict");
+    expect(board.querySelector(".ig-kanban-save-bar")).not.toBeNull();
 
-    (board.querySelector(".sp-kanban-batch-discard") as HTMLButtonElement).click();
-    cols = Array.from(board.querySelectorAll(".sp-kanban-col"));
+    (board.querySelector(".ig-kanban-batch-discard") as HTMLButtonElement).click();
+    cols = Array.from(board.querySelectorAll(".ig-kanban-col"));
     expect(cols[0]!.querySelector('[data-kanban-card-id="a"]')).not.toBeNull();
     expect(discarded).toBe(1);
-    expect(board.querySelector(".sp-kanban-save-bar")).toBeNull();
+    expect(board.querySelector(".ig-kanban-save-bar")).toBeNull();
     board.remove();
   });
 });

@@ -1,8 +1,8 @@
 import type { ComponentPage } from "../page.ts";
 
-const demoCode = `// import { signal } from "sigpro";
-// import { Notifier, createNotifierDemo } from "sigproui/apps";
-// import "sigproui/apps.css";
+const demoCode = `// import { signal } from "ignajs";
+// import { Notifier, createNotifierDemo } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const demo = createNotifierDemo();
 const lastOpened = signal("—");
@@ -17,7 +17,7 @@ return div(
       "min-height:300px;padding:1.25rem;border:1px dashed var(--border);border-radius:var(--radius);display:flex;flex-direction:column;gap:.5rem;",
   },
   [
-    strong({}, "Simulated SigProCloud apps"),
+    strong({}, "Simulated ignaCloud apps"),
     span({ style: "color:var(--muted-foreground);font-size:.85rem;" }, () => "Opened: " + lastOpened()),
     div({ style: "display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;" }, [
       Button(

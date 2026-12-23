@@ -14,9 +14,9 @@ export const stepsPage: ComponentPage = {
     {
       id: "horizontal",
       label: "Horizontal",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Steps } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Steps } from "ignaui";
 
 ${itemsCode}
 
@@ -33,9 +33,9 @@ return div({ class: "flex flex-col gap-4 w-full" }, [
     {
       id: "vertical",
       label: "Vertical",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Steps } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Steps } from "ignaui";
 
 ${itemsCode}
 
@@ -52,7 +52,7 @@ return div({ class: "flex flex-col gap-4 w-full" }, [
     {
       id: "disabled",
       label: "Disabled step",
-      code: `// import { Steps } from "sigproui";
+      code: `// import { Steps } from "ignaui";
 
 return Steps({
   value: 0,
@@ -66,8 +66,8 @@ return Steps({
     {
       id: "clickable",
       label: "Clickable",
-      code: `// import { signal } from "sigpro";
-// import { Steps } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { Steps } from "ignaui";
 
 ${itemsCode}
 

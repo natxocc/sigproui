@@ -17,8 +17,8 @@ export const commandPage: ComponentPage = {
     {
       id: "command",
       label: "Command",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Command, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Command, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
@@ -34,9 +34,9 @@ return div({ class: "w-full max-w-104" }, [
     {
       id: "dialog",
       label: "CommandDialog",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, CommandDialog, toast } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, CommandDialog, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}
@@ -57,8 +57,8 @@ return div([
     {
       id: "create",
       label: "Create row",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Command, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Command, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${itemsCode}

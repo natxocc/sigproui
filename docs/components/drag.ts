@@ -9,9 +9,9 @@ export const dragPage: ComponentPage = {
     {
       id: "reorder",
       label: "Reorder cards",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Drag, reorderById } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Drag, reorderById } from "ignaui";
 
 const items = signal([
   { id: "a", label: "Design" },
@@ -27,7 +27,7 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:20rem;" }, [
           id: item.id,
           droppable: true,
           onDrop: (move) => items(reorderById(items(), move)),
-          class: "sp-card",
+          class: "ig-card",
         },
         div({ style: "padding:.75rem 1rem; user-select:none;" }, "☰  " + item.label),
       ),

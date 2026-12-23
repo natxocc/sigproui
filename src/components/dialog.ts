@@ -1,11 +1,11 @@
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { propGetter, readProp } from "../core/props.ts";
 import { createOverlay, type OverlayOptions } from "./overlay.ts";
 
 export interface DialogProps {
-  /** Reactive open state, typically a SigPro signal: `open: isOpen`. */
+  /** Reactive open state, typically a ignaJS signal: `open: isOpen`. */
   open: PropValue<boolean>;
   onOpenChange?: (open: boolean) => void;
   title?: Child;
@@ -44,8 +44,8 @@ export function dialogOverlay(
     footer: props.footer,
     content: flattenChildren(kids),
     panelClass: cn(
-      props.fullscreen && "sp-dialog--fullscreen",
-      props.fullwidth && "sp-dialog--fullwidth",
+      props.fullscreen && "ig-dialog--fullscreen",
+      props.fullwidth && "ig-dialog--fullwidth",
       readProp(props.class),
     ),
     ...overrides,

@@ -9,9 +9,9 @@ export const dndPage: ComponentPage = {
     {
       id: "reorder",
       label: "List & tree moves",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, moveTreeItem, reorderById } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, moveTreeItem, reorderById } from "ignaui";
 
 const flat = signal([
   { id: "a", label: "Design" },

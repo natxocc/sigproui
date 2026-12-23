@@ -8,8 +8,8 @@ export const markerPage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Marker } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Marker } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 w-full max-w-104" }, [
   Marker("Default marker"),
@@ -19,8 +19,8 @@ return div({ class: "flex flex-col gap-4 w-full max-w-104" }, [
     {
       id: "status",
       label: "Icon & status",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Marker, Spinner } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Marker, Spinner } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 w-full max-w-120" }, [
   Marker({ icon: "✓" }, "Explored 4 files"),

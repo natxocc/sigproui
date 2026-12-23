@@ -8,8 +8,8 @@ export const cardPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Card } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Card } from "ignaui";
 
 return div({ class: "max-w-80" }, [
   Card({
@@ -25,8 +25,8 @@ return div({ class: "max-w-80" }, [
     {
       id: "sections",
       label: "Sections",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Card } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Card } from "ignaui";
 
 return div({ class: "flex flex-wrap items-start gap-4" }, [
   Card({
@@ -46,13 +46,13 @@ return div({ class: "flex flex-wrap items-start gap-4" }, [
     {
       id: "plans",
       label: "Plan comparison",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Card } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Card } from "ignaui";
 
 return div({ class: "flex flex-wrap items-start gap-4" }, [
   Card({
     title: "Free plan",
-    description: "To try SigPro.",
+    description: "To try ignaJS.",
     footer: Button({ variant: "outline", size: "sm" }, "Choose Free"),
   }, p("1 project · community")),
   Card({

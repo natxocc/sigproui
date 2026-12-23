@@ -10,12 +10,12 @@ export const dashboardPage: ComponentPage = {
     {
       id: "launcher",
       label: "App launcher",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Dashboard, appLinkWidget } from "sigproui/apps";
-// import { toast } from "sigproui";
-// import "sigproui/apps.css";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Dashboard, appLinkWidget } from "ignaui/apps";
+// import { toast } from "ignaui";
+// import "ignaui/apps.css";
+// import "ignaui/apps.css";
 
 // appLinkWidget() is a catalog type: a tile that opens another app.
 // Click "Edit" to drag, resize, add or remove widgets.
@@ -40,10 +40,10 @@ return div({ class: "w-full" }, [
     {
       id: "kpis",
       label: "KPIs and notes",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Dashboard, kpiWidget, noteWidget } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Dashboard, kpiWidget, noteWidget } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 // Built-in catalog types accept per-instance config: numbers, deltas,
 // sparkline trends and markdown notes. No catalog prop → all built-ins.
@@ -65,12 +65,12 @@ return div({ class: "w-full" }, [
     {
       id: "custom",
       label: "Custom widget type",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Dashboard } from "sigproui/apps";
-// import { Button, Badge } from "sigproui";
-// import "sigproui/apps.css";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Dashboard } from "ignaui/apps";
+// import { Button, Badge } from "ignaui";
+// import "ignaui/apps.css";
+// import "ignaui/apps.css";
 
 // A widget type is plain data: id, title, default size and a render function.
 const inboxType = {

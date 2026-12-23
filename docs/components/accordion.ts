@@ -3,12 +3,12 @@ import type { ComponentPage } from "../page.ts";
 const itemsCode = `const items = [
   {
     value: "q1",
-    title: "What is SigPro?",
+    title: "What is ignaJS?",
     content: p("A reactive framework in vanilla JS, with no mandatory build."),
   },
   {
     value: "q2",
-    title: "And sigproui?",
+    title: "And ignaUI?",
     content: p("The component catalog built on its reactivity."),
   },
   {
@@ -27,8 +27,8 @@ export const accordionPage: ComponentPage = {
     {
       id: "single",
       label: "Single",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Accordion } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Accordion } from "ignaui";
 
 ${itemsCode}
 
@@ -37,8 +37,8 @@ return Accordion({ value: "q1", items });`,
     {
       id: "multiple",
       label: "Multiple",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Accordion } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Accordion } from "ignaui";
 
 ${itemsCode}
 
@@ -47,8 +47,8 @@ return Accordion({ multiple: true, value: ["q1", "q2"], items });`,
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Accordion } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Accordion } from "ignaui";
 
 return div({ class: "flex flex-col gap-4" }, [
   Accordion({

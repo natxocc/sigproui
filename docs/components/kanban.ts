@@ -10,10 +10,10 @@ export const kanbanPage: ComponentPage = {
     {
       id: "board",
       label: "Board with drag and drop",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Kanban, moveKanbanCard } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 // Columns hold cards; drag between columns or reorder within one.
 // onMove receives { fromId, toColumnId, toIndex } — moveKanbanCard() applies it.
@@ -40,10 +40,10 @@ return div({ class: "w-full" }, [
     {
       id: "editable",
       label: "Editable board",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Kanban, moveKanbanCard } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 // editable: true adds "+ Add card" in each column and hover actions to edit
 // (inline title, Enter/Escape), delete (with confirmation) or archive cards.
@@ -74,10 +74,10 @@ return div({ class: "w-full" }, [
     {
       id: "advanced",
       label: "Advanced board: bulk actions, undo, sorting & swimlanes",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Kanban, moveKanbanCard } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 // editable opens the built-in full card editor on click/edit; selectable adds
 // checkboxes + bulk actions (move, label, priority, archive, delete);
@@ -111,10 +111,10 @@ return div({ class: "w-full" }, [
     {
       id: "batch-users",
       label: "Users, roles & batch persistence",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Kanban, moveKanbanCard } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 // users are app-owned KanbanUser records with id/name/avatar/extra props;
 // permissions are capabilities mapped from the current role (backend still
@@ -172,10 +172,10 @@ return div({ class: "w-full" }, [
     {
       id: "filters",
       label: "Search, filters, WIP & collapse",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Kanban, moveKanbanCard } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 // searchable adds a text search; filterable adds label/assignee/priority/due
 // selects. Both can be controlled with query/filters + onChange callbacks.
@@ -216,16 +216,16 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "detail",
       label: "Card detail (Deck-style)",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
 // import {
 //   Kanban,
 //   KanbanCardDetail,
 //   moveKanbanCard,
 //   removeKanbanCard,
 //   updateKanbanCard,
-// } from "sigproui/apps";
-// import "sigproui/apps.css";
+// } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 // onCardClick opens KanbanCardDetail for the selected card. Fields (title,
 // description, labels, assignees, priority, due date, cover), checklist CRUD,
@@ -288,11 +288,11 @@ return div({ class: "w-full" }, [
     {
       id: "static",
       label: "Static board with actions",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Kanban } from "sigproui/apps";
-// import { Button } from "sigproui";
-// import "sigproui/apps.css";
-// import "sigproui/apps.css";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Kanban } from "ignaui/apps";
+// import { Button } from "ignaui";
+// import "ignaui/apps.css";
+// import "ignaui/apps.css";
 
 // Without \`draggable\` the board is read-only. Cards compose avatar, tags and a
 // footer row for actions; column headers show an automatic card count.

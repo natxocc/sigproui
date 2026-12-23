@@ -9,9 +9,9 @@ export const editorPage: ComponentPage = {
     {
       id: "compose",
       label: "Compose with live HTML",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Editor } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Editor } from "ignaui";
 
 const html = signal("");
 
@@ -28,8 +28,8 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:40rem;" }, [
     {
       id: "tables",
       label: "Tables, tabs and cell context menu",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Editor } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Editor } from "ignaui";
 
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:40rem;" }, [
   Editor({
@@ -42,9 +42,9 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:40rem;" }, [
     {
       id: "bare",
       label: "Bare surface (toolbar: false)",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Editor } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Editor } from "ignaui";
 
 const seeded = signal("<p>This content was <b>seeded</b> via the value prop.</p>");
 

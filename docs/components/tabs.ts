@@ -15,8 +15,8 @@ export const tabsPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Tabs } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Tabs } from "ignaui";
 
 ${itemsCode}
 
@@ -25,8 +25,8 @@ return Tabs({ items });`,
     {
       id: "line",
       label: "Line",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Tabs } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Tabs } from "ignaui";
 
 ${itemsCode}
 
@@ -35,8 +35,8 @@ return Tabs({ variant: "line", items });`,
     {
       id: "boxed",
       label: "Boxed",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Tabs } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Tabs } from "ignaui";
 
 ${itemsCode}
 
@@ -45,9 +45,9 @@ return Tabs({ variant: "boxed", items });`,
     {
       id: "closable",
       label: "Closable tabs",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Tabs } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Tabs } from "ignaui";
 
 const make = () => [
   { value: "inbox", label: "Inbox", content: p("3 unread messages.") },
@@ -74,9 +74,9 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "controlled",
       label: "Controlled",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Tabs } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Tabs } from "ignaui";
 
 ${itemsCode}
 

@@ -10,9 +10,9 @@ export const schedulerPage: ComponentPage = {
     {
       id: "basic",
       label: "Month view",
-      code: `// import { signal } from "sigpro";
-// import { Scheduler } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { Scheduler } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const today = new Date();
 const y = today.getFullYear();
@@ -41,9 +41,9 @@ return Scheduler({
     {
       id: "week",
       label: "Week view",
-      code: `// import { signal } from "sigpro";
-// import { Scheduler } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { Scheduler } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const today = new Date();
 const y = today.getFullYear();
@@ -72,9 +72,9 @@ return Scheduler({
     {
       id: "calendars",
       label: "Calendars & visible range",
-      code: `// import { signal } from "sigpro";
-// import { Scheduler } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { Scheduler } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const today = new Date();
 const y = today.getFullYear();
@@ -120,10 +120,10 @@ return Scheduler({
     {
       id: "views",
       label: "Views",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Scheduler } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Scheduler } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const today = new Date();
 const y = today.getFullYear();
@@ -151,8 +151,8 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "agenda",
       label: "Agenda view",
-      code: `// import { Scheduler } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { Scheduler } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const today = new Date();
 const y = today.getFullYear();
@@ -177,8 +177,8 @@ return Scheduler({
     {
       id: "year",
       label: "Year view",
-      code: `// import { Scheduler } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { Scheduler } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const today = new Date();
 const y = today.getFullYear();

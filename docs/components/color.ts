@@ -9,9 +9,9 @@ export const colorPage: ComponentPage = {
     {
       id: "panel",
       label: "Color panel",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Color } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Color } from "ignaui";
 
 const color = signal("#3B82F6");
 
@@ -26,9 +26,9 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "palette",
       label: "Palette mode",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Color } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Color } from "ignaui";
 
 const color = signal("#22C55E");
 
@@ -45,9 +45,9 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "presets",
       label: "Presets",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Color } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Color } from "ignaui";
 
 const color = signal("#0EA5E9");
 
@@ -63,8 +63,8 @@ return div({ class: "flex flex-col gap-3 items-start" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Color } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Color } from "ignaui";
 
 return div({ class: "flex flex-wrap items-start gap-6" }, [
   Color({ size: "sm", value: "#7C3AED" }),

@@ -20,7 +20,7 @@ export interface TreeNodeLike {
   children?: TreeNodeLike[];
 }
 
-const MIME = "text/x-sigproui-id";
+const MIME = "text/x-ignaui-id";
 let currentDragId: string | null = null;
 let lastMarked: HTMLElement | null = null;
 

@@ -4,39 +4,39 @@ export const stylingPage: ComponentPage = {
   id: "helpers-styling",
   title: "Styling",
   description:
-    "Class and variant utilities used across sigproui components: cn joins class values, mergeClass combines internal and user classes while preserving reactive getters, and cva resolves variant maps reactively.",
+    "Class and variant utilities used across ignaui components: cn joins class values, mergeClass combines internal and user classes while preserving reactive getters, and cva resolves variant maps reactively.",
   demos: [
     {
       id: "classes",
       label: "cn & mergeClass",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, cn, mergeClass } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, cn, mergeClass } from "ignaui";
 
 const active = signal(true);
-const merged = mergeClass("sp-card", () => (active() ? "is-active" : "is-idle"));
+const merged = mergeClass("ig-card", () => (active() ? "is-active" : "is-idle"));
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Button({ variant: "outline", size: "sm", onclick: () => active(!active()) }, () =>
     active() ? "Active (click to toggle)" : "Idle (click to toggle)",
   ),
-  p(() => "cn: " + cn("sp-card", false, ["is-large", active() && "is-active"])),
+  p(() => "cn: " + cn("ig-card", false, ["is-large", active() && "is-active"])),
   p(() => "mergeClass: " + merged()),
 ]);`,
     },
     {
       id: "variants",
       label: "cva variants",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, cva } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, cva } from "ignaui";
 
 const tone = signal("default");
-const badgeClass = cva("sp-badge", {
+const badgeClass = cva("ig-badge", {
   variants: {
     tone: {
-      default: "sp-badge--default",
-      error: "sp-badge--error",
+      default: "ig-badge--default",
+      error: "ig-badge--error",
     },
   },
   defaultVariants: { tone: "default" },

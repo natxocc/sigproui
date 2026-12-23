@@ -10,8 +10,8 @@ export const chatPage: ComponentPage = {
     {
       id: "workspace",
       label: "Full workspace",
-      code: `// import { Chat } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { Chat } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const now = Date.now();
 const ago = (minutes) => new Date(now - minutes * 60000);
@@ -155,8 +155,8 @@ return Chat({
     {
       id: "read-receipts",
       label: "Read receipts & presence",
-      code: `// import { Chat } from "sigproui/apps";
-// import "sigproui/apps.css";
+      code: `// import { Chat } from "ignaui/apps";
+// import "ignaui/apps.css";
 
 const now = Date.now();
 const ago = (minutes) => new Date(now - minutes * 60000);
@@ -236,10 +236,10 @@ return Chat({
     {
       id: "calls",
       label: "Calls (simulated media)",
-      code: `// import { Chat, createSimulatedCallConnection } from "sigproui/apps";
-// import { Button } from "sigproui";
-// import "sigproui/apps.css";
-// import { signal } from "sigpro";
+      code: `// import { Chat, createSimulatedCallConnection } from "ignaui/apps";
+// import { Button } from "ignaui";
+// import "ignaui/apps.css";
+// import { signal } from "ignajs";
 
 const now = Date.now();
 const ago = (minutes) => new Date(now - minutes * 60000);
@@ -277,7 +277,7 @@ const conversations = [
 const calls = signal([]);
 
 // Fake media controller: swap for the ready LiveKit adapter in production:
-// import { createLiveKitCallMedia } from "sigproui/livekit";
+// import { createLiveKitCallMedia } from "ignaui/livekit";
 // const callMedia = createLiveKitCallMedia({
 //   serverUrl: "wss://my-project.livekit.cloud",
 //   token: async ({ call, userId, identity, roomName }) =>
@@ -546,7 +546,7 @@ return h("div", { style: "display:flex;flex-direction:column;gap:.75rem" }, [
       name: "callMedia",
       type: "(context: { call, kind, userId }) => ChatCallConnection",
       description:
-        "Media transport factory invoked when a call starts or is accepted. The returned connection exposes `connect()`, `disconnect()`, `setMicrophoneEnabled()`, `setCameraEnabled()`, `setScreenShareEnabled()`, `onStateChange()`, `attachVideo()` and `detachVideo()`; Chat renders the tiles and controls from the reported state. Omit it to hide call actions, or use `createSimulatedCallConnection()` for demos and tests. For LiveKit use `createLiveKitCallMedia({ serverUrl, token, participants? })` from `sigproui/livekit` (optional peer `livekit-client`): it fetches a token from your backend, connects the Room, publishes mic/camera, maps participants and attaches camera/screen tracks. Keep provider API keys on your server and issue media tokens only to invited participants.",
+        "Media transport factory invoked when a call starts or is accepted. The returned connection exposes `connect()`, `disconnect()`, `setMicrophoneEnabled()`, `setCameraEnabled()`, `setScreenShareEnabled()`, `onStateChange()`, `attachVideo()` and `detachVideo()`; Chat renders the tiles and controls from the reported state. Omit it to hide call actions, or use `createSimulatedCallConnection()` for demos and tests. For LiveKit use `createLiveKitCallMedia({ serverUrl, token, participants? })` from `ignaui/livekit` (optional peer `livekit-client`): it fetches a token from your backend, connects the Room, publishes mic/camera, maps participants and attaches camera/screen tracks. Keep provider API keys on your server and issue media tokens only to invited participants.",
     },
     {
       name: "placeholder",
@@ -561,7 +561,7 @@ return h("div", { style: "display:flex;flex-direction:column;gap:.75rem" }, [
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Extra classes on the root `.sp-chat` element.",
+      description: "Extra classes on the root `.ig-chat` element.",
     },
   ],
   events: [

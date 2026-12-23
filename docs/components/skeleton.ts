@@ -8,8 +8,8 @@ export const skeletonPage: ComponentPage = {
     {
       id: "blocks",
       label: "Blocks",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Skeleton } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Skeleton } from "ignaui";
 
 return div({ class: "flex flex-col gap-2" }, [
   Skeleton({ style: { width: "12rem", height: "1rem" } }),
@@ -20,8 +20,8 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "card",
       label: "Card placeholder",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Skeleton } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Skeleton } from "ignaui";
 
 return div({ class: "flex items-start gap-3" }, [
   Skeleton({ style: { width: "3rem", height: "3rem", borderRadius: "999px" } }),

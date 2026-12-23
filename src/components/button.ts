@@ -1,26 +1,26 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { isChildArg } from "../core/args.ts";
 
-export const buttonStyles = cva("sp-btn", {
+export const buttonStyles = cva("ig-btn", {
   variants: {
     variant: {
-      default: "sp-btn--default",
-      secondary: "sp-btn--secondary",
-      info: "sp-btn--info",
-      success: "sp-btn--success",
-      warning: "sp-btn--warning",
-      error: "sp-btn--error",
-      outline: "sp-btn--outline",
-      ghost: "sp-btn--ghost",
-      link: "sp-btn--link",
+      default: "ig-btn--default",
+      secondary: "ig-btn--secondary",
+      info: "ig-btn--info",
+      success: "ig-btn--success",
+      warning: "ig-btn--warning",
+      error: "ig-btn--error",
+      outline: "ig-btn--outline",
+      ghost: "ig-btn--ghost",
+      link: "ig-btn--link",
     },
     size: {
-      sm: "sp-btn--sm",
-      lg: "sp-btn--lg",
-      icon: "sp-btn--icon",
+      sm: "ig-btn--sm",
+      lg: "ig-btn--lg",
+      icon: "ig-btn--icon",
     },
   },
   defaultVariants: { variant: "default" },

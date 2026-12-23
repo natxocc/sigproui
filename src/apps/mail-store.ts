@@ -1,4 +1,4 @@
-import { signal } from "sigpro";
+import { signal } from "ignajs";
 import type {
   MailAccount,
   MailAttachment,

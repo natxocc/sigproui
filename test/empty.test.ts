@@ -1,17 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import { signal } from "sigpro";
+import { signal } from "ignajs";
 import { Empty } from "../src/components/empty.ts";
 import { locale } from "../src/lang/index.ts";
 
 const root = (el: Element): HTMLElement => el as unknown as HTMLElement;
 const titleOf = (el: Element): string | null =>
-  el.querySelector(".sp-empty-title")?.textContent ?? null;
+  el.querySelector(".ig-empty-title")?.textContent ?? null;
 
 describe("Empty", () => {
   test("renders the root block with the internal class", () => {
     const e = root(Empty());
     expect(e.tagName).toBe("DIV");
-    expect(e.className).toContain("sp-empty");
+    expect(e.className).toContain("ig-empty");
   });
 
   test("title defaults to the i18n message and can be hidden", () => {
@@ -28,23 +28,23 @@ describe("Empty", () => {
       Empty({ title: "No projects", description: "Create one", action: "Create" }),
     );
     expect(titleOf(e)).toBe("No projects");
-    expect(e.querySelector(".sp-empty-description")!.textContent).toBe("Create one");
-    expect(e.querySelector(".sp-empty-action")!.textContent).toBe("Create");
+    expect(e.querySelector(".ig-empty-description")!.textContent).toBe("Create one");
+    expect(e.querySelector(".ig-empty-action")!.textContent).toBe("Create");
   });
 
   test("icon wraps the media slot; null hides it", () => {
-    expect(root(Empty({ icon: "★" })).querySelector(".sp-empty-media")!.textContent).toBe("★");
-    expect(root(Empty({ icon: null })).querySelector(".sp-empty-media")).toBeNull();
+    expect(root(Empty({ icon: "★" })).querySelector(".ig-empty-media")!.textContent).toBe("★");
+    expect(root(Empty({ icon: null })).querySelector(".ig-empty-media")).toBeNull();
   });
 
   test("variant outline adds the modifier class", () => {
-    expect(root(Empty({ variant: "outline" })).className).toContain("sp-empty--outline");
-    expect(root(Empty()).className).not.toContain("sp-empty--outline");
+    expect(root(Empty({ variant: "outline" })).className).toContain("ig-empty--outline");
+    expect(root(Empty()).className).not.toContain("ig-empty--outline");
   });
 
   test("class merges with the internal class", () => {
     const e = root(Empty({ class: "my-empty" }));
-    expect(e.className).toContain("sp-empty");
+    expect(e.className).toContain("ig-empty");
     expect(e.className).toContain("my-empty");
   });
 

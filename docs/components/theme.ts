@@ -9,8 +9,8 @@ export const themePage: ComponentPage = {
     {
       id: "colors",
       label: "Colors",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Card, Theme } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Card, Theme } from "ignaui";
 
 return div({ class: "flex flex-wrap gap-6 items-start" }, [
   Theme({ primary: "oklch(0.6 0.2 250)", secondary: "oklch(0.92 0.03 250)" },
@@ -24,8 +24,8 @@ return div({ class: "flex flex-wrap gap-6 items-start" }, [
     {
       id: "nested",
       label: "Nested",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Card, Theme } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Card, Theme } from "ignaui";
 
 return Theme({ primary: "oklch(0.6 0.2 250)" },
   Card({ title: "Outer theme (blue)" }, [
@@ -43,9 +43,9 @@ return Theme({ primary: "oklch(0.6 0.2 250)" },
     {
       id: "reactive",
       label: "Reactive",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Card, Theme } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Card, Theme } from "ignaui";
 
 const color = signal("oklch(0.6 0.2 250)");
 return div({ class: "grid gap-4" }, [
@@ -83,7 +83,7 @@ return div({ class: "grid gap-4" }, [
     {
       name: "class",
       type: "string | (() => string)",
-      description: "Extra class(es) merged with the internal sp-theme class.",
+      description: "Extra class(es) merged with the internal ig-theme class.",
     },
   ],
 };

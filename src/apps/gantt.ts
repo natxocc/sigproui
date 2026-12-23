@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { addDays, startOfWeek } from "../core/dates.ts";
 import { useStateValue } from "../core/state.ts";
@@ -114,11 +114,11 @@ const cardRange = (card: KanbanCard): { start: Date; end: Date } | null => {
 };
 
 const priorityText = (priority: KanbanPriority | undefined): string => {
-  if (priority === "low") return t("sp.priorityLow")();
-  if (priority === "medium") return t("sp.priorityMedium")();
-  if (priority === "high") return t("sp.priorityHigh")();
-  if (priority === "urgent") return t("sp.priorityUrgent")();
-  return t("sp.noPriority")();
+  if (priority === "low") return t("ig.priorityLow")();
+  if (priority === "medium") return t("ig.priorityMedium")();
+  if (priority === "high") return t("ig.priorityHigh")();
+  if (priority === "urgent") return t("ig.priorityUrgent")();
+  return t("ig.noPriority")();
 };
 
 const PX_PER_DAY: Record<GanttScale, number> = {
@@ -183,7 +183,7 @@ const buildGroups = (
         const key = kanbanUserKey(user) || "__unassigned__";
         push(key, kanbanUserName(user) || key, ref);
       } else {
-        push("__unassigned__", t("sp.unassigned")(), ref);
+        push("__unassigned__", t("ig.unassigned")(), ref);
       }
     }
     return Array.from(groups.entries())
@@ -218,7 +218,7 @@ const buildGroups = (
   for (const ref of tasks) {
     const label = ref.card.tags?.map(tagLabel).find(Boolean);
     if (label) push(label, label, ref);
-    else push("__unlabeled__", t("sp.unlabeled")(), ref);
+    else push("__unlabeled__", t("ig.unlabeled")(), ref);
   }
   return Array.from(groups.entries())
     .map(([key, value]) => ({ key, label: value.label, tasks: value.tasks }))
@@ -459,7 +459,7 @@ export function Gantt(props: GanttProps = {}): Element {
     const allTasks = groups.flatMap((group) => group.tasks);
     if (allTasks.length === 0) {
       scrollEl = null;
-      return h("div", { class: "sp-gantt-empty" }, t("sp.noCards"));
+      return h("div", { class: "ig-gantt-empty" }, t("ig.noCards"));
     }
     const pxPerDay = PX_PER_DAY[scale];
     const range = computeRange(groups, scale);
@@ -525,7 +525,7 @@ export function Gantt(props: GanttProps = {}): Element {
         "button",
         {
           type: "button",
-          class: () => cn("sp-gantt-bar", card.disabled && "is-disabled"),
+          class: () => cn("ig-gantt-bar", card.disabled && "is-disabled"),
           "data-priority": card.priority ?? undefined,
           "data-card-id": card.id,
           style: `left:${left}px;width:${width}px;`,
@@ -540,14 +540,14 @@ export function Gantt(props: GanttProps = {}): Element {
         [
           pct > 0
             ? h("span", {
-                class: "sp-gantt-bar-progress",
+                class: "ig-gantt-bar-progress",
                 style: `width:${Math.min(100, pct)}%;`,
               })
             : null,
-          h("span", { class: "sp-gantt-bar-label" }, cardTitle(card)),
+          h("span", { class: "ig-gantt-bar-label" }, cardTitle(card)),
           editableCard
             ? h("span", {
-                class: "sp-gantt-handle sp-gantt-handle-start",
+                class: "ig-gantt-handle ig-gantt-handle-start",
                 onpointerdown: (event: PointerEvent) => {
                   event.stopPropagation();
                   startDrag(event, ref, barEl, "start", dateRange, px, rangeStartSerial);
@@ -556,7 +556,7 @@ export function Gantt(props: GanttProps = {}): Element {
             : null,
           editableCard
             ? h("span", {
-                class: "sp-gantt-handle sp-gantt-handle-end",
+                class: "ig-gantt-handle ig-gantt-handle-end",
                 onpointerdown: (event: PointerEvent) => {
                   event.stopPropagation();
                   startDrag(event, ref, barEl, "end", dateRange, px, rangeStartSerial);
@@ -575,16 +575,16 @@ export function Gantt(props: GanttProps = {}): Element {
         return h(
           "div",
           {
-            class: "sp-gantt-row sp-gantt-group-row",
+            class: "ig-gantt-row ig-gantt-group-row",
             style: `height:${height}px;`,
           },
           [
-            h("div", { class: "sp-gantt-row-label sp-gantt-group-label" }, [
+            h("div", { class: "ig-gantt-row-label ig-gantt-group-label" }, [
               h(
                 "button",
                 {
                   type: "button",
-                  class: "sp-gantt-group-toggle",
+                  class: "ig-gantt-group-toggle",
                   "aria-expanded": () => (isCollapsed() ? "false" : "true"),
                   onclick: () => toggleGroup(row.key),
                 },
@@ -592,15 +592,15 @@ export function Gantt(props: GanttProps = {}): Element {
                   Icon({
                     name: "chevron-right",
                     size: "sm",
-                    class: () => cn("sp-gantt-chevron", !isCollapsed() && "is-open"),
+                    class: () => cn("ig-gantt-chevron", !isCollapsed() && "is-open"),
                   }),
-                  h("span", { class: "sp-gantt-group-name" }, row.label),
-                  h("span", { class: "sp-gantt-group-count" }, String(row.count)),
+                  h("span", { class: "ig-gantt-group-name" }, row.label),
+                  h("span", { class: "ig-gantt-group-count" }, String(row.count)),
                 ],
               ),
             ]),
             h("div", {
-              class: "sp-gantt-row-track",
+              class: "ig-gantt-row-track",
               style: `width:${totalWidth}px;`,
             }),
           ],
@@ -612,18 +612,18 @@ export function Gantt(props: GanttProps = {}): Element {
         "button",
         {
           type: "button",
-          class: "sp-gantt-row-label sp-gantt-task-label",
+          class: "ig-gantt-row-label ig-gantt-task-label",
           onclick: (event: MouseEvent) => openCard(ref, event),
         },
-        [h("span", { class: "sp-gantt-task-title" }, cardTitle(ref.card))],
+        [h("span", { class: "ig-gantt-task-title" }, cardTitle(ref.card))],
       );
       const trackChildren: Child[] = dateRange
         ? [makeBar(ref, dateRange, range.startSerial, pxPerDay)]
-        : [h("span", { class: "sp-gantt-no-dates" }, t("sp.noDates"))];
+        : [h("span", { class: "ig-gantt-no-dates" }, t("ig.noDates"))];
       return h(
         "div",
         {
-          class: "sp-gantt-row sp-gantt-task-row",
+          class: "ig-gantt-row ig-gantt-task-row",
           "data-card-id": ref.card.id,
           style: `height:${ROW_H}px;`,
         },
@@ -632,7 +632,7 @@ export function Gantt(props: GanttProps = {}): Element {
           h(
             "div",
             {
-              class: "sp-gantt-row-track",
+              class: "ig-gantt-row-track",
               style: `width:${totalWidth}px;`,
             },
             trackChildren,
@@ -660,8 +660,8 @@ export function Gantt(props: GanttProps = {}): Element {
             ? `${x2},${y2} ${x2 - 6},${y2 - 3.5} ${x2 - 6},${y2 + 3.5}`
             : `${x2},${y2} ${x2 + 6},${y2 - 3.5} ${x2 + 6},${y2 + 3.5}`;
           depNodes.push(
-            h("path", { d, class: "sp-gantt-dep", fill: "none" }),
-            h("polygon", { points: arrow, class: "sp-gantt-dep-arrow" }),
+            h("path", { d, class: "ig-gantt-dep", fill: "none" }),
+            h("polygon", { points: arrow, class: "ig-gantt-dep-arrow" }),
           );
         }
       }
@@ -672,8 +672,8 @@ export function Gantt(props: GanttProps = {}): Element {
       todaySerial >= range.startSerial && todaySerial < range.endSerial;
     const todayLine = todayInside
       ? h("div", {
-          class: "sp-gantt-today",
-          style: `left:calc(var(--sp-gantt-label-w) + ${
+          class: "ig-gantt-today",
+          style: `left:calc(var(--ig-gantt-label-w) + ${
             (todaySerial - range.startSerial + 0.5) * pxPerDay
           }px);`,
         })
@@ -681,28 +681,28 @@ export function Gantt(props: GanttProps = {}): Element {
 
     const grid = h(
       "div",
-      { class: "sp-gantt-grid", "aria-hidden": "true" },
+      { class: "ig-gantt-grid", "aria-hidden": "true" },
       cells.map((cell) =>
         h("div", {
-          class: "sp-gantt-grid-col",
+          class: "ig-gantt-grid-col",
           style: `width:${cell.width}px;`,
         }),
       ),
     );
 
-    const header = h("div", { class: "sp-gantt-header" }, [
-      h("div", { class: "sp-gantt-corner" }, t("sp.cards")),
+    const header = h("div", { class: "ig-gantt-header" }, [
+      h("div", { class: "ig-gantt-corner" }, t("ig.cards")),
       h(
         "div",
         {
-          class: "sp-gantt-header-track",
+          class: "ig-gantt-header-track",
           style: `width:${totalWidth}px;`,
         },
         cells.map((cell) =>
           h(
             "div",
             {
-              class: "sp-gantt-header-cell",
+              class: "ig-gantt-header-cell",
               style: `width:${cell.width}px;`,
             },
             cell.label,
@@ -716,7 +716,7 @@ export function Gantt(props: GanttProps = {}): Element {
         ? h(
             "svg",
             {
-              class: "sp-gantt-deps",
+              class: "ig-gantt-deps",
               width: String(totalWidth),
               height: String(bodyHeight),
               viewBox: `0 0 ${totalWidth} ${bodyHeight}`,
@@ -729,16 +729,16 @@ export function Gantt(props: GanttProps = {}): Element {
     const inner = h(
       "div",
       {
-        class: "sp-gantt-inner",
-        style: `--sp-gantt-track-w:${totalWidth}px;`,
+        class: "ig-gantt-inner",
+        style: `--ig-gantt-track-w:${totalWidth}px;`,
       },
       [
         header,
         h(
           "div",
           {
-            class: "sp-gantt-body",
-            style: `width:calc(var(--sp-gantt-label-w) + ${totalWidth}px); height:${bodyHeight}px;`,
+            class: "ig-gantt-body",
+            style: `width:calc(var(--ig-gantt-label-w) + ${totalWidth}px); height:${bodyHeight}px;`,
           },
           [grid, depsSvg, todayLine, ...rowNodes],
         ),
@@ -747,51 +747,51 @@ export function Gantt(props: GanttProps = {}): Element {
 
     const scroller = h(
       "div",
-      { class: "sp-gantt-scroll", tabindex: "0" },
+      { class: "ig-gantt-scroll", tabindex: "0" },
       inner,
     ) as HTMLElement;
     scrollEl = scroller;
     return scroller;
   };
 
-  const toolbar = h("div", { class: "sp-gantt-toolbar" }, [
+  const toolbar = h("div", { class: "ig-gantt-toolbar" }, [
     title != null && title !== false
-      ? h("span", { class: "sp-gantt-title" }, title)
+      ? h("span", { class: "ig-gantt-title" }, title)
       : null,
-    h("span", { class: "sp-gantt-spacer" }),
+    h("span", { class: "ig-gantt-spacer" }),
     Select({
       items: [
-        { value: "day", label: t("sp.ganttDay")() },
-        { value: "week", label: t("sp.ganttWeek")() },
-        { value: "month", label: t("sp.ganttMonth")() },
-        { value: "quarter", label: t("sp.ganttQuarter")() },
+        { value: "day", label: t("ig.ganttDay")() },
+        { value: "week", label: t("ig.ganttWeek")() },
+        { value: "month", label: t("ig.ganttMonth")() },
+        { value: "quarter", label: t("ig.ganttQuarter")() },
       ],
       value: () => scaleState.read(),
       onValueChange: (value: string) => scaleState.write(value as GanttScale),
-      placeholder: t("sp.ganttScale")(),
+      placeholder: t("ig.ganttScale")(),
       size: "sm",
-      class: "sp-gantt-select sp-gantt-scale",
-      "aria-label": t("sp.ganttScale"),
+      class: "ig-gantt-select ig-gantt-scale",
+      "aria-label": t("ig.ganttScale"),
     }),
     Select({
       items: [
-        { value: "column", label: t("sp.ganttGroupColumn")() },
-        { value: "assignee", label: t("sp.ganttGroupAssignee")() },
-        { value: "priority", label: t("sp.ganttGroupPriority")() },
-        { value: "label", label: t("sp.ganttGroupLabel")() },
+        { value: "column", label: t("ig.ganttGroupColumn")() },
+        { value: "assignee", label: t("ig.ganttGroupAssignee")() },
+        { value: "priority", label: t("ig.ganttGroupPriority")() },
+        { value: "label", label: t("ig.ganttGroupLabel")() },
       ],
       value: () => groupState.read(),
       onValueChange: (value: string) => groupState.write(value as GanttGroupBy),
-      placeholder: t("sp.ganttGroup")(),
+      placeholder: t("ig.ganttGroup")(),
       size: "sm",
-      class: "sp-gantt-select sp-gantt-group-by",
-      "aria-label": t("sp.ganttGroup"),
+      class: "ig-gantt-select ig-gantt-group-by",
+      "aria-label": t("ig.ganttGroup"),
     }),
     Button(
       {
         variant: "outline",
         size: "sm",
-        class: "sp-gantt-today-btn",
+        class: "ig-gantt-today-btn",
         onclick: () => {
           if (!scrollEl) return;
           const todaySerial = serialOf(startOfDay(new Date()));
@@ -799,7 +799,7 @@ export function Gantt(props: GanttProps = {}): Element {
           scrollEl.scrollTo({ left: Math.max(0, x - 100), behavior: "smooth" });
         },
       },
-      t("sp.today"),
+      t("ig.today"),
     ),
   ]);
 
@@ -807,11 +807,11 @@ export function Gantt(props: GanttProps = {}): Element {
     "div",
     {
       ...rest,
-      class: mergeClass("sp-gantt", cls),
+      class: mergeClass("ig-gantt", cls),
     },
     [
       toolbar,
-      h("div", { class: "sp-gantt-view" }, () => renderTimeline()),
+      h("div", { class: "ig-gantt-view" }, () => renderTimeline()),
     ],
   ) as HTMLElement;
 

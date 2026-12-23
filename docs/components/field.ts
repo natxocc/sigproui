@@ -9,8 +9,8 @@ export const fieldPage: ComponentPage = {
     {
       id: "states",
       label: "States",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Field, Input } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Field, Input } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
   Field({
@@ -30,8 +30,8 @@ return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
     {
       id: "float",
       label: "Floating label",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Field, Input, Textarea } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Field, Input, Textarea } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
   Field({ label: "Email", float: true }, Input({ type: "email" })),
@@ -41,9 +41,9 @@ return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
     {
       id: "validation",
       label: "Error ownership",
-      code: `// import { computed, signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Field, Input } from "sigproui";
+      code: `// import { computed, signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Field, Input } from "ignaui";
 
 const password = signal("");
 const error = computed(() =>
@@ -60,8 +60,8 @@ return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
     {
       id: "horizontal",
       label: "Horizontal",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Field, Input } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Field, Input } from "ignaui";
 
 return div({ class: "flex flex-col gap-4 w-full max-w-96" }, [
   Field({ label: "Name", orientation: "horizontal" }, Input({ placeholder: "Ada Lovelace" })),

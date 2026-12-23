@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { Avatar } from "./avatar.ts";
@@ -93,7 +93,7 @@ export function Item(props: ItemProps = {}): Element {
     leading != null && leading !== false
       ? h(
           "div",
-          { class: "sp-list-avatar sp-item-leading" },
+          { class: "ig-list-avatar ig-item-leading" },
           isChildArg(leading) ? (leading as Child) : Avatar(leading as AvatarProps),
         )
       : null;
@@ -102,10 +102,10 @@ export function Item(props: ItemProps = {}): Element {
   const hasHeader = (title != null && title !== false) || (meta != null && meta !== false);
   if (hasHeader) {
     content.push(
-      h("div", { class: "sp-list-header sp-item-header" }, [
-        h("span", { class: "sp-list-title sp-item-title" }, title ?? ""),
+      h("div", { class: "ig-list-header ig-item-header" }, [
+        h("span", { class: "ig-list-title ig-item-title" }, title ?? ""),
         meta != null && meta !== false
-          ? h("span", { class: "sp-list-time sp-item-meta" }, meta)
+          ? h("span", { class: "ig-list-time ig-item-meta" }, meta)
           : null,
       ]),
     );
@@ -114,30 +114,30 @@ export function Item(props: ItemProps = {}): Element {
   const hasSubheader = (subtitle != null && subtitle !== false) || (icons != null && icons !== false);
   if (hasSubheader) {
     content.push(
-      h("div", { class: "sp-list-subheader sp-item-subheader" }, [
+      h("div", { class: "ig-list-subheader ig-item-subheader" }, [
         subtitle != null && subtitle !== false
-          ? h("span", { class: "sp-list-subtitle sp-item-subtitle" }, subtitle)
+          ? h("span", { class: "ig-list-subtitle ig-item-subtitle" }, subtitle)
           : null,
         icons != null && icons !== false
-          ? h("span", { class: "sp-list-icons sp-item-icons" }, icons)
+          ? h("span", { class: "ig-list-icons ig-item-icons" }, icons)
           : null,
       ]),
     );
   }
 
   if (description != null && description !== false) {
-    content.push(h("div", { class: "sp-list-description sp-item-description" }, description));
+    content.push(h("div", { class: "ig-list-description ig-item-description" }, description));
   }
   if (tags && tags.length > 0) {
-    content.push(h("div", { class: "sp-list-tags sp-item-tags" }, tags.map(renderListTag)));
+    content.push(h("div", { class: "ig-list-tags ig-item-tags" }, tags.map(renderListTag)));
   }
   if (children != null && children !== false) {
-    content.push(h("div", { class: "sp-list-extra sp-item-extra" }, children));
+    content.push(h("div", { class: "ig-list-extra ig-item-extra" }, children));
   }
 
   const trailingNode =
     trailing != null && trailing !== false
-      ? h("div", { class: "sp-list-actions sp-item-trailing" }, trailing)
+      ? h("div", { class: "ig-list-actions ig-item-trailing" }, trailing)
       : null;
 
   const isInteractive = (): boolean => Boolean(readProp(interactive));
@@ -149,7 +149,7 @@ export function Item(props: ItemProps = {}): Element {
     {
       ...rest,
       class: mergeClass(
-        () => cn("sp-list-item sp-item", isInteractive() && "sp-item--interactive"),
+        () => cn("ig-list-item ig-item", isInteractive() && "ig-item--interactive"),
         cls,
       ),
       "data-interactive": () => String(isInteractive()),
@@ -157,6 +157,6 @@ export function Item(props: ItemProps = {}): Element {
       "data-selected": () => String(isSelected()),
       "aria-disabled": disabled ? "true" : (rest["aria-disabled"] as string | undefined),
     },
-    [leadingNode, h("div", { class: "sp-list-content sp-item-content" }, content), trailingNode].filter(Boolean),
+    [leadingNode, h("div", { class: "ig-list-content ig-item-content" }, content), trailingNode].filter(Boolean),
   );
 }

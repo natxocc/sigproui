@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
 import { useStateValue } from "../core/state.ts";
@@ -60,12 +60,12 @@ export function InputOTP(props: InputOTPProps = {}): Element {
 
   for (let i = 0; i < length; i++) {
     const input = h("input", {
-      class: "sp-otp-slot",
+      class: "ig-otp-slot",
       type: "text",
       inputmode: inputMode,
       autocomplete: "one-time-code",
       maxlength: "1",
-      "aria-label": () => t("sp.otpChar", { index: i + 1, total: length })(),
+      "aria-label": () => t("ig.otpChar", { index: i + 1, total: length })(),
       disabled,
       value: () => state.read()[i] ?? "",
       oninput: (e: Event) => {
@@ -110,13 +110,13 @@ export function InputOTP(props: InputOTPProps = {}): Element {
     inputs.push(input);
 
     if (separatorAfter && i === separatorAfter - 1 && i !== length - 1) {
-      nodes.push(h("span", { class: "sp-otp-separator", "aria-hidden": "true" }, "-"));
+      nodes.push(h("span", { class: "ig-otp-separator", "aria-hidden": "true" }, "-"));
     }
   }
 
   return h(
     "div",
-    { ...rest, class: mergeClass("sp-otp", cls) },
+    { ...rest, class: mergeClass("ig-otp", cls) },
     nodes,
   );
 }

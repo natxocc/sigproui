@@ -8,8 +8,8 @@ export const scrollAreaPage: ComponentPage = {
     {
       id: "vertical",
       label: "Vertical",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ScrollArea } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ScrollArea } from "ignaui";
 
 return ScrollArea(
   {
@@ -24,8 +24,8 @@ return ScrollArea(
     {
       id: "horizontal",
       label: "Horizontal",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ScrollArea } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ScrollArea } from "ignaui";
 
 return ScrollArea(
   {
@@ -41,8 +41,8 @@ return ScrollArea(
     {
       id: "both",
       label: "Both axes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { ScrollArea } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { ScrollArea } from "ignaui";
 
 return ScrollArea(
   {

@@ -104,7 +104,7 @@ export interface NotifierActionOutcome {
 export interface NotifierSource {
   id: string;
   name: string;
-  /** Registered sigproui icon name. */
+  /** Registered ignaui icon name. */
   icon?: string;
   /** Accent color for the source chip (any CSS color). */
   color?: string;

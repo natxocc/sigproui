@@ -9,13 +9,13 @@ export const alertPage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Alert } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Alert } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({
     title: "New version available",
-    description: "SigPro 2.2 includes performance improvements.",
+    description: "ignaJS 2.2 includes performance improvements.",
   }),
   Alert({
     variant: "info",
@@ -42,8 +42,8 @@ return div({ class: "flex flex-col gap-3 max-w-104" }, [
     {
       id: "soft",
       label: "Soft style",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Alert } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Alert } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({ variant: "info", style: "soft", title: "12 unread messages. Tap to see." }),
@@ -55,8 +55,8 @@ return div({ class: "flex flex-col gap-3 max-w-104" }, [
     {
       id: "outline",
       label: "Outline style",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Alert } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Alert } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({ variant: "info", style: "outline", title: "12 unread messages. Tap to see." }),
@@ -68,8 +68,8 @@ return div({ class: "flex flex-col gap-3 max-w-104" }, [
     {
       id: "icons",
       label: "Icons",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Alert } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Alert } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({
@@ -89,8 +89,8 @@ return div({ class: "flex flex-col gap-3 max-w-104" }, [
     {
       id: "avatar",
       label: "Avatar media",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Alert, Avatar } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Alert, Avatar } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({
@@ -108,8 +108,8 @@ return div({ class: "flex flex-col gap-3 max-w-104" }, [
     {
       id: "accent",
       label: "Accent",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Alert } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Alert } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({ variant: "info", accent: true, title: "Accent matches the variant" }),
@@ -120,8 +120,8 @@ return div({ class: "flex flex-col gap-3 max-w-104" }, [
     {
       id: "time",
       label: "Time",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Alert } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Alert } from "ignaui";
 
 return div({ class: "flex flex-col gap-3 max-w-104" }, [
   Alert({ variant: "success", accent: true, title: "Deploy finished", time: new Date() }),

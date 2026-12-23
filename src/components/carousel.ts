@@ -1,5 +1,5 @@
-import { h, signal } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h, signal } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
 import { pagerArrow, pagerDots } from "./_pager.ts";
@@ -32,27 +32,27 @@ export function Carousel(props: CarouselProps): Element {
   const track = h(
     "div",
     {
-      class: "sp-carousel-track",
+      class: "ig-carousel-track",
       style: (): Record<string, string> => ({
         transform: `translateX(-${index() * 100}%)`,
       }),
     },
-    slides.map((slide) => h("div", { class: "sp-carousel-slide" }, slide)),
+    slides.map((slide) => h("div", { class: "ig-carousel-slide" }, slide)),
   );
 
   const prev = pagerArrow({
     dir: "left",
     onSelect: () => go(index() - 1),
-    label: () => t("sp.previousSlide")(),
-    class: "sp-carousel-arrow sp-carousel-arrow--prev",
+    label: () => t("ig.previousSlide")(),
+    class: "ig-carousel-arrow ig-carousel-arrow--prev",
     disabled: () => index() === 0,
   });
 
   const next = pagerArrow({
     dir: "right",
     onSelect: () => go(index() + 1),
-    label: () => t("sp.nextSlide")(),
-    class: "sp-carousel-arrow sp-carousel-arrow--next",
+    label: () => t("ig.nextSlide")(),
+    class: "ig-carousel-arrow ig-carousel-arrow--next",
     disabled: () => index() === slides.length - 1,
   });
 
@@ -60,10 +60,10 @@ export function Carousel(props: CarouselProps): Element {
     "div",
     {
       ...rest,
-      class: mergeClass("sp-carousel", cls),
+      class: mergeClass("ig-carousel", cls),
       role: "region",
-      "aria-roledescription": t("sp.carousel"),
-      "aria-label": () => label ?? t("sp.carousel")(),
+      "aria-roledescription": t("ig.carousel"),
+      "aria-label": () => label ?? t("ig.carousel")(),
       tabindex: "0",
       onkeydown: (e: KeyboardEvent) => {
         if (e.key === "ArrowLeft") {
@@ -76,7 +76,7 @@ export function Carousel(props: CarouselProps): Element {
       },
     },
     [
-      h("div", { class: "sp-carousel-viewport" }, track),
+      h("div", { class: "ig-carousel-viewport" }, track),
       showControls ? prev : null,
       showControls ? next : null,
       showDots
@@ -85,8 +85,8 @@ export function Carousel(props: CarouselProps): Element {
             index,
             onSelect: (i) => go(i),
             label: (i) => `Ir a la diapositiva ${i + 1}`,
-            class: "sp-carousel-dots",
-            dotClass: "sp-carousel-dot",
+            class: "ig-carousel-dots",
+            dotClass: "ig-carousel-dot",
           })
         : null,
     ],

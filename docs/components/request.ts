@@ -9,9 +9,9 @@ export const requestPage: ComponentPage = {
     {
       id: "get",
       label: "GET with loading",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Fetch, Spinner } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Fetch, Spinner } from "ignaui";
 
 const data = signal(null);
 const loading = signal(false);
@@ -46,9 +46,9 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "post",
       label: "POST JSON",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Fetch } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Fetch } from "ignaui";
 
 const result = signal("");
 const loading = signal(false);
@@ -79,9 +79,9 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "abort",
       label: "Abort",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Fetch } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Fetch } from "ignaui";
 
 const status = signal("Idle");
 let ctrl = null;

@@ -1,6 +1,6 @@
-import { h, effect } from "sigpro";
+import { h, effect } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { uid } from "../primitives/dom.ts";
@@ -109,7 +109,7 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
       control.id = id;
       labelFor = id;
     } else {
-      if (!control.id) control.id = uid("sp-field");
+      if (!control.id) control.id = uid("ig-field");
       labelFor = control.id;
     }
   } else if (id) {
@@ -117,8 +117,8 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
   }
 
   const errorProvided = hasError(error);
-  const descId = description ? uid("sp-field-desc") : undefined;
-  const errId = errorProvided ? uid("sp-field-error") : undefined;
+  const descId = description ? uid("ig-field-desc") : undefined;
+  const errId = errorProvided ? uid("ig-field-error") : undefined;
 
   // Error presence drives aria-invalid / invalid styling. With a getter it is
   // reactive: an effect keeps the control and the wrapper in sync.
@@ -130,7 +130,7 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
   const described = [descId, errId].filter(Boolean).join(" ");
 
   if (control) {
-    control.setAttribute("data-sp-control", "");
+    control.setAttribute("data-ig-control", "");
     if (described) {
       const current = control.getAttribute("aria-describedby");
       control.setAttribute(
@@ -172,13 +172,13 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
 
   const labelNode = label
     ? Label(
-        { class: "sp-field-label", htmlFor: labelFor },
+        { class: "ig-field-label", htmlFor: labelFor },
         [
           label,
           required
             ? h(
                 "span",
-                { class: "sp-field-required", "aria-hidden": "true" },
+                { class: "ig-field-required", "aria-hidden": "true" },
                 "*",
               )
             : null,
@@ -186,15 +186,15 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
       )
     : null;
 
-  const controlNode = h("div", { class: "sp-field-control" }, children);
+  const controlNode = h("div", { class: "ig-field-control" }, children);
 
   const descriptionNode = description
-    ? h("p", { class: "sp-field-description", id: descId }, description)
+    ? h("p", { class: "ig-field-description", id: descId }, description)
     : null;
   const errorNode = errorProvided
     ? h(
         "p",
-        { class: "sp-field-error", id: errId, role: "alert" },
+        { class: "ig-field-error", id: errId, role: "alert" },
         error as Child,
       )
     : null;
@@ -206,10 +206,10 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
       class: mergeClass(
         () =>
           cn(
-            "sp-field",
-            horizontal() && "sp-field--horizontal",
-            float && "sp-field--float",
-            invalidGetter?.() && "sp-field--invalid",
+            "ig-field",
+            horizontal() && "ig-field--horizontal",
+            float && "ig-field--float",
+            invalidGetter?.() && "ig-field--invalid",
           ),
         cls,
       ),
@@ -217,7 +217,7 @@ export function Field(props: FieldProps | Child = {}, ...children: Child[]): Ele
     },
     float
       ? [
-          h("div", { class: "sp-field-control" }, [
+          h("div", { class: "ig-field-control" }, [
             children,
             labelNode,
           ]),
@@ -254,7 +254,7 @@ export function FieldGroup(props: FieldGroupProps | Child = {}, ...children: Chi
   };
 
   const classGetter = mergeClass(
-    () => cn("sp-field-group", legend != null && "sp-field-group--legend"),
+    () => cn("ig-field-group", legend != null && "ig-field-group--legend"),
     cls,
   );
 
@@ -266,7 +266,7 @@ export function FieldGroup(props: FieldGroupProps | Child = {}, ...children: Chi
         class: classGetter,
         "data-columns": cols,
       },
-      [h("legend", { class: "sp-field-group-legend" }, legend), ...children],
+      [h("legend", { class: "ig-field-group-legend" }, legend), ...children],
     );
   }
 

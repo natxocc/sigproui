@@ -9,8 +9,8 @@ export const auraPage: ComponentPage = {
     {
       id: "variants",
       label: "Variants",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Aura, Card } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Aura, Card } from "ignaui";
 
 return div({ class: "flex flex-wrap gap-8 p-2" }, [
   Aura(Card(p("Default aura"))),
@@ -22,8 +22,8 @@ return div({ class: "flex flex-wrap gap-8 p-2" }, [
     {
       id: "controls",
       label: "Controls",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Aura, Button, Input } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Aura, Button, Input } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-8 p-2" }, [
   Aura(Button("Highlight me")),
@@ -35,8 +35,8 @@ return div({ class: "flex flex-wrap items-center gap-8 p-2" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Aura, Card } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Aura, Card } from "ignaui";
 
 return div({ class: "flex flex-wrap items-center gap-8 p-2" }, [
   Aura({ size: "sm" }, Card(p("Small aura"))),
@@ -47,8 +47,8 @@ return div({ class: "flex flex-wrap items-center gap-8 p-2" }, [
     {
       id: "colors",
       label: "Colors",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Aura, Card } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Aura, Card } from "ignaui";
 
 return div({ class: "flex flex-wrap gap-8 p-2" }, [
   Aura({ variant: "glow", style: "color: var(--primary)" }, Card(p("Primary aura"))),
@@ -63,7 +63,7 @@ return div({ class: "flex flex-wrap gap-8 p-2" }, [
   },
   props: [
     { name: "variant", type: '"default" | "glow" | "dual" | "flash"', default: '"default"', description:
-        "Rotating beam (default), pulsing radial glow, two opposite beams, or a hard-blinking frame (flash, for alarms/attention). The blink rhythm follows --sp-aura-duration." },
+        "Rotating beam (default), pulsing radial glow, two opposite beams, or a hard-blinking frame (flash, for alarms/attention). The blink rhythm follows --ig-aura-duration." },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Thickness of the light frame." },
   ],
 };

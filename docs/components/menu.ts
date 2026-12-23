@@ -30,8 +30,8 @@ export const menuPage: ComponentPage = {
     {
       id: "flat",
       label: "Flat",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Menu, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Menu, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 ${flatItemsCode}
@@ -43,8 +43,8 @@ return div({ class: "w-64" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Menu, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Menu, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 const items = [
@@ -63,8 +63,8 @@ return div({ class: "flex flex-wrap items-start gap-4" }, [
     {
       id: "nested",
       label: "Nested items",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Menu, toast } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Menu, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 return div({ class: "w-72" }, [
@@ -102,9 +102,9 @@ return div({ class: "w-72" }, [
     {
       id: "drawer",
       label: "Inside a drawer",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Drawer, Menu, toast } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Drawer, Menu, toast } from "ignaui";
 
 // requires: mount Toaster({ position: "bottom-right" }) once in your app
 const open = signal(false);

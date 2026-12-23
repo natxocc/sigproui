@@ -9,15 +9,15 @@ export const colorHelperPage: ComponentPage = {
     {
       id: "normalize",
       label: "normalizeHex",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { DEFAULT_COLOR, Input, normalizeHex } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { DEFAULT_COLOR, Input, normalizeHex } from "ignaui";
 
 const raw = signal("#abc");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Input({
-    bind: raw, // sigpro-native two-way binding
+    bind: raw, // ignajs-native two-way binding
     placeholder: "#7C3AED",
   }),
   p(() => "normalizeHex: " + (normalizeHex(raw()) ?? "null (invalid)")),

@@ -8,8 +8,8 @@ export const aspectRatioPage: ComponentPage = {
     {
       id: "ratios",
       label: "Ratios",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { AspectRatio } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { AspectRatio } from "ignaui";
 
 const ratios = [
   ["16 / 9", 16 / 9],
@@ -33,8 +33,8 @@ return div({ class: "flex flex-wrap gap-4" },
     {
       id: "image",
       label: "Image",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { AspectRatio } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { AspectRatio } from "ignaui";
 
 return div({ style: "width: 20rem" }, [
   AspectRatio({ ratio: 16 / 9 },

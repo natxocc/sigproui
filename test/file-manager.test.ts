@@ -36,8 +36,8 @@ function buttonContaining(root: ParentNode, text: string): HTMLButtonElement {
 }
 
 function tileByName(root: ParentNode, name: string): HTMLElement {
-  const tile = Array.from(root.querySelectorAll<HTMLElement>(".sp-file-manager-tile")).find((item) =>
-    item.querySelector(".sp-file-manager-name")?.textContent === name,
+  const tile = Array.from(root.querySelectorAll<HTMLElement>(".ig-file-manager-tile")).find((item) =>
+    item.querySelector(".ig-file-manager-name")?.textContent === name,
   );
   if (!tile) throw new Error(`Tile not found: ${name}`);
   return tile;
@@ -99,19 +99,19 @@ describe("FileManager UI", () => {
     const root = FileManager({ entries: baseEntries(), fill: false }) as HTMLElement;
     document.body.append(root);
 
-    expect(root.querySelector(".sp-file-manager-brand-title")?.textContent).toBe("Files");
-    expect(root.querySelectorAll(".sp-file-manager-tile")).toHaveLength(3);
+    expect(root.querySelector(".ig-file-manager-brand-title")?.textContent).toBe("Files");
+    expect(root.querySelectorAll(".ig-file-manager-tile")).toHaveLength(3);
     expect(tileByName(root, "Documents")).toBeTruthy();
-    expect(root.querySelector(".sp-file-manager-nav-count")?.textContent).toBe("1");
+    expect(root.querySelector(".ig-file-manager-nav-count")?.textContent).toBe("1");
 
     // Double click folder navigates and updates breadcrumb.
     tileByName(root, "Documents").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     await wait();
-    expect(root.querySelectorAll(".sp-file-manager-tile")).toHaveLength(2);
-    expect(root.querySelector(".sp-breadcrumb-page")?.textContent).toBe("Documents");
+    expect(root.querySelectorAll(".ig-file-manager-tile")).toHaveLength(2);
+    expect(root.querySelector(".ig-breadcrumb-page")?.textContent).toBe("Documents");
 
     // Back to root via breadcrumb.
-    const homeLink = root.querySelector<HTMLAnchorElement>(".sp-breadcrumb-link")!;
+    const homeLink = root.querySelector<HTMLAnchorElement>(".ig-breadcrumb-link")!;
     homeLink.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
     await wait();
     expect(tileByName(root, "README.md")).toBeTruthy();
@@ -119,27 +119,27 @@ describe("FileManager UI", () => {
     // Single click a markdown file opens the preview panel.
     tileByName(root, "README.md").dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await wait();
-    expect(root.querySelector(".sp-file-manager-preview.is-open")).toBeTruthy();
-    expect(root.querySelector(".sp-file-manager-preview")?.textContent).toContain("Hello");
+    expect(root.querySelector(".ig-file-manager-preview.is-open")).toBeTruthy();
+    expect(root.querySelector(".ig-file-manager-preview")?.textContent).toContain("Hello");
 
     // Search filters the grid.
-    const search = inputIn(root, ".sp-file-manager-search input");
+    const search = inputIn(root, ".ig-file-manager-search input");
     typeInto(search, "photo");
     await wait();
-    expect(root.querySelectorAll(".sp-file-manager-tile")).toHaveLength(1);
+    expect(root.querySelectorAll(".ig-file-manager-tile")).toHaveLength(1);
     expect(tileByName(root, "photo.jpg")).toBeTruthy();
     typeInto(search, "nope");
     await wait();
-    expect(root.querySelector(".sp-file-manager-empty")?.textContent).toContain("No matches");
+    expect(root.querySelector(".ig-file-manager-empty")?.textContent).toContain("No matches");
     typeInto(search, "");
     await wait();
 
     // Layout toggle switches to list rows.
-    const listToggle = root.querySelector<HTMLButtonElement>(".sp-file-manager-layout-toggle button[aria-label='List view']")!;
+    const listToggle = root.querySelector<HTMLButtonElement>(".ig-file-manager-layout-toggle button[aria-label='List view']")!;
     listToggle.click();
     await wait();
-    expect(root.querySelectorAll(".sp-file-manager-row")).toHaveLength(3);
-    expect(root.querySelector(".sp-file-manager-list-header")).toBeTruthy();
+    expect(root.querySelectorAll(".ig-file-manager-row")).toHaveLength(3);
+    expect(root.querySelector(".ig-file-manager-list-header")).toBeTruthy();
   });
 
   test("renames, creates folders, toggles favorite, moves via drag and handles trash", async () => {
@@ -159,7 +159,7 @@ describe("FileManager UI", () => {
     await wait();
     key(root, "F2");
     await wait();
-    const renameInput = root.querySelector<HTMLInputElement>(".sp-file-manager-rename-input");
+    const renameInput = root.querySelector<HTMLInputElement>(".ig-file-manager-rename-input");
     expect(renameInput).toBeTruthy();
     renameInput!.value = "GUIDE.md";
     renameInput!.dispatchEvent(new Event("input", { bubbles: true }));
@@ -172,7 +172,7 @@ describe("FileManager UI", () => {
     // Create a new folder through the dialog.
     buttonContaining(root, "New folder").click();
     await wait();
-    const dialog = document.querySelector<HTMLElement>(".sp-file-manager-dialog:not([hidden])") ?? document.querySelector<HTMLElement>(".sp-file-manager-dialog");
+    const dialog = document.querySelector<HTMLElement>(".ig-file-manager-dialog:not([hidden])") ?? document.querySelector<HTMLElement>(".ig-file-manager-dialog");
     expect(dialog).toBeTruthy();
     const nameInput = dialog!.querySelector<HTMLInputElement>("input")!;
     nameInput.value = "Projects";
@@ -185,49 +185,49 @@ describe("FileManager UI", () => {
     // Favorite from the selection bar.
     tileByName(root, "photo.jpg").dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await wait();
-    const favButton = Array.from(root.querySelectorAll<HTMLButtonElement>(".sp-file-manager-selection button")).find((button) =>
+    const favButton = Array.from(root.querySelectorAll<HTMLButtonElement>(".ig-file-manager-selection button")).find((button) =>
       button.textContent?.includes("Add to favorites"),
     );
     expect(favButton).toBeTruthy();
     favButton!.click();
     await wait();
-    expect(root.querySelector(".sp-file-manager-nav-btn .sp-file-manager-nav-count")?.textContent).toBe("2");
+    expect(root.querySelector(".ig-file-manager-nav-btn .ig-file-manager-nav-count")?.textContent).toBe("2");
 
     // Move to trash and restore from the trash view.
     tileByName(root, "photo.jpg").dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await wait();
-    buttonContaining(root.querySelector(".sp-file-manager-selection")!, "Move to trash").click();
+    buttonContaining(root.querySelector(".ig-file-manager-selection")!, "Move to trash").click();
     await wait();
     const confirm = Array.from(
-      document.querySelectorAll<HTMLButtonElement>(".sp-file-manager-dialog .sp-overlay-footer button"),
+      document.querySelectorAll<HTMLButtonElement>(".ig-file-manager-dialog .ig-overlay-footer button"),
     ).find((button) => button.textContent?.includes("Move to trash"));
     expect(confirm).toBeTruthy();
     confirm!.click();
     await wait();
     expect(
-      Array.from(root.querySelectorAll(".sp-file-manager-tile .sp-file-manager-name")).some(
+      Array.from(root.querySelectorAll(".ig-file-manager-tile .ig-file-manager-name")).some(
         (el) => el.textContent === "photo.jpg",
       ),
     ).toBe(false);
 
-    const trashNav = root.querySelectorAll<HTMLButtonElement>(".sp-file-manager-nav-btn")[3];
+    const trashNav = root.querySelectorAll<HTMLButtonElement>(".ig-file-manager-nav-btn")[3];
     expect(trashNav).toBeTruthy();
     trashNav!.click();
     await wait();
     expect(tileByName(root, "photo.jpg")).toBeTruthy();
     tileByName(root, "photo.jpg").dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await wait();
-    buttonContaining(root.querySelector(".sp-file-manager-selection")!, "Restore").click();
+    buttonContaining(root.querySelector(".ig-file-manager-selection")!, "Restore").click();
     await wait();
     expect(tileByName(root, "old.txt")).toBeTruthy();
     expect(
-      Array.from(root.querySelectorAll(".sp-file-manager-tile .sp-file-manager-name")).some(
+      Array.from(root.querySelectorAll(".ig-file-manager-tile .ig-file-manager-name")).some(
         (el) => el.textContent === "photo.jpg",
       ),
     ).toBe(false);
 
     // Back to All files, then drag photo.jpg onto Documents.
-    (root.querySelectorAll<HTMLButtonElement>(".sp-file-manager-nav-btn")[0]!).click();
+    (root.querySelectorAll<HTMLButtonElement>(".ig-file-manager-nav-btn")[0]!).click();
     await wait();
     const photoTile = tileByName(root, "photo.jpg");
     photoTile.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -249,7 +249,7 @@ describe("FileManager UI", () => {
     targetFolder.dispatchEvent(dropEvent);
     await wait();
     expect(
-      Array.from(root.querySelectorAll(".sp-file-manager-tile .sp-file-manager-name")).some(
+      Array.from(root.querySelectorAll(".ig-file-manager-tile .ig-file-manager-name")).some(
         (el) => el.textContent === "photo.jpg",
       ),
     ).toBe(false);
@@ -261,7 +261,7 @@ describe("FileManager UI", () => {
   test("renders loading skeleton and controlled callbacks", async () => {
     const root = FileManager({ entries: baseEntries(), loading: true, initialFolderId: "docs" }) as HTMLElement;
     document.body.append(root);
-    expect(root.querySelectorAll(".sp-file-manager-skeleton-tile")).toHaveLength(8);
-    expect(root.querySelectorAll(".sp-file-manager-tile")).toHaveLength(0);
+    expect(root.querySelectorAll(".ig-file-manager-skeleton-tile")).toHaveLength(8);
+    expect(root.querySelectorAll(".ig-file-manager-tile")).toHaveLength(0);
   });
 });

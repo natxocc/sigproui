@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 
@@ -33,7 +33,7 @@ export function Slider(props: SliderProps = {}): Element {
   return h("input", {
     type: "range",
     ...rest,
-    class: mergeClass(cn("sp-slider", orientation === "vertical" && "sp-slider--vertical"), cls),
+    class: mergeClass(cn("ig-slider", orientation === "vertical" && "ig-slider--vertical"), cls),
     min,
     max,
     step,

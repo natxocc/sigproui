@@ -9,7 +9,7 @@ export const markdownPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic formatting",
-      code: `// import { Markdown } from "sigproui";
+      code: `// import { Markdown } from "ignaui";
 
 return Markdown({
   content: "**Bold**, *italic*, ~~strike~~, \`inline code\` and a [link](https://example.com).\\n\\n- First item\\n- Second item\\n\\n> A quoted line",
@@ -19,7 +19,7 @@ return Markdown({
     {
       id: "blocks",
       label: "Blocks & code",
-      code: `// import { Markdown } from "sigproui";
+      code: `// import { Markdown } from "ignaui";
 
 return Markdown({
   content: "### Release notes\\n\\nShipped the new **banner** component.\\n\\n\`\`\`ts\\nCard({ title: \\"Release notes\\" }, \\"Update the package\\")\\n\`\`\`\\n\\n1. Update the package\\n2. Rebuild the docs\\n\\n---\\n\\nRaw HTML like <script>alert(1)</script> is shown as text.",
@@ -29,9 +29,9 @@ return Markdown({
     {
       id: "reactive",
       label: "Reactive content",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Markdown } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Markdown } from "ignaui";
 
 const source = signal("Hello **world**");
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:32rem;" }, [

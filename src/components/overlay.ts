@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { t } from "../lang/index.ts";
-import type { Child } from "sigpro";
+import type { Child } from "ignajs";
 import { cn } from "../core/cn.ts";
 import { createDismissLayer } from "../primitives/dismissable.ts";
 import { createFocusTrap } from "../primitives/focus-trap.ts";
@@ -42,28 +42,28 @@ const CLOSE_SVG = (): Element => Icon({ name: "x", size: 16 });
  * placeholder node to mount in place.
  */
 export function createOverlay(options: OverlayOptions): Element {
-  const titleId = uid("sp-title");
-  const descId = uid("sp-desc");
+  const titleId = uid("ig-title");
+  const descId = uid("ig-desc");
   const close = () => options.onOpenChange?.(false);
 
-  const root = h("div", { class: "sp-overlay-root" }) as Element;
+  const root = h("div", { class: "ig-overlay-root" }) as Element;
   let activePanel: HTMLElement | null = null;
 
   /** Builds the backdrop + panel tree; called by the portal on every open. */
   const buildContent = (): HTMLElement => {
     const handle =
       options.variant === "drawer"
-        ? h("div", { class: "sp-drawer-handle", "aria-hidden": "true" })
+        ? h("div", { class: "ig-drawer-handle", "aria-hidden": "true" })
         : null;
 
     const header =
       options.title || options.description
-        ? h("div", { class: "sp-overlay-header" }, [
+        ? h("div", { class: "ig-overlay-header" }, [
             options.title
-              ? h("h2", { class: "sp-overlay-title", id: titleId }, options.title)
+              ? h("h2", { class: "ig-overlay-title", id: titleId }, options.title)
               : null,
             options.description
-              ? h("p", { class: "sp-overlay-description", id: descId }, options.description)
+              ? h("p", { class: "ig-overlay-description", id: descId }, options.description)
               : null,
           ])
         : null;
@@ -73,8 +73,8 @@ export function createOverlay(options: OverlayOptions): Element {
           "button",
           {
             type: "button",
-            class: "sp-overlay-close",
-            "aria-label": () => options.closeLabel ?? t("sp.close")(),
+            class: "ig-overlay-close",
+            "aria-label": () => options.closeLabel ?? t("ig.close")(),
             onclick: close,
           },
           CLOSE_SVG(),
@@ -84,7 +84,7 @@ export function createOverlay(options: OverlayOptions): Element {
     const panel = h(
       "div",
       {
-        class: cn("sp-overlay-panel", options.panelClass),
+        class: cn("ig-overlay-panel", options.panelClass),
         role: options.role,
         "aria-modal": "true",
         tabindex: "-1",
@@ -95,17 +95,17 @@ export function createOverlay(options: OverlayOptions): Element {
         handle,
         closeBtn,
         header,
-        ScrollArea({ class: "sp-overlay-content" }, options.content),
+        ScrollArea({ class: "ig-overlay-content" }, options.content),
         options.footer
-          ? h("div", { class: "sp-overlay-footer" }, options.footer)
+          ? h("div", { class: "ig-overlay-footer" }, options.footer)
           : null,
       ],
     ) as HTMLElement;
 
     const wrap = h(
       "div",
-      { class: "sp-overlay", "data-variant": options.variant },
-      [h("div", { class: "sp-overlay-backdrop" }), panel],
+      { class: "ig-overlay", "data-variant": options.variant },
+      [h("div", { class: "ig-overlay-backdrop" }), panel],
     ) as HTMLElement;
     activePanel = panel;
     return wrap;
@@ -114,7 +114,7 @@ export function createOverlay(options: OverlayOptions): Element {
   // Fullscreen panels cover the whole viewport: fading an opaque full-screen
   // layer reads as the entire page blinking/refreshing. Close them instantly
   // (like Winbox) while smaller overlays keep their fade/zoom/slide.
-  const fullscreen = options.panelClass?.includes("sp-dialog--fullscreen") === true;
+  const fullscreen = options.panelClass?.includes("ig-dialog--fullscreen") === true;
 
   const disposePortal = createPortal({
     open: options.open,

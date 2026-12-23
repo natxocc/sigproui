@@ -9,9 +9,9 @@ export const exportPage: ComponentPage = {
     {
       id: "xlsx",
       label: "Download XLSX",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, downloadXlsx } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, downloadXlsx } from "ignaui";
 
 const rows = signal([
     { name: "Ana", age: 30, active: true },

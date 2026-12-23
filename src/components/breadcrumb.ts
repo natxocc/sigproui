@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { t } from "../lang/index.ts";
 import { Icon } from "./icon.ts";
@@ -26,24 +26,24 @@ export function Breadcrumb(props: BreadcrumbProps): Element {
   const { items, separator, onNavigate, class: cls, ...rest } = props;
   const sep = (): Child => {
     if (separator === undefined)
-      return Icon({ name: "chevron-right", size: 14, class: "sp-breadcrumb-sep" });
+      return Icon({ name: "chevron-right", size: 14, class: "ig-breadcrumb-sep" });
     return separator instanceof Node ? (separator.cloneNode(true) as Child) : separator;
   };
 
   return h(
     "nav",
-    { "aria-label": t("sp.breadcrumb"), ...rest, class: mergeClass("sp-breadcrumb", cls) },
+    { "aria-label": t("ig.breadcrumb"), ...rest, class: mergeClass("ig-breadcrumb", cls) },
     h(
       "ol",
-      { class: "sp-breadcrumb-list" },
+      { class: "ig-breadcrumb-list" },
       items.map((item, i) => {
         const last = i === items.length - 1;
-        return h("li", { class: "sp-breadcrumb-item" }, [
+        return h("li", { class: "ig-breadcrumb-item" }, [
           last || !item.href
             ? h(
                 "span",
                 {
-                  class: "sp-breadcrumb-page",
+                  class: "ig-breadcrumb-page",
                   "aria-current": last ? "page" : undefined,
                 },
                 item.label,
@@ -51,7 +51,7 @@ export function Breadcrumb(props: BreadcrumbProps): Element {
             : h(
                 "a",
                 {
-                  class: "sp-breadcrumb-link",
+                  class: "ig-breadcrumb-link",
                   href: item.href,
                   onclick: (event: MouseEvent) => {
                     if (

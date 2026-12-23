@@ -19,9 +19,9 @@ export const chartPage: ComponentPage = {
     {
       id: "line",
       label: "Line",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Chart } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Chart } from "ignaui";
 
 ${salesDataCode}
 
@@ -48,7 +48,7 @@ return div({ class: "flex flex-col gap-3 w-full" }, [
     {
       id: "area",
       label: "Stacked area",
-      code: `// import { Chart } from "sigproui";
+      code: `// import { Chart } from "ignaui";
 
 ${salesDataCode}
 
@@ -69,7 +69,7 @@ return Chart({
     {
       id: "bars",
       label: "Horizontal bars",
-      code: `// import { Chart } from "sigproui";
+      code: `// import { Chart } from "ignaui";
 
 ${salesDataCode}
 
@@ -89,7 +89,7 @@ return Chart({
     {
       id: "scatter",
       label: "Scatter",
-      code: `// import { Chart } from "sigproui";
+      code: `// import { Chart } from "ignaui";
 
 return Chart({
   type: "scatter",
@@ -114,7 +114,7 @@ return Chart({
     {
       id: "donut",
       label: "Donut",
-      code: `// import { Chart } from "sigproui";
+      code: `// import { Chart } from "ignaui";
 
 return Chart({
   type: "donut",
@@ -133,7 +133,7 @@ return Chart({
     {
       id: "multi-axis",
       label: "Multi-axis",
-      code: `// import { Chart } from "sigproui";
+      code: `// import { Chart } from "ignaui";
 
 ${salesDataCode}
 
@@ -152,7 +152,7 @@ return Chart({
     {
       id: "bands",
       label: "Plot bands",
-      code: `// import { Chart } from "sigproui";
+      code: `// import { Chart } from "ignaui";
 
 ${salesDataCode}
 
@@ -175,7 +175,7 @@ return Chart({
     {
       id: "reference",
       label: "Reference lines",
-      code: `// import { Chart } from "sigproui";
+      code: `// import { Chart } from "ignaui";
 
 ${salesDataCode}
 

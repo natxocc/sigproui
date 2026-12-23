@@ -1,4 +1,4 @@
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 
 export type ChartType = "line" | "area" | "bar" | "pie" | "donut" | "scatter";
 export type ChartXType = "category" | "number" | "time";

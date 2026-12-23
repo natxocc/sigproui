@@ -56,4 +56,4 @@ export const parseIso = (v: string | undefined): Date | null => {
 };
 
 export const FUNNEL = (): Element =>
-  Icon({ name: "filter", size: 13, class: "sp-dt-filter-icon" });
+  Icon({ name: "filter", size: 13, class: "ig-dt-filter-icon" });

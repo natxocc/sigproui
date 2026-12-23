@@ -9,9 +9,9 @@ export const htmlContentPage: ComponentPage = {
     {
       id: "email",
       label: "Email body with remote images",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { HtmlContent, Switch } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { HtmlContent, Switch } from "ignaui";
 
 const allow = signal(false);
 const html = \`<div style="font-family:system-ui;line-height:1.5">
@@ -35,6 +35,6 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:34rem;" }, [
     { name: "allowRemoteImages", type: "boolean | (() => boolean)", default: "false", description: "Allow remote `http(s)` images. Local, data and cid-resolved images always render." },
     { name: "resolveImage", type: "(src: string) => string | null | undefined", description: "Resolve inline `cid:` sources to displayable URLs (e.g. blobs) before sanitizing." },
     { name: "onLinkClick", type: "(href: string, event: MouseEvent) => boolean | void", description: "Intercept anchor clicks. Return `true` or call `preventDefault()` to handle the link yourself; otherwise it opens in a new tab." },
-    { name: "class", type: "string", description: "Extra classes on the root `.sp-html-content`." },
+    { name: "class", type: "string", description: "Extra classes on the root `.ig-html-content`." },
   ],
 };

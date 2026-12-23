@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { signal, unmount } from "sigpro";
+import { signal, unmount } from "ignajs";
 import {
   addChatMembers,
   chatActiveCall,
@@ -426,11 +426,11 @@ describe("Chat component", () => {
       onEvent: (event) => events.push(event),
     });
     document.body.appendChild(root);
-    expect(root.classList.contains("sp-chat")).toBe(true);
+    expect(root.classList.contains("ig-chat")).toBe(true);
     expect(root.textContent).toContain("Ana López");
     expect(root.textContent).toContain("Hello there");
 
-    const textarea = root.querySelector<HTMLTextAreaElement>(".sp-chat-textarea");
+    const textarea = root.querySelector<HTMLTextAreaElement>(".ig-chat-textarea");
     expect(textarea).not.toBeNull();
     if (textarea) {
       textarea.value = "Hi Ana";
@@ -468,10 +468,10 @@ describe("Chat component", () => {
     );
     expect(replyAction).not.toBeNull();
     replyAction?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(root.querySelector(".sp-chat-thread-panel")).not.toBeNull();
+    expect(root.querySelector(".ig-chat-thread-panel")).not.toBeNull();
 
     const textarea = root.querySelector<HTMLTextAreaElement>(
-      ".sp-chat-thread-panel .sp-chat-textarea",
+      ".ig-chat-thread-panel .ig-chat-textarea",
     );
     expect(textarea).not.toBeNull();
     if (textarea) {
@@ -501,7 +501,7 @@ describe("Chat component", () => {
     attach?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await new Promise((resolve) => setTimeout(resolve, 10));
     const input = document.querySelector<HTMLInputElement>(
-      '.sp-chat-attach-pop input[type="file"]',
+      '.ig-chat-attach-pop input[type="file"]',
     );
     expect(input).not.toBeNull();
     const file = new File(["hello"], "note.txt", { type: "text/plain" });
@@ -510,9 +510,9 @@ describe("Chat component", () => {
       input.dispatchEvent(new Event("change", { bubbles: true }));
     }
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(root.querySelector(".sp-chat-pending-file")?.getAttribute("data-status")).toBe("done");
+    expect(root.querySelector(".ig-chat-pending-file")?.getAttribute("data-status")).toBe("done");
 
-    const textarea = root.querySelector<HTMLTextAreaElement>(".sp-chat-textarea");
+    const textarea = root.querySelector<HTMLTextAreaElement>(".ig-chat-textarea");
     if (textarea) {
       textarea.value = "Hi @Ana López";
       textarea.dispatchEvent(new Event("input", { bubbles: true }));
@@ -542,18 +542,18 @@ describe("Chat component", () => {
       onEvent: (event) => events.push(event as { type?: string; archived?: boolean }),
     });
     document.body.appendChild(root);
-    expect(root.querySelectorAll(".sp-chat-conv-list .sp-list-item")).toHaveLength(1);
+    expect(root.querySelectorAll(".ig-chat-conv-list .ig-list-item")).toHaveLength(1);
 
     const archiveBtn = Array.from(root.querySelectorAll("button")).find(
       (button) => button.getAttribute("aria-label") === "Archived",
     );
     archiveBtn?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(root.querySelector(".sp-chat-archived-bar")).not.toBeNull();
-    expect(root.querySelector(".sp-chat-conv-list")?.textContent).toContain("Ana López");
+    expect(root.querySelector(".ig-chat-archived-bar")).not.toBeNull();
+    expect(root.querySelector(".ig-chat-conv-list")?.textContent).toContain("Ana López");
 
-    const menu = root.querySelector<HTMLButtonElement>(".sp-chat-conv-list .sp-list-actions button");
+    const menu = root.querySelector<HTMLButtonElement>(".ig-chat-conv-list .ig-list-actions button");
     menu?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    const unarchive = Array.from(document.querySelectorAll(".sp-menu-item")).find((item) =>
+    const unarchive = Array.from(document.querySelectorAll(".ig-menu-item")).find((item) =>
       item.textContent?.includes("Unarchive"),
     );
     unarchive?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -751,12 +751,12 @@ describe("Chat calls", () => {
     expect(fake.actions).toContain("attach:me:screen");
     expect(root.textContent).toContain("Mara started a call");
 
-    const overlay = root.querySelector<HTMLElement>(".sp-chat-call-overlay");
+    const overlay = root.querySelector<HTMLElement>(".ig-chat-call-overlay");
     expect(overlay).not.toBeNull();
     expect(overlay?.hidden).toBe(false);
-    expect(overlay?.querySelector(".sp-chat-call-title")?.textContent).toContain("Ana López");
-    expect(overlay?.querySelector(".sp-chat-call-tile-name")?.textContent).toBe("You");
-    expect(overlay?.querySelector(".sp-chat-call-status")?.textContent).toContain("Connected");
+    expect(overlay?.querySelector(".ig-chat-call-title")?.textContent).toContain("Ana López");
+    expect(overlay?.querySelector(".ig-chat-call-tile-name")?.textContent).toBe("You");
+    expect(overlay?.querySelector(".ig-chat-call-status")?.textContent).toContain("Connected");
 
     overlay?.querySelector<HTMLButtonElement>('button[aria-label="Mute"]')?.click();
     expect(fake.actions).toContain("mic:false");
@@ -789,7 +789,7 @@ describe("Chat calls", () => {
     document.body.appendChild(root);
 
     root.querySelector<HTMLButtonElement>('button[aria-label="Video call"]')?.click();
-    const panel = Array.from(document.querySelectorAll<HTMLElement>(".sp-overlay-panel")).find(
+    const panel = Array.from(document.querySelectorAll<HTMLElement>(".ig-overlay-panel")).find(
       (node) => node.textContent?.includes("Video call"),
     );
     expect(panel).not.toBeNull();
@@ -811,7 +811,7 @@ describe("Chat calls", () => {
     expect(start?.kind).toBe("video");
     expect(start?.conversationId).toBe("c-group");
     expect(start?.inviteeIds).toEqual(["leo"]);
-    expect(root.querySelector<HTMLElement>(".sp-chat-call-overlay")?.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>(".ig-chat-call-overlay")?.hidden).toBe(false);
     unmount(root);
   });
 
@@ -829,7 +829,7 @@ describe("Chat calls", () => {
     });
     document.body.appendChild(root);
 
-    const panel = Array.from(document.querySelectorAll<HTMLElement>(".sp-overlay-panel")).find(
+    const panel = Array.from(document.querySelectorAll<HTMLElement>(".ig-overlay-panel")).find(
       (node) => node.textContent?.includes("Incoming voice call"),
     );
     expect(panel).not.toBeNull();
@@ -843,7 +843,7 @@ describe("Chat calls", () => {
 
     const accepted = events.find((event) => event.type === "call:accept");
     expect(accepted?.callId).toBe("call-1");
-    expect(root.querySelector<HTMLElement>(".sp-chat-call-overlay")?.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>(".ig-chat-call-overlay")?.hidden).toBe(false);
     expect(fake.actions).toContain("connect");
     unmount(root);
   });
@@ -860,7 +860,7 @@ describe("Chat calls", () => {
     });
     document.body.appendChild(root);
 
-    const panel = Array.from(document.querySelectorAll<HTMLElement>(".sp-overlay-panel")).find(
+    const panel = Array.from(document.querySelectorAll<HTMLElement>(".ig-overlay-panel")).find(
       (node) => node.textContent?.includes("Incoming voice call"),
     );
     const decline = Array.from(panel?.querySelectorAll<HTMLButtonElement>("button") ?? []).find(
@@ -884,9 +884,9 @@ describe("Chat calls", () => {
       calls: [callOf({ inviteeIds: ["leo"] })],
     });
     document.body.appendChild(root);
-    const panels = Array.from(document.querySelectorAll<HTMLElement>(".sp-overlay-panel"));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>(".ig-overlay-panel"));
     expect(panels.some((node) => node.textContent?.includes("Incoming voice call"))).toBe(false);
-    expect(root.querySelector<HTMLElement>(".sp-chat-call-overlay")?.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>(".ig-chat-call-overlay")?.hidden).toBe(true);
     expect(root.querySelector('button[aria-label="Voice call"]')).toBeNull();
     unmount(root);
   });
@@ -937,7 +937,7 @@ describe("Chat calls", () => {
 
     root.querySelector<HTMLButtonElement>('button[aria-label="Voice call"]')?.click();
     expect(events.some((event) => event.type === "call:start")).toBe(true);
-    const overlay = root.querySelector<HTMLElement>(".sp-chat-call-overlay");
+    const overlay = root.querySelector<HTMLElement>(".ig-chat-call-overlay");
     expect(overlay?.hidden).toBe(false);
     expect(fake.actions).toContain("connect");
 

@@ -1,6 +1,6 @@
 type CleanupNode = Element & { _cln?: (() => void)[] };
 
-/** Registers teardown callbacks run by SigPro when the element unmounts. */
+/** Registers teardown callbacks run by ignaJS when the element unmounts. */
 export function onCleanup(el: Element, ...fns: (() => void)[]): void {
   ((el as CleanupNode)._cln ??= []).push(...fns);
 }

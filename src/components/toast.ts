@@ -1,6 +1,6 @@
-import { effect, h, signal } from "sigpro";
+import { effect, h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { prefersReducedMotion } from "../primitives/animation.ts";
 import { t as tr } from "../lang/index.ts";
@@ -111,20 +111,20 @@ function toastNode(t: ToastRecord, style?: ToastStyle): HTMLElement {
     "div",
     {
       class: cn(
-        "sp-toast",
+        "ig-toast",
         t.variant && t.variant !== "default"
-          ? `sp-toast--${t.variant}`
+          ? `ig-toast--${t.variant}`
           : undefined,
-        style ? `sp-toast--${style}` : undefined,
+        style ? `ig-toast--${style}` : undefined,
       ),
       role: "status",
       "data-toast-id": String(t.id),
     },
     [
-      h("div", { class: "sp-toast-body" }, [
-        t.title ? h("div", { class: "sp-toast-title" }, t.title) : null,
+      h("div", { class: "ig-toast-body" }, [
+        t.title ? h("div", { class: "ig-toast-title" }, t.title) : null,
         t.description
-          ? h("div", { class: "sp-toast-description" }, t.description)
+          ? h("div", { class: "ig-toast-description" }, t.description)
           : null,
       ]),
       t.action
@@ -132,7 +132,7 @@ function toastNode(t: ToastRecord, style?: ToastStyle): HTMLElement {
             "button",
             {
               type: "button",
-              class: "sp-toast-action",
+              class: "ig-toast-action",
               onclick: () => {
                 t.action?.onClick?.();
                 dismissToast(t.id);
@@ -145,7 +145,7 @@ function toastNode(t: ToastRecord, style?: ToastStyle): HTMLElement {
         "button",
         {
           type: "button",
-          class: "sp-toast-close",
+          class: "ig-toast-close",
           "aria-label": tr("closeNotification"),
           onclick: () => dismissToast(t.id),
         },
@@ -154,10 +154,10 @@ function toastNode(t: ToastRecord, style?: ToastStyle): HTMLElement {
       t.timeout > 0
         ? h(
             "div",
-            { class: "sp-toast-progress", "aria-hidden": "true" },
+            { class: "ig-toast-progress", "aria-hidden": "true" },
             h("span", {
-              class: "sp-toast-progress-bar",
-              style: `--sp-toast-duration:${t.timeout}ms;--sp-toast-delay:${-Math.max(0, Date.now() - t.createdAt)}ms`,
+              class: "ig-toast-progress-bar",
+              style: `--ig-toast-duration:${t.timeout}ms;--ig-toast-delay:${-Math.max(0, Date.now() - t.createdAt)}ms`,
             }),
           )
         : null,
@@ -180,7 +180,7 @@ export function Toaster(props: ToasterProps = {}): Element {
 
   const root = h("div", {
     class: mergeClass(
-      () => cn("sp-toaster", `sp-toaster--${resolved()}`),
+      () => cn("ig-toaster", `ig-toaster--${resolved()}`),
       cls,
     ),
     "aria-live": "polite",
@@ -208,9 +208,9 @@ export function Toaster(props: ToasterProps = {}): Element {
         root.appendChild(node);
       }
       // A toast's own style wins; otherwise follow the Toaster default.
-      node.classList.toggle("sp-toast--outline", effectiveStyle === "outline");
-      node.classList.toggle("sp-anim", !!t.leaving);
-      node.classList.toggle("sp-anim-out", !!t.leaving);
+      node.classList.toggle("ig-toast--outline", effectiveStyle === "outline");
+      node.classList.toggle("ig-anim", !!t.leaving);
+      node.classList.toggle("ig-anim-out", !!t.leaving);
     }
   });
 

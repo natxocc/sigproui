@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { t } from "../lang/index.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { readProp } from "../core/props.ts";
 import { flattenChildren } from "../core/args.ts";
@@ -45,22 +45,22 @@ export function Sidebar(props: SidebarProps, ...kids: Child[]): Element {
 
   const state = useStateValue<boolean>(collapsed, false, onCollapsedChange);
 
-  return h("div", { ...rest, class: mergeClass("sp-sidebar-layout", cls) }, [
+  return h("div", { ...rest, class: mergeClass("ig-sidebar-layout", cls) }, [
     h(
       "aside",
       {
-        class: "sp-sidebar",
+        class: "ig-sidebar",
         "data-state": () => (state.read() ? "collapsed" : "expanded"),
       },
       [
-        h("div", { class: "sp-sidebar-header" }, [
-          h("div", { class: "sp-sidebar-brand" }, header),
+        h("div", { class: "ig-sidebar-header" }, [
+          h("div", { class: "ig-sidebar-brand" }, header),
           h(
             "button",
             {
               type: "button",
-              class: "sp-sidebar-toggle",
-              "aria-label": t("sp.toggleSidebar"),
+              class: "ig-sidebar-toggle",
+              "aria-label": t("ig.toggleSidebar"),
               "aria-expanded": () => (state.read() ? "false" : "true"),
               onclick: () => state.write(!state.read()),
             },
@@ -69,8 +69,8 @@ export function Sidebar(props: SidebarProps, ...kids: Child[]): Element {
         ]),
         h(
           "nav",
-          { class: "sp-sidebar-nav" },
-          h("ul", { class: "sp-sidebar-list" }, () =>
+          { class: "ig-sidebar-nav" },
+          h("ul", { class: "ig-sidebar-list" }, () =>
             readProp(items, []).map((item, index) => {
               const active = readProp(item.active, false);
               const disabled = readProp(item.disabled, false);
@@ -90,7 +90,7 @@ export function Sidebar(props: SidebarProps, ...kids: Child[]): Element {
                         : { disabled: true }
                       : {}),
                     class: cn(
-                      "sp-sidebar-item",
+                      "ig-sidebar-item",
                       active && "is-active",
                       disabled && "is-disabled",
                     ),
@@ -106,11 +106,11 @@ export function Sidebar(props: SidebarProps, ...kids: Child[]): Element {
                   },
                   [
                     item.icon
-                      ? h("span", { class: "sp-sidebar-icon" }, item.icon)
+                      ? h("span", { class: "ig-sidebar-icon" }, item.icon)
                       : null,
-                    h("span", { class: "sp-sidebar-label" }, item.label),
+                    h("span", { class: "ig-sidebar-label" }, item.label),
                     item.badge != null && item.badge !== false
-                      ? h("span", { class: "sp-sidebar-badge" }, item.badge)
+                      ? h("span", { class: "ig-sidebar-badge" }, item.badge)
                       : null,
                   ],
                 ),
@@ -118,9 +118,9 @@ export function Sidebar(props: SidebarProps, ...kids: Child[]): Element {
             }),
           ),
         ),
-        footer ? h("div", { class: "sp-sidebar-footer" }, footer) : null,
+        footer ? h("div", { class: "ig-sidebar-footer" }, footer) : null,
       ],
     ),
-    h("main", { class: "sp-sidebar-main" }, flattenChildren(kids)),
+    h("main", { class: "ig-sidebar-main" }, flattenChildren(kids)),
   ]);
 }

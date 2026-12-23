@@ -9,9 +9,9 @@ export const winboxPage: ComponentPage = {
     {
       id: "basic",
       label: "Floating window",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Input, Winbox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Input, Winbox } from "ignaui";
 
 const open = signal(false);
 
@@ -34,9 +34,9 @@ return div([
     {
       id: "non-blocking",
       label: "Non-blocking",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Winbox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Winbox } from "ignaui";
 
 const floating = signal(false);
 const clicks = signal(0);
@@ -64,9 +64,9 @@ return div([
     {
       id: "fixed",
       label: "Fixed window",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, Winbox } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, Winbox } from "ignaui";
 
 const open = signal(false);
 

@@ -1,5 +1,5 @@
-import { effect, h } from "sigpro";
-import type { PropValue } from "sigpro";
+import { effect, h } from "ignajs";
+import type { PropValue } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { mergeClass } from "../core/cn.ts";
 import { onCleanup } from "../primitives/dom.ts";
@@ -55,7 +55,7 @@ export function HtmlContent(props: HtmlContentProps): Element {
 
   const root = h("div", {
     ...rest,
-    class: mergeClass("sp-html-content", cls),
+    class: mergeClass("ig-html-content", cls),
     role: "document",
     onclick: (e: MouseEvent) => {
       const target = e.target as Element | null;
@@ -89,7 +89,7 @@ export function HtmlContent(props: HtmlContentProps): Element {
         if (!isRemote(src)) return;
         img.setAttribute("data-blocked-src", src);
         img.setAttribute("data-blocked", "true");
-        img.setAttribute("title", t("sp.remoteImageBlocked")());
+        img.setAttribute("title", t("ig.remoteImageBlocked")());
         img.removeAttribute("src");
       });
     }

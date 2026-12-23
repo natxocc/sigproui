@@ -9,9 +9,9 @@ export const emojiPickerPage: ComponentPage = {
     {
       id: "picker",
       label: "EmojiPicker",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { EmojiPicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { EmojiPicker } from "ignaui";
 
 const picked = signal("");
 
@@ -23,15 +23,15 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "multi",
       label: "Pick several (autoClose: false)",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { EmojiPicker, Input, Join } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { EmojiPicker, Input, Join } from "ignaui";
 
 const text = signal("");
 
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
   Join(
-    Input({ bind: text, placeholder: "Type or pick emojis…" }), // sigpro-native two-way binding
+    Input({ bind: text, placeholder: "Type or pick emojis…" }), // ignajs-native two-way binding
     EmojiPicker({ autoClose: false, onSelect: (e) => text(text() + e) }),
   ),
 ]);`,
@@ -39,9 +39,9 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
     {
       id: "custom-trigger",
       label: "Custom trigger",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Button, EmojiPicker } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Button, EmojiPicker } from "ignaui";
 
 const picked = signal("");
 
@@ -56,16 +56,16 @@ return div({ class: "flex flex-col gap-2 items-start" }, [
     {
       id: "field",
       label: "In a Field",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { EmojiPicker, Field, Input, Join } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { EmojiPicker, Field, Input, Join } from "ignaui";
 
 const text = signal("");
 
 return Field(
   { label: "Message", description: "Input with an emoji picker." },
   Join(
-    Input({ bind: text }), // sigpro-native two-way binding
+    Input({ bind: text }), // ignajs-native two-way binding
     EmojiPicker({ autoClose: false, onSelect: (e) => text(text() + e) }),
   ),
 );`,

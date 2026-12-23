@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 
 export interface SkeletonProps {
@@ -10,5 +10,5 @@ export interface SkeletonProps {
 /** Skeleton — loading placeholder with a pulse animation. */
 export function Skeleton(props: SkeletonProps = {}): Element {
   const { class: cls, ...rest } = props;
-  return h("div", { ...rest, class: mergeClass("sp-skeleton", cls) });
+  return h("div", { ...rest, class: mergeClass("ig-skeleton", cls) });
 }

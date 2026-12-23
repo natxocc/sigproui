@@ -38,13 +38,13 @@ export const dataTablePage: ComponentPage = {
   id: "data-table",
   title: "DataTable",
   description:
-    "Virtualized data grid (also exported as DataGrid): Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with sigproui controls, configurable pinned columns, autofit, multilevel grouping tree, master-detail expandable rows (nested tables), fixed header, keyboard navigation, semantic per-cell colors (cellStyle) and CSV/XLSX export.",
+    "Virtualized data grid (also exported as DataGrid): Excel-like cell selection by default, optional checkbox selection, sorting (Shift for multi-column), filter popovers built with ignaUI controls, configurable pinned columns, autofit, multilevel grouping tree, master-detail expandable rows (nested tables), fixed header, keyboard navigation, semantic per-cell colors (cellStyle) and CSV/XLSX export.",
   demos: [
     {
       id: "sizes",
       label: "Row sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { DataTable, Tag } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { DataTable, Tag } from "ignaui";
 
 ${dataCode}
 ${columnsCode}
@@ -70,9 +70,9 @@ return div({ class: "grid gap-4" },
     {
       id: "virtual",
       label: "Virtual & grouping",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { DataTable, Tag } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { DataTable, Tag } from "ignaui";
 
 ${dataCode}
 ${columnsCode}
@@ -99,7 +99,7 @@ return div({ class: "grid gap-3" }, [
     {
       id: "styles",
       label: "Cell styles",
-      code: `// import { DataTable } from "sigproui";
+      code: `// import { DataTable } from "ignaui";
 
 ${dataCode}
 
@@ -156,7 +156,7 @@ return DataTable({
     {
       id: "pagination",
       label: "Pagination & single selection",
-      code: `// import { DataTable, Tag } from "sigproui";
+      code: `// import { DataTable, Tag } from "ignaui";
 
 ${dataCode}
 ${columnsCode}
@@ -176,8 +176,8 @@ return DataTable({
     {
       id: "master-detail",
       label: "Master-detail & editing (policies → receipts)",
-      code: `// import { signal } from "sigpro";
-// import { DataTable } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { DataTable } from "ignaui";
 
 const policies = signal([
   { id: "P-1001", holder: "Ana García", product: "Auto", premium: 640, status: "active", start: "2024-01-15" },
@@ -282,9 +282,9 @@ return DataTable({
     {
       id: "chart",
       label: "Table + Chart",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Chart, DataTable } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Chart, DataTable } from "ignaui";
 
 ${dataCode}
 
@@ -322,8 +322,8 @@ return div({ class: "grid gap-3" }, [
     {
       id: "actions",
       label: "Row actions",
-      code: `// import { signal } from "sigpro";
-// import { DataTable } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { DataTable } from "ignaui";
 
 const rows = signal([
   { id: 1, name: "Ana", role: "Admin", team: "Platform" },
@@ -352,8 +352,8 @@ return DataTable({
     {
       id: "row-drag",
       label: "Drag rows",
-      code: `// import { signal } from "sigpro";
-// import { DataTable } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { DataTable } from "ignaui";
 
 const rows = signal([
   { id: 1, name: "Ana", role: "Admin", team: "Platform" },
@@ -385,8 +385,8 @@ return DataTable({
     {
       id: "editable",
       label: "Editable & typed columns",
-      code: `// import { signal } from "sigpro";
-// import { DataTable } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { DataTable } from "ignaui";
 
 const rows = signal([
   { id: 1, name: "Ana", role: "Admin", salary: 52000, joined: "2021-03-15", active: true },

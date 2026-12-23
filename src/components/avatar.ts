@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg, flattenChildren } from "../core/args.ts";
 
@@ -33,13 +33,13 @@ export function Avatar(props: AvatarProps = {}): Element {
 
   const internal = (): string => {
     const value = readProp(size);
-    return cn("sp-avatar", value && value !== "default" && `sp-avatar--${value}`);
+    return cn("ig-avatar", value && value !== "default" && `ig-avatar--${value}`);
   };
 
   const fallbackEl = h(
     "span",
     {
-      class: "sp-avatar-fallback",
+      class: "ig-avatar-fallback",
       "aria-hidden": src ? "true" : undefined,
     },
     text ?? (initialsOf(alt) || "?"),
@@ -54,7 +54,7 @@ export function Avatar(props: AvatarProps = {}): Element {
     [
       src
         ? h("img", {
-            class: "sp-avatar-img",
+            class: "ig-avatar-img",
             src,
             alt,
             loading: "lazy",
@@ -70,12 +70,12 @@ export function Avatar(props: AvatarProps = {}): Element {
 
   if (presence === undefined) return avatar;
 
-  return h("span", { class: mergeClass("sp-avatar-wrap", cls) }, [
+  return h("span", { class: mergeClass("ig-avatar-wrap", cls) }, [
     avatar,
     h("span", {
       class: () => {
         const p = readProp(presence);
-        return p ? cn("sp-presence-dot", `sp-presence-dot--${p}`) : "sp-presence-dot";
+        return p ? cn("ig-presence-dot", `ig-presence-dot--${p}`) : "ig-presence-dot";
       },
       hidden: () => !readProp(presence),
       "aria-hidden": "true",
@@ -95,7 +95,7 @@ export function AvatarGroup(props: AvatarGroupProps | Child = {}, ...children: C
   const body = flattenChildren(children);
   return h(
     "div",
-    { role: "group", ...rest, class: mergeClass("sp-avatar-group", cls) },
+    { role: "group", ...rest, class: mergeClass("ig-avatar-group", cls) },
     body,
   );
 }

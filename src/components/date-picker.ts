@@ -1,5 +1,5 @@
-import { h, signal, untrack } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h, signal, untrack } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
@@ -14,11 +14,11 @@ const CALENDAR_SVG = (): Element => Icon({ name: "calendar", size: 16 });
 
 export type DatePickerSize = "sm" | "default" | "lg";
 
-const datePickerStyles = cva("sp-datepicker-trigger", {
+const datePickerStyles = cva("ig-datepicker-trigger", {
   variants: {
     size: {
-      sm: "sp-datepicker--sm",
-      lg: "sp-datepicker--lg",
+      sm: "ig-datepicker--sm",
+      lg: "ig-datepicker--lg",
     },
   },
 });
@@ -83,7 +83,7 @@ function pickerShell<T>(options: PickerShellOptions<T>): Element {
             "span",
             {
               class: () =>
-                isPlaceholder() ? "sp-datepicker-placeholder" : "sp-datepicker-value",
+                isPlaceholder() ? "ig-datepicker-placeholder" : "ig-datepicker-value",
             },
             label,
           ),
@@ -160,7 +160,7 @@ export function DatePicker(props: DatePickerProps = {}): Element {
     panel: (close) =>
       h(
         "div",
-        { class: "sp-datepicker-panel", role: "dialog", tabindex: "-1" },
+        { class: "ig-datepicker-panel", role: "dialog", tabindex: "-1" },
         Calendar({
           value: () => state.read(),
           onValueChange: (date) => {
@@ -274,7 +274,7 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
   return pickerShell<DateRange | null>({
     class: cls,
     rest,
-    triggerClass: "sp-datepicker-trigger--range",
+    triggerClass: "ig-datepicker-trigger--range",
     trigger,
     open,
     onOpenChange,
@@ -305,16 +305,16 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
           ? h(
               "div",
               {
-                class: "sp-range-presets",
+                class: "ig-range-presets",
                 role: "group",
-                "aria-label": t("sp.quickRanges"),
+                "aria-label": t("ig.quickRanges"),
               },
               presets.map((preset) =>
                 h(
                   "button",
                   {
                     type: "button",
-                    class: "sp-range-preset",
+                    class: "ig-range-preset",
                     onclick: () =>
                       apply(
                         typeof preset.range === "function"
@@ -332,14 +332,14 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
         "div",
         {
           class: cn(
-            "sp-datepicker-panel",
-            "sp-datepicker-panel--range",
+            "ig-datepicker-panel",
+            "ig-datepicker-panel--range",
             presetColumn && "has-presets",
           ),
           role: "dialog",
           tabindex: "-1",
         },
-        [presetColumn, h("div", { class: "sp-datepicker-calendar" }, calendar)],
+        [presetColumn, h("div", { class: "ig-datepicker-calendar" }, calendar)],
       ) as HTMLElement;
     },
   });

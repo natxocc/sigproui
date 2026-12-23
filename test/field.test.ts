@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { signal } from "sigpro";
+import { signal } from "ignajs";
 import { Field, FieldGroup } from "../src/components/field.ts";
 import { Input } from "../src/components/input.ts";
 
@@ -7,15 +7,15 @@ describe("FieldGroup", () => {
   test("without legend renders a plain layout div", () => {
     const g = FieldGroup({ columns: 2 }, "a", "b") as unknown as HTMLElement;
     expect(g.tagName).toBe("DIV");
-    expect(g.className).toContain("sp-field-group");
-    expect(g.className).not.toContain("sp-field-group--legend");
+    expect(g.className).toContain("ig-field-group");
+    expect(g.className).not.toContain("ig-field-group--legend");
     expect(g.getAttribute("data-columns")).toBe("2");
   });
 
   test("with legend renders fieldset + legend", () => {
     const g = FieldGroup({ legend: "Payment" }, "a", "b") as unknown as HTMLElement;
     expect(g.tagName).toBe("FIELDSET");
-    expect(g.className).toContain("sp-field-group--legend");
+    expect(g.className).toContain("ig-field-group--legend");
     const legend = g.querySelector("legend");
     expect(legend).not.toBeNull();
     expect(legend!.textContent).toBe("Payment");
@@ -32,14 +32,14 @@ describe("FieldGroup", () => {
 });
 
 describe("Field", () => {
-  test("wires label, id and data-sp-control to the control", () => {
+  test("wires label, id and data-ig-control to the control", () => {
     const f = Field({ label: "Email" }, Input({ type: "email" })) as unknown as HTMLElement;
     const control = f.querySelector("input");
     expect(control).not.toBeNull();
-    expect(control!.getAttribute("data-sp-control")).not.toBeNull();
+    expect(control!.getAttribute("data-ig-control")).not.toBeNull();
     const label = f.querySelector("label");
     expect(label).not.toBeNull();
-    expect(label!.className).toContain("sp-label");
+    expect(label!.className).toContain("ig-label");
     expect(label!.htmlFor).toBe(control!.id);
     expect(control!.id).not.toBe("");
   });
@@ -48,7 +48,7 @@ describe("Field", () => {
     const f = Field({ label: "Name", error: "Required" }, Input()) as unknown as HTMLElement;
     const control = f.querySelector("input");
     expect(control!.getAttribute("aria-invalid")).toBe("true");
-    expect(f.querySelector(".sp-field-error")!.textContent).toBe("Required");
+    expect(f.querySelector(".ig-field-error")!.textContent).toBe("Required");
   });
 
   test("reactive error getter toggles aria-invalid", () => {
@@ -83,6 +83,6 @@ describe("Field", () => {
     const control = f.querySelector("input") as HTMLInputElement;
     expect(control.required).toBe(true);
     expect(control.getAttribute("aria-required")).toBe("true");
-    expect(f.querySelector(".sp-field-required")!.textContent).toBe("*");
+    expect(f.querySelector(".ig-field-required")!.textContent).toBe("*");
   });
 });

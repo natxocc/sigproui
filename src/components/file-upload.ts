@@ -1,9 +1,9 @@
-import { h, onMount, signal } from "sigpro";
+import { h, onMount, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
 import { Fetch } from "./request.ts";
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { formatFileSize } from "../core/format.ts";
 import { Aura } from "./aura.ts";
@@ -64,7 +64,7 @@ const matchesAccept = (file: File, accept?: string): boolean => {
 };
 
 const UPLOAD_ICON = (): Element =>
-  h("span", { class: "sp-file-upload-icon" }, Icon({ name: "upload", size: 20 }));
+  h("span", { class: "ig-file-upload-icon" }, Icon({ name: "upload", size: 20 }));
 
 /**
  * FileUpload — dropzone with local preview and file list. Pass `url` to upload
@@ -140,14 +140,14 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     for (const file of incoming) {
       if (maxSize !== undefined && file.size > maxSize) {
         const error = new Error(
-          t("sp.fileTooLarge", { name: file.name, max: formatFileSize(maxSize) })(),
+          t("ig.fileTooLarge", { name: file.name, max: formatFileSize(maxSize) })(),
         );
         onError?.(error, file);
         continue;
       }
       if (!matchesAccept(file, accept)) {
         const error = new Error(
-          t("sp.fileInvalidType", { name: file.name })(),
+          t("ig.fileInvalidType", { name: file.name })(),
         );
         onError?.(error, file);
         continue;
@@ -202,7 +202,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
 
   const input = h("input", {
     type: "file",
-    class: "sp-file-upload-input",
+    class: "ig-file-upload-input",
     accept,
     multiple,
     tabindex: "-1",
@@ -217,7 +217,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     "button",
     {
       type: "button",
-      class: () => cn("sp-file-upload-dropzone", dragOver() && "is-dragover"),
+      class: () => cn("ig-file-upload-dropzone", dragOver() && "is-dragover"),
       disabled: isDisabled,
       onclick: () => {
         if (!isDisabled()) input.click();
@@ -226,9 +226,9 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     [
       UPLOAD_ICON(),
       label || hint
-        ? h("span", { class: "sp-file-upload-copy" }, [
-            label ? h("span", { class: "sp-file-upload-label" }, label) : null,
-            hint ? h("span", { class: "sp-file-upload-hint" }, hint) : null,
+        ? h("span", { class: "ig-file-upload-copy" }, [
+            label ? h("span", { class: "ig-file-upload-label" }, label) : null,
+            hint ? h("span", { class: "ig-file-upload-hint" }, hint) : null,
           ])
         : null,
     ],
@@ -249,7 +249,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
       onRemove: () => remove(entry.id),
     });
 
-  const list = h("div", { class: "sp-file-upload-list" }, () =>
+  const list = h("div", { class: "ig-file-upload-list" }, () =>
     entries().map((entry) => renderEntry(entry)),
   );
 
@@ -257,7 +257,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
     "div",
     {
       ...rest,
-      class: mergeClass("sp-file-upload", cls),
+      class: mergeClass("ig-file-upload", cls),
       "data-size": () => readProp(size),
       "data-disabled": () => (isDisabled() ? "" : undefined),
       // Drag handlers live on the whole zone (dropzone + list) so dropping
@@ -289,7 +289,7 @@ export function FileUpload(props: FileUploadProps = {}): Element {
       Aura(
         {
           variant: "glow",
-          class: () => cn("sp-file-upload-aura", !dragOver() && "is-idle"),
+          class: () => cn("ig-file-upload-aura", !dragOver() && "is-idle"),
         },
         dropzone,
         list,

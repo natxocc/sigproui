@@ -1,8 +1,8 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import { Icon } from "./icon.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass, cn } from "../core/cn.ts";
 
 export interface MenuItem {
@@ -43,10 +43,10 @@ export interface MenuProps {
 }
 
 const CHECK = (): Element =>
-  Icon({ name: "check", size: 14, class: "sp-menu-check-icon" });
+  Icon({ name: "check", size: 14, class: "ig-menu-check-icon" });
 
 const CHEVRON = (): Element =>
-  Icon({ name: "chevron-down", size: 16, class: "sp-menu-chevron" });
+  Icon({ name: "chevron-down", size: 16, class: "ig-menu-chevron" });
 
 interface RenderCtx {
   select: (item: MenuItem) => void;
@@ -68,11 +68,11 @@ function collectExpanded(entries: MenuEntry[], prefix = ""): string[] {
 function rowContents(entry: MenuItem, trailing: Child): Child[] {
   return [
     entry.checked !== undefined
-      ? h("span", { class: "sp-menu-check" }, entry.checked ? CHECK() : null)
+      ? h("span", { class: "ig-menu-check" }, entry.checked ? CHECK() : null)
       : null,
-    h("span", { class: "sp-menu-label" }, entry.label ?? ""),
+    h("span", { class: "ig-menu-label" }, entry.label ?? ""),
     entry.shortcut
-      ? h("span", { class: "sp-menu-shortcut" }, entry.shortcut)
+      ? h("span", { class: "ig-menu-shortcut" }, entry.shortcut)
       : null,
     trailing,
   ];
@@ -84,7 +84,7 @@ function renderEntry(
   path: string,
 ): Element {
   if (entry === "-" || entry.separator) {
-    return h("div", { class: "sp-menu-separator", role: "separator" });
+    return h("div", { class: "ig-menu-separator", role: "separator" });
   }
   const disabled = entry.disabled === true;
   const common = {
@@ -99,7 +99,7 @@ function renderEntry(
     return h(
       "div",
       {
-        class: "sp-menu-group",
+        class: "ig-menu-group",
         "data-state": () => (ctx.isOpen(path) ? "open" : "closed"),
       },
       [
@@ -108,7 +108,7 @@ function renderEntry(
           {
             ...common,
             role: "menuitem",
-            class: "sp-menu-item sp-menu-header",
+            class: "ig-menu-item ig-menu-header",
             "aria-haspopup": "true",
             "aria-expanded": () => (ctx.isOpen(path) ? "true" : "false"),
             onclick: () => {
@@ -120,13 +120,13 @@ function renderEntry(
         h(
           "div",
           {
-            class: "sp-menu-panel",
+            class: "ig-menu-panel",
             "data-state": () => (ctx.isOpen(path) ? "open" : "closed"),
             inert: () => !ctx.isOpen(path),
           },
           h(
             "div",
-            { class: "sp-menu-panel-inner" },
+            { class: "ig-menu-panel-inner" },
             entry.children.map((child, i) =>
               renderEntry(child, ctx, `${path}.${i}`),
             ),
@@ -141,7 +141,7 @@ function renderEntry(
     {
       ...common,
       role: "menuitem",
-      class: "sp-menu-item",
+      class: "ig-menu-item",
       onclick: () => {
         if (!disabled) ctx.select(entry);
       },
@@ -183,9 +183,9 @@ export function Menu(props: MenuProps): Element {
   const base = () => {
     const s = readProp(size);
     return cn(
-      "sp-menu",
-      framed ? "sp-menu--panel" : undefined,
-      s === "sm" ? "sp-menu--sm" : s === "lg" ? "sp-menu--lg" : undefined,
+      "ig-menu",
+      framed ? "ig-menu--panel" : undefined,
+      s === "sm" ? "ig-menu--sm" : s === "lg" ? "ig-menu--lg" : undefined,
     );
   };
   const root = h(
@@ -215,7 +215,7 @@ export function attachMenuKeyboard(menu: HTMLElement): () => void {
       menu.querySelectorAll<HTMLElement>(
         "[data-menu-item]:not([data-disabled])",
       ),
-    ).filter((el) => !el.closest('.sp-menu-panel[data-state="closed"]'));
+    ).filter((el) => !el.closest('.ig-menu-panel[data-state="closed"]'));
 
   const onKeyDown = (e: KeyboardEvent): void => {
     const list = items();

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { signal } from "sigpro";
+import { signal } from "ignajs";
 import { Gantt } from "../src/apps/gantt.ts";
 import { Kanban, kanbanDependsOnCycle } from "../src/apps/kanban.ts";
 import type { KanbanColumn } from "../src/apps/kanban-model.ts";
@@ -35,15 +35,15 @@ const columns = (): KanbanColumn[] => [
 describe("Gantt", () => {
   test("renders grouped task rows, bars, unscheduled rows and dependency arrows", () => {
     const board = Gantt({ columns: columns(), scale: "day" }) as HTMLElement;
-    expect(board.querySelectorAll(".sp-gantt-group-row").length).toBe(1);
-    expect(board.querySelectorAll(".sp-gantt-task-row").length).toBe(3);
-    expect(board.querySelectorAll(".sp-gantt-bar").length).toBe(2);
-    expect(board.querySelectorAll(".sp-gantt-no-dates").length).toBe(1);
-    expect(board.querySelectorAll(".sp-gantt-dep").length).toBe(1);
-    expect(board.querySelectorAll(".sp-gantt-dep-arrow").length).toBe(1);
-    const bar = board.querySelector('.sp-gantt-bar[data-card-id="a"]') as HTMLElement;
+    expect(board.querySelectorAll(".ig-gantt-group-row").length).toBe(1);
+    expect(board.querySelectorAll(".ig-gantt-task-row").length).toBe(3);
+    expect(board.querySelectorAll(".ig-gantt-bar").length).toBe(2);
+    expect(board.querySelectorAll(".ig-gantt-no-dates").length).toBe(1);
+    expect(board.querySelectorAll(".ig-gantt-dep").length).toBe(1);
+    expect(board.querySelectorAll(".ig-gantt-dep-arrow").length).toBe(1);
+    const bar = board.querySelector('.ig-gantt-bar[data-card-id="a"]') as HTMLElement;
     expect(bar.getAttribute("data-priority")).toBe("high");
-    expect(board.querySelector(".sp-gantt-today")).toBeNull();
+    expect(board.querySelector(".ig-gantt-today")).toBeNull();
   });
 
   test("shows a today marker when today is inside the visible range", () => {
@@ -58,7 +58,7 @@ describe("Gantt", () => {
       ],
       scale: "day",
     }) as HTMLElement;
-    expect(board.querySelector(".sp-gantt-today")).not.toBeNull();
+    expect(board.querySelector(".ig-gantt-today")).not.toBeNull();
   });
 
   test("supports grouping by assignee and priority", () => {
@@ -66,7 +66,7 @@ describe("Gantt", () => {
       columns: columns(),
       groupBy: "assignee",
     }) as HTMLElement;
-    expect(byAssignee.querySelectorAll(".sp-gantt-group-row").length).toBe(2);
+    expect(byAssignee.querySelectorAll(".ig-gantt-group-row").length).toBe(2);
     expect(byAssignee.textContent).toContain("Ana");
     expect(byAssignee.textContent).toContain("Sam");
 
@@ -74,7 +74,7 @@ describe("Gantt", () => {
       columns: columns(),
       groupBy: "priority",
     }) as HTMLElement;
-    expect(byPriority.querySelectorAll(".sp-gantt-group-row").length).toBe(2);
+    expect(byPriority.querySelectorAll(".ig-gantt-group-row").length).toBe(2);
   });
 
   test("moving and resizing bars patches startDate and dueDate", () => {
@@ -88,8 +88,8 @@ describe("Gantt", () => {
     document.body.appendChild(board);
 
     const bar = () =>
-      board.querySelector('.sp-gantt-bar[data-card-id="a"]') as HTMLElement;
-    const handle = bar().querySelector(".sp-gantt-handle-end") as HTMLElement;
+      board.querySelector('.ig-gantt-bar[data-card-id="a"]') as HTMLElement;
+    const handle = bar().querySelector(".ig-gantt-handle-end") as HTMLElement;
     handle.dispatchEvent(
       new MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientX: 100, button: 0 }),
     );
@@ -129,8 +129,8 @@ describe("Gantt", () => {
       scale: "day",
       permissions: { editCard: false },
     }) as HTMLElement;
-    const bar = board.querySelector('.sp-gantt-bar[data-card-id="a"]') as HTMLElement;
-    expect(bar.querySelector(".sp-gantt-handle")).toBeNull();
+    const bar = board.querySelector('.ig-gantt-bar[data-card-id="a"]') as HTMLElement;
+    expect(bar.querySelector(".ig-gantt-handle")).toBeNull();
     bar.dispatchEvent(
       new MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientX: 100, button: 0 }),
     );
@@ -165,18 +165,18 @@ describe("Gantt", () => {
       onViewChange: (next) => view(next),
     }) as HTMLElement;
     document.body.appendChild(board);
-    expect(board.querySelector(".sp-gantt")).not.toBeNull();
-    expect((board.querySelector(".sp-kanban-board-view") as HTMLElement).hidden).toBe(false);
-    expect((board.querySelector(".sp-kanban-gantt-view") as HTMLElement).hidden).toBe(true);
+    expect(board.querySelector(".ig-gantt")).not.toBeNull();
+    expect((board.querySelector(".ig-kanban-board-view") as HTMLElement).hidden).toBe(false);
+    expect((board.querySelector(".ig-kanban-gantt-view") as HTMLElement).hidden).toBe(true);
 
-    const select = board.querySelector(".sp-kanban-view-select") as HTMLElement;
-    const trigger = select.querySelector(".sp-select-trigger") as HTMLElement;
+    const select = board.querySelector(".ig-kanban-view-select") as HTMLElement;
+    const trigger = select.querySelector(".ig-select-trigger") as HTMLElement;
     trigger.click();
     const menu = document.getElementById(trigger.getAttribute("aria-controls")!);
-    (menu!.querySelector('.sp-select-option[data-value="gantt"]') as HTMLElement).click();
+    (menu!.querySelector('.ig-select-option[data-value="gantt"]') as HTMLElement).click();
     expect(view()).toBe("gantt");
-    expect((board.querySelector(".sp-kanban-board-view") as HTMLElement).hidden).toBe(true);
-    expect((board.querySelector(".sp-kanban-gantt-view") as HTMLElement).hidden).toBe(false);
+    expect((board.querySelector(".ig-kanban-board-view") as HTMLElement).hidden).toBe(true);
+    expect((board.querySelector(".ig-kanban-gantt-view") as HTMLElement).hidden).toBe(false);
     board.remove();
   });
 });

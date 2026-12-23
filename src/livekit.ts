@@ -173,7 +173,7 @@ const resolveIdentity = (
  * and tracks to Chat's media state, and attaches remote/local video tracks to
  * the overlay's `<video>` elements.
  *
- *   import { createLiveKitCallMedia } from "sigproui/livekit";
+ *   import { createLiveKitCallMedia } from "ignaui/livekit";
  *
  *   const callMedia = createLiveKitCallMedia({
  *     serverUrl: "wss://my-project.livekit.cloud",

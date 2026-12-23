@@ -9,9 +9,9 @@ export const tokenInputPage: ComponentPage = {
     {
       id: "recipients",
       label: "Recipients with suggestions",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { TokenInput } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { TokenInput } from "ignaui";
 
 const to = signal(["elena@northwind.example"]);
 const contacts = [
@@ -43,6 +43,6 @@ return div({ class: "flex flex-col gap-2 w-full", style: "max-width:30rem;" }, [
     { name: "onSearch", type: "(query: string) => void", description: "Called with the raw query while typing (for remote suggestions)." },
     { name: "placeholder", type: "string", description: "Input placeholder." },
     { name: "disabled", type: "boolean | (() => boolean)", description: "Disables entry and chip removal." },
-    { name: "class", type: "string", description: "Extra classes on the root `.sp-token-input`." },
+    { name: "class", type: "string", description: "Extra classes on the root `.ig-token-input`." },
   ],
 };

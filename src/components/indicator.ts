@@ -1,6 +1,6 @@
-import { h } from "sigpro";
+import { h } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg, flattenChildren } from "../core/args.ts";
 
@@ -53,10 +53,10 @@ export function Indicator(props: IndicatorProps | Child = {}, ...children: Child
       const s = readProp(size);
       const p = readProp(pulse);
       return cn(
-        "sp-indicator-dot",
-        v && v !== "default" && `sp-indicator-dot--${v}`,
-        s && s !== "default" && `sp-indicator-dot--${s}`,
-        p && "sp-indicator-dot--pulse",
+        "ig-indicator-dot",
+        v && v !== "default" && `ig-indicator-dot--${v}`,
+        s && s !== "default" && `ig-indicator-dot--${s}`,
+        p && "ig-indicator-dot--pulse",
       );
     },
     "aria-hidden": "true",
@@ -71,10 +71,10 @@ export function Indicator(props: IndicatorProps | Child = {}, ...children: Child
         const s = readProp(size);
         const p = readProp(pulse);
         return cn(
-          "sp-indicator-dot",
-          v && v !== "default" && `sp-indicator-dot--${v}`,
-          s && s !== "default" && `sp-indicator-dot--${s}`,
-          p && "sp-indicator-dot--pulse",
+          "ig-indicator-dot",
+          v && v !== "default" && `ig-indicator-dot--${v}`,
+          s && s !== "default" && `ig-indicator-dot--${s}`,
+          p && "ig-indicator-dot--pulse",
         );
       }, cls),
       "aria-hidden": rest["aria-label"] ? undefined : "true",
@@ -87,9 +87,9 @@ export function Indicator(props: IndicatorProps | Child = {}, ...children: Child
       ...rest,
       class: mergeClass(() => {
         const s = readProp(size);
-        return cn("sp-indicator", s && s !== "default" && `sp-indicator--${s}`);
+        return cn("ig-indicator", s && s !== "default" && `ig-indicator--${s}`);
       }, cls),
     },
-    [dot, h("span", { class: "sp-indicator-label" }, text)],
+    [dot, h("span", { class: "ig-indicator-label" }, text)],
   );
 }

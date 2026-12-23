@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 
@@ -13,5 +13,5 @@ export interface LabelProps {
 export function Label(props: LabelProps | Child = {}, ...children: Child[]): Element  {
   if (isChildArg(props)) { children.unshift(props as Child); props = {} as LabelProps; }
   const { class: cls, ...rest } = props as LabelProps;
-  return h("label", { ...rest, class: mergeClass("sp-label", cls) }, children);
+  return h("label", { ...rest, class: mergeClass("ig-label", cls) }, children);
 }

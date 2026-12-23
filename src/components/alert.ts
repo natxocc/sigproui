@@ -1,5 +1,5 @@
-import { h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
 import { readProp } from "../core/props.ts";
@@ -40,7 +40,7 @@ const alertIcon = (variant: PropValue<AlertVariant>): Element =>
   Icon({
     name: ICONS[readProp(variant, "default") as keyof typeof ICONS] ?? ICONS.info,
     size: 20,
-    class: "sp-alert-icon",
+    class: "ig-alert-icon",
   });
 
 /** Alert — inline callout for statuses and notices. */
@@ -67,10 +67,10 @@ export function Alert(props: AlertProps | Child = {}, ...children: Child[]): Ele
     const v = readProp(variant);
     const s = readProp(style);
     return cn(
-      "sp-alert",
-      isVariant(v) && `sp-alert--${v}`,
-      (s === "soft" || s === "outline") && `sp-alert--${s}`,
-      readProp(accent) && "sp-alert--accent",
+      "ig-alert",
+      isVariant(v) && `ig-alert--${v}`,
+      (s === "soft" || s === "outline") && `ig-alert--${s}`,
+      readProp(accent) && "ig-alert--accent",
     );
   };
 
@@ -97,10 +97,10 @@ export function Alert(props: AlertProps | Child = {}, ...children: Child[]): Ele
     const hasTitle = title != null && title !== false;
     const hasTime = time != null && time !== false;
     if (!hasTitle && !hasTime) return null;
-    return h("div", { class: "sp-alert-header" }, [
-      hasTitle ? h("h5", { class: "sp-alert-title" }, title) : null,
+    return h("div", { class: "ig-alert-header" }, [
+      hasTitle ? h("h5", { class: "ig-alert-title" }, title) : null,
       hasTime
-        ? h("span", { class: "sp-alert-time", title: timeTooltip }, () => timeContent())
+        ? h("span", { class: "ig-alert-time", title: timeTooltip }, () => timeContent())
         : null,
     ]);
   };
@@ -115,13 +115,13 @@ export function Alert(props: AlertProps | Child = {}, ...children: Child[]): Ele
     },
     [
       iconNode,
-      h("div", { class: "sp-alert-body" }, [
+      h("div", { class: "ig-alert-body" }, [
         () => headerNode(),
         description
-          ? h("div", { class: "sp-alert-description" }, description)
+          ? h("div", { class: "ig-alert-description" }, description)
           : null,
         children.length > 0
-          ? h("div", { class: "sp-alert-description" }, children)
+          ? h("div", { class: "ig-alert-description" }, children)
           : null,
       ]),
     ],

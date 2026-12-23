@@ -1,5 +1,5 @@
-import { computed, effect, h, signal } from "sigpro";
-import type { PropValue } from "sigpro";
+import { computed, effect, h, signal } from "ignajs";
+import type { PropValue } from "ignajs";
 import { cn } from "../core/cn.ts";
 import { clamp } from "../core/math.ts";
 import { propGetter, readProp } from "../core/props.ts";
@@ -21,7 +21,7 @@ export interface ViewerImage {
 export interface ViewerProps {
   /** Image list; each entry is a src string or `{ src, alt?, caption? }`. */
   images: PropValue<(string | ViewerImage)[]>;
-  /** Reactive open state, typically a SigPro signal: `open: isOpen`. */
+  /** Reactive open state, typically a ignaJS signal: `open: isOpen`. */
   open: PropValue<boolean>;
   onOpenChange?: (open: boolean) => void;
   /** Reactive index of the shown image (controlled). */
@@ -129,22 +129,22 @@ export function Viewer(props: ViewerProps): Element {
     }
   });
 
-  const root = h("div", { class: "sp-viewer-root" }) as HTMLElement;
+  const root = h("div", { class: "ig-viewer-root" }) as HTMLElement;
   let activePanel: HTMLElement | null = null;
   /** Effect stops from the last buildContent() run, released on close. */
   let contentStops: (() => void)[] = [];
 
   const buildContent = (): HTMLElement => {
     const imgEl = h("img", {
-      class: () => cn("sp-viewer-img", zoom() > MIN_ZOOM && "is-zoomed"),
+      class: () => cn("ig-viewer-img", zoom() > MIN_ZOOM && "is-zoomed"),
       src: () => currentOf()?.src ?? "",
       alt: () => currentOf()?.alt ?? "",
       draggable: "false",
       style: () => `transform:${transform()};`,
     }) as HTMLImageElement;
 
-    const captionEl = h("div", { class: "sp-viewer-caption" }) as HTMLElement;
-    const counterEl = h("div", { class: "sp-viewer-counter" }) as HTMLElement;
+    const captionEl = h("div", { class: "ig-viewer-caption" }) as HTMLElement;
+    const counterEl = h("div", { class: "ig-viewer-counter" }) as HTMLElement;
 
     const iconButton = (
       name: string,
@@ -156,7 +156,7 @@ export function Viewer(props: ViewerProps): Element {
         "button",
         {
           type: "button",
-          class: cn("sp-viewer-btn", extraClass),
+          class: cn("ig-viewer-btn", extraClass),
           "aria-label": label,
           onclick: onClick,
         },
@@ -252,37 +252,37 @@ export function Viewer(props: ViewerProps): Element {
       },
       onSelect: (i) => idxState.write(i),
       label: (i, count) => `${i + 1} / ${count}`,
-      class: "sp-viewer-dots",
-      dotClass: "sp-viewer-dot",
+      class: "ig-viewer-dots",
+      dotClass: "ig-viewer-dot",
       hideWhenSingle: true,
     });
 
     const toolbar = h(
       "div",
-      { class: "sp-viewer-toolbar" },
+      { class: "ig-viewer-toolbar" },
       [
         dotsEl,
-        iconButton("zoom-out", () => t("sp.zoomOut")(), () => setZoom(zoom() / 1.5)),
-        iconButton("zoom-in", () => t("sp.zoomIn")(), () => setZoom(zoom() * 1.5)),
-        iconButton("maximize", () => t("sp.resetZoom")(), resetView),
-        iconButton("rotate-cw", () => t("sp.rotate")(), () => rot(rot() + 1)),
-        iconButton("download", () => t("sp.download")(), downloadCurrent),
-        iconButton("x", () => t("sp.close")(), close),
+        iconButton("zoom-out", () => t("ig.zoomOut")(), () => setZoom(zoom() / 1.5)),
+        iconButton("zoom-in", () => t("ig.zoomIn")(), () => setZoom(zoom() * 1.5)),
+        iconButton("maximize", () => t("ig.resetZoom")(), resetView),
+        iconButton("rotate-cw", () => t("ig.rotate")(), () => rot(rot() + 1)),
+        iconButton("download", () => t("ig.download")(), downloadCurrent),
+        iconButton("x", () => t("ig.close")(), close),
       ],
     );
 
     const prevBtn = pagerArrow({
       dir: "left",
       onSelect: () => go(-1),
-      label: () => t("sp.previous")(),
-      class: "sp-viewer-btn sp-viewer-nav sp-viewer-nav--prev",
+      label: () => t("ig.previous")(),
+      class: "ig-viewer-btn ig-viewer-nav ig-viewer-nav--prev",
       size: 18,
     });
     const nextBtn = pagerArrow({
       dir: "right",
       onSelect: () => go(1),
-      label: () => t("sp.next")(),
-      class: "sp-viewer-btn sp-viewer-nav sp-viewer-nav--next",
+      label: () => t("ig.next")(),
+      class: "ig-viewer-btn ig-viewer-nav ig-viewer-nav--next",
       size: 18,
     });
 
@@ -311,16 +311,16 @@ export function Viewer(props: ViewerProps): Element {
     const panel = h(
       "div",
       {
-        class: cn("sp-viewer", readProp(props.class)),
+        class: cn("ig-viewer", readProp(props.class)),
         role: "dialog",
         "aria-modal": "true",
-        "aria-label": () => t("sp.image")(),
+        "aria-label": () => t("ig.image")(),
         tabindex: "-1",
         onkeydown: onKeydown,
       },
       [
         h("div", {
-          class: "sp-viewer-backdrop",
+          class: "ig-viewer-backdrop",
           onclick: close,
         }),
         imgEl,

@@ -1,5 +1,5 @@
-import { effect, h } from "sigpro";
-import type { Child, PropValue } from "sigpro";
+import { effect, h } from "ignajs";
+import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { flattenChildren } from "../core/args.ts";
 import { onCleanup, uid } from "../primitives/dom.ts";
@@ -23,11 +23,11 @@ export interface TooltipProps {
  */
 export function Tooltip(props: TooltipProps, ...kids: Child[]): Element {
   const { trigger, side = "top", delay = 120, sideOffset = 6, class: cls } = props;
-  const id = uid("sp-tooltip");
+  const id = uid("ig-tooltip");
 
   const panel = h(
     "div",
-    { class: mergeClass("sp-tooltip", cls), role: "tooltip", id },
+    { class: mergeClass("ig-tooltip", cls), role: "tooltip", id },
     flattenChildren(kids),
   ) as HTMLElement;
 

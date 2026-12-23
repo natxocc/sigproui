@@ -1,5 +1,5 @@
-import { h, signal, untrack } from "sigpro";
-import type { Child } from "sigpro";
+import { h, signal, untrack } from "ignajs";
+import type { Child } from "ignajs";
 import { cn } from "../core/cn.ts";
 import { endOfDay, startOfDay, toISO } from "../core/dates.ts";
 import { locale, t } from "../lang/index.ts";
@@ -126,19 +126,19 @@ function translatedOr(key: string, fallback: string): string {
 }
 
 function actionLabel(action: string): string {
-  return translatedOr(`sp.history.action.${action}`, action);
+  return translatedOr(`ig.history.action.${action}`, action);
 }
 
 function categoryLabel(category: HistoryCategory): string {
-  return translatedOr(`sp.history.category.${category}`, category);
+  return translatedOr(`ig.history.category.${category}`, category);
 }
 
 function severityLabel(severity: HistorySeverity): string {
-  return translatedOr(`sp.history.severity.${severity}`, severity);
+  return translatedOr(`ig.history.severity.${severity}`, severity);
 }
 
 function outcomeLabel(outcome: HistoryOutcome): string {
-  return translatedOr(`sp.history.outcome.${outcome}`, outcome);
+  return translatedOr(`ig.history.outcome.${outcome}`, outcome);
 }
 
 function formatMoment(value: string): string {
@@ -201,9 +201,9 @@ function resourceTechnicalLabel(event: HistoryEvent): string {
 }
 
 function toggleLabel(text: string, count: number): Element {
-  return h("span", { class: "sp-history-toggle" }, [
-    h("span", { class: "sp-history-toggle-text" }, text),
-    h("span", { class: "sp-history-toggle-count" }, String(count)),
+  return h("span", { class: "ig-history-toggle" }, [
+    h("span", { class: "ig-history-toggle-text" }, text),
+    h("span", { class: "ig-history-toggle-count" }, String(count)),
   ]);
 }
 
@@ -211,7 +211,7 @@ function toggleLabel(text: string, count: number): Element {
  * History — management panel for auditing access, database writes, user
  * actions and system activity. It is read-only and gateway-driven: filters,
  * date range, live tail, detail drawer and export are composed from existing
- * sigproui primitives.
+ * ignaui primitives.
  */
 export function History(props: HistoryProps): Element {
   const {
@@ -349,24 +349,24 @@ export function History(props: HistoryProps): Element {
       await navigator.clipboard.writeText(value);
       toast({ title: L(okKey), variant: "success" });
     } catch {
-      toast({ title: L("sp.history.detail.copyUnavailable"), variant: "error" });
+      toast({ title: L("ig.history.detail.copyUnavailable"), variant: "error" });
     }
   }
 
   function exportColumns(): { key: string; header: string }[] {
     return [
-      { key: "timestamp", header: L("sp.history.detail.timestamp") },
-      { key: "category", header: L("sp.history.col.category") },
-      { key: "action", header: L("sp.history.col.action") },
-      { key: "summary", header: L("sp.history.col.summary") },
-      { key: "actor", header: L("sp.history.col.actor") },
+      { key: "timestamp", header: L("ig.history.detail.timestamp") },
+      { key: "category", header: L("ig.history.col.category") },
+      { key: "action", header: L("ig.history.col.action") },
+      { key: "summary", header: L("ig.history.col.summary") },
+      { key: "actor", header: L("ig.history.col.actor") },
       { key: "actorEmail", header: "Email" },
-      { key: "resource", header: L("sp.history.col.resource") },
-      { key: "source", header: L("sp.history.col.source") },
-      { key: "outcome", header: L("sp.history.col.outcome") },
-      { key: "severity", header: L("sp.history.col.severity") },
-      { key: "ip", header: L("sp.history.detail.ip") },
-      { key: "correlationId", header: L("sp.history.detail.correlationId") },
+      { key: "resource", header: L("ig.history.col.resource") },
+      { key: "source", header: L("ig.history.col.source") },
+      { key: "outcome", header: L("ig.history.col.outcome") },
+      { key: "severity", header: L("ig.history.col.severity") },
+      { key: "ip", header: L("ig.history.detail.ip") },
+      { key: "correlationId", header: L("ig.history.detail.correlationId") },
     ];
   }
 
@@ -376,7 +376,7 @@ export function History(props: HistoryProps): Element {
       category: categoryLabel(event.category),
       action: actionLabel(event.action),
       summary: event.summary,
-      actor: event.actor?.name ?? L("sp.history.detail.noActor"),
+      actor: event.actor?.name ?? L("ig.history.detail.noActor"),
       actorEmail: event.actor?.email ?? "",
       resource: event.resource
         ? `${resourceTechnicalLabel(event)}${event.resource.label ? ` (${event.resource.label})` : ""}`
@@ -410,12 +410,12 @@ export function History(props: HistoryProps): Element {
         downloadXlsx("history.xlsx", { columns, rows, sheetName: "History" });
       }
       toast({
-        title: L("sp.history.exported"),
-        description: L("sp.history.exportedDesc", { count: all.events.length }),
+        title: L("ig.history.exported"),
+        description: L("ig.history.exportedDesc", { count: all.events.length }),
         variant: "success",
       });
     } catch {
-      toast({ title: L("sp.history.exportError"), variant: "error" });
+      toast({ title: L("ig.history.exportError"), variant: "error" });
     }
   }
 
@@ -427,7 +427,7 @@ export function History(props: HistoryProps): Element {
       const to = range.to ? toISO(range.to) : "…";
       list.push({
         key: "date",
-        label: `${L("sp.history.filter.date")}: ${from} – ${to}`,
+        label: `${L("ig.history.filter.date")}: ${from} – ${to}`,
         clear: () => {
           dateRange(null);
           reload();
@@ -449,7 +449,7 @@ export function History(props: HistoryProps): Element {
       const value = severity() as HistorySeverity;
       list.push({
         key: "severity",
-        label: `${L("sp.history.filter.severity")}: ${severityLabel(value)}`,
+        label: `${L("ig.history.filter.severity")}: ${severityLabel(value)}`,
         clear: () => {
           severity("all");
           reload();
@@ -460,7 +460,7 @@ export function History(props: HistoryProps): Element {
       const value = outcome() as HistoryOutcome;
       list.push({
         key: "outcome",
-        label: `${L("sp.history.filter.outcome")}: ${outcomeLabel(value)}`,
+        label: `${L("ig.history.filter.outcome")}: ${outcomeLabel(value)}`,
         clear: () => {
           outcome("all");
           reload();
@@ -471,7 +471,7 @@ export function History(props: HistoryProps): Element {
       const value = source();
       list.push({
         key: "source",
-        label: `${L("sp.history.filter.source")}: ${value}`,
+        label: `${L("ig.history.filter.source")}: ${value}`,
         clear: () => {
           source("all");
           reload();
@@ -482,7 +482,7 @@ export function History(props: HistoryProps): Element {
       const value = resourceType();
       list.push({
         key: "resource",
-        label: `${L("sp.history.filter.resource")}: ${value}`,
+        label: `${L("ig.history.filter.resource")}: ${value}`,
         clear: () => {
           resourceType("all");
           reload();
@@ -494,7 +494,7 @@ export function History(props: HistoryProps): Element {
       const name = names.find((a) => a.id === id)?.name ?? id;
       list.push({
         key: `actor:${id}`,
-        label: `${L("sp.history.filter.actor")}: ${name}`,
+        label: `${L("ig.history.filter.actor")}: ${name}`,
         clear: () => {
           actorIds(actorIds().filter((value) => value !== id));
           reload();
@@ -504,7 +504,7 @@ export function History(props: HistoryProps): Element {
     for (const action of actions()) {
       list.push({
         key: `action:${action}`,
-        label: `${L("sp.history.filter.action")}: ${actionLabel(action)}`,
+        label: `${L("ig.history.filter.action")}: ${actionLabel(action)}`,
         clear: () => {
           actions(actions().filter((value) => value !== action));
           reload();
@@ -535,28 +535,28 @@ export function History(props: HistoryProps): Element {
 
   const datePresets = () => [
     {
-      label: () => L("sp.history.quick.1h"),
+      label: () => L("ig.history.quick.1h"),
       range: () => {
         const now = new Date();
         return { from: new Date(now.getTime() - 60 * 60 * 1000), to: now };
       },
     },
     {
-      label: () => L("sp.history.quick.24h"),
+      label: () => L("ig.history.quick.24h"),
       range: () => {
         const now = new Date();
         return { from: new Date(now.getTime() - 24 * 60 * 60 * 1000), to: now };
       },
     },
     {
-      label: () => L("sp.history.quick.7d"),
+      label: () => L("ig.history.quick.7d"),
       range: () => {
         const now = new Date();
         return { from: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000), to: now };
       },
     },
     {
-      label: () => L("sp.history.quick.30d"),
+      label: () => L("ig.history.quick.30d"),
       range: () => {
         const now = new Date();
         return { from: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000), to: now };
@@ -567,7 +567,7 @@ export function History(props: HistoryProps): Element {
   const categoryItems = () => [
     {
       value: "all",
-      label: toggleLabel(L("sp.history.category.all"), facets().total),
+      label: toggleLabel(L("ig.history.category.all"), facets().total),
     },
     ...HISTORY_CATEGORIES.map((item) => ({
       value: item,
@@ -576,7 +576,7 @@ export function History(props: HistoryProps): Element {
   ];
 
   const severityItems = () => [
-    { value: "all", label: L("sp.history.allSeverities") },
+    { value: "all", label: L("ig.history.allSeverities") },
     ...HISTORY_SEVERITIES.map((item) => ({
       value: item,
       label: `${severityLabel(item)} (${facets().severities[item]})`,
@@ -584,7 +584,7 @@ export function History(props: HistoryProps): Element {
   ];
 
   const outcomeItems = () => [
-    { value: "all", label: L("sp.history.allOutcomes") },
+    { value: "all", label: L("ig.history.allOutcomes") },
     ...HISTORY_OUTCOMES.map((item) => ({
       value: item,
       label: `${outcomeLabel(item)} (${facets().outcomes[item]})`,
@@ -592,7 +592,7 @@ export function History(props: HistoryProps): Element {
   ];
 
   const sourceItems = () => [
-    { value: "all", label: L("sp.history.allSources") },
+    { value: "all", label: L("ig.history.allSources") },
     ...facets().sources.map((item) => ({
       value: item.value,
       label: `${item.value} (${item.count})`,
@@ -600,7 +600,7 @@ export function History(props: HistoryProps): Element {
   ];
 
   const resourceItems = () => [
-    { value: "all", label: L("sp.history.allResources") },
+    { value: "all", label: L("ig.history.allResources") },
     ...facets().resourceTypes.map((item) => ({
       value: item.value,
       label: `${item.value} (${item.count})`,
@@ -621,9 +621,9 @@ export function History(props: HistoryProps): Element {
 
   const filters = h(
     "section",
-    { class: "sp-history-filters", "aria-label": () => L("sp.history.filters") },
+    { class: "ig-history-filters", "aria-label": () => L("ig.history.filters") },
     [
-      h("div", { class: "sp-history-filter-top" }, [
+      h("div", { class: "ig-history-filter-top" }, [
         ToggleGroup({
           items: () => categoryItems(),
           value: category,
@@ -632,17 +632,17 @@ export function History(props: HistoryProps): Element {
             reload();
           },
           size: "sm",
-          class: "sp-history-categories",
-          "aria-label": () => L("sp.history.filter.category"),
+          class: "ig-history-categories",
+          "aria-label": () => L("ig.history.filter.category"),
         }),
       ]),
-      h("div", { class: "sp-history-filter-grid" }, [
+      h("div", { class: "ig-history-filter-grid" }, [
         Input({
           type: "search",
           size: "sm",
-          class: "sp-history-control",
-          placeholder: () => L("sp.history.search"),
-          "aria-label": () => L("sp.history.search"),
+          class: "ig-history-control",
+          placeholder: () => L("ig.history.search"),
+          "aria-label": () => L("ig.history.search"),
           value: () => text(),
           oninput: (event: Event) =>
             onSearchInput((event.target as HTMLInputElement).value),
@@ -654,10 +654,10 @@ export function History(props: HistoryProps): Element {
               dateRange(range);
               reload();
             },
-            placeholder: L("sp.history.filter.date"),
+            placeholder: L("ig.history.filter.date"),
             size: "sm",
-            class: "sp-history-control sp-history-date",
-            "aria-label": () => L("sp.history.filter.date"),
+            class: "ig-history-control ig-history-date",
+            "aria-label": () => L("ig.history.filter.date"),
             presets: datePresets(),
           } as any),
         ),
@@ -669,8 +669,8 @@ export function History(props: HistoryProps): Element {
             reload();
           },
           size: "sm",
-          class: "sp-history-control",
-          "aria-label": () => L("sp.history.filter.severity"),
+          class: "ig-history-control",
+          "aria-label": () => L("ig.history.filter.severity"),
         }),
         Select({
           items: () => outcomeItems(),
@@ -680,8 +680,8 @@ export function History(props: HistoryProps): Element {
             reload();
           },
           size: "sm",
-          class: "sp-history-control",
-          "aria-label": () => L("sp.history.filter.outcome"),
+          class: "ig-history-control",
+          "aria-label": () => L("ig.history.filter.outcome"),
         }),
         Select({
           items: () => sourceItems(),
@@ -691,8 +691,8 @@ export function History(props: HistoryProps): Element {
             reload();
           },
           size: "sm",
-          class: "sp-history-control",
-          "aria-label": () => L("sp.history.filter.source"),
+          class: "ig-history-control",
+          "aria-label": () => L("ig.history.filter.source"),
         }),
         Select({
           items: () => resourceItems(),
@@ -702,8 +702,8 @@ export function History(props: HistoryProps): Element {
             reload();
           },
           size: "sm",
-          class: "sp-history-control",
-          "aria-label": () => L("sp.history.filter.resource"),
+          class: "ig-history-control",
+          "aria-label": () => L("ig.history.filter.resource"),
         }),
         localized(() =>
           Combobox({
@@ -714,12 +714,12 @@ export function History(props: HistoryProps): Element {
               actorIds(value);
               reload();
             },
-            placeholder: L("sp.history.allActors"),
-            searchPlaceholder: L("sp.search"),
-            empty: L("sp.noResults"),
+            placeholder: L("ig.history.allActors"),
+            searchPlaceholder: L("ig.search"),
+            empty: L("ig.noResults"),
             size: "sm",
-            class: "sp-history-control",
-            "aria-label": () => L("sp.history.filter.actor"),
+            class: "ig-history-control",
+            "aria-label": () => L("ig.history.filter.actor"),
           }),
         ),
         localized(() =>
@@ -731,12 +731,12 @@ export function History(props: HistoryProps): Element {
               actions(value);
               reload();
             },
-            placeholder: L("sp.history.allActions"),
-            searchPlaceholder: L("sp.search"),
-            empty: L("sp.noResults"),
+            placeholder: L("ig.history.allActions"),
+            searchPlaceholder: L("ig.search"),
+            empty: L("ig.noResults"),
             size: "sm",
-            class: "sp-history-control",
-            "aria-label": () => L("sp.history.filter.action"),
+            class: "ig-history-control",
+            "aria-label": () => L("ig.history.filter.action"),
           }),
         ),
       ]),
@@ -745,9 +745,9 @@ export function History(props: HistoryProps): Element {
         if (active.length === 0) return null;
         return Toolbar(
           {
-            class: "sp-history-active-filters",
+            class: "ig-history-active-filters",
             role: "toolbar",
-            "aria-label": () => L("sp.history.activeFilters"),
+            "aria-label": () => L("ig.history.activeFilters"),
           },
           [
             ...active.map((filter) =>
@@ -755,13 +755,13 @@ export function History(props: HistoryProps): Element {
                 {
                   variant: "outline",
                   size: "sm",
-                  class: "sp-history-filter-chip",
+                  class: "ig-history-filter-chip",
                   "aria-label": () =>
-                    L("sp.history.removeFilter", { label: filter.label }),
+                    L("ig.history.removeFilter", { label: filter.label }),
                   onclick: filter.clear,
                 },
                 [
-                  h("span", { class: "sp-history-chip-label" }, filter.label),
+                  h("span", { class: "ig-history-chip-label" }, filter.label),
                   Icon({ name: "x", size: 12 }),
                 ],
               ),
@@ -772,7 +772,7 @@ export function History(props: HistoryProps): Element {
                 size: "sm",
                 onclick: clearFilters,
               },
-              () => L("sp.history.clearAll"),
+              () => L("ig.history.clearAll"),
             ),
           ],
         );
@@ -783,26 +783,26 @@ export function History(props: HistoryProps): Element {
   /* --------------------------------- Stats --------------------------------- */
 
   function statCard(icon: string, labelKey: string, value: () => Child): Element {
-    return Card({ class: "sp-history-stat" }, [
-      h("span", { class: "sp-history-stat-icon" }, Icon({ name: icon, size: 18 })),
-      h("div", { class: "sp-history-stat-text" }, [
-        h("span", { class: "sp-history-stat-value" }, value),
-        h("span", { class: "sp-history-stat-label" }, () => L(labelKey)),
+    return Card({ class: "ig-history-stat" }, [
+      h("span", { class: "ig-history-stat-icon" }, Icon({ name: icon, size: 18 })),
+      h("div", { class: "ig-history-stat-text" }, [
+        h("span", { class: "ig-history-stat-value" }, value),
+        h("span", { class: "ig-history-stat-label" }, () => L(labelKey)),
       ]),
     ]);
   }
 
-  const stats = h("div", { class: "sp-history-stats" }, [
-    statCard("list", "sp.history.stats.total", () =>
+  const stats = h("div", { class: "ig-history-stats" }, [
+    statCard("list", "ig.history.stats.total", () =>
       data() ? String(facets().total) : "—",
     ),
-    statCard("user", "sp.history.stats.access", () =>
+    statCard("user", "ig.history.stats.access", () =>
       data() ? String(facets().categories.access) : "—",
     ),
-    statCard("table", "sp.history.stats.data", () =>
+    statCard("table", "ig.history.stats.data", () =>
       data() ? String(facets().categories.data) : "—",
     ),
-    statCard("triangle-alert", "sp.history.stats.critical", () =>
+    statCard("triangle-alert", "ig.history.stats.critical", () =>
       data() ? String(facets().severities.critical) : "—",
     ),
   ]);
@@ -814,34 +814,34 @@ export function History(props: HistoryProps): Element {
       {
         variant: "ghost",
         size: "icon",
-        "aria-label": () => L("sp.history.viewDetails"),
+        "aria-label": () => L("ig.history.viewDetails"),
         onclick: () => openEvent(event),
       },
       Icon({ name: "eye", size: 16 }),
     );
     return Tooltip(
       { trigger: button, side: "left" },
-      () => L("sp.history.viewDetails"),
+      () => L("ig.history.viewDetails"),
     );
   };
 
   const buildColumns = (): DataTableColumn<HistoryEvent>[] => [
     {
       key: "timestamp",
-      header: L("sp.history.col.time"),
+      header: L("ig.history.col.time"),
       width: 190,
       sortable: true,
       sortValue: (row) => row.timestamp,
       cell: (row) =>
         h(
           "span",
-          { class: "sp-history-time", title: formatFullMoment(row.timestamp) },
+          { class: "ig-history-time", title: formatFullMoment(row.timestamp) },
           formatMoment(row.timestamp),
         ),
     },
     {
       key: "category",
-      header: L("sp.history.col.category"),
+      header: L("ig.history.col.category"),
       width: 120,
       sortable: true,
       sortValue: (row) => row.category,
@@ -850,7 +850,7 @@ export function History(props: HistoryProps): Element {
     },
     {
       key: "action",
-      header: L("sp.history.col.action"),
+      header: L("ig.history.col.action"),
       width: 170,
       sortable: true,
       sortValue: (row) => row.action,
@@ -858,32 +858,32 @@ export function History(props: HistoryProps): Element {
     },
     {
       key: "summary",
-      header: L("sp.history.col.summary"),
+      header: L("ig.history.col.summary"),
       width: 320,
       cell: (row) =>
         h(
           "span",
-          { class: "sp-history-summary", title: row.summary },
+          { class: "ig-history-summary", title: row.summary },
           row.summary,
         ),
     },
     {
       key: "actor",
-      header: L("sp.history.col.actor"),
+      header: L("ig.history.col.actor"),
       width: 190,
       sortable: true,
       sortValue: (row) => row.actor?.name ?? "",
       cell: (row) => {
-        const name = row.actor?.name ?? L("sp.history.detail.noActor");
-        return h("span", { class: "sp-history-actor" }, [
+        const name = row.actor?.name ?? L("ig.history.detail.noActor");
+        return h("span", { class: "ig-history-actor" }, [
           Avatar({ alt: name, src: row.actor?.avatar, size: "sm" }),
-          h("span", { class: "sp-history-actor-name", title: name }, name),
+          h("span", { class: "ig-history-actor-name", title: name }, name),
         ]);
       },
     },
     {
       key: "resource",
-      header: L("sp.history.col.resource"),
+      header: L("ig.history.col.resource"),
       width: 200,
       sortable: true,
       sortValue: (row) =>
@@ -892,7 +892,7 @@ export function History(props: HistoryProps): Element {
         h(
           "span",
           {
-            class: "sp-history-resource",
+            class: "ig-history-resource",
             title: row.resource ? resourceTechnicalLabel(row) : "",
           },
           resourceLabel(row),
@@ -900,7 +900,7 @@ export function History(props: HistoryProps): Element {
     },
     {
       key: "source",
-      header: L("sp.history.col.source"),
+      header: L("ig.history.col.source"),
       width: 120,
       sortable: true,
       sortValue: (row) => row.source,
@@ -908,7 +908,7 @@ export function History(props: HistoryProps): Element {
     },
     {
       key: "outcome",
-      header: L("sp.history.col.outcome"),
+      header: L("ig.history.col.outcome"),
       width: 110,
       sortable: true,
       sortValue: (row) => row.outcome,
@@ -917,7 +917,7 @@ export function History(props: HistoryProps): Element {
     },
     {
       key: "severity",
-      header: L("sp.history.col.severity"),
+      header: L("ig.history.col.severity"),
       width: 120,
       sortable: true,
       sortValue: (row) => row.severity,
@@ -930,7 +930,7 @@ export function History(props: HistoryProps): Element {
     },
     {
       key: "detail",
-      header: L("sp.history.col.detail"),
+      header: L("ig.history.col.detail"),
       width: 64,
       align: "center",
       pinned: "right",
@@ -953,7 +953,7 @@ export function History(props: HistoryProps): Element {
         cellSelection: false,
         select: false,
         loading: () => loading() || refreshing(),
-        empty: () => L("sp.history.empty.title"),
+        empty: () => L("ig.history.empty.title"),
         onRowAction: (row) => openEvent(row),
         onSortChange: (state) => {
           const first = state.sorts[0];
@@ -965,41 +965,41 @@ export function History(props: HistoryProps): Element {
           sort(next);
           reload();
         },
-        class: "sp-history-datatable",
+        class: "ig-history-datatable",
       }),
     );
   };
 
-  const skeleton = h("div", { class: "sp-history-skeleton", "aria-label": () => L("sp.history.loading") }, [
-    h("div", { class: "sp-history-skeleton-label" }, [
+  const skeleton = h("div", { class: "ig-history-skeleton", "aria-label": () => L("ig.history.loading") }, [
+    h("div", { class: "ig-history-skeleton-label" }, [
       Spinner({ size: "sm" }),
-      h("span", {}, () => L("sp.history.loading")),
+      h("span", {}, () => L("ig.history.loading")),
     ]),
     ...Array.from({ length: 6 }, () =>
-      Skeleton({ class: "sp-history-skeleton-row" }),
+      Skeleton({ class: "ig-history-skeleton-row" }),
     ),
   ]);
 
   const errorPane = Alert(
     {
       variant: "error",
-      title: () => L("sp.history.error.title"),
-      description: () => L("sp.history.error.description"),
+      title: () => L("ig.history.error.title"),
+      description: () => L("ig.history.error.description"),
     },
     Button(
       { variant: "outline", size: "sm", onclick: () => void load() },
-      () => L("sp.history.retry"),
+      () => L("ig.history.retry"),
     ),
   );
 
   const emptyPane = () =>
     Empty({
       icon: Icon({ name: "search", size: 28 }),
-      title: () => L("sp.history.empty.title"),
-      description: () => L("sp.history.empty.description"),
+      title: () => L("ig.history.empty.title"),
+      description: () => L("ig.history.empty.description"),
       action: Button(
         { variant: "outline", size: "sm", onclick: clearFilters },
-        () => L("sp.history.empty.action"),
+        () => L("ig.history.empty.action"),
       ),
     });
 
@@ -1019,20 +1019,20 @@ export function History(props: HistoryProps): Element {
       : "display:none";
   };
 
-  const results = h("div", { class: "sp-history-results" }, [
-    h("div", { class: "sp-history-state", style: showSkeleton }, skeleton),
-    h("div", { class: "sp-history-state", style: showError }, errorPane),
-    h("div", { class: "sp-history-state", style: showEmpty }, emptyPane()),
-    h("div", { class: "sp-history-table-host", style: showTable }, buildTable),
+  const results = h("div", { class: "ig-history-results" }, [
+    h("div", { class: "ig-history-state", style: showSkeleton }, skeleton),
+    h("div", { class: "ig-history-state", style: showError }, errorPane),
+    h("div", { class: "ig-history-state", style: showEmpty }, emptyPane()),
+    h("div", { class: "ig-history-table-host", style: showTable }, buildTable),
   ]);
 
-  const resultsFooter = h("div", { class: "sp-history-results-footer" }, [
-    h("span", { class: "sp-history-count" }, () => {
+  const resultsFooter = h("div", { class: "ig-history-results-footer" }, [
+    h("span", { class: "ig-history-count" }, () => {
       const current = data();
       if (!current || current.total === 0) return "";
       const from = (current.page - 1) * current.pageSize + 1;
       const to = Math.min(current.total, current.page * current.pageSize);
-      return L("sp.history.showing", { from, to, total: current.total });
+      return L("ig.history.showing", { from, to, total: current.total });
     }),
     () => {
       const current = data();
@@ -1052,9 +1052,9 @@ export function History(props: HistoryProps): Element {
   /* ------------------------------ Detail drawer ----------------------------- */
 
   function metaRow(label: string, value: Child): Element {
-    return h("div", { class: "sp-history-meta-row" }, [
-      h("dt", { class: "sp-history-meta-label" }, label),
-      h("dd", { class: "sp-history-meta-value" }, value),
+    return h("div", { class: "ig-history-meta-row" }, [
+      h("dt", { class: "ig-history-meta-label" }, label),
+      h("dd", { class: "ig-history-meta-value" }, value),
     ]);
   }
 
@@ -1062,46 +1062,46 @@ export function History(props: HistoryProps): Element {
     const event = selectedEvent();
     if (!event) return null;
     const actor = event.actor;
-    const actorName = actor?.name ?? L("sp.history.detail.noActor");
+    const actorName = actor?.name ?? L("ig.history.detail.noActor");
     const actorSubtitle = actor
       ? [actor.role, actor.email].filter(Boolean).join(" · ")
       : undefined;
     const metaItems: Element[] = [
       metaRow(
-        L("sp.history.detail.timestamp"),
+        L("ig.history.detail.timestamp"),
         h("time", { datetime: event.timestamp }, formatFullMoment(event.timestamp)),
       ),
-      metaRow(L("sp.history.detail.action"), actionLabel(event.action)),
+      metaRow(L("ig.history.detail.action"), actionLabel(event.action)),
       metaRow(
-        L("sp.history.detail.category"),
+        L("ig.history.detail.category"),
         Tag({ variant: CATEGORY_VARIANT[event.category] }, categoryLabel(event.category)),
       ),
       metaRow(
-        L("sp.history.detail.outcome"),
+        L("ig.history.detail.outcome"),
         Tag({ variant: OUTCOME_VARIANT[event.outcome] }, outcomeLabel(event.outcome)),
       ),
       metaRow(
-        L("sp.history.detail.severity"),
+        L("ig.history.detail.severity"),
         Indicator({
           variant: SEVERITY_INDICATOR[event.severity],
           size: "sm",
           label: severityLabel(event.severity),
         }),
       ),
-      metaRow(L("sp.history.detail.source"), event.source),
+      metaRow(L("ig.history.detail.source"), event.source),
     ];
     if (event.resource) {
       metaItems.push(
         metaRow(
-          L("sp.history.detail.resource"),
-          h("span", { class: "sp-history-meta-resource" }, [
+          L("ig.history.detail.resource"),
+          h("span", { class: "ig-history-meta-resource" }, [
             h("span", {}, resourceLabel(event)),
-            h("code", { class: "sp-history-code" }, resourceTechnicalLabel(event)),
+            h("code", { class: "ig-history-code" }, resourceTechnicalLabel(event)),
           ]),
         ),
       );
     }
-    metaItems.push(metaRow("ID", h("code", { class: "sp-history-code" }, event.id)));
+    metaItems.push(metaRow("ID", h("code", { class: "ig-history-code" }, event.id)));
 
     const contextItems: Element[] = [];
     if (event.correlationId) {
@@ -1109,32 +1109,32 @@ export function History(props: HistoryProps): Element {
         {
           variant: "ghost",
           size: "icon",
-          "aria-label": () => L("sp.history.detail.copyId"),
-          onclick: () => void copyText(event.correlationId ?? "", "sp.history.detail.copiedId"),
+          "aria-label": () => L("ig.history.detail.copyId"),
+          onclick: () => void copyText(event.correlationId ?? "", "ig.history.detail.copiedId"),
         },
         Icon({ name: "copy", size: 14 }),
       );
       contextItems.push(
         metaRow(
-          L("sp.history.detail.correlationId"),
-          h("span", { class: "sp-history-copy-row" }, [
-            h("code", { class: "sp-history-code" }, event.correlationId),
-            Tooltip({ trigger: copyButton, side: "left" }, () => L("sp.history.detail.copyId")),
+          L("ig.history.detail.correlationId"),
+          h("span", { class: "ig-history-copy-row" }, [
+            h("code", { class: "ig-history-code" }, event.correlationId),
+            Tooltip({ trigger: copyButton, side: "left" }, () => L("ig.history.detail.copyId")),
           ]),
         ),
       );
     }
     if (event.sessionId) {
       contextItems.push(
-        metaRow(L("sp.history.detail.sessionId"), h("code", { class: "sp-history-code" }, event.sessionId)),
+        metaRow(L("ig.history.detail.sessionId"), h("code", { class: "ig-history-code" }, event.sessionId)),
       );
     }
     if (event.ip) {
-      contextItems.push(metaRow(L("sp.history.detail.ip"), event.ip));
+      contextItems.push(metaRow(L("ig.history.detail.ip"), event.ip));
     }
     if (event.userAgent) {
       contextItems.push(
-        metaRow(L("sp.history.detail.userAgent"), h("span", { class: "sp-history-ua" }, event.userAgent)),
+        metaRow(L("ig.history.detail.userAgent"), h("span", { class: "ig-history-ua" }, event.userAgent)),
       );
     }
 
@@ -1146,43 +1146,43 @@ export function History(props: HistoryProps): Element {
         description: `${actionLabel(event.action)} · ${event.source}`,
         time: new Date(event.timestamp),
         icon: Icon({ name: CATEGORY_ICON[event.category], size: 18 }),
-        class: "sp-history-detail-alert",
+        class: "ig-history-detail-alert",
       }),
       Item({
         leading: { alt: actorName, src: actor?.avatar, text: actor ? undefined : "—" },
         title: actorName,
         subtitle: actorSubtitle,
         meta: actor?.type ? Tag({ variant: "outline" }, actor.type) : undefined,
-        class: "sp-history-detail-actor",
+        class: "ig-history-detail-actor",
       }),
       Separator(),
-      h("section", { class: "sp-history-detail-section" }, [
-        h("h4", { class: "sp-history-detail-heading" }, L("sp.history.detail.event")),
-        h("dl", { class: "sp-history-meta" }, metaItems),
+      h("section", { class: "ig-history-detail-section" }, [
+        h("h4", { class: "ig-history-detail-heading" }, L("ig.history.detail.event")),
+        h("dl", { class: "ig-history-meta" }, metaItems),
       ]),
     ];
     if (contextItems.length > 0) {
       nodes.push(
         Separator(),
-        h("section", { class: "sp-history-detail-section" }, [
-          h("h4", { class: "sp-history-detail-heading" }, L("sp.history.detail.context")),
-          h("dl", { class: "sp-history-meta" }, contextItems),
+        h("section", { class: "ig-history-detail-section" }, [
+          h("h4", { class: "ig-history-detail-heading" }, L("ig.history.detail.context")),
+          h("dl", { class: "ig-history-meta" }, contextItems),
         ]),
       );
     }
     if (event.details && Object.keys(event.details).length > 0) {
       nodes.push(
         Separator(),
-        h("section", { class: "sp-history-detail-section" }, [
-          h("h4", { class: "sp-history-detail-heading" }, L("sp.history.detail.details")),
+        h("section", { class: "ig-history-detail-section" }, [
+          h("h4", { class: "ig-history-detail-heading" }, L("ig.history.detail.details")),
           ScrollArea(
-            { class: "sp-history-json-scroll", orientation: "both" },
-            h("pre", { class: "sp-history-json" }, JSON.stringify(event.details, null, 2)),
+            { class: "ig-history-json-scroll", orientation: "both" },
+            h("pre", { class: "ig-history-json" }, JSON.stringify(event.details, null, 2)),
           ),
         ]),
       );
     }
-    return h("div", { class: "sp-history-detail-pane" }, nodes);
+    return h("div", { class: "ig-history-detail-pane" }, nodes);
   }
 
   function changesPane(): Element | null {
@@ -1193,7 +1193,7 @@ export function History(props: HistoryProps): Element {
       return Empty({
         variant: "outline",
         icon: Icon({ name: "file-text", size: 24 }),
-        title: L("sp.history.detail.noChanges"),
+        title: L("ig.history.detail.noChanges"),
       });
     }
     const rows = changes.map((change, index) => ({
@@ -1203,16 +1203,16 @@ export function History(props: HistoryProps): Element {
       after: formatValue(change.after),
     }));
     const columns: DataTableColumn<(typeof rows)[number]>[] = [
-      { key: "field", header: L("sp.history.detail.field"), width: 170 },
+      { key: "field", header: L("ig.history.detail.field"), width: 170 },
       {
         key: "before",
-        header: L("sp.history.detail.before"),
-        cell: (row) => h("code", { class: "sp-history-diff" }, row.before),
+        header: L("ig.history.detail.before"),
+        cell: (row) => h("code", { class: "ig-history-diff" }, row.before),
       },
       {
         key: "after",
-        header: L("sp.history.detail.after"),
-        cell: (row) => h("code", { class: "sp-history-diff" }, row.after),
+        header: L("ig.history.detail.after"),
+        cell: (row) => h("code", { class: "ig-history-diff" }, row.after),
       },
     ];
     return DataTable({
@@ -1225,7 +1225,7 @@ export function History(props: HistoryProps): Element {
       filters: false,
       cellSelection: false,
       select: false,
-      class: "sp-history-detail-table",
+      class: "ig-history-detail-table",
     });
   }
 
@@ -1237,17 +1237,17 @@ export function History(props: HistoryProps): Element {
         variant: "outline",
         size: "sm",
         onclick: () =>
-          void copyText(JSON.stringify(event, null, 2), "sp.history.detail.copied"),
+          void copyText(JSON.stringify(event, null, 2), "ig.history.detail.copied"),
       },
-      [Icon({ name: "copy", size: 14 }), () => L("sp.history.detail.copy")],
+      [Icon({ name: "copy", size: 14 }), () => L("ig.history.detail.copy")],
     );
-    return h("div", { class: "sp-history-raw-pane" }, [
-      Toolbar({ class: "sp-history-raw-toolbar" }, [
-        Tooltip({ trigger: copyButton, side: "bottom" }, () => L("sp.history.detail.copy")),
+    return h("div", { class: "ig-history-raw-pane" }, [
+      Toolbar({ class: "ig-history-raw-toolbar" }, [
+        Tooltip({ trigger: copyButton, side: "bottom" }, () => L("ig.history.detail.copy")),
       ]),
       ScrollArea(
-        { class: "sp-history-json-scroll", orientation: "both" },
-        h("pre", { class: "sp-history-json" }, JSON.stringify(event, null, 2)),
+        { class: "ig-history-json-scroll", orientation: "both" },
+        h("pre", { class: "ig-history-json" }, JSON.stringify(event, null, 2)),
       ),
     ]);
   }
@@ -1256,22 +1256,22 @@ export function History(props: HistoryProps): Element {
     value: drawerTab,
     onValueChange: (value: string) => drawerTab(value),
     variant: "line",
-    class: "sp-history-detail-tabs",
+    class: "ig-history-detail-tabs",
     items: [
       {
         value: "overview",
-        label: () => L("sp.history.detail.overview"),
-        content: h("div", { class: "sp-history-pane-host" }, () => overviewPane()),
+        label: () => L("ig.history.detail.overview"),
+        content: h("div", { class: "ig-history-pane-host" }, () => overviewPane()),
       },
       {
         value: "changes",
-        label: () => L("sp.history.detail.changes"),
-        content: h("div", { class: "sp-history-pane-host" }, () => changesPane()),
+        label: () => L("ig.history.detail.changes"),
+        content: h("div", { class: "ig-history-pane-host" }, () => changesPane()),
       },
       {
         value: "raw",
-        label: () => L("sp.history.detail.raw"),
-        content: h("div", { class: "sp-history-pane-host" }, () => rawPane()),
+        label: () => L("ig.history.detail.raw"),
+        content: h("div", { class: "ig-history-pane-host" }, () => rawPane()),
       },
     ],
   });
@@ -1281,12 +1281,12 @@ export function History(props: HistoryProps): Element {
       open: drawerOpen,
       onOpenChange: (open: boolean) => drawerOpen(open),
       side: "right",
-      title: () => L("sp.history.detail.title"),
+      title: () => L("ig.history.detail.title"),
       description: () => selectedEvent()?.summary ?? "",
-      class: "sp-history-drawer",
+      class: "ig-history-drawer",
       footer: Button(
         { variant: "outline", onclick: () => drawerOpen(false) },
-        () => t("sp.close")(),
+        () => t("ig.close")(),
       ),
     },
     detailTabs,
@@ -1298,7 +1298,7 @@ export function History(props: HistoryProps): Element {
     {
       variant: "outline",
       size: "icon",
-      "aria-label": () => L("sp.history.refresh"),
+      "aria-label": () => L("ig.history.refresh"),
       onclick: () => void load(),
     },
     () =>
@@ -1315,55 +1315,55 @@ export function History(props: HistoryProps): Element {
       if (value) void load(false, { silent: true });
     },
     disabled: !canLive,
-    "aria-label": () => L("sp.history.live"),
+    "aria-label": () => L("ig.history.live"),
   });
 
-  const header = h("header", { class: "sp-history-header" }, [
-    h("div", { class: "sp-history-heading" }, [
-      h("span", { class: "sp-history-heading-icon" }, Icon({ name: "list", size: 20 })),
-      h("div", { class: "sp-history-heading-text" }, [
-        h("h2", { class: "sp-history-title" }, title ?? (() => L("sp.history.title"))),
-        h("p", { class: "sp-history-subtitle" }, subtitle ?? (() => L("sp.history.subtitle"))),
+  const header = h("header", { class: "ig-history-header" }, [
+    h("div", { class: "ig-history-heading" }, [
+      h("span", { class: "ig-history-heading-icon" }, Icon({ name: "list", size: 20 })),
+      h("div", { class: "ig-history-heading-text" }, [
+        h("h2", { class: "ig-history-title" }, title ?? (() => L("ig.history.title"))),
+        h("p", { class: "ig-history-subtitle" }, subtitle ?? (() => L("ig.history.subtitle"))),
       ]),
     ]),
     Toolbar(
       {
-        class: "sp-history-actions",
+        class: "ig-history-actions",
         role: "toolbar",
-        "aria-label": () => L("sp.history.title"),
+        "aria-label": () => L("ig.history.title"),
       },
       [
-        h("div", { class: "sp-history-live-control" }, [
+        h("div", { class: "ig-history-live-control" }, [
           Indicator({
             variant: () => (live() && canLive ? "success" : "neutral"),
             size: "sm",
             pulse: () => live() && canLive,
             label: () =>
               live() && canLive
-                ? L("sp.history.live")
+                ? L("ig.history.live")
                 : canLive
-                  ? L("sp.history.paused")
-                  : L("sp.history.static"),
+                  ? L("ig.history.paused")
+                  : L("ig.history.static"),
           }),
-          Tooltip({ trigger: liveSwitch, side: "bottom" }, () => L("sp.history.liveHint")),
+          Tooltip({ trigger: liveSwitch, side: "bottom" }, () => L("ig.history.liveHint")),
         ]),
         Tooltip(
           { trigger: refreshButton, side: "bottom" },
-          () => L("sp.history.refresh"),
+          () => L("ig.history.refresh"),
         ),
         DropdownMenu({
           trigger: Button(
             { variant: "outline", size: "sm" },
-            [Icon({ name: "download", size: 14 }), () => L("sp.history.export")],
+            [Icon({ name: "download", size: 14 }), () => L("ig.history.export")],
           ),
           align: "end",
           items: [
             {
-              label: () => L("sp.history.exportCsv"),
+              label: () => L("ig.history.exportCsv"),
               onSelect: () => void exportEvents("csv"),
             },
             {
-              label: () => L("sp.history.exportXlsx"),
+              label: () => L("ig.history.exportXlsx"),
               onSelect: () => void exportEvents("xlsx"),
             },
           ],
@@ -1379,7 +1379,7 @@ export function History(props: HistoryProps): Element {
     {
       class: () =>
         cn(
-          "sp-history",
+          "ig-history",
           typeof cls === "function" ? cls() : cls,
         ),
     },
@@ -1387,7 +1387,7 @@ export function History(props: HistoryProps): Element {
       header,
       stats,
       filters,
-      h("section", { class: "sp-history-panel", "aria-label": () => L("sp.history.title") }, [
+      h("section", { class: "ig-history-panel", "aria-label": () => L("ig.history.title") }, [
         results,
         resultsFooter,
       ]),

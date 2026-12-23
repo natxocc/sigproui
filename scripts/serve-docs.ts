@@ -71,4 +71,4 @@ const server = Bun.serve({
   },
 });
 
-console.log(`sigproui docs → http://localhost:${server.port}/`);
+console.log(`ignaui docs → http://localhost:${server.port}/`);

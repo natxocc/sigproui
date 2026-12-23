@@ -1,7 +1,7 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
 import { t } from "../lang/index.ts";
-import type { Child, PropValue } from "sigpro";
+import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
 
@@ -23,7 +23,7 @@ const STAR = () =>
   h("svg", { viewBox: "0 0 24 24", width: "1em", height: "1em", "aria-hidden": "true" },
     h("path", {
       d: "M11.48 3.5a.56.56 0 0 1 1.04 0l2.12 4.3c.16.32.47.55.83.6l4.75.69c.52.08.73.71.35 1.08l-3.44 3.35c-.26.25-.38.62-.32.98l.81 4.73c.09.52-.46.91-.92.67l-4.25-2.23a1 1 0 0 0-.93 0l-4.25 2.23c-.46.24-1.01-.15-.92-.67l.81-4.73a1.1 1.1 0 0 0-.32-.98L3.4 10.17a.62.62 0 0 1 .35-1.08l4.75-.69c.36-.05.67-.28.83-.6l2.15-4.3Z",
-      class: "sp-rating-star-shape",
+      class: "ig-rating-star-shape",
       "stroke-width": "1.4",
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
@@ -49,21 +49,21 @@ export function Rating(props: RatingProps): Element {
 
   const internal = (): string => {
     const sz = readProp(size);
-    return cn("sp-rating", sz && sz !== "default" && `sp-rating--${sz}`);
+    return cn("ig-rating", sz && sz !== "default" && `ig-rating--${sz}`);
   };
 
   return h("div", {
     ...rest,
     class: mergeClass(internal, cls),
     role: "radiogroup",
-    "aria-label": t("sp.rating"),
+    "aria-label": t("ig.rating"),
     onmouseleave: () => hover(null),
   }, Array.from({ length: max }, (_, i) => {
     const n = i + 1;
     return h("button", {
       type: "button",
-      class: () => "sp-rating-star" + (n <= active() ? " is-active" : ""),
-      "aria-label": () => t(n > 1 ? "sp.stars" : "sp.star", { count: n })(),
+      class: () => "ig-rating-star" + (n <= active() ? " is-active" : ""),
+      "aria-label": () => t(n > 1 ? "ig.stars" : "ig.star", { count: n })(),
       "aria-checked": () => (cur() === n ? "true" : "false"),
       role: "radio",
       disabled: () => isDisabled() || undefined,

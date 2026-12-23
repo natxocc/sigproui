@@ -15,9 +15,9 @@ export const radioGroupPage: ComponentPage = {
     {
       id: "basic",
       label: "Basic",
-      code: `// import { signal } from "sigpro";
-// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { RadioGroup } from "sigproui";
+      code: `// import { signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { RadioGroup } from "ignaui";
 
 ${itemsCode}
 
@@ -35,8 +35,8 @@ return div({ class: "flex flex-col gap-2" }, [
     {
       id: "sizes",
       label: "Sizes",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { RadioGroup } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { RadioGroup } from "ignaui";
 
 ${itemsCode}
 
@@ -49,8 +49,8 @@ return div({ class: "flex flex-col gap-4" }, [
     {
       id: "states",
       label: "Orientation & states",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { RadioGroup } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { RadioGroup } from "ignaui";
 
 ${itemsCode}
 

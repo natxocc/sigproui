@@ -8,8 +8,8 @@ export const labelPage: ComponentPage = {
     {
       id: "basic",
       label: "With input",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Input, Label } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Input, Label } from "ignaui";
 
 return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Label({ htmlFor: "label-email" }, "Email"),
@@ -19,8 +19,8 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     {
       id: "for-alias",
       label: "Using for",
-      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
-// import { Input, Label } from "sigproui";
+      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Input, Label } from "ignaui";
 
 return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Label({ for: "label-name" }, "Name"),

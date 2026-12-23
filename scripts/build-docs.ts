@@ -13,7 +13,7 @@ const OUT = "./docs-site";
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 
-// 1. Bundle the docs app (sigpro is bundled in — it's a dev dependency).
+// 1. Bundle the docs app (ignajs is bundled in — it's a dev dependency).
 const result = await Bun.build({
   entrypoints: ["./docs/main.ts"],
   outdir: OUT,

@@ -25,7 +25,7 @@ const UNITS: [Unit, number][] = [
 
 /**
  * Formats a date as human relative time ("5 minutes ago", "hace 5 minutos")
- * using the active SigProUI locale and `Intl.RelativeTimeFormat`.
+ * using the active ignaUI locale and `Intl.RelativeTimeFormat`.
  */
 export function relativeTime(
   value: Date | string | number,

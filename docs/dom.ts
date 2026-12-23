@@ -1,11 +1,11 @@
-import { exposeTags } from "sigpro/tags";
-import type { Child } from "sigpro";
+import { exposeTags } from "ignajs/tags";
+import type { Child } from "ignajs";
 
 // Page modules build their examples at import time, so tags must exist first.
 exposeTags();
 
 /**
- * Lazy wrappers around SigPro's exposed HTML tags. Lazy so importing this
+ * Lazy wrappers around ignaJS's exposed HTML tags. Lazy so importing this
  * module before `exposeTags()` runs is safe.
  */
 type TagFn = (

@@ -1,4 +1,4 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { cn } from "../core/cn.ts";
 import { locale, t } from "../lang/index.ts";
 import { onCleanup } from "../primitives/dom.ts";
@@ -192,7 +192,7 @@ export function Notifier(props: NotifierProps): Element {
   /* -------------------------------- Actions -------------------------------- */
 
   function errorText(error?: string): string {
-    return error || L("sp.notifier.error.generic");
+    return error || L("ig.notifier.error.generic");
   }
 
   function runAction(notice: NotifierNotice, action: NotifierAction): void {
@@ -217,7 +217,7 @@ export function Notifier(props: NotifierProps): Element {
 
   function markAllRead(): void {
     engine.markAllRead();
-    feedback({ kind: "info", text: L("sp.notifier.feedback.markedAllRead") });
+    feedback({ kind: "info", text: L("ig.notifier.feedback.markedAllRead") });
   }
 
   function actionButton(notice: NotifierNotice, action: NotifierAction, prominent = false): Element {
@@ -228,14 +228,14 @@ export function Notifier(props: NotifierProps): Element {
       {
         type: "button",
         class: cn(
-          "sp-notifier-btn",
+          "ig-notifier-btn",
           (prominent || action.primary || suggested) && "is-primary",
           suggested && "is-suggested",
         ),
         disabled: () => pending() === key || notice.status !== "active",
         onclick: () => runAction(notice, action),
       },
-      pending() === key ? h("span", { class: "sp-notifier-spinner" }) : null,
+      pending() === key ? h("span", { class: "ig-notifier-spinner" }) : null,
       action.label,
     );
   }
@@ -258,34 +258,34 @@ export function Notifier(props: NotifierProps): Element {
     const items: Element[] = [];
     if (notice.status === "active") {
       items.push(
-        menuItem(L("sp.notifier.action.snooze1h"), () => engine.snooze(notice.id, Date.now() + 60 * MIN)),
-        menuItem(L("sp.notifier.action.snooze4h"), () => engine.snooze(notice.id, Date.now() + 240 * MIN)),
+        menuItem(L("ig.notifier.action.snooze1h"), () => engine.snooze(notice.id, Date.now() + 60 * MIN)),
+        menuItem(L("ig.notifier.action.snooze4h"), () => engine.snooze(notice.id, Date.now() + 240 * MIN)),
         menuItem(
-          notice.unread ? L("sp.notifier.action.markRead") : L("sp.notifier.action.markUnread"),
+          notice.unread ? L("ig.notifier.action.markRead") : L("ig.notifier.action.markUnread"),
           () => engine.setRead(notice.id, notice.unread),
         ),
-        menuItem(L("sp.notifier.action.dismiss"), () => {
+        menuItem(L("ig.notifier.action.dismiss"), () => {
           engine.done(notice.id);
           removePeek(notice.id);
         }),
       );
     } else if (notice.status === "snoozed") {
       items.push(
-        menuItem(L("sp.notifier.action.wake"), () => engine.wake(notice.id)),
-        menuItem(L("sp.notifier.action.dismiss"), () => engine.done(notice.id)),
+        menuItem(L("ig.notifier.action.wake"), () => engine.wake(notice.id)),
+        menuItem(L("ig.notifier.action.dismiss"), () => engine.done(notice.id)),
       );
     } else {
-      items.push(menuItem(L("sp.notifier.action.restore"), () => engine.restore(notice.id)));
+      items.push(menuItem(L("ig.notifier.action.restore"), () => engine.restore(notice.id)));
     }
     return h(
       "details",
-      { class: "sp-notifier-menu" },
+      { class: "ig-notifier-menu" },
       h(
         "summary",
-        { class: "sp-notifier-menu-trigger", "aria-label": L("sp.notifier.action.more"), title: L("sp.notifier.action.more") },
+        { class: "ig-notifier-menu-trigger", "aria-label": L("ig.notifier.action.more"), title: L("ig.notifier.action.more") },
         Icon({ name: "more-horizontal", size: 16 }),
       ),
-      h("div", { class: "sp-notifier-menu-list" }, ...items),
+      h("div", { class: "ig-notifier-menu-list" }, ...items),
     );
   }
 
@@ -295,10 +295,10 @@ export function Notifier(props: NotifierProps): Element {
     return h(
       "span",
       {
-        class: "sp-notifier-source",
+        class: "ig-notifier-source",
         style: { "--notifier-source-color": notice.sourceColor ?? "var(--info)" },
       },
-      h("span", { class: "sp-notifier-source-icon" }, Icon({ name: notice.sourceIcon ?? "inbox", size: 13 })),
+      h("span", { class: "ig-notifier-source-icon" }, Icon({ name: notice.sourceIcon ?? "inbox", size: 13 })),
       h("span", {}, notice.sourceName),
     );
   }
@@ -306,32 +306,32 @@ export function Notifier(props: NotifierProps): Element {
   function noticeMainContent(notice: NotifierNotice, showReason: boolean): Element[] {
     const tags: Element[] = [];
     if (notice.priority === "critical" || notice.priority === "high") {
-      tags.push(Tag({ variant: PRIORITY_VARIANT[notice.priority] }, L(`sp.notifier.${notice.priority}`)));
+      tags.push(Tag({ variant: PRIORITY_VARIANT[notice.priority] }, L(`ig.notifier.${notice.priority}`)));
     }
-    if (notice.status === "snoozed") tags.push(Tag({ variant: "secondary" }, L("sp.notifier.snoozed")));
-    if (notice.status === "done") tags.push(Tag({ variant: "success" }, L("sp.notifier.done")));
+    if (notice.status === "snoozed") tags.push(Tag({ variant: "secondary" }, L("ig.notifier.snoozed")));
+    if (notice.status === "done") tags.push(Tag({ variant: "success" }, L("ig.notifier.done")));
     const meta: Element[] = [
       sourceChip(notice),
       h("time", { datetime: notice.updatedAt }, formatMoment(notice.updatedAt)),
     ];
     if (notice.status === "active" && notice.unread) {
-      meta.push(h("span", { class: "sp-notifier-unread-dot", title: L("sp.notifier.unread") }));
+      meta.push(h("span", { class: "ig-notifier-unread-dot", title: L("ig.notifier.unread") }));
     }
     if (notice.updates > 1) {
-      meta.push(h("span", { class: "sp-notifier-updates" }, L("sp.notifier.updates", { count: notice.updates })));
+      meta.push(h("span", { class: "ig-notifier-updates" }, L("ig.notifier.updates", { count: notice.updates })));
     }
     const reasonAction =
       showReason && notice.suggestion
         ? notice.actions.find((action) => action.id === notice.suggestion?.actionId)
         : undefined;
     return [
-      h("div", { class: "sp-notifier-item-head" }, h("div", { class: "sp-notifier-item-meta" }, ...meta), ...tags),
-      h("div", { class: "sp-notifier-item-title" }, notice.title),
-      notice.body ? h("div", { class: "sp-notifier-item-body" }, notice.body) : null,
+      h("div", { class: "ig-notifier-item-head" }, h("div", { class: "ig-notifier-item-meta" }, ...meta), ...tags),
+      h("div", { class: "ig-notifier-item-title" }, notice.title),
+      notice.body ? h("div", { class: "ig-notifier-item-body" }, notice.body) : null,
       notice.suggestion && reasonAction
         ? h(
             "div",
-            { class: "sp-notifier-reason" },
+            { class: "ig-notifier-reason" },
             Icon({ name: "star", size: 12 }),
             h("span", {}, notice.suggestion.reason),
           )
@@ -346,12 +346,12 @@ export function Notifier(props: NotifierProps): Element {
           "button",
           {
             type: "button",
-            class: "sp-notifier-item-main is-button",
+            class: "ig-notifier-item-main is-button",
             onclick: () => openNotice(notice),
           },
           ...content,
         )
-      : h("div", { class: "sp-notifier-item-main" }, ...content);
+      : h("div", { class: "ig-notifier-item-main" }, ...content);
     const actions: Element[] = [];
     if (notice.status === "active") {
       for (const action of notice.actions) actions.push(actionButton(notice, action));
@@ -361,14 +361,14 @@ export function Notifier(props: NotifierProps): Element {
       "article",
       {
         class: cn(
-          "sp-notifier-item",
+          "ig-notifier-item",
           notice.status === "active" && notice.unread && "is-unread",
           notice.status === "snoozed" && "is-snoozed",
           notice.status === "done" && "is-done",
         ),
       },
       head,
-      h("div", { class: "sp-notifier-item-actions" }, ...actions),
+      h("div", { class: "ig-notifier-item-actions" }, ...actions),
     );
   }
 
@@ -378,7 +378,7 @@ export function Notifier(props: NotifierProps): Element {
     return h(
       "div",
       {
-        class: cn("sp-notifier-feedback", value.kind === "error" && "is-error"),
+        class: cn("ig-notifier-feedback", value.kind === "error" && "is-error"),
         role: value.kind === "error" ? "alert" : "status",
       },
       Icon({ name: value.kind === "error" ? "circle-alert" : "circle-check", size: 14 }),
@@ -389,10 +389,10 @@ export function Notifier(props: NotifierProps): Element {
   function renderEmpty(filtered = false): Element {
     return h(
       "div",
-      { class: "sp-notifier-empty" },
+      { class: "ig-notifier-empty" },
       Icon({ name: "circle-check", size: 28 }),
-      h("strong", {}, filtered ? L("sp.notifier.emptyFiltered") : L("sp.notifier.empty")),
-      filtered ? null : h("span", {}, L("sp.notifier.emptyHint")),
+      h("strong", {}, filtered ? L("ig.notifier.emptyFiltered") : L("ig.notifier.empty")),
+      filtered ? null : h("span", {}, L("ig.notifier.emptyHint")),
     );
   }
 
@@ -413,23 +413,23 @@ export function Notifier(props: NotifierProps): Element {
     const ordered = [suggested, ...others].filter(Boolean) as NotifierAction[];
     return h(
       "section",
-      { class: "sp-notifier-recommend" },
+      { class: "ig-notifier-recommend" },
       h(
         "div",
-        { class: "sp-notifier-recommend-head" },
+        { class: "ig-notifier-recommend-head" },
         h(
           "span",
-          { class: "sp-notifier-recommend-label" },
+          { class: "ig-notifier-recommend-label" },
           Icon({ name: "star", size: 13 }),
-          L("sp.notifier.recommended"),
+          L("ig.notifier.recommended"),
         ),
         sourceChip(notice),
       ),
-      h("strong", { class: "sp-notifier-recommend-title" }, notice.title),
-      h("p", { class: "sp-notifier-recommend-reason" }, notice.suggestion?.reason),
+      h("strong", { class: "ig-notifier-recommend-title" }, notice.title),
+      h("p", { class: "ig-notifier-recommend-reason" }, notice.suggestion?.reason),
       h(
         "div",
-        { class: "sp-notifier-recommend-actions" },
+        { class: "ig-notifier-recommend-actions" },
         ...ordered.map((action) => actionButton(notice, action, true)),
       ),
     );
@@ -443,28 +443,28 @@ export function Notifier(props: NotifierProps): Element {
     const content = noticeMainContent(notice, true);
     return h(
       "div",
-      { class: "sp-notifier-peek", role: "status" },
+      { class: "ig-notifier-peek", role: "status" },
       h(
         "div",
-        { class: "sp-notifier-peek-top" },
-        h("span", { class: "sp-notifier-peek-kicker" }, L("sp.notifier.title")),
+        { class: "ig-notifier-peek-top" },
+        h("span", { class: "ig-notifier-peek-kicker" }, L("ig.notifier.title")),
         h(
           "button",
           {
             type: "button",
-            class: "sp-notifier-peek-close",
-            "aria-label": L("sp.notifier.action.dismissPeek"),
-            title: L("sp.notifier.action.dismissPeek"),
+            class: "ig-notifier-peek-close",
+            "aria-label": L("ig.notifier.action.dismissPeek"),
+            title: L("ig.notifier.action.dismissPeek"),
             onclick: () => removePeek(notice.id),
           },
           Icon({ name: "x", size: 15 }),
         ),
       ),
       notice.target
-        ? h("button", { type: "button", class: "sp-notifier-peek-main", onclick: () => openNotice(notice) }, ...content)
-        : h("div", { class: "sp-notifier-peek-main" }, ...content),
+        ? h("button", { type: "button", class: "ig-notifier-peek-main", onclick: () => openNotice(notice) }, ...content)
+        : h("div", { class: "ig-notifier-peek-main" }, ...content),
       suggested
-        ? h("div", { class: "sp-notifier-peek-actions" }, actionButton(notice, suggested, true))
+        ? h("div", { class: "ig-notifier-peek-actions" }, actionButton(notice, suggested, true))
         : null,
     );
   }
@@ -473,17 +473,17 @@ export function Notifier(props: NotifierProps): Element {
     if (!shortcuts.length) return null;
     return h(
       "div",
-      { class: "sp-notifier-shortcuts" },
-      h("div", { class: "sp-notifier-shortcuts-label" }, L("sp.notifier.shortcuts")),
+      { class: "ig-notifier-shortcuts" },
+      h("div", { class: "ig-notifier-shortcuts-label" }, L("ig.notifier.shortcuts")),
       h(
         "div",
-        { class: "sp-notifier-shortcuts-row" },
+        { class: "ig-notifier-shortcuts-row" },
         ...shortcuts.map((shortcut) => {
           const inner = [
             h(
               "span",
               {
-                class: "sp-notifier-shortcut-icon",
+                class: "ig-notifier-shortcut-icon",
                 style: { "--notifier-source-color": shortcut.color ?? "var(--info)" },
               },
               Icon({ name: shortcut.icon ?? "inbox", size: 15 }),
@@ -494,7 +494,7 @@ export function Notifier(props: NotifierProps): Element {
             ? h(
                 "a",
                 {
-                  class: "sp-notifier-shortcut",
+                  class: "ig-notifier-shortcut",
                   href: shortcut.href,
                   target: "_blank",
                   rel: "noopener noreferrer",
@@ -503,7 +503,7 @@ export function Notifier(props: NotifierProps): Element {
               )
             : h(
                 "button",
-                { type: "button", class: "sp-notifier-shortcut", onclick: () => shortcut.onSelect?.() },
+                { type: "button", class: "ig-notifier-shortcut", onclick: () => shortcut.onSelect?.() },
                 ...inner,
               );
         }),
@@ -523,8 +523,8 @@ export function Notifier(props: NotifierProps): Element {
         renderEmpty(),
         h(
           "div",
-          { class: "sp-notifier-compact-foot" },
-          h("button", { type: "button", class: "sp-notifier-linkbtn", onclick: openFull }, L("sp.notifier.viewAll")),
+          { class: "ig-notifier-compact-foot" },
+          h("button", { type: "button", class: "ig-notifier-linkbtn", onclick: openFull }, L("ig.notifier.viewAll")),
         ),
       ].filter(Boolean) as Element[];
     }
@@ -535,20 +535,20 @@ export function Notifier(props: NotifierProps): Element {
       recommended ? renderRecommendation(recommended) : null,
       h(
         "div",
-        { class: "sp-notifier-list", role: "list" },
+        { class: "ig-notifier-list", role: "list" },
         ...rest.map((notice) => renderNotice(notice)),
       ),
       renderShortcuts(),
       h(
         "div",
-        { class: "sp-notifier-compact-foot" },
+        { class: "ig-notifier-compact-foot" },
         snap.unreadCount > 0
-          ? h("button", { type: "button", class: "sp-notifier-linkbtn", onclick: markAllRead }, L("sp.notifier.markAllRead"))
+          ? h("button", { type: "button", class: "ig-notifier-linkbtn", onclick: markAllRead }, L("ig.notifier.markAllRead"))
           : null,
         h(
           "button",
-          { type: "button", class: "sp-notifier-linkbtn is-strong", onclick: openFull },
-          L("sp.notifier.viewAll"),
+          { type: "button", class: "ig-notifier-linkbtn is-strong", onclick: openFull },
+          L("ig.notifier.viewAll"),
           Icon({ name: "chevron-right", size: 14 }),
         ),
       ),
@@ -578,18 +578,18 @@ export function Notifier(props: NotifierProps): Element {
     const filters: NotifierFilter[] = ["all", "pending", "unread", "snoozed", "done"];
     return h(
       "div",
-      { class: "sp-notifier-filters", role: "group", "aria-label": L("sp.notifier.title") },
+      { class: "ig-notifier-filters", role: "group", "aria-label": L("ig.notifier.title") },
       ...filters.map((value) =>
         h(
           "button",
           {
             type: "button",
-            class: () => cn("sp-notifier-filter", filter() === value && "is-active"),
+            class: () => cn("ig-notifier-filter", filter() === value && "is-active"),
             "aria-pressed": () => String(filter() === value),
             onclick: () => filter(value),
           },
-          L(`sp.notifier.filter.${value}`),
-          h("span", { class: "sp-notifier-filter-count" }, String(counts[value])),
+          L(`ig.notifier.filter.${value}`),
+          h("span", { class: "ig-notifier-filter-count" }, String(counts[value])),
         ),
       ),
     );
@@ -600,7 +600,7 @@ export function Notifier(props: NotifierProps): Element {
     if (!notices.length) return renderEmpty(true);
     return h(
       "div",
-      { class: "sp-notifier-list is-full", role: "list" },
+      { class: "ig-notifier-list is-full", role: "list" },
       ...notices.map((notice) => renderNotice(notice)),
     );
   }
@@ -610,62 +610,62 @@ export function Notifier(props: NotifierProps): Element {
   function modeSelect(): Element {
     return Select({
       items: () => [
-        { value: "available", label: L("sp.notifier.mode.available") },
-        { value: "focus", label: L("sp.notifier.mode.focus") },
-        { value: "paused", label: L("sp.notifier.mode.paused") },
+        { value: "available", label: L("ig.notifier.mode.available") },
+        { value: "focus", label: L("ig.notifier.mode.focus") },
+        { value: "paused", label: L("ig.notifier.mode.paused") },
       ],
       value: () => snapshot().mode,
       size: "sm",
-      class: "sp-notifier-mode-select",
-      "aria-label": L("sp.notifier.mode"),
+      class: "ig-notifier-mode-select",
+      "aria-label": L("ig.notifier.mode"),
       onValueChange: (value) => engine.setMode(value as NotifierMode),
     });
   }
 
   const policyLine = h(
     "div",
-    { class: "sp-notifier-policy" },
+    { class: "ig-notifier-policy" },
     () => {
       const mode = snapshot().mode;
       return [
-        h("span", { class: "sp-notifier-policy-dot", "data-mode": mode }),
-        h("span", {}, L(`sp.notifier.policy.${mode}`)),
+        h("span", { class: "ig-notifier-policy-dot", "data-mode": mode }),
+        h("span", {}, L(`ig.notifier.policy.${mode}`)),
       ];
     },
   );
 
   const compactHeader = h(
     "header",
-    { class: "sp-notifier-head" },
+    { class: "ig-notifier-head" },
     h(
       "div",
-      { class: "sp-notifier-brand" },
-      h("span", { class: "sp-notifier-brand-mark" }, Icon({ name: "inbox", size: 18 })),
+      { class: "ig-notifier-brand" },
+      h("span", { class: "ig-notifier-brand-mark" }, Icon({ name: "inbox", size: 18 })),
       h(
         "div",
-        { class: "sp-notifier-brand-text" },
-        h("strong", {}, title ?? L("sp.notifier.title")),
+        { class: "ig-notifier-brand-text" },
+        h("strong", {}, title ?? L("ig.notifier.title")),
         h(
           "span",
-          { class: "sp-notifier-brand-sub" },
+          { class: "ig-notifier-brand-sub" },
           () => {
             const count = snapshot().unreadCount;
-            return count > 0 ? `${count} ${L("sp.notifier.filter.unread").toLowerCase()}` : L("sp.notifier.empty");
+            return count > 0 ? `${count} ${L("ig.notifier.filter.unread").toLowerCase()}` : L("ig.notifier.empty");
           },
         ),
       ),
     ),
     h(
       "div",
-      { class: "sp-notifier-head-tools" },
+      { class: "ig-notifier-head-tools" },
       modeSelect(),
       h(
         "button",
         {
           type: "button",
-          class: "sp-notifier-iconbtn",
-          "aria-label": L("sp.notifier.close"),
-          title: L("sp.notifier.close"),
+          class: "ig-notifier-iconbtn",
+          "aria-label": L("ig.notifier.close"),
+          title: L("ig.notifier.close"),
           onclick: closeAll,
         },
         Icon({ name: "x", size: 16 }),
@@ -676,59 +676,59 @@ export function Notifier(props: NotifierProps): Element {
   const compactPanelEl = h(
     "section",
     {
-      class: "sp-notifier-panel",
+      class: "ig-notifier-panel",
       role: "dialog",
-      "aria-label": title ?? L("sp.notifier.title"),
+      "aria-label": title ?? L("ig.notifier.title"),
       tabindex: "-1",
     },
     compactHeader,
     policyLine,
-    h("div", { class: "sp-notifier-compact-body" }, () => renderCompactBody()),
+    h("div", { class: "ig-notifier-compact-body" }, () => renderCompactBody()),
   );
 
   const fullSearch = Input({
     type: "search",
     size: "sm",
     value: query,
-    placeholder: L("sp.notifier.search"),
-    "aria-label": L("sp.notifier.search"),
+    placeholder: L("ig.notifier.search"),
+    "aria-label": L("ig.notifier.search"),
     oninput: (event: Event) => query((event.target as HTMLInputElement).value),
   });
 
   const fullSourceSelect = Select({
     items: () => [
-      { value: "all", label: L("sp.notifier.allSources") },
+      { value: "all", label: L("ig.notifier.allSources") },
       ...sources.map((source) => ({ value: source.id, label: source.name })),
     ],
     value: sourceFilter,
     size: "sm",
-    class: "sp-notifier-source-select",
-    "aria-label": L("sp.notifier.sourceFilter"),
+    class: "ig-notifier-source-select",
+    "aria-label": L("ig.notifier.sourceFilter"),
     onValueChange: (value) => sourceFilter(value),
   });
 
   const centerEl = h(
     "section",
     {
-      class: "sp-notifier-center",
+      class: "ig-notifier-center",
       role: "dialog",
       "aria-modal": "true",
-      "aria-label": L("sp.notifier.centerTitle"),
+      "aria-label": L("ig.notifier.centerTitle"),
       tabindex: "-1",
     },
     h(
       "header",
-      { class: "sp-notifier-center-head" },
+      { class: "ig-notifier-center-head" },
       h(
         "div",
-        { class: "sp-notifier-center-title" },
+        { class: "ig-notifier-center-title" },
         h(
           "button",
           {
             type: "button",
-            class: "sp-notifier-iconbtn",
-            "aria-label": L("sp.notifier.back"),
-            title: L("sp.notifier.back"),
+            class: "ig-notifier-iconbtn",
+            "aria-label": L("ig.notifier.back"),
+            title: L("ig.notifier.back"),
             onclick: () => {
               feedback(null);
               stage("compact");
@@ -737,51 +737,51 @@ export function Notifier(props: NotifierProps): Element {
           },
           Icon({ name: "chevron-left", size: 16 }),
         ),
-        h("span", { class: "sp-notifier-brand-mark" }, Icon({ name: "inbox", size: 18 })),
-        h("h2", {}, L("sp.notifier.centerTitle")),
+        h("span", { class: "ig-notifier-brand-mark" }, Icon({ name: "inbox", size: 18 })),
+        h("h2", {}, L("ig.notifier.centerTitle")),
       ),
       h(
         "div",
-        { class: "sp-notifier-head-tools" },
+        { class: "ig-notifier-head-tools" },
         h(
           "button",
           {
             type: "button",
-            class: "sp-notifier-textbtn",
+            class: "ig-notifier-textbtn",
             disabled: () => snapshot().unreadCount === 0,
             onclick: markAllRead,
           },
-          L("sp.notifier.markAllRead"),
+          L("ig.notifier.markAllRead"),
         ),
         modeSelect(),
         h(
           "button",
           {
             type: "button",
-            class: "sp-notifier-iconbtn",
-            "aria-label": L("sp.notifier.close"),
-            title: L("sp.notifier.close"),
+            class: "ig-notifier-iconbtn",
+            "aria-label": L("ig.notifier.close"),
+            title: L("ig.notifier.close"),
             onclick: closeAll,
           },
           Icon({ name: "x", size: 16 }),
         ),
       ),
     ),
-    h("div", { class: "sp-notifier-center-feedback" }, () => renderFeedback()),
+    h("div", { class: "ig-notifier-center-feedback" }, () => renderFeedback()),
     h(
       "div",
-      { class: "sp-notifier-toolbar" },
-      h("div", { class: "sp-notifier-toolbar-search" }, fullSearch),
+      { class: "ig-notifier-toolbar" },
+      h("div", { class: "ig-notifier-toolbar-search" }, fullSearch),
       fullSourceSelect,
     ),
-    h("div", { class: "sp-notifier-filterbar" }, () => renderFullFilters()),
-    h("div", { class: "sp-notifier-center-list" }, () => renderFullList()),
+    h("div", { class: "ig-notifier-filterbar" }, () => renderFullFilters()),
+    h("div", { class: "ig-notifier-center-list" }, () => renderFullList()),
   );
 
   const overlayEl = h(
     "div",
     {
-      class: "sp-notifier-overlay",
+      class: "ig-notifier-overlay",
       onclick: (event: Event) => {
         if (event.target === event.currentTarget) closeAll();
       },
@@ -793,27 +793,27 @@ export function Notifier(props: NotifierProps): Element {
     "button",
     {
       type: "button",
-      class: () => cn("sp-notifier-bubble", snapshot().criticalUnread > 0 && "has-critical"),
+      class: () => cn("ig-notifier-bubble", snapshot().criticalUnread > 0 && "has-critical"),
       "aria-label": () => {
         const snap = snapshot();
         return snap.unreadCount
-          ? L("sp.notifier.bubbleLabel", { count: snap.unreadCount })
-          : L("sp.notifier.bubbleLabelEmpty");
+          ? L("ig.notifier.bubbleLabel", { count: snap.unreadCount })
+          : L("ig.notifier.bubbleLabelEmpty");
       },
       "aria-haspopup": "dialog",
       "aria-expanded": () => String(stage() !== "closed"),
-      title: L("sp.notifier.title"),
+      title: L("ig.notifier.title"),
       onclick: () => (stage() === "closed" ? openCompact() : closeAll()),
     },
     Icon({ name: "inbox", size: 24 }),
-    h("span", { class: "sp-notifier-badge", "aria-hidden": "true" }, () => {
+    h("span", { class: "ig-notifier-badge", "aria-hidden": "true" }, () => {
       const count = snapshot().unreadCount;
       return count > 99 ? "99+" : count ? String(count) : "";
     }),
-    h("span", { class: "sp-notifier-mode-ring", "aria-hidden": "true" }),
+    h("span", { class: "ig-notifier-mode-ring", "aria-hidden": "true" }),
   );
 
-  const peekLayer = h("div", { class: "sp-notifier-peeks", "aria-live": "polite" }, () =>
+  const peekLayer = h("div", { class: "ig-notifier-peeks", "aria-live": "polite" }, () =>
     peeks().map(renderPeek),
   );
 
@@ -822,7 +822,7 @@ export function Notifier(props: NotifierProps): Element {
     {
       class: () =>
         cn(
-          "sp-notifier",
+          "ig-notifier",
           position === "bottom-left" ? "is-left" : "is-right",
           stage() === "compact" && "is-compact",
           stage() === "full" && "is-full",

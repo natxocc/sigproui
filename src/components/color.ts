@@ -1,6 +1,6 @@
-import { h, signal } from "sigpro";
+import { h, signal } from "ignajs";
 import { readProp } from "../core/props.ts";
-import type { PropValue } from "sigpro";
+import type { PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { DEFAULT_COLOR, normalizeHex } from "../core/color.ts";
 import { clamp } from "../core/math.ts";
@@ -66,16 +66,16 @@ export function Color(props: ColorProps): Element {
   const currentHex = () => normalizeHex(state.read()) ?? "#000000";
   const sizeMod = (): string => {
     const s = readProp(size);
-    return s === "sm" ? "sp-color--sm" : s === "lg" ? "sp-color--lg" : "";
+    return s === "sm" ? "ig-color--sm" : s === "lg" ? "ig-color--lg" : "";
   };
 
-  const swatchGrid = h("div", { class: "sp-color-swatches" },
+  const swatchGrid = h("div", { class: "ig-color-swatches" },
     presets.map((c) => {
       // A "transparent" preset renders as a checkerboard (no-fill) swatch.
       const none = c.trim().toLowerCase() === "transparent";
       return h("button", {
         type: "button",
-        class: () => "sp-color-swatch" + (none ? " is-none" : "") + (normalizeHex(c) === currentHex() ? " is-active" : ""),
+        class: () => "ig-color-swatch" + (none ? " is-none" : "") + (normalizeHex(c) === currentHex() ? " is-active" : ""),
         style: none ? "" : `background:${c};`,
         title: c,
         "aria-label": c,
@@ -85,7 +85,7 @@ export function Color(props: ColorProps): Element {
   );
 
   if (mode === "palette") {
-    return h("div", { ...rest, class: mergeClass(() => cn("sp-color sp-color--palette", sizeMod()), cls) }, swatchGrid);
+    return h("div", { ...rest, class: mergeClass(() => cn("ig-color ig-color--palette", sizeMod()), cls) }, swatchGrid);
   }
 
   const hsv = () => { const {r,g,b}=hexToRgb(currentHex()); return rgbToHsv(r,g,b); };
@@ -135,32 +135,32 @@ export function Color(props: ColorProps): Element {
   };
 
   const sv = h("div", {
-    class: "sp-color-sv",
+    class: "ig-color-sv",
     style: () => `background-color:hsl(${hsv().h} 100% 50%);`,
   }, [
-    h("div", { class: "sp-color-sv-white" }),
-    h("div", { class: "sp-color-sv-black" }),
+    h("div", { class: "ig-color-sv-white" }),
+    h("div", { class: "ig-color-sv-black" }),
     h("div", {
-      class: "sp-color-sv-thumb",
+      class: "ig-color-sv-thumb",
       style: () => `left:${hsv().s}%;top:${100 - hsv().v}%;`,
     }),
   ]) as HTMLElement;
   svRef.el = sv;
   bindDrag(sv, handleSV);
 
-  const hue = h("div", { class: "sp-color-hue" }, [
-    h("div", { class: "sp-color-hue-thumb", style: () => `left:${(hsv().h / 360) * 100}%;` }),
+  const hue = h("div", { class: "ig-color-hue" }, [
+    h("div", { class: "ig-color-hue-thumb", style: () => `left:${(hsv().h / 360) * 100}%;` }),
   ]) as HTMLElement;
   hueRef.el = hue;
   bindDrag(hue, handleHue);
 
-  return h("div", { ...rest, class: mergeClass(() => cn("sp-color", sizeMod()), cls) }, [
+  return h("div", { ...rest, class: mergeClass(() => cn("ig-color", sizeMod()), cls) }, [
     sv,
     hue,
-    h("div", { class: "sp-color-row" }, [
-      h("div", { class: "sp-color-preview", style: () => `background:${currentHex()};` }),
+    h("div", { class: "ig-color-row" }, [
+      h("div", { class: "ig-color-preview", style: () => `background:${currentHex()};` }),
       h("input", {
-        class: "sp-input sp-color-hex",
+        class: "ig-input ig-color-hex",
         value: () => hexDraft() ?? currentHex(),
         oninput: (e: Event) => {
           const v = (e.target as HTMLInputElement).value;
@@ -169,13 +169,13 @@ export function Color(props: ColorProps): Element {
           if (n) { state.write(n); }
         },
         onblur: () => { hexDraft(null); },
-        "aria-label": t("sp.hexColor"),
+        "aria-label": t("ig.hexColor"),
       }),
       h("button", {
         type: "button",
-        class: "sp-color-eyedropper",
-        title: t("sp.pickColorFromScreen"),
-        "aria-label": t("sp.pickColorFromScreen"),
+        class: "ig-color-eyedropper",
+        title: t("ig.pickColorFromScreen"),
+        "aria-label": t("ig.pickColorFromScreen"),
         onclick: pickEyedropper,
       }, Icon({ name: "pipette", size: 16 })),
     ]),
