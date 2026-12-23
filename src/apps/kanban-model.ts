@@ -1,7 +1,7 @@
 import type { Child, PropValue } from "sigpro";
-import type { AvatarProps } from "./avatar.ts";
-import type { ListTagInput } from "./list.ts";
-import type { FileItem } from "./_file-chip.ts";
+import type { AvatarProps } from "../components/avatar.ts";
+import type { ListTagInput } from "../components/list.ts";
+import type { FileItem } from "../components/_file-chip.ts";
 
 /** Checklist item shown on a card; toggling calls the board `onUpdate` /
  * `KanbanCardDetail` callback when present. */
@@ -369,6 +369,26 @@ const PRIORITY_RANK: Record<KanbanPriority, number> = {
 
 export const kanbanPriorityRank = (priority: KanbanPriority | undefined): number =>
   priority ? PRIORITY_RANK[priority] : 4;
+
+/** True when adding `dependencyId` to `cardId` would create a dependency cycle. */
+export function kanbanDependsOnCycle(
+  cards: KanbanCard[],
+  cardId: string,
+  dependencyId: string,
+): boolean {
+  if (cardId === dependencyId) return true;
+  const byId = new Map(cards.map((card) => [card.id, card]));
+  const stack = [dependencyId];
+  const seen = new Set<string>();
+  while (stack.length > 0) {
+    const id = stack.pop()!;
+    if (id === cardId) return true;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    for (const dep of byId.get(id)?.dependsOn ?? []) stack.push(dep);
+  }
+  return false;
+}
 
 /** Sort every column's cards by the given criterion. Returns new columns. */
 export function sortKanbanCards(

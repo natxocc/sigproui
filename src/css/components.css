@@ -2,6 +2,8 @@
    sigproui — component styles
    Import after theme.css. All classes are prefixed `sp-` and are an
    implementation detail: components apply their own styles.
+   The Apps (Chat, Dashboard, Gantt, History, Kanban, Mail, Notifier,
+   Scheduler) live in apps.css — import it after this file.
    ========================================================================== */
 
 /* ---- Motion base ---------------------------------------------------------
@@ -380,6 +382,36 @@
 }
 .sp-file-upload-remove:hover { background: var(--accent); color: var(--accent-foreground); }
 .sp-file-upload-remove svg { width: 0.875rem; height: 0.875rem; }
+
+/* ---- FileUpload / FileList field mode (size: matches Input/Button) --------- */
+.sp-file-upload[data-size] .sp-file-upload-dropzone {
+  height: var(--sp-control-height);
+  padding: 0 0.5rem;
+  gap: 0.5rem;
+  border: 1px solid var(--input);
+  border-radius: var(--sp-control-radius);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: var(--sp-control-font);
+}
+.sp-file-upload[data-size="sm"] .sp-file-upload-dropzone { height: var(--sp-control-height-sm); font-size: 0.75rem; }
+.sp-file-upload[data-size="lg"] .sp-file-upload-dropzone { height: var(--sp-control-height-lg); padding: 0 0.75rem; font-size: 0.875rem; }
+.sp-file-upload[data-size] .sp-file-upload-dropzone:hover { border-color: var(--ring); }
+.sp-file-upload[data-size] .sp-file-upload-icon { width: 1rem; height: 1rem; }
+.sp-file-upload[data-size] .sp-file-upload-copy { flex: 1; flex-direction: row; align-items: baseline; gap: 0.375rem; overflow: hidden; }
+.sp-file-upload[data-size] .sp-file-upload-label { white-space: nowrap; }
+.sp-file-upload[data-size] .sp-file-upload-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; }
+.sp-file-upload[data-size] .sp-file-upload-list { gap: 0.25rem; }
+.sp-file-upload-item[data-size] { padding: 0.25rem 0.375rem; gap: 0.5rem; }
+.sp-file-upload-item[data-size] .sp-file-upload-thumb { width: 1.5rem; height: 1.5rem; }
+.sp-file-upload-item[data-size] .sp-file-upload-meta { flex-direction: row; align-items: baseline; gap: 0.375rem; overflow: hidden; }
+.sp-file-upload-item[data-size] .sp-file-upload-name { flex: 0 1 auto; min-width: 0; }
+.sp-file-upload-item[data-size="sm"] .sp-file-upload-thumb { width: 1.25rem; height: 1.25rem; }
+.sp-file-upload-item[data-size="sm"] .sp-file-upload-name { font-size: 0.75rem; }
+.sp-file-upload-item[data-size="lg"] .sp-file-upload-thumb { width: 1.75rem; height: 1.75rem; }
+.sp-file-upload-item[data-size="lg"] .sp-file-upload-name { font-size: 0.875rem; }
+.sp-message-file[data-size="sm"] { padding: 0.15rem 0.45rem; font-size: 0.7rem; }
+.sp-message-file[data-size="lg"] { padding: 0.35rem 0.75rem; font-size: 0.875rem; }
 
 /* ---- Import --------------------------------------------------------------- */
 .sp-import { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
@@ -771,6 +803,7 @@
 .sp-select-option:focus,
 .sp-select-option[aria-selected="true"] { background: var(--accent); color: var(--accent-foreground); }
 .sp-select-option[data-disabled] { opacity: 0.5; pointer-events: none; }
+.sp-select-option-icon { display: inline-flex; align-items: center; flex: 0 0 auto; }
 .sp-select-option-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-select-check { flex-shrink: 0; margin-left: auto; visibility: hidden; }
 .sp-select-option[aria-selected="true"] .sp-select-check { visibility: visible; }
@@ -976,6 +1009,11 @@
   initial-value: 0deg;
   inherits: false;
 }
+@property --sp-flash {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: false;
+}
 .sp-aura {
   --sp-aura-padding: 0.125rem;
   --sp-aura-radius: var(--radius);
@@ -1030,6 +1068,16 @@
 }
 .sp-aura--glow::before { animation: sp-aura-glow var(--sp-aura-duration) ease-out infinite; }
 .sp-aura--glow::after { animation: sp-aura-glow-after var(--sp-aura-duration) ease-out infinite; }
+/* Flash: the frame hard-blinks on/off (steps timing) — attention alarm.
+   The blink runs through a registered custom property so only the frame
+   blinks, never the wrapped children. */
+.sp-aura--flash {
+  --sp-aura-duration: 1s;
+  animation: sp-aura-flash var(--sp-aura-duration) steps(1, end) infinite;
+  background-image: linear-gradient(
+    color-mix(in oklch, currentColor calc(var(--sp-flash) * 100%), transparent) 0 0
+  );
+}
 /* Sizes only change the frame thickness (the padding around the child). */
 .sp-aura--sm { --sp-aura-padding: 0.0625rem; }
 .sp-aura--default { --sp-aura-padding: 0.125rem; }
@@ -1051,11 +1099,30 @@
   80% { opacity: 0.3; filter: blur(1rem); }
   50% { opacity: 0.6; filter: blur(1.5rem); }
 }
+@keyframes sp-aura-flash {
+  0% { --sp-flash: 1; }
+  50% { --sp-flash: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .sp-aura,
   .sp-aura::before,
   .sp-aura::after { animation: none !important; }
 }
+/* FileUpload drag feedback: the glow aura wraps the dropzone + list and is
+   only visible while files are dragged over the zone (.is-idle hides it).
+   Placed after the Aura rules so the gradient override wins. */
+.sp-file-upload-aura {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  --sp-aura-radius: calc(var(--radius) * 0.8);
+  background-image: radial-gradient(closest-corner at center, var(--ring) 0%, transparent 90%);
+}
+.sp-file-upload-aura.is-idle { background-image: none; }
+.sp-file-upload-aura.is-idle::before,
+.sp-file-upload-aura.is-idle::after { opacity: 0; animation: none; }
+.sp-file-upload[data-size] .sp-file-upload-aura { --sp-aura-radius: var(--sp-control-radius); }
 
 /* ---- Card ---------------------------------------------------------------- */
 .sp-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--card-foreground); overflow: hidden; }
@@ -3402,197 +3469,6 @@ a.sp-message-file:hover { background: color-mix(in srgb, currentColor 14%, trans
 .sp-list-extra { color: var(--muted-foreground); font-size: 0.75rem; }
 .sp-list-actions { display: inline-flex; align-items: center; align-self: center; flex: 0 0 auto; gap: 0.25rem; color: var(--muted-foreground); }
 
-/* ---- Kanban ---------------------------------------------------------------------------- */
-.sp-kanban { display: flex; flex-direction: column; gap: 0.6rem; font-family: var(--sp-font-sans); }
-.sp-kanban-board-header { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0 0.15rem; }
-.sp-kanban-board-title { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; font-weight: 700; color: var(--foreground); }
-.sp-kanban-board-actions { display: inline-flex; align-items: center; gap: 0.25rem; flex: 0 0 auto; }
-.sp-kanban-tracks { display: flex; align-items: stretch; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.25rem; }
-.sp-kanban-col { display: flex; flex-direction: column; gap: 0.5rem; flex: 1 1 0; min-width: 14rem; max-width: 22rem; padding: 0.6rem; border-radius: var(--radius); background: color-mix(in srgb, var(--muted) 55%, transparent); transition: opacity 0.15s, box-shadow 0.15s; }
-.sp-kanban-col.is-dragging { opacity: 0.45; }
-.sp-kanban-col[data-drop="before"] { box-shadow: inset 2px 0 0 0 var(--primary); }
-.sp-kanban-col[data-drop="after"] { box-shadow: inset -2px 0 0 0 var(--primary); }
-.sp-kanban-col-header { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.3rem 0.4rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.75); background: var(--card); }
-.sp-kanban-col-header[draggable="true"] { cursor: grab; }
-.sp-kanban-col-title { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 600; color: var(--muted-foreground); }
-.sp-kanban-rename { flex: 1 1 auto; min-width: 4rem; padding: 0.15rem 0.4rem; font-size: 0.8rem; font-weight: 600; }
-.sp-kanban-col-count { flex: 0 0 auto; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--accent); color: var(--muted-foreground); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
-.sp-kanban-col-body { display: flex; flex-direction: column; gap: 0.5rem; flex: 1 1 auto; min-height: 3rem; border-radius: calc(var(--radius) * 0.75); transition: background-color 0.15s, box-shadow 0.15s; }
-.sp-kanban-col-body[data-drop] { background: color-mix(in oklch, var(--primary) 12%, transparent); box-shadow: inset 0 0 0 1px var(--primary); }
-.sp-kanban-card { position: relative; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.75); background: var(--card); color: var(--card-foreground); transition: opacity 0.15s, box-shadow 0.15s; }
-.sp-kanban-card[draggable="true"] { cursor: grab; }
-.sp-kanban-card-select { display: inline-flex; align-items: center; flex: 0 0 auto; }
-.sp-kanban-card[data-priority]::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 3px;
-  background: var(--muted-foreground);
-  border-start-start-radius: calc(var(--radius) * 0.75);
-  border-end-start-radius: calc(var(--radius) * 0.75);
-}
-.sp-kanban-card[data-priority="medium"]::before { background: var(--info); }
-.sp-kanban-card[data-priority="high"]::before { background: var(--warning); }
-.sp-kanban-card[data-priority="urgent"]::before { background: var(--error); }
-.sp-kanban-card .sp-kanban-card-priority::before { display: none; }
-.sp-kanban-card.is-selected { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-.sp-kanban-card-type { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.03em; }
-.sp-kanban-trash { color: var(--error); }
-.sp-kanban-card.is-dragging { opacity: 0.45; }
-.sp-kanban-card[data-drop="before"] { box-shadow: inset 0 2px 0 0 var(--primary); }
-.sp-kanban-card[data-drop="after"] { box-shadow: inset 0 -2px 0 0 var(--primary); }
-.sp-kanban-card[aria-disabled="true"] { opacity: 0.5; cursor: default; }
-.sp-kanban-card-head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-.sp-kanban-card-avatar { display: inline-flex; flex: 0 0 auto; }
-.sp-kanban-card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; font-weight: 600; line-height: 1.3; }
-.sp-kanban-card-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--muted-foreground); font-size: 0.76rem; line-height: 1.35; }
-.sp-kanban-card-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.sp-kanban-card-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: var(--muted-foreground); font-size: 0.75rem; }
-/* Column colour control: the ColorPicker trigger is compacted to a ghost dot button. */
-.sp-kanban-col-color { width: auto; height: auto; padding: 0.3rem; border: none; background: transparent; }
-.sp-kanban-col-color:hover:not(:disabled) { background: var(--accent); }
-.sp-kanban-card.is-clickable:not([draggable="true"]) { cursor: pointer; }
-.sp-kanban-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.sp-kanban-card-cover { overflow: hidden; margin: -0.6rem -0.7rem 0.1rem; border-radius: calc(var(--radius) * 0.75) calc(var(--radius) * 0.75) 0 0; line-height: 0; }
-.sp-kanban-card-cover img { display: block; width: 100%; max-height: 9rem; object-fit: cover; }
-.sp-kanban-card-title { flex: 1 1 auto; min-width: 0; }
-.sp-kanban-card-actions { display: inline-flex; align-items: center; gap: 0.05rem; flex: 0 0 auto; margin-left: auto; opacity: 0; transition: opacity 0.12s ease; }
-.sp-kanban-card:hover .sp-kanban-card-actions,
-.sp-kanban-card:focus-within .sp-kanban-card-actions { opacity: 1; }
-@media (hover: none) { .sp-kanban-card-actions { opacity: 1; } }
-.sp-kanban-card-action { width: 1.45rem; height: 1.45rem; padding: 0; }
-.sp-kanban-card-edit { flex: 1 1 auto; min-width: 0; padding: 0.1rem 0.35rem; font-size: 0.84rem; font-weight: 600; }
-.sp-kanban-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; color: var(--muted-foreground); font-size: 0.72rem; line-height: 1.2; }
-.sp-kanban-card-meta-item { display: inline-flex; align-items: center; gap: 0.2rem; min-width: 0; }
-.sp-kanban-card-meta-item svg { flex-shrink: 0; }
-.sp-kanban-card-due.is-overdue { color: var(--error); font-weight: 600; }
-.sp-kanban-card-priority { font-weight: 600; }
-.sp-kanban-card-priority::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--muted-foreground); }
-.sp-kanban-card-priority[data-priority="medium"]::before { background: var(--info); }
-.sp-kanban-card-priority[data-priority="high"]::before { background: var(--warning); }
-.sp-kanban-card-priority[data-priority="urgent"]::before { background: var(--error); }
-.sp-kanban-add { display: flex; align-items: center; gap: 0.25rem; }
-.sp-kanban-add-form { flex-direction: column; align-items: stretch; }
-.sp-kanban-add-row { display: flex; align-items: center; gap: 0.25rem; }
-.sp-kanban-add-desc { width: 100%; min-height: 2.4rem; padding: 0.25rem 0.45rem; font-size: 0.78rem; resize: vertical; }
-.sp-kanban-add-input { flex: 1 1 auto; min-width: 0; padding: 0.25rem 0.45rem; font-size: 0.8rem; }
-.sp-kanban-add-btn { justify-content: flex-start; width: 100%; color: var(--muted-foreground); }
-.sp-kanban-selection-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; padding: 0.4rem 0.5rem; border: 1px solid var(--primary); border-radius: calc(var(--radius) * 0.75); background: color-mix(in oklch, var(--primary) 8%, transparent); }
-.sp-kanban-selection-count { font-size: 0.78rem; font-weight: 600; color: var(--foreground); }
-.sp-kanban-bulk-target, .sp-kanban-bulk-priority { width: auto; min-width: 7.5rem; max-width: 12rem; }
-.sp-kanban-bulk-label { width: 9rem; padding: 0.25rem 0.4rem; font-size: 0.78rem; }
-.sp-kanban-tracks--swimlanes { overflow-x: visible; }
-.sp-kanban-swimlanes { display: flex; flex-direction: column; gap: 1rem; width: 100%; min-width: 0; }
-.sp-kanban-swimlane { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
-.sp-kanban-swimlane-head { padding: 0 0.15rem; font-size: 0.78rem; font-weight: 700; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
-.sp-kanban-swimlane-cols { display: flex; align-items: stretch; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.25rem; }
-/* KanbanCardDetail dialog. */
-.sp-kanban-detail { display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
-.sp-kanban-detail-cover { overflow: hidden; line-height: 0; }
-.sp-kanban-detail-cover img { display: block; width: 100%; max-height: 14rem; border-radius: calc(var(--radius) * 0.8); object-fit: cover; }
-.sp-kanban-detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.75rem; color: var(--muted-foreground); font-size: 0.78rem; }
-.sp-kanban-detail-section { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
-.sp-kanban-detail-label { display: flex; align-items: center; gap: 0.4rem; margin: 0; color: var(--muted-foreground); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-.sp-kanban-detail-count { font-weight: 500; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
-.sp-kanban-detail-description { font-size: 0.875rem; line-height: 1.45; }
-.sp-kanban-detail-empty { margin: 0; color: var(--muted-foreground); font-size: 0.8rem; font-style: italic; }
-.sp-kanban-detail-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.sp-kanban-detail-checklist { display: flex; flex-direction: column; gap: 0.35rem; }
-.sp-kanban-detail-check-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
-.sp-kanban-detail-check-item .is-done { color: var(--muted-foreground); text-decoration: line-through; }
-.sp-kanban-detail-title-input { width: 100%; padding: 0.35rem 0.5rem; font-size: 1rem; font-weight: 600; }
-.sp-kanban-detail-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
-.sp-kanban-detail-field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
-.sp-kanban-detail-field--wide { grid-column: 1 / -1; }
-.sp-kanban-detail-field-input { padding: 0.3rem 0.5rem; font-size: 0.8rem; }
-.sp-kanban-detail-select { width: 100%; max-width: none; }
-.sp-kanban-detail-select .sp-select-trigger { width: 100%; font-size: 0.8rem; }
-.sp-kanban-detail-date { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
-.sp-kanban-detail-date .sp-datepicker-trigger { flex: 1 1 auto; width: 100%; min-width: 0; justify-content: flex-start; font-size: 0.8rem; }
-.sp-kanban-detail-date-clear { flex: 0 0 auto; }
-.sp-kanban-detail-description-input { width: 100%; min-height: 5rem; padding: 0.45rem 0.55rem; font-size: 0.85rem; line-height: 1.45; resize: vertical; }
-.sp-kanban-detail-tag { display: inline-flex; align-items: center; gap: 0.15rem; }
-.sp-kanban-detail-remove { width: 1.4rem; height: 1.4rem; padding: 0; flex: 0 0 auto; color: var(--muted-foreground); }
-.sp-kanban-detail-inline-add { display: flex; align-items: center; gap: 0.25rem; }
-.sp-kanban-detail-inline-input { flex: 1 1 auto; min-width: 0; padding: 0.25rem 0.45rem; font-size: 0.8rem; }
-.sp-kanban-detail-assignees { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.sp-kanban-detail-assignee { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.35rem 0.15rem 0.2rem; border: 1px solid var(--border); border-radius: 999px; background: var(--muted); font-size: 0.78rem; }
-.sp-kanban-detail-check-input { flex: 1 1 auto; min-width: 0; padding: 0.2rem 0.4rem; font-size: 0.82rem; }
-.sp-kanban-detail-check-actions { display: inline-flex; align-items: center; gap: 0.05rem; flex: 0 0 auto; }
-.sp-kanban-detail-attachments,
-.sp-kanban-detail-comments { display: flex; flex-direction: column; gap: 0.35rem; }
-.sp-kanban-detail-attachment { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: 0.82rem; }
-.sp-kanban-detail-attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
-a.sp-kanban-detail-attachment-name:hover { text-decoration: underline; }
-.sp-kanban-detail-attachment-size { color: var(--muted-foreground); font-size: 0.72rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.sp-kanban-detail-attachment .sp-kanban-detail-remove { margin-left: auto; }
-.sp-kanban-detail-file-input { display: none; }
-.sp-kanban-detail-comment { display: flex; align-items: flex-start; gap: 0.45rem; min-width: 0; }
-.sp-kanban-detail-comment-body { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; flex: 1 1 auto; }
-.sp-kanban-detail-comment-head { display: flex; align-items: baseline; gap: 0.4rem; }
-.sp-kanban-detail-comment-name { font-size: 0.78rem; font-weight: 600; }
-.sp-kanban-detail-comment-time { color: var(--muted-foreground); font-size: 0.7rem; }
-.sp-kanban-detail-comment-text { font-size: 0.82rem; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
-.sp-kanban-detail-comment-form { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
-.sp-kanban-detail-comment-input { width: 100%; resize: vertical; padding: 0.4rem 0.5rem; font-size: 0.82rem; line-height: 1.4; }
-.sp-kanban-detail-comment-actions { display: inline-flex; align-items: center; gap: 0.1rem; margin-left: auto; }
-.sp-kanban-detail-comment-edit { display: flex; flex-direction: column; gap: 0.3rem; }
-.sp-kanban-detail-activity { display: flex; flex-direction: column; gap: 0.3rem; }
-.sp-kanban-detail-activity-entry { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0.4rem; border-radius: calc(var(--radius) * 0.5); background: color-mix(in srgb, var(--muted) 55%, transparent); font-size: 0.78rem; }
-.sp-kanban-detail-activity-text { min-width: 0; overflow-wrap: anywhere; }
-.sp-kanban-detail-comment-text p { margin: 0; }
-.sp-kanban-confirm-text { margin: 0; color: var(--muted-foreground); font-size: 0.85rem; line-height: 1.45; }
-/* Column menu, WIP editor, archive dialog and touch drag ghost. */
-.sp-kanban-col-menu { width: 1.5rem; height: 1.5rem; padding: 0; flex: 0 0 auto; }
-.sp-kanban-col-menu-anchor { display: inline-flex; align-items: center; flex: 0 0 auto; }
-.sp-kanban-wip-input { width: 3rem; padding: 0.1rem 0.3rem; font-size: 0.72rem; text-align: center; }
-.sp-kanban-board-empty { flex: 1 1 auto; }
-.sp-kanban-archive { display: flex; flex-direction: column; gap: 0.85rem; }
-.sp-kanban-archive-section { display: flex; flex-direction: column; gap: 0.35rem; }
-.sp-kanban-archive-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0.5rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.65); background: var(--muted); font-size: 0.82rem; }
-.sp-kanban-archive-name { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-.sp-kanban-archive-card-title { font-weight: 600; }
-.sp-kanban-archive-col-name { color: var(--muted-foreground); font-size: 0.72rem; }
-.sp-kanban-drag-ghost {
-  position: fixed;
-  z-index: 9999;
-  overflow: hidden;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 0.75);
-  background: var(--card);
-  color: var(--card-foreground);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.sp-kanban-card[draggable="true"] { -webkit-touch-callout: none; }
-/* Search/filter toolbar, WIP counters, collapse and empty-column state. */
-.sp-kanban-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-.sp-kanban-search { flex: 1 1 12rem; min-width: 8rem; max-width: 20rem; padding: 0.3rem 0.5rem; font-size: 0.8rem; }
-.sp-kanban-filter { width: auto; min-width: 8rem; max-width: 14rem; }
-.sp-kanban-clear-filters { flex: 0 0 auto; }
-.sp-kanban-col-collapse { width: 1.5rem; height: 1.5rem; padding: 0; flex: 0 0 auto; }
-.sp-kanban-col-count.is-full { background: color-mix(in srgb, var(--warning) 22%, transparent); color: var(--warning); }
-.sp-kanban-col-count.is-over { background: color-mix(in srgb, var(--error) 18%, transparent); color: var(--error); }
-.sp-kanban-col.is-collapsed { flex: 0 0 auto; width: 3rem; min-width: 3rem; max-width: 3rem; padding: 0.4rem 0.25rem; align-items: center; }
-.sp-kanban-col.is-collapsed .sp-kanban-col-header { flex-direction: column; width: 100%; padding: 0.25rem; border-color: transparent; background: transparent; }
-.sp-kanban-col.is-collapsed .sp-kanban-col-header > :not(.sp-kanban-col-collapse) { display: none; }
-.sp-kanban-col.is-collapsed .sp-kanban-col-body { display: none; }
-.sp-kanban-save-bar { display: inline-flex; align-items: center; gap: 0.35rem; flex: 0 0 auto; }
-.sp-kanban-save-status { font-size: 0.76rem; color: var(--muted-foreground); white-space: nowrap; }
-.sp-kanban-save-status.is-error { color: var(--error); }
-.sp-kanban-detail-assignee-select { width: 100%; max-width: none; }
-.sp-kanban-detail-assignee-select .sp-select-trigger { width: 100%; font-size: 0.8rem; }
-.sp-kanban-detail-activity-author { margin-right: 0.25rem; font-weight: 600; }
-.sp-kanban-col-empty { display: flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.5rem; border: 1px dashed var(--border); border-radius: calc(var(--radius) * 0.75); color: var(--muted-foreground); font-size: 0.75rem; text-align: center; }
-.sp-kanban-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-
 /* ---- Editor ---------------------------------------------------------------------------- */
 .sp-editor { display: flex; flex-direction: column; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); overflow: hidden; }
 .sp-editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--border); background: var(--muted); }
@@ -3681,192 +3557,107 @@ a.sp-kanban-detail-attachment-name:hover { text-decoration: underline; }
 .sp-editor-surface th { min-width: 2rem; padding: 0.3rem 0.5rem; border: 1px solid var(--border); vertical-align: top; text-align: left; }
 .sp-editor-surface th { background: var(--muted); font-weight: 600; }
 
-/* ---- Scheduler ----------------------------------------------------------------------- */
-.sp-scheduler { display: flex; flex-direction: column; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--card-foreground); overflow: hidden; }
-.sp-scheduler-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.sp-scheduler-nav { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
-.sp-scheduler-title { font-size: 0.95rem; font-weight: 700; margin-left: 0.25rem; }
-.sp-scheduler-views { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
-.sp-scheduler-body { padding: 0; width: 100%; min-width: 0; }
-.sp-scheduler-month { display: flex; flex-direction: column; width: 100%; min-width: 0; }
-.sp-scheduler-month-head, .sp-scheduler-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; min-width: 0; }
-.sp-scheduler-month-weeks { display: flex; flex-direction: column; width: 100%; min-width: 0; }
-.sp-scheduler-week-row { position: relative; width: 100%; min-width: 0; }
-.sp-scheduler-week-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; min-width: 0; }
-.sp-scheduler-event--span { position: absolute; height: 1.35rem; z-index: 2; padding: 0.1rem 0.35rem; white-space: nowrap; }
-.sp-scheduler-event--span .sp-scheduler-event-title { white-space: nowrap; }
-.sp-scheduler-month-head { border-bottom: 1px solid var(--border); background: var(--muted); }
-.sp-scheduler-weekday { padding: 0.5rem; font-size: 0.72rem; font-weight: 600; color: var(--muted-foreground); text-align: center; text-transform: uppercase; min-width: 0; }
-.sp-scheduler-cell { min-height: 7rem; padding: 0.35rem; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--card); cursor: pointer; min-width: 0; overflow: hidden; position: relative; }
-.sp-scheduler-cell:nth-child(7n) { border-right: 0; }
-.sp-scheduler-cell.is-outside { background: color-mix(in oklch, var(--muted) 45%, var(--card)); color: var(--muted-foreground); }
-.sp-scheduler-cell.is-today .sp-scheduler-daynum { background: var(--primary); color: var(--primary-foreground); }
-.sp-scheduler-cell.is-selected { background: color-mix(in oklch, var(--primary) 12%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--primary) 35%, transparent); }
-.sp-scheduler-cell.is-drop-target { background: color-mix(in oklch, var(--primary) 16%, var(--card)); }
-.sp-scheduler-cell-top { display: flex; justify-content: flex-end; margin-bottom: 0.25rem; }
-.sp-scheduler-daynum { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
-.sp-scheduler-daynum:hover { background: var(--accent); }
-.sp-scheduler-cell-events { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-.sp-scheduler-more { font-size: 0.68rem; color: var(--muted-foreground); padding: 0 0.2rem; }
-.sp-scheduler-event { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-width: 0; padding: 0.15rem 0.35rem; border: 0; border-left: 3px solid var(--sp-tag-accent, transparent); border-radius: calc(var(--radius) * 0.35); background: color-mix(in oklch, var(--sp-cal-bg, var(--primary)) 14%, transparent); color: var(--foreground); font: inherit; font-size: 0.72rem; line-height: 1.2; text-align: left; cursor: pointer; overflow: hidden; }
-.sp-scheduler-event:hover { background: color-mix(in oklch, var(--sp-cal-bg, var(--primary)) 22%, transparent); }
-.sp-scheduler-event.is-dragging { opacity: 0.45; }
-.sp-scheduler-event-time { flex: 0 0 auto; color: var(--muted-foreground); font-size: 0.67rem; }
-.sp-scheduler-event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-scheduler-event.is-placed { position: absolute; left: 0.2rem; right: 0.2rem; width: auto; flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0.2rem 0.35rem 0.6rem; z-index: 1; box-shadow: 0 1px 2px rgba(0,0,0,.06); overflow: hidden; }
-.sp-scheduler-event.is-placed .sp-scheduler-event-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.sp-scheduler-event.is-ghost { opacity: 0.75; outline: 2px dashed var(--primary); }
-.sp-scheduler-resize-handle { position: absolute; left: 0; right: 0; bottom: 0; height: 0.55rem; cursor: ns-resize; }
-.sp-scheduler-resize-handle::after { content: ""; position: absolute; left: 25%; right: 25%; bottom: 2px; height: 2px; border-radius: 2px; background: color-mix(in oklch, var(--foreground) 30%, transparent); }
-.sp-scheduler-selection { position: absolute; left: 0.15rem; right: 0.15rem; background: color-mix(in oklch, var(--primary) 18%, transparent); border: 1px solid color-mix(in oklch, var(--primary) 45%, transparent); border-radius: calc(var(--radius) * 0.35); pointer-events: none; z-index: 0; }
-.sp-scheduler-timegrid { display: flex; flex-direction: column; min-width: 0; width: 100%; --sp-scheduler-days: 7; }
-.sp-scheduler-timegrid-head { display: grid; grid-template-columns: 4rem repeat(var(--sp-scheduler-days, 7), minmax(0, 1fr)); border-bottom: 1px solid var(--border); background: var(--muted); scrollbar-gutter: stable; overflow-y: hidden; }
-.sp-scheduler-gutter { padding: 0.5rem; font-size: 0.68rem; color: var(--muted-foreground); }
-.sp-scheduler-dayhead { padding: 0.5rem; text-align: center; border-left: 1px solid var(--border); min-width: 0; }
-.sp-scheduler-dayhead.is-today .sp-scheduler-dayhead-num { background: var(--primary); color: var(--primary-foreground); }
-.sp-scheduler-dayhead-name { font-size: 0.68rem; color: var(--muted-foreground); text-transform: uppercase; }
-.sp-scheduler-dayhead-num { margin-top: 0.15rem; display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-.sp-scheduler-allday-row { display: grid; grid-template-columns: 4rem repeat(var(--sp-scheduler-days, 7), minmax(0, 1fr)); border-bottom: 1px solid var(--border); min-height: 2.2rem; scrollbar-gutter: stable; overflow-y: hidden; }
-.sp-scheduler-allday-label { display: flex; align-items: flex-start; justify-content: flex-end; padding-right: 0.5rem; font-size: 0.65rem; }
-.sp-scheduler-allday-cell { padding: 0.2rem; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-.sp-scheduler-timegrid-body { display: grid; grid-template-columns: 4rem repeat(var(--sp-scheduler-days, 7), minmax(0, 1fr)); overflow: auto; max-height: 34rem; scrollbar-gutter: stable; }
-.sp-scheduler-hours { display: flex; flex-direction: column; }
-.sp-scheduler-hour { height: 3rem; padding: 0.15rem 0.4rem 0 0; text-align: right; font-size: 0.67rem; color: var(--muted-foreground); border-bottom: 1px solid var(--border); box-sizing: border-box; }
-.sp-scheduler-daycol { position: relative; border-left: 1px solid var(--border); min-width: 0; }
-.sp-scheduler-slot { height: 3rem; border-bottom: 1px solid var(--border); box-sizing: border-box; cursor: pointer; }
-.sp-scheduler-slot:hover { background: color-mix(in oklch, var(--accent) 40%, transparent); }
+/* ---- Shared app primitives (TokenInput, HtmlContent, FileList) ------------ */
+.sp-token-input { position: relative; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.sp-token-input-shell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: var(--sp-control-height);
+  padding: 0.25rem 0.35rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  cursor: text;
+}
+.sp-token-input-shell:focus-within { border-color: var(--ring); box-shadow: var(--sp-focus-ring); }
+.sp-token-chip { display: inline-flex; align-items: center; gap: 0.1rem; max-width: 100%; min-width: 0; }
+.sp-token-chip .sp-tag { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+.sp-token-remove { width: 1.1rem !important; height: 1.1rem !important; padding: 0 !important; border: 0 !important; background: transparent !important; color: var(--muted-foreground) !important; flex: 0 0 auto; }
+.sp-token-remove:hover { color: var(--foreground) !important; background: var(--accent) !important; }
+.sp-token-field { flex: 1 1 7rem; min-width: 5rem; display: flex; }
+.sp-token-input-field { flex: 1; min-width: 5rem; height: 1.8rem !important; padding: 0 0.25rem !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+.sp-token-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--sp-z-popover);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-height: 14rem;
+  margin-top: 0.25rem;
+  padding: 0.25rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--sp-popover-radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--sp-popover-shadow);
+}
+.sp-token-option { justify-content: flex-start !important; width: 100%; height: 2rem; padding: 0 0.5rem !important; overflow: hidden; font-size: 0.8rem; font-weight: 400 !important; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.sp-token-option.is-active,
+.sp-token-option:hover { background: var(--accent) !important; color: var(--accent-foreground) !important; }
+.sp-token-error { color: var(--error); font-size: 0.72rem; line-height: 1.35; }
+.sp-token-input.is-disabled .sp-token-input-shell { opacity: 0.55; pointer-events: none; }
 
-/* Event detail popover / form */
-.sp-scheduler-event-popover { min-width: 16rem; max-width: 22rem; padding: 0.75rem; }
-.sp-scheduler-event-detail { display: flex; flex-direction: column; gap: 0.5rem; }
-.sp-scheduler-event-detail-head { display: flex; align-items: flex-start; gap: 0.5rem; }
-.sp-scheduler-event-dot { width: 0.7rem; height: 0.7rem; margin-top: 0.2rem; border-radius: 999px; background: var(--primary); flex: 0 0 auto; }
-.sp-scheduler-event-detail-title { font-size: 0.92rem; font-weight: 700; line-height: 1.25; }
-.sp-scheduler-event-detail-meta { font-size: 0.75rem; color: var(--muted-foreground); }
-.sp-scheduler-event-detail-calendar { display: flex; align-items: center; gap: 0.35rem; }
-.sp-scheduler-event-detail-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.25rem; }
-.sp-scheduler-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.sp-scheduler-form { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
-.sp-scheduler-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-.sp-scheduler-field--grow { flex: 1 1 10rem; }
-.sp-scheduler-field-row { display: flex; align-items: flex-end; gap: 0.75rem; flex-wrap: wrap; min-width: 0; }
-.sp-scheduler-field-row--between { justify-content: space-between; align-items: center; }
-.sp-scheduler-label { font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); }
-.sp-scheduler-check { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; white-space: nowrap; }
-.sp-scheduler-form .sp-input, .sp-scheduler-form .sp-textarea, .sp-scheduler-form .sp-datepicker, .sp-scheduler-form .sp-select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
-.sp-scheduler-event-detail-desc { font-size: 0.8rem; color: var(--muted-foreground); white-space: pre-wrap; }
-.sp-scheduler-tag-toggle { border: 0; background: transparent; padding: 0; cursor: pointer; border-radius: calc(var(--radius) * 0.35); }
-.sp-scheduler-tag-toggle.is-active { outline: 2px solid var(--sp-tag-color, var(--primary)); outline-offset: 1px; }
-.sp-scheduler-toolbar-end { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
-.sp-scheduler-tools-popover { min-width: 14rem; padding: 0.6rem; }
-.sp-scheduler-tools-panel { display: flex; flex-direction: column; gap: 0.6rem; min-width: 13rem; }
-.sp-scheduler-tools-section { display: flex; flex-direction: column; gap: 0.3rem; }
-.sp-scheduler-tools-heading { font-size: 0.72rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.02em; }
-.sp-scheduler-tools-sep { height: 1px; background: var(--border); }
-.sp-scheduler-manage { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; width: 100%; }
-.sp-scheduler-manage-list { display: flex; flex-direction: column; gap: 0.4rem; }
-.sp-scheduler-manage-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-.sp-scheduler-manage-row .sp-input { flex: 1 1 auto; min-width: 0; }
-.sp-scheduler-manage-name { display: inline-flex; align-items: center; gap: 0.4rem; flex: 1 1 auto; min-width: 0; font-size: 0.85rem; }
-.sp-scheduler-manage-swatch { width: 0.7rem; height: 0.7rem; border-radius: 999px; background: var(--primary); flex: 0 0 auto; }
+.sp-html-content { min-width: 0; overflow-wrap: anywhere; line-height: 1.55; }
+.sp-html-content img { max-width: 100%; height: auto; }
+.sp-html-content img[data-blocked] {
+  display: inline-block;
+  min-width: 2rem;
+  min-height: 2rem;
+  border: 1px dashed var(--border);
+  border-radius: calc(var(--radius) * 0.4);
+  background: var(--muted);
+}
+.sp-html-content table { max-width: 100%; border-collapse: collapse; }
+.sp-html-content td,
+.sp-html-content th { padding: 0.2rem 0.35rem; }
+.sp-html-content blockquote { margin: 0.5rem 0; padding-left: 0.75rem; border-left: 3px solid var(--border); color: var(--muted-foreground); }
+.sp-html-content pre { padding: 0.5rem 0.65rem; overflow: auto; border-radius: calc(var(--radius) * 0.5); background: var(--muted); font-size: 0.8rem; }
+.sp-html-content code { padding: 0.05rem 0.25rem; border-radius: 0.25rem; background: var(--muted); font-size: 0.85em; }
+.sp-html-content a { color: var(--primary); text-decoration: underline; }
 
-/* Year view */
-.sp-scheduler-year { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; padding: 1rem; }
-@media (max-width: 1100px) { .sp-scheduler-year { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 800px) { .sp-scheduler-year { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .sp-scheduler-year { grid-template-columns: 1fr; } }
-.sp-scheduler-year-month { min-width: 0; }
-.sp-scheduler-year-month-title { display: inline-flex; padding: 0.2rem 0.35rem; margin-bottom: 0.35rem; border: 0; border-radius: calc(var(--radius) * 0.5); background: transparent; color: var(--foreground); font: inherit; font-size: 0.85rem; font-weight: 700; text-transform: capitalize; cursor: pointer; }
-.sp-scheduler-year-month-title:hover { background: var(--accent); }
-.sp-scheduler-year-weekdays, .sp-scheduler-year-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; }
-.sp-scheduler-year-weekday { padding: 0.2rem 0; font-size: 0.62rem; color: var(--muted-foreground); text-align: center; text-transform: uppercase; }
-.sp-scheduler-year-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 1.75rem; padding: 0.15rem 0; border: 0; border-radius: calc(var(--radius) * 0.4); background: transparent; color: var(--foreground); font: inherit; font-size: 0.7rem; cursor: pointer; }
-.sp-scheduler-year-day:hover { background: var(--accent); }
-.sp-scheduler-year-day.is-outside { color: var(--muted-foreground); opacity: 0.45; }
-.sp-scheduler-year-day.is-today .sp-scheduler-year-daynum { background: var(--primary); color: var(--primary-foreground); }
-.sp-scheduler-year-day.is-current { outline: 1px solid var(--ring); outline-offset: -1px; }
-.sp-scheduler-year-daynum { display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 999px; line-height: 1; }
-.sp-scheduler-year-dot { width: 0.25rem; height: 0.25rem; border-radius: 999px; background: var(--primary); }
-.sp-scheduler-year-day.is-today .sp-scheduler-year-dot { background: var(--primary); }
+.sp-file-list { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.sp-file-list[data-variant="chips"] { flex-flow: row wrap; align-items: center; gap: 0.35rem; }
+.sp-file-list-item[data-variant="chips"] { display: inline-flex; align-items: center; gap: 0.1rem; max-width: 100%; min-width: 0; }
+.sp-file-list-item[data-variant="rows"] { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
+.sp-file-list-item[data-variant="rows"] > .sp-file-upload-item { flex: 1 1 auto; min-width: 0; }
+.sp-file-list-remove,
+.sp-file-list-download { width: 1.6rem !important; height: 1.6rem !important; padding: 0 !important; flex: 0 0 auto; color: var(--muted-foreground); }
 
-/* Agenda view */
-.sp-scheduler-agenda { display: flex; flex-direction: column; }
-.sp-scheduler-agenda-empty { padding: 2rem 1rem; text-align: center; color: var(--muted-foreground); font-size: 0.875rem; }
-.sp-scheduler-agenda-group { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
-.sp-scheduler-agenda-group:last-child { border-bottom: 0; }
-.sp-scheduler-agenda-group.is-today .sp-scheduler-agenda-daynum { background: var(--primary); color: var(--primary-foreground); }
-@media (max-width: 700px) { .sp-scheduler-agenda-group { grid-template-columns: 1fr; gap: 0.4rem; } }
-.sp-scheduler-agenda-date { min-width: 0; }
-.sp-scheduler-agenda-date-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.2rem 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
-.sp-scheduler-agenda-date-btn:hover .sp-scheduler-agenda-month { color: var(--foreground); }
-.sp-scheduler-agenda-weekday { font-size: 0.72rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; min-width: 2rem; }
-.sp-scheduler-agenda-daynum { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
-.sp-scheduler-agenda-month { font-size: 0.75rem; color: var(--muted-foreground); }
-.sp-scheduler-agenda-items { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-.sp-scheduler-agenda-item { display: flex; align-items: flex-start; gap: 0.75rem; width: 100%; padding: 0.45rem 0.6rem; border: 0; border-left: 3px solid var(--sp-tag-accent, transparent); border-radius: calc(var(--radius) * 0.4); background: color-mix(in oklch, var(--sp-cal-bg, var(--primary)) 10%, transparent); color: var(--foreground); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
-.sp-scheduler-agenda-item:hover { background: color-mix(in oklch, var(--sp-cal-bg, var(--primary)) 18%, transparent); }
-.sp-scheduler-agenda-time { flex: 0 0 auto; min-width: 7.5rem; font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; }
-.sp-scheduler-agenda-title { min-width: 0; font-size: 0.84rem; font-weight: 500; }
+/* ---- Tree extras ---------------------------------------------------------- */
+.sp-tree-badge {
+  flex: 0 0 auto;
+  min-width: 1.25rem;
+  height: 1.35rem;
+  margin-left: auto;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--primary) 15%, transparent);
+  color: var(--primary);
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.35rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sp-tree-trailing { display: inline-flex; align-items: center; flex: 0 0 auto; margin-left: auto; }
+.sp-tree-badge + .sp-tree-trailing { margin-left: 0.2rem; }
 
-/* Shared states */
-  .sp-btn:focus-visible,
-  .sp-checkbox:focus-visible,
-  .sp-radio-input:focus-visible,
-  .sp-switch:focus-visible,
-  .sp-toggle:focus-visible,
-  .sp-trace-collapsible-trigger:focus-visible,
-  .sp-tabs-trigger:focus-visible,
-  .sp-tabs-panel:focus-visible,
-  .sp-collapsible-trigger:focus-visible,
-  .sp-pagination-btn:focus-visible,
-  .sp-toast-close:focus-visible,
-  .sp-toast-action:focus-visible,
-  .sp-calendar-nav-btn:focus-visible,
-  .sp-navmenu-link:focus-visible,
-  .sp-carousel:focus-visible,
-  .sp-carousel-arrow:focus-visible,
-  .sp-carousel-dot:focus-visible,
-  .sp-sidebar-toggle:focus-visible,
-  .sp-color-eyedropper:focus-visible,
-  .sp-color-swatch:focus-visible,
-  .sp-speed-dial-trigger:focus-visible,
-  .sp-speed-dial-action:focus-visible,
-  .sp-chart-legend-dot-btn:focus-visible,
-  .sp-chart-legend-label:focus-visible,
-  .sp-chart-reset:focus-visible,
-  .sp-fab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-
-/* Shared states */
-  .sp-input:disabled,
-  .sp-textarea:disabled,
-  .sp-file-upload-dropzone:disabled,
-  .sp-checkbox:disabled,
-  .sp-radio-item--disabled,
-  .sp-radio-input:disabled,
-  .sp-switch:disabled,
-  .sp-toggle:disabled,
-  .sp-slider:disabled,
-  .sp-select-trigger:disabled,
-  .sp-datepicker-trigger:disabled,
-  .sp-combobox-trigger:disabled,
-  .sp-color-picker-trigger:disabled,
-  .sp-tabs-trigger:disabled,
-  .sp-accordion-trigger:disabled,
-  .sp-tree-row.is-disabled,
-  .sp-dock-item:disabled,
-  .sp-dock-item[aria-disabled="true"] { cursor: not-allowed; opacity: 0.5; }
-
-/* Shared states */
-  .sp-file-upload-remove:focus-visible,
-  .sp-calendar-day:focus-visible,
-  .sp-range-preset:focus-visible,
-  .sp-dt-filter-btn:focus-visible,
-  .sp-dt-filter-close:focus-visible,
-  .sp-dt-expand-btn:focus-visible,
-  .sp-winbox-action:focus-visible,
-  .sp-editor-tool:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
-
-/* Shared states */
-  .sp-accordion-trigger:focus-visible,
-  .sp-tree-row:focus-visible,
-  .sp-sidebar-item:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+/* ---- List extras ---------------------------------------------------------- */
+.sp-list-section { display: flex; flex-direction: column; }
+.sp-list-section-label {
+  padding: 0.45rem 0.7rem 0.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.sp-list-leading { display: inline-flex; align-items: center; gap: 0.4rem; }
+.sp-list-checkbox { flex: 0 0 auto; margin: 0.1rem 0 0; }
+.sp-list--no-dividers .sp-list-item + .sp-list-item { border-top-color: transparent; }

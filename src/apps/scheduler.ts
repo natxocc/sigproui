@@ -7,18 +7,19 @@ import { t } from "../lang/index.ts";
 import { formatWith } from "../lang/format.ts";
 import { addDays, addMonths, addYears, endOfDay, sameDay, startOfDay, startOfWeek } from "../core/dates.ts";
 import { clamp } from "../core/math.ts";
-import { Button } from "./button.ts";
-import { Dialog } from "./dialog.ts";
-import { Winbox } from "./winbox.ts";
-import { Input, Textarea } from "./input.ts";
-import { DatePickerRange } from "./date-picker.ts";
-import { ColorPicker } from "./color-picker.ts";
-import { Checkbox } from "./checkbox.ts";
-import { Select } from "./select.ts";
-import { Popover } from "./popover.ts";
-import { Tag } from "./tag.ts";
-import { Icon } from "./icon.ts";
-import { Toolbar } from "./toolbar.ts";
+import { Button } from "../components/button.ts";
+import { Dialog } from "../components/dialog.ts";
+import { Winbox } from "../components/winbox.ts";
+import { Input, Textarea } from "../components/input.ts";
+import { DatePickerRange } from "../components/date-picker.ts";
+import { ColorPicker } from "../components/color-picker.ts";
+import { Checkbox } from "../components/checkbox.ts";
+import { Select } from "../components/select.ts";
+import { Popover } from "../components/popover.ts";
+import { Tag } from "../components/tag.ts";
+import { Icon } from "../components/icon.ts";
+import { Toolbar } from "../components/toolbar.ts";
+import { ToggleGroup } from "../components/toggle-group.ts";
 
 
 export type SchedulerView = "month" | "week" | "day" | "year" | "agenda";
@@ -323,6 +324,9 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   };
   const findCalendar = (id?: string): CalendarInfo | undefined =>
     id ? getCalendars().find((c) => c.id === id) : undefined;
+  /** Color dot shown before the calendar name in Select options. */
+  const calIcon = (c: CalendarInfo): Child | undefined =>
+    c.color ? h("span", { class: "sp-scheduler-manage-swatch", style: `background:${c.color};` }) : undefined;
   const defaultCalendar = (): CalendarInfo | undefined => {
     const list = getCalendars();
     return findCalendar(calendarState.read()) ?? list[0];
@@ -1058,7 +1062,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         h("div", { class: "sp-scheduler-tools-heading" }, t("sp.visibleCalendars")),
         Select({
           multiple: true,
-          items: getCalendars().map((c) => ({ value: c.id, label: c.readOnly ? `${c.name} · ${t("sp.readOnly")()}` : c.name })),
+          items: getCalendars().map((c) => ({ value: c.id, icon: calIcon(c), label: c.readOnly ? `${c.name} · ${t("sp.readOnly")()}` : c.name })),
           value: () => visibleCalState.read() ?? getCalendars().map((c) => c.id),
           onValueChange: (val: unknown) => {
             const ids = (Array.isArray(val) ? val : [val]).map(String);
@@ -1095,7 +1099,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         showField("calendar") && calList.length > 1 ? h("div", { class: "sp-scheduler-field" }, [
           h("span", { class: "sp-scheduler-label" }, t("sp.calendar")),
           Select({
-            items: calList.map((c) => ({ value: c.id, label: c.readOnly ? `${c.name} · ${t("sp.readOnly")()}` : c.name, disabled: !!c.readOnly })),
+            items: calList.map((c) => ({ value: c.id, icon: calIcon(c), label: c.readOnly ? `${c.name} · ${t("sp.readOnly")()}` : c.name, disabled: !!c.readOnly })),
             value: () => draftCalendarId() ?? calList[0]?.id ?? "",
             onValueChange: (val: unknown) => {
               draftCalendarId(String(Array.isArray(val) ? val[0] : val));
@@ -1141,9 +1145,16 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         h("div", { class: "sp-scheduler-title" }, headerTitle),
       ]),
       Toolbar({ group: true, class: "sp-scheduler-toolbar-end" }, [
-        h("div", { class: "sp-scheduler-views" }, [
-          ...views.map((name) => Button({ variant: () => (viewState.read() === name ? "default" : "outline"), size: "sm", onclick: () => viewState.write(name) }, viewLabel(name))),
-        ]),
+        ToggleGroup({
+          size: "sm",
+          variant: "outline",
+          items: () => views.map((name) => ({ value: name, label: viewLabel(name) })),
+          value: () => viewState.read(),
+          // Single-select group: clicking the active view would deselect it ("") — keep it pinned.
+          onValueChange: (val) => {
+            if (val) viewState.write(val as SchedulerView);
+          },
+        }),
         toolsPopover,
       ]),
     ]),

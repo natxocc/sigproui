@@ -3,14 +3,19 @@ import type { ComponentPage } from "../page.ts";
 export const kanbanPage: ComponentPage = {
   id: "kanban",
   title: "Kanban",
-  isModified: true,
+  kind: "app",
   description:
     "Horizontal board of columns with draggable cards, built on the shared native DnD base (createDnd) plus a long-press touch drag fallback. Cards support labels, assignees (KanbanUser records with id/name/avatar/props), dates, type, estimate, checklist, comments/attachments, covers, avatars and activity history. Optional search/filter toolbar, sorting (manual/title/priority/due), swimlanes (assignee/priority/label), per-column WIP limits, collapsible columns, keyboard card moving and edge auto-scroll. With editable: true each column has a rich quick-add composer, clicking a card or its edit action opens the built-in full card editor (KanbanCardDetail) wired to the board, cards can be duplicated/archived/deleted, and columns have an actions menu. archivable: true adds archive/restore; selectable: true adds bulk actions; undoable: true adds undo/redo. permissions maps app roles to capabilities (add/edit/delete/move card, columns, archive, bulk, comments). batch: true keeps a baseline, shows Save/Discard in the board bar and calls onSave({ columns, baseline, changes }) with a net delta computed by diffKanbanBoards() — optional autoSave and onDirtyChange are supported; requests always stay in the app. moveKanbanCard(), addKanbanCard(), updateKanbanCard(), removeKanbanCard(), duplicateKanbanCard(), sortKanbanCards() and addKanbanActivity() apply changes immutably.",
   demos: [
     {
       id: "board",
       label: "Board with drag and drop",
-      code: `// Columns hold cards; drag between columns or reorder within one.
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+// Columns hold cards; drag between columns or reorder within one.
 // onMove receives { fromId, toColumnId, toIndex } — moveKanbanCard() applies it.
 // Cards can carry Deck-like metadata: assignees, dueDate, priority, checklist,
 // comments/attachments counters and cover images.
@@ -35,7 +40,12 @@ return div({ class: "w-full" }, [
     {
       id: "editable",
       label: "Editable board",
-      code: `// editable: true adds "+ Add card" in each column and hover actions to edit
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+// editable: true adds "+ Add card" in each column and hover actions to edit
 // (inline title, Enter/Escape), delete (with confirmation) or archive cards.
 // The board header gains "+", bulk-rename and an archive dialog (archivable).
 // Each column header has a ⋯ menu: rename, edit WIP limit, duplicate, archive
@@ -64,7 +74,12 @@ return div({ class: "w-full" }, [
     {
       id: "advanced",
       label: "Advanced board: bulk actions, undo, sorting & swimlanes",
-      code: `// editable opens the built-in full card editor on click/edit; selectable adds
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+// editable opens the built-in full card editor on click/edit; selectable adds
 // checkboxes + bulk actions (move, label, priority, archive, delete);
 // undoable adds undo/redo; sortable adds a toolbar sort selector; swimlanes
 // groups the board into lanes by assignee, priority or label. With a plain
@@ -96,7 +111,12 @@ return div({ class: "w-full" }, [
     {
       id: "batch-users",
       label: "Users, roles & batch persistence",
-      code: `// users are app-owned KanbanUser records with id/name/avatar/extra props;
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+// users are app-owned KanbanUser records with id/name/avatar/extra props;
 // permissions are capabilities mapped from the current role (backend still
 // enforces real security). batch: true shows Save/Discard only while dirty and
 // hands onSave the final columns, baseline and net delta to persist in one
@@ -152,7 +172,12 @@ return div({ class: "w-full" }, [
     {
       id: "filters",
       label: "Search, filters, WIP & collapse",
-      code: `// searchable adds a text search; filterable adds label/assignee/priority/due
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Kanban, moveKanbanCard } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+// searchable adds a text search; filterable adds label/assignee/priority/due
 // selects. Both can be controlled with query/filters + onChange callbacks.
 // wipLimit shows count/limit and blocks drops into full columns; collapsible
 // adds per-column collapse buttons. Dragging near edges auto-scrolls.
@@ -191,7 +216,18 @@ return div({ class: "flex flex-col gap-2 w-full" }, [
     {
       id: "detail",
       label: "Card detail (Deck-style)",
-      code: `// onCardClick opens KanbanCardDetail for the selected card. Fields (title,
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import {
+//   Kanban,
+//   KanbanCardDetail,
+//   moveKanbanCard,
+//   removeKanbanCard,
+//   updateKanbanCard,
+// } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+// onCardClick opens KanbanCardDetail for the selected card. Fields (title,
 // description, labels, assignees, priority, due date, cover), checklist CRUD,
 // attachments and comments all flow through updateKanbanCard(); Delete removes it.
 const cols = signal([
@@ -252,7 +288,13 @@ return div({ class: "w-full" }, [
     {
       id: "static",
       label: "Static board with actions",
-      code: `// Without \`draggable\` the board is read-only. Cards compose avatar, tags and a
+      code: `// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Kanban } from "sigproui/apps";
+// import { Button } from "sigproui";
+// import "sigproui/apps.css";
+// import "sigproui/apps.css";
+
+// Without \`draggable\` the board is read-only. Cards compose avatar, tags and a
 // footer row for actions; column headers show an automatic card count.
 return div({ class: "w-full" }, [
   Kanban({ columns: [
@@ -330,6 +372,8 @@ return div({ class: "w-full" }, [
     { name: "undoable", type: "boolean", default: "false", description: "Shows undo/redo buttons in the board header and records board edits (including moves) in a 50-step internal history." },
     { name: "swimlanes", type: '"assignee" | "priority" | "label" | "none" | (() => ...)', description: "Renders the board grouped into swimlanes; with the prop set a toolbar selector lets the user switch grouping at runtime." },
     { name: "onSwimlanesChange", type: "(by) => void", description: "Swimlane grouping changed from the toolbar selector." },
+    { name: "view", type: '"board" | "gantt" | (() => ...)', description: "Optional view mode. When provided, a Board/Gantt selector appears in the header and Gantt() renders the same columns; date drags flow through onColumnsChange/onCardUpdate and batch/diff." },
+    { name: "onViewChange", type: '(view: "board" | "gantt") => void', description: "View selector changed." },
     { name: "editable", type: "boolean", default: "false", description: "Board editing mode: rich quick-add card composer per column (title + description), built-in full card editor, duplicate/delete/archive card actions, board header add-group and bulk-rename controls, column actions menu (rename, WIP limit, duplicate, archive cards/column, delete), color picker and column reordering. With a plain columns array the board manages its own state (and applies moves automatically); with a getter it is controlled." },
     { name: "onColumnsChange", type: "(next: KanbanColumn[]) => void", description: "Called with the proposed columns after any structural, card or bulk edit. In controlled mode, apply it to your own source." },
   ],
@@ -340,6 +384,7 @@ return div({ class: "w-full" }, [
     { name: "onSave", type: "(payload: KanbanSavePayload) => void | Promise<void>", description: "Batch mode save request; payload contains the final columns, baseline and net changes." },
     { name: "onDirtyChange", type: "(dirty: boolean) => void", description: "Batch dirty state changed." },
     { name: "onSwimlanesChange", type: "(by: KanbanSwimlaneBy | 'none') => void", description: "Swimlane grouping selector changed." },
+    { name: "onViewChange", type: '(view: "board" | "gantt") => void', description: "Board/Gantt view selector changed." },
     { name: "onQueryChange", type: "(query: string) => void", description: "Search text changed in the toolbar." },
     { name: "onFiltersChange", type: "(filters: KanbanFilters) => void", description: "A toolbar filter changed; the argument is the complete next filter object." },
     { name: "onColumnsChange", type: "(next: KanbanColumn[]) => void", description: "Proposed columns after add/edit/delete/reorder operations." },

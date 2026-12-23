@@ -3,29 +3,33 @@ import type { Child, PropValue } from "sigpro";
 import { readProp } from "../core/props.ts";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
-import { formatFileSize } from "../core/format.ts";
 import { useStateValue } from "../core/state.ts";
 import { t } from "../lang/index.ts";
 import { formatDate } from "../lang/format.ts";
-import { Avatar, AvatarGroup } from "./avatar.ts";
-import type { AvatarProps } from "./avatar.ts";
-import { Button } from "./button.ts";
-import { Checkbox } from "./checkbox.ts";
-import { DatePicker } from "./date-picker.ts";
-import { Icon } from "./icon.ts";
-import { Markdown } from "./markdown.ts";
-import { Select } from "./select.ts";
-import { Tag } from "./tag.ts";
-import { Tooltip } from "./tooltip.ts";
-import { Winbox } from "./winbox.ts";
-import type { WinboxProps } from "./winbox.ts";
-import type { ListTagInput } from "./list.ts";
-import type { FileItem } from "./_file-chip.ts";
+import { Avatar, AvatarGroup } from "../components/avatar.ts";
+import { FileChip } from "../components/_file-chip.ts";
+import { Button } from "../components/button.ts";
+import { Checkbox } from "../components/checkbox.ts";
+import { DatePicker } from "../components/date-picker.ts";
+import { Field } from "../components/field.ts";
+import { FileUpload } from "../components/file-upload.ts";
+import { Input, Textarea } from "../components/input.ts";
+import { Icon } from "../components/icon.ts";
+import { Markdown } from "../components/markdown.ts";
+import { Select } from "../components/select.ts";
+import { Spinner } from "../components/spinner.ts";
+import { Tag } from "../components/tag.ts";
+import { Tooltip } from "../components/tooltip.ts";
+import { Winbox } from "../components/winbox.ts";
+import type { WinboxProps } from "../components/winbox.ts";
+import type { ListTagInput } from "../components/list.ts";
+import type { FileItem } from "../components/_file-chip.ts";
 import { uid } from "../primitives/dom.ts";
 import {
   kanbanAttachmentsCount,
   kanbanChecklistStats,
   kanbanCommentsCount,
+  kanbanDependsOnCycle,
   kanbanUserAvatar,
   kanbanUserKey,
   kanbanUserName,
@@ -60,6 +64,8 @@ export interface KanbanCardDetailProps {
   currentUser?: KanbanUser;
   /** Optional users available in the assignee picker (app-owned). */
   users?: PropValue<KanbanUser[]>;
+  /** Optional all cards, used to pick dependencies (`dependsOn`). */
+  cards?: PropValue<KanbanCard[]>;
   /** Optional upload handler for attachments. Receives the picked files and
    * returns the attachment items to store; without it, file metadata is added. */
   onUpload?: (files: File[]) => FileItem[] | Promise<FileItem[]>;
@@ -168,8 +174,8 @@ const inlineAdd = (
   set: (value: string) => void,
   onAdd: () => void,
 ): Element => {
-  const input = h("input", {
-    class: "sp-input sp-kanban-detail-inline-input",
+  const input = Input({
+    class: "sp-kanban-detail-inline-input",
     type: "text",
     placeholder,
     value: () => get(),
@@ -206,6 +212,7 @@ const detailBody = (
     controls: DetailControls;
     currentUser?: KanbanUser;
     users?: KanbanUser[];
+    cards?: KanbanCard[];
     onUpload?: (files: File[]) => FileItem[] | Promise<FileItem[]>;
   },
 ): Element => {
@@ -216,6 +223,7 @@ const detailBody = (
     controls,
     currentUser,
     users,
+    cards,
     onUpload,
   } = options;
   const canManageComments = canEdit && canComment;
@@ -356,8 +364,8 @@ const detailBody = (
     sections.push(
       h("div", { class: "sp-kanban-detail-section" }, [
         h("h3", { class: "sp-kanban-detail-label" }, t("sp.title")),
-        h("input", {
-          class: "sp-input sp-kanban-detail-title-input",
+        Input({
+          class: "sp-kanban-detail-title-input",
           type: "text",
           value: () => textOf(card.title),
           onchange: (event: Event) => {
@@ -418,8 +426,8 @@ const detailBody = (
       ]);
     };
     const dueInput = dateField("dueDate", "sp.dueDate");
-    const coverInput = h("input", {
-      class: "sp-input sp-kanban-detail-field-input",
+    const coverInput = Input({
+      class: "sp-kanban-detail-field-input",
       type: "url",
       placeholder: t("sp.cover"),
       value: () => card.cover ?? "",
@@ -443,8 +451,8 @@ const detailBody = (
       "aria-label": t("sp.cardType"),
     });
     const startInput = dateField("startDate", "sp.startDate");
-    const estimateInput = h("input", {
-      class: "sp-input sp-kanban-detail-field-input",
+    const estimateInput = Input({
+      class: "sp-kanban-detail-field-input",
       type: "number",
       min: "0",
       step: "1",
@@ -460,30 +468,33 @@ const detailBody = (
     });
     sections.push(
       h("div", { class: "sp-kanban-detail-fields" }, [
-        h("label", { class: "sp-kanban-detail-field" }, [
-          h("span", { class: "sp-kanban-detail-label" }, t("sp.cardType")),
+        Field(
+          { label: t("sp.cardType"), class: "sp-kanban-detail-field" },
           typeSelect,
-        ]),
-        h("label", { class: "sp-kanban-detail-field" }, [
-          h("span", { class: "sp-kanban-detail-label" }, t("sp.priority")),
+        ),
+        Field(
+          { label: t("sp.priority"), class: "sp-kanban-detail-field" },
           prioritySelect,
-        ]),
-        h("label", { class: "sp-kanban-detail-field" }, [
-          h("span", { class: "sp-kanban-detail-label" }, t("sp.startDate")),
+        ),
+        Field(
+          { label: t("sp.startDate"), class: "sp-kanban-detail-field" },
           startInput,
-        ]),
-        h("label", { class: "sp-kanban-detail-field" }, [
-          h("span", { class: "sp-kanban-detail-label" }, t("sp.dueDate")),
+        ),
+        Field(
+          { label: t("sp.dueDate"), class: "sp-kanban-detail-field" },
           dueInput,
-        ]),
-        h("label", { class: "sp-kanban-detail-field" }, [
-          h("span", { class: "sp-kanban-detail-label" }, t("sp.estimate")),
+        ),
+        Field(
+          { label: t("sp.estimate"), class: "sp-kanban-detail-field" },
           estimateInput,
-        ]),
-        h("label", { class: "sp-kanban-detail-field sp-kanban-detail-field--wide" }, [
-          h("span", { class: "sp-kanban-detail-label" }, t("sp.cover")),
+        ),
+        Field(
+          {
+            label: t("sp.cover"),
+            class: "sp-kanban-detail-field sp-kanban-detail-field--wide",
+          },
           coverInput,
-        ]),
+        ),
       ]),
     );
   }
@@ -628,14 +639,89 @@ const detailBody = (
     );
   }
 
+  const dependsOn = card.dependsOn ?? [];
+  if (canEdit || dependsOn.length > 0) {
+    const cardOptions = cards ?? [];
+    const byId = new Map(cardOptions.map((entry) => [entry.id, entry]));
+    const available = cardOptions.filter(
+      (entry) =>
+        entry.id !== card.id &&
+        !dependsOn.includes(entry.id) &&
+        !kanbanDependsOnCycle(cardOptions, card.id, entry.id),
+    );
+    const children: Child[] = [];
+    if (dependsOn.length > 0) {
+      children.push(
+        h(
+          "div",
+          { class: "sp-kanban-detail-tags" },
+          dependsOn.map((depId, index) => {
+            const target = byId.get(depId);
+            const label = target ? textOf(target.title) || target.id : depId;
+            return h("span", { class: "sp-kanban-detail-tag" }, [
+              Tag({ variant: "outline" }, label),
+              canEdit
+                ? tip(
+                    Button(
+                      {
+                        variant: "ghost",
+                        size: "icon",
+                        class: "sp-kanban-detail-remove",
+                        "aria-label": t("sp.removeDependency", { name: label }),
+                        onclick: () =>
+                          onUpdate?.({
+                            dependsOn: dependsOn.filter((_, i) => i !== index),
+                          }),
+                      },
+                      Icon({ name: "x", size: "sm" }),
+                    ),
+                    t("sp.removeDependency", { name: label }),
+                  )
+                : null,
+            ]);
+          }),
+        ),
+      );
+    } else if (canEdit) {
+      children.push(
+        h("span", { class: "sp-kanban-detail-empty" }, t("sp.noDependencies")),
+      );
+    }
+    if (canEdit && available.length > 0) {
+      children.push(
+        Select({
+          items: available.map((entry) => ({
+            value: entry.id,
+            label: textOf(entry.title) || entry.id,
+          })),
+          value: () => null,
+          onValueChange: (depId: string) => {
+            if (!depId || dependsOn.includes(depId)) return;
+            onUpdate?.({ dependsOn: [...dependsOn, depId] });
+          },
+          placeholder: t("sp.addDependency")(),
+          size: "sm",
+          class: "sp-kanban-detail-dependency-select",
+          "aria-label": t("sp.addDependency"),
+        }),
+      );
+    }
+    sections.push(
+      h("div", { class: "sp-kanban-detail-section" }, [
+        h("h3", { class: "sp-kanban-detail-label" }, t("sp.dependencies")),
+        ...children,
+      ]),
+    );
+  }
+
   const hasDescription = card.description != null && card.description !== false;
   if (canEdit) {
     sections.push(
       h("div", { class: "sp-kanban-detail-section" }, [
         h("h3", { class: "sp-kanban-detail-label" }, t("sp.description")),
-        h("textarea", {
-          class: "sp-input sp-kanban-detail-description-input",
-          rows: "4",
+        Textarea({
+          class: "sp-kanban-detail-description-input",
+          rows: 4,
           placeholder: t("sp.noDescription"),
           value: () => textOf(card.description),
           onchange: (event: Event) => {
@@ -699,8 +785,8 @@ const detailBody = (
                   : undefined,
               }),
               canEdit
-                ? h("input", {
-                    class: "sp-input sp-kanban-detail-check-input",
+                ? Input({
+                    class: "sp-kanban-detail-check-input",
                     type: "text",
                     value: () => textOf(item.label),
                     onchange: (event: Event) => {
@@ -821,26 +907,7 @@ const detailBody = (
           { class: "sp-kanban-detail-attachments" },
           attachments.map((file, index) =>
             h("div", { class: "sp-kanban-detail-attachment" }, [
-              Icon({ name: "paperclip", size: 14 }),
-              file.href
-                ? h(
-                    "a",
-                    {
-                      class: "sp-kanban-detail-attachment-name",
-                      href: file.href,
-                      target: "_blank",
-                      rel: "noopener noreferrer",
-                    },
-                    file.name,
-                  )
-                : h("span", { class: "sp-kanban-detail-attachment-name" }, file.name),
-              file.size != null
-                ? h(
-                    "span",
-                    { class: "sp-kanban-detail-attachment-size" },
-                    formatFileSize(file.size),
-                  )
-                : null,
+              FileChip({ variant: "chip", file }),
               canEdit
                 ? tip(
                     Button(
@@ -869,57 +936,50 @@ const detailBody = (
       );
     }
     if (canEdit) {
-      const fileInput = h("input", {
-        type: "file",
-        multiple: true,
-        class: "sp-kanban-detail-file-input",
-        onchange: (event: Event) => {
-          const input = event.target as HTMLInputElement;
-          const files = Array.from(input.files ?? []);
-          if (files.length === 0) return;
-          if (onUpload) {
-            controls.setUploading(true);
-            Promise.resolve(onUpload(files))
-              .then((added) => {
-                if (added && added.length > 0) {
-                  onUpdate?.({ attachments: [...attachments, ...added] });
-                }
-              })
-              .catch(() => {})
-              .finally(() => {
-                controls.setUploading(false);
-                input.value = "";
-              });
-            return;
-          }
-          onUpdate?.({
-            attachments: [
-              ...attachments,
-              ...files.map((file) => ({
-                name: file.name,
-                size: file.size,
-                mime: file.type,
-              })),
-            ],
-          });
-          input.value = "";
-        },
-      }) as HTMLInputElement;
+      const uploadFiles = (files: File[]): void => {
+        if (files.length === 0) return;
+        if (onUpload) {
+          controls.setUploading(true);
+          Promise.resolve(onUpload(files))
+            .then((added) => {
+              if (added && added.length > 0) {
+                onUpdate?.({ attachments: [...attachments, ...added] });
+              }
+            })
+            .catch(() => {})
+            .finally(() => {
+              controls.setUploading(false);
+            });
+          return;
+        }
+        onUpdate?.({
+          attachments: [
+            ...attachments,
+            ...files.map((file) => ({
+              name: file.name,
+              size: file.size,
+              mime: file.type,
+            })),
+          ],
+        });
+      };
       children.push(
-        h("div", { class: "sp-kanban-detail-inline-add" }, [
-          fileInput,
-          Button(
-            {
-              variant: "outline",
-              size: "sm",
-              disabled: () => controls.uploading(),
-              onclick: () => fileInput.click(),
-            },
-            [
-              Icon({ name: "paperclip", size: "sm" }),
-              () => t(controls.uploading() ? "sp.uploading" : "sp.addAttachment")(),
-            ],
-          ),
+        h("div", { class: "sp-kanban-detail-upload" }, [
+          FileUpload({
+            hideList: true,
+            multiple: true,
+            label: t("sp.addAttachment")(),
+            disabled: () => controls.uploading(),
+            onPick: uploadFiles,
+            class: "sp-kanban-detail-uploader",
+          }),
+          () =>
+            controls.uploading()
+              ? h("span", { class: "sp-kanban-detail-uploading" }, [
+                  Spinner({ size: "sm" }),
+                  t("sp.uploading"),
+                ])
+              : null,
         ]),
       );
     }
@@ -1030,9 +1090,9 @@ const detailBody = (
                 ]),
                 editing
                   ? h("div", { class: "sp-kanban-detail-comment-edit" }, [
-                      h("textarea", {
-                        class: "sp-input sp-kanban-detail-comment-input",
-                        rows: "2",
+                      Textarea({
+                        class: "sp-kanban-detail-comment-input",
+                        rows: 2,
                         value: () => controls.commentEditDraft(),
                         oninput: (event: Event) =>
                           controls.setCommentEditDraft(
@@ -1098,9 +1158,9 @@ const detailBody = (
     if (canManageComments) {
       children.push(
         h("div", { class: "sp-kanban-detail-comment-form" }, [
-          h("textarea", {
-            class: "sp-input sp-kanban-detail-comment-input",
-            rows: "2",
+          Textarea({
+            class: "sp-kanban-detail-comment-input",
+            rows: 2,
             placeholder: t("sp.addComment"),
             value: () => controls.comment(),
             oninput: (event: Event) =>
@@ -1201,6 +1261,7 @@ export function KanbanCardDetail(props: KanbanCardDetailProps): Element {
     confirmDelete = true,
     currentUser,
     users,
+    cards,
     onUpload,
     footer,
     class: cls,
@@ -1306,6 +1367,7 @@ export function KanbanCardDetail(props: KanbanCardDetailProps): Element {
         controls,
         currentUser,
         users: readProp(users) ?? [],
+        cards: readProp(cards) ?? [],
         onUpload,
       }),
   );

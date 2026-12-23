@@ -21,6 +21,7 @@ async function build(): Promise<boolean> {
     await mkdir("./docs/dist", { recursive: true });
     await copyFile("./src/css/theme.css", "./docs/dist/theme.css");
     await copyFile("./src/css/components.css", "./docs/dist/components.css");
+    await copyFile("./src/css/apps.css", "./docs/dist/apps.css");
     await copyFile("./src/css/layout.css", "./docs/dist/layout.css");
     return true;
   } catch (err) {

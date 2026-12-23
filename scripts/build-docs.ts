@@ -30,6 +30,7 @@ if (!result.success) {
 // 2. Copy stylesheets flat next to the bundle.
 await copyFile("./src/css/theme.css", `${OUT}/theme.css`);
 await copyFile("./src/css/components.css", `${OUT}/components.css`);
+await copyFile("./src/css/apps.css", `${OUT}/apps.css`);
 await copyFile("./src/css/layout.css", `${OUT}/layout.css`);
 await copyFile("./docs/docs.css", `${OUT}/docs.css`);
 

@@ -9,16 +9,18 @@ Self-styling components for SigPro. No Tailwind, no CSS-in-JS: semantic
 `sp-*` classes hide behind plain functions that return DOM nodes.
 
 Read when a prop is not listed here: `src/index.ts` (exports),
-`src/components/<name>.ts` (full props), `docs/components/<name>.ts` (live
-usage).
+`src/components/<name>.ts` (full props), `src/apps/<name>.ts` (the Apps:
+chat, mail, kanban…), `docs/components/<name>.ts` (live usage).
 
 ## Import
 
 ```ts
 import "sigproui/theme.css";      // tokens (:root + .dark)
 import "sigproui/components.css"; // component styles
+// import "sigproui/apps.css";     // Apps styles — only if you use the Apps
 import "sigproui/layout.css";     // optional Tailwind-like utilities
 import { Button, Dialog, toast, Toaster } from "sigproui";
+// import { Chat, Mail, Kanban } from "sigproui/apps"; // Apps-only entry (same names)
 ```
 
 In this repo: `import { ... } from "../src/index.ts"` (see `docs/main.ts`).
@@ -77,12 +79,14 @@ Component(props?, ...children) → Element
   `Switch({checked, onCheckedChange})`,
   `RadioGroup({items: [{value, label}], value, onValueChange})`.
 - `Toggle({checked, onCheckedChange, variant, size}, child)` — size: `sm | default | lg` (omit for standard). For joined single/multiple groups use `ToggleGroup({items: [{value, label?, disabled?, ariaLabel?, tooltip?}], multiple?: boolean, value, onValueChange, variant?, size?, disabled?, itemClass?})` — controlled `value` is `string | null` (single, emits `""` on deselect) or `string[]` (multiple); arrow keys move roving focus, disabled items are skipped.
-- `Select({items: [{value, label}], value, onValueChange, placeholder, multiple?})` — a
-  custom listbox, not a native `<select>`.
+- `Select({items: [{value, label, icon?, disabled?}], value, onValueChange, placeholder, multiple?})` — a
+  custom listbox, not a native `<select>`. `icon` renders an optional leading visual (e.g. a color dot) before the option label.
 - `Combobox({items, value, onValueChange, creatable, onCreate})`.
 - `Slider({value, onValueChange, min, max, step, orientation})`,
   `Progress({value: number|null, max})`.
-- `FileUpload({url?, accept, multiple, maxSize, onFilesChange, onUpload})`.
+- `FileUpload({url?, accept, multiple, maxSize, onFilesChange, onUpload, size?, label?, hint?, hideList?})` — `size: "sm"|"default"|"lg"` makes the dropzone match Input/Button heights (input surface, single-line label + truncated hint) for form rows; omit for the standard dashed dropzone. The whole component accepts file drops; while dragging over it, a glow Aura wraps the zone as feedback.
+- `FileList({files, variant?: "rows"|"chips", size?, removable?, onRemove?, onDownload?})` — attachment/upload list on the shared file chip; `size` matches Input/Button (`sm` compact, `lg` roomier).
+- `FileManager({ entries, initialFolderId?, folderId?, onFolderChange?, onEntriesChange?, layout?, onLayoutChange?, loading?, title?, fill?, onRefresh?, onOpen?, onUpload?, onCreateFolder?, onRename?, onDelete?, onRestore?, onMove?, onFavoriteChange?, onDownload? })` — Nextcloud-style file browser app composed from existing components (`Resizable`, `Tree`, `Breadcrumb`, `Toolbar`, `ContextMenu`, `DropdownMenu`, `Dialog`, `Drawer`, `FileUpload`, `Viewer`, `Markdown`, `HtmlContent`, `Empty`, `Skeleton`): sidebar locations + folder tree, breadcrumb, search/sort, grid/list views, selection actions, inline rename (F2), new folder/upload dialogs, drag files onto folders to move, desktop file drop, preview panel for images/audio/video/PDF/text/Markdown/HTML, favorites/recent/trash with restore/permanent delete and loading/empty states. Entries are `{ id, name, kind: "folder"|"file", parentId?, size?, mime?, modifiedAt?, url?, previewUrl?, content?, readOnly?, favorite?, trashed?, shared? }`. Plain array = uncontrolled local state; getter = controlled (`onEntriesChange` + specific callbacks). Helpers exported: `fileManagerKind`, `fileManagerIcon`, `fileManagerFolderChain`, `fileManagerFolderTree`, `fileManagerVisibleEntries`, `fileManagerUniqueName`, `fileManagerCanMove`, `fileManagerSubtreeIds`.
 - `Import({accept?, sheet?, delimiter?, header?, trim?, ...FileUploadProps, onImport, onError})` — FileUpload wrapper that parses CSV/XLSX into `{headers, data, sheet?, sheets?}`; Excel errors and unknown cell types are omitted. Helpers: `parseCsv(text, opts)`, `parseXlsx(bytes, opts)`, `parseImportFile(file, opts)`.
 - `InputOTP({length=6, value, onValueChange, mode: "numeric"|"alpha"|"alphanumeric", separatorAfter})`.
 - `Badge({value, dot, max, showZero, variant, position}, child)` — count/dot indicator attached to another element.
@@ -108,7 +112,7 @@ Component(props?, ...children) → Element
 - `Card({title, description, footer}, body…)`.
 - `Alert({variant, style: "soft"|"outline", title, description, icon, time, accent})`.
 - `Empty({icon, title, description, action, variant: "default"|"outline"})` — empty-state block (media + title + description + actions); title defaults to the i18n message, `null` hides it. Positional children render below the action row.
-- `Aura({variant: "default"|"glow"|"dual", size}, element)` — glow wrapper (size: `sm | default | lg`).
+- `Aura({variant: "default"|"glow"|"dual"|"flash", size}, element)` — glow wrapper (size: `sm | default | lg`); `flash` hard-blinks the frame (rhythm via `--sp-aura-duration`, default 1s).
 - `Avatar({src, alt, text, size})`, `AvatarGroup({"aria-label": "Team"}, Avatar(…), Avatar({alt: "", text: "+3"}))` — size: `sm | default | lg`;
 - `Item({leading, title, subtitle, description, meta, icons, tags, trailing, unread, selected, disabled, interactive})` — composable row primitive (notifications, inbox, activity, file rows). `List` renders it internally.
 - `Indicator({variant, size, pulse, label})` — status dot/label (online/success/warning/error/info/neutral; pulse for live state).
@@ -172,10 +176,20 @@ Component(props?, ...children) → Element
   the move (e.g. with `moveTreeItem`); `position` is "before"/"after"/
   "inside", and "inside" nests the item in the target node's children
   (targets with a `children` array accept it).
-- `Breadcrumb({items: [{label, href}], separator})`,
+- `Breadcrumb({items: [{label, href}], separator, onNavigate})` — `onNavigate(item, index, event)` fires on navigable crumbs; call `event.preventDefault()` to handle SPA navigation yourself (modified clicks stay native),
   `Pagination({page, pageCount, onPageChange, siblings, size: "sm"|"lg"})`.
 - `Resizable({first, second, orientation, defaultSize, min, max})`,
   `Carousel({slides, label, showControls, showDots})`.
+- `Dashboard({widgets, onWidgetsChange, catalog, editable, onOpen, defaultWidgets, columns, rowHeight, gap, title, toolbar, empty})` —
+  personal widget grid. `widgets` are `{id, type, x, y, w, h, title?, config?, locked?}` (plain JSON, persist as-is);
+  `catalog` registers `{id, title, icon?, defaultSize?, minSize?, maxSize?, defaultConfig?, getTitle?, render(widget, api), settings(widget, api)}`
+  types. Handles grid placement, pointer drag & resize (keyboard arrows move, Shift+arrows resize), collision
+  push/compaction, add palette, per-widget settings popover, lock/duplicate/remove and reset to `defaultWidgets`.
+  Built-ins: `appLinkWidget({check?})`, `kpiWidget()`, `noteWidget()`, `defaultDashboardCatalog()`. Helpers:
+  `resolveDashboardLayout()`, `moveDashboardWidget()`, `resizeDashboardWidget()`, `addDashboardWidget()`,
+  `removeDashboardWidget()`, `updateDashboardWidget()`, `compactDashboardWidgets()`, `findDashboardSpot()`,
+  `dashboardCollides()`. Plain array → the dashboard owns the layout; getter → controlled via `onWidgetsChange`.
+  Stacks to one column below 640px.
 - `Sidebar({items, header, footer, collapsed, onCollapsedChange, onSelect}, main)` — collapsible layout (`<aside>` + `<main>`); items are `{label, href?, icon?, active?, disabled?, badge?, onSelect?(event)}` (`items` also accepts a reactive getter). `onSelect(item, index, event)` fires for any enabled item after the item's own `onSelect(event)`; call `preventDefault()` on an item link to handle SPA navigation, and `active` sets `aria-current="page"`. `onCollapsedChange` reports the toggle.
   `Nav({start, center, end, sticky?})` — put any components in each slot; scroll-aware by default (sticky on; compacts once scrolled and shows a reading-progress line along the bottom edge).
   `NavigationMenu({items})`, `Menubar({menus})`.
@@ -183,8 +197,51 @@ Component(props?, ...children) → Element
 - `ScrollArea({orientation: "vertical"|"horizontal"|"both", ...attrs}, content…)` — scrollable viewport with a thin, theme-aware scrollbar; constrain its size via class/style (e.g. height).
 - `Toolbar({group?, ...attrs}, ...children)` — horizontal flex row with wrapping and gap. `group: true` renders a nested cluster that wraps as a unit and inherits the toolbar gap; separate clusters with `Separator({orientation: "vertical", decorative: true})`. Forward `role="toolbar"` and `aria-label` yourself; rest attributes pass to the container.
 - `Chart({type, data, x, y, band, line, height, tooltip, legend, zoom, animate, smooth, grid, stacked, horizontal, points?, colors?, formatY?, formatX?, onSelect?})` — canvas charts (line/area/bar/scatter/pie/donut). Multi-axis: `yAxis: "left"|"right"|"leftN"|"rightN"`. Plot bands: `band: {from,to,color,label?,axis?} | band[]`. Reference lines: `line: {value,axis?,color?,width?,label?,dash?} | line[]` (`axis` default `"left"`, or `"x"`).
+- `Chat({users, conversations, messages, calls?, callMedia?, currentUserId,
+  activeConversationId?, onActiveConversationChange?, onEvent?, autoMarkRead?,
+  readReceipts?, sendOnEnter?, maxAttachmentSize?, accept?, uploadFile?,
+  placeholder?, hasMore?, class?})` —
+  transport-agnostic corporate chat workspace built on Message, List, Avatar,
+  Dialog, Tabs, EmojiPicker and FileUpload. Supports direct/group chats, thread
+  panel with per-thread composer, participant/last-reply summary and unread
+  badges, per-message individual and group read receipts (popover with
+  readers/pending and timestamps), reactions, presence + last connection, group
+  creation/member/role management, pins, files, in-conversation search,
+  mentions, archived-conversation view/unarchive, and smart scrolling (sticks to
+  bottom only when appropriate, preserves position when prepending history).
+  Attachments upload through `uploadFile(file, { conversationId, threadId?,
+  userId })` returning `{ href, preview?, ... }` or a URL; image uploads render
+  as inline previews and other files as downloadable chips. Plain arrays seed
+  local state; getters are controlled. Every action emits a typed
+  `ChatClientEvent` through `onEvent`; pure helpers (`chatReceiptSummary`,
+  `markChatRead`, `toggleChatReaction`, `chatThreadSummary`, etc.) are exported
+  from `src/components/chat-model.ts` for backend/signal integration.
+  Audio/video calls use `calls` (backend truth: `ringing`/`active`/`ended`,
+  `startedBy`, `inviteeIds`, `participants`) and `callMedia(context)` returning a
+  `ChatCallConnection` (`connect`, `disconnect`, `setMicrophoneEnabled`,
+  `setCameraEnabled`, `setScreenShareEnabled`, `onStateChange`, `attachVideo`,
+  `detachVideo`). Chat provides header call buttons, group invitee selection,
+  incoming-call Dialog, active-call overlay with video tiles, mute/camera/
+  screen-share/minimize/hang-up controls and call system messages. Call events
+  are `call:start`, `call:accept`, `call:decline`, `call:leave` and
+  `call:invite`; helpers: `chatActiveCall`, `chatCallDuration`,
+  `chatCallInvited`, `createSimulatedCallConnection`.
+- `sigproui/livekit` — optional LiveKit adapter (peer `livekit-client`):
+  `createLiveKitCallMedia({serverUrl, token, roomName?, roomOptions?,
+  connectOptions?, autoPublish?, participants?, createRoom?})` returns a
+  `ChatCallMediaFactory` for `Chat({callMedia})`. `token({call, kind, userId,
+  identity, roomName})` must call your backend and return a token string or
+  `{token, serverUrl?, roomName?}`; the backend verifies call membership and
+  signs short-lived tokens (API keys stay server-side). `participants.userId`
+  maps LiveKit identities to app user ids (e.g. per-device identities),
+  `participants.identity` sets the local identity, `participants.avatar`
+  resolves tile avatars (defaults to attributes/metadata `avatar`). It connects
+  the Room, publishes mic (plus camera for video calls), syncs participants/
+  speaking/mute state, attaches camera and screen-share tracks to the overlay
+  videos, and surfaces token/connection/media errors in
+  `ChatCallMediaState.error`.
 - `Message({items, format?, live?, autoScroll?})` — conversation stack, always
-  list-driven: each item is `{kind?, align?, authorId?, showAvatar?, showHeader?,
+  list-driven: each item is `{id?, kind?, align?, authorId?, showAvatar?, showHeader?,
   avatar?, header?, time?, variant?, edited?, deleted?, typing?, streaming?,
   highlighted?, reactions?, status?, onRetry?, actions?, footer?, reply?,
   content?, image?, linkPreview?, file?}` (every field accepts reactive values;
@@ -194,7 +251,7 @@ Component(props?, ...children) → Element
   the same list. `authorId` groups consecutive same-author/same-align bubbles
   (first shows avatar/header; override with `showAvatar`/`showHeader`).
   `status` adds `sending` and `failed`; `failed` + `onRetry` is clickable.
-  `reactions` accepts plain children or `{emoji, count?, active?, onClick?}`
+  `reactions` accepts plain children or `{emoji, count?, active?, onClick?, title?}`
   chips; `actions` is a hover/focus toolbar beside the bubble; `image` accepts
   an array for a square gallery; `linkPreview` renders a preview card.
   `typing`, `streaming`, `edited`, `deleted` and `highlighted` cover common
@@ -248,10 +305,10 @@ Component(props?, ...children) → Element
 
 - `cn(...)`, `mergeClass(internal, user)`, `cva(base, {variants})` — class name
   and variant utilities used by the components, exported for custom ones.
-- `request(url, data?, loading?, abortSignal?)` — fetch helper. GET when `data`
+- `Fetch(url, data?, loading?, abortSignal?)` — HTTP fetch helper. GET when `data`
   is null/undefined, POST otherwise. JSON body by default; supports
   `FormData`/`Blob`/`URLSearchParams`. `loading(true/false)` callback around the
-  request. Returns parsed JSON (`null` on 204/205). Alias: `db`.
+  request. Returns parsed JSON (`null` on 204/205).
 - `toISO(date)` — formats a `Date` as `YYYY-MM-DD` (local time).
 - `formatFileSize(bytes)` — human-readable byte size (`512 B`, `1.5 MB`).
 - `locale()` / `locale("es")` — active locale signal (read/write).
@@ -262,7 +319,7 @@ Component(props?, ...children) → Element
 - Keys: sigproui uses simple reserved words (`close`, `next`, `search`...). App translations can be added in the same dictionaries; use your own prefix for app keys if you want to avoid collisions.
 
 ```ts
-import { request, locale, addLang, t } from "sigproui";
+import { Fetch, locale, addLang, t } from "sigproui";
 
 addLang({
   en: { hello: "Hello", welcome: "Welcome, {name}" },
@@ -272,7 +329,7 @@ locale("es");
 p({}, t("hello")); // reactive
 p({}, t("welcome", { name: "Natxo" }));
 
-const data = await request("/api/items", null, (s) => loading(s));
+const data = await Fetch("/api/items", null, (s) => loading(s));
 ```
 
 ## Recipes

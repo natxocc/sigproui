@@ -23,8 +23,14 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./apps": {
+      "types": "./dist/apps/index.d.ts",
+      "import": "./dist/apps/index.js",
+      "default": "./dist/apps/index.js"
+    },
     "./theme.css": "./dist/css/theme.css",
     "./components.css": "./dist/css/components.css",
+    "./apps.css": "./dist/css/apps.css",
     "./layout.css": "./dist/css/layout.css",
     "./lang": {
       "types": "./dist/lang/index.d.ts",
@@ -32,13 +38,20 @@
       "default": "./dist/lang/index.js"
     },
     "./request": {
-      "types": "./dist/helpers/request.d.ts",
-      "import": "./dist/helpers/request.js",
-      "default": "./dist/helpers/request.js"
+      "types": "./dist/components/request.d.ts",
+      "import": "./dist/components/request.js",
+      "default": "./dist/components/request.js"
+    },
+    "./livekit": {
+      "types": "./dist/livekit.d.ts",
+      "import": "./dist/livekit.js",
+      "default": "./dist/livekit.js"
     }
   },
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "**/*-lang.ts",
+    "**/*-lang.js"
   ],
   "files": [
     "dist/",
@@ -49,16 +62,22 @@
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "bun run build",
     "docs": "bun run scripts/serve-docs.ts",
-    "build:docs": "bun run scripts/build-docs.ts",
-    "build:hero": "bun run scripts/build-hero.ts"
+    "build:docs": "bun run scripts/build-docs.ts"
   },
   "peerDependencies": {
-    "sigpro": "^2.1.0"
+    "sigpro": "^2.1.0",
+    "livekit-client": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "livekit-client": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
     "@types/bun": "latest",
     "happy-dom": "^21.0.4",
+    "livekit-client": "^2.26.3",
     "typescript": "^5.9.3"
   }
 }

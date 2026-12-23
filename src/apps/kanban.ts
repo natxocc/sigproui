@@ -15,21 +15,23 @@ import { useStateValue } from "../core/state.ts";
 import { onCleanup, uid } from "../primitives/dom.ts";
 import { t } from "../lang/index.ts";
 import { formatDate } from "../lang/format.ts";
-import { Avatar, AvatarGroup } from "./avatar.ts";
-import type { AvatarProps } from "./avatar.ts";
-import { Tag } from "./tag.ts";
-import type { ListTagInput } from "./list.ts";
-import type { FileItem } from "./_file-chip.ts";
-import { Button } from "./button.ts";
-import { Checkbox } from "./checkbox.ts";
-import { Icon } from "./icon.ts";
-import { ColorPicker } from "./color-picker.ts";
-import { DropdownMenu } from "./dropdown-menu.ts";
-import { Select } from "./select.ts";
-import { Tooltip } from "./tooltip.ts";
-import { Winbox } from "./winbox.ts";
+import { Avatar, AvatarGroup } from "../components/avatar.ts";
+import type { AvatarProps } from "../components/avatar.ts";
+import { Tag } from "../components/tag.ts";
+import type { ListTagInput } from "../components/list.ts";
+import type { FileItem } from "../components/_file-chip.ts";
+import { Button } from "../components/button.ts";
+import { Checkbox } from "../components/checkbox.ts";
+import { Input, Textarea } from "../components/input.ts";
+import { Icon } from "../components/icon.ts";
+import { ColorPicker } from "../components/color-picker.ts";
+import { DropdownMenu } from "../components/dropdown-menu.ts";
+import { Gantt } from "./gantt.ts";
+import { Select } from "../components/select.ts";
+import { Tooltip } from "../components/tooltip.ts";
+import { Winbox } from "../components/winbox.ts";
 import { KanbanCardDetail } from "./kanban-card-detail.ts";
-import type { MenuEntry } from "./menu.ts";
+import type { MenuEntry } from "../components/menu.ts";
 
 import {
   addKanbanActivity,
@@ -41,6 +43,7 @@ import {
   kanbanBoardsEqual,
   kanbanChecklistStats,
   kanbanCommentsCount,
+  kanbanDependsOnCycle,
   kanbanPriorityRank,
   kanbanUserAvatar,
   kanbanUserKey,
@@ -103,6 +106,7 @@ export {
   kanbanBoardsEqual,
   kanbanChecklistStats,
   kanbanCommentsCount,
+  kanbanDependsOnCycle,
   kanbanUserAvatar,
   kanbanUserKey,
   kanbanUserName,
@@ -194,6 +198,8 @@ const tip = (
   side: "top" | "bottom" | "left" | "right" = "top",
 ): Element => Tooltip({ trigger, side }, label);
 
+export type KanbanView = "board" | "gantt";
+
 export interface KanbanProps {
   /** Columns rendered on the board. Replacing it re-renders the board. */
   columns?: PropValue<KanbanColumn[]>;
@@ -257,6 +263,10 @@ export interface KanbanProps {
   /** Swimlanes view: group the board into lanes by assignee, priority or label. */
   swimlanes?: PropValue<KanbanSwimlaneBy | "none">;
   onSwimlanesChange?: (by: KanbanSwimlaneBy | "none") => void;
+  /** Optional view mode. When provided, a Board/Gantt selector appears in the
+   * header; getter = controlled, plain = seed. */
+  view?: PropValue<KanbanView>;
+  onViewChange?: (view: KanbanView) => void;
   /** Board editing mode: structural column edits, inline card composer, etc. */
   editable?: boolean;
   /** Called with the proposed columns after any structural or card edit. */
@@ -315,6 +325,8 @@ export function Kanban(props: KanbanProps = {}): Element {
     undoable = false,
     swimlanes,
     onSwimlanesChange,
+    view,
+    onViewChange,
     onColumnsChange,
     class: cls,
     ...rest
@@ -372,6 +384,8 @@ export function Kanban(props: KanbanProps = {}): Element {
     onSwimlanesChange,
   );
   const showSwimlanes = swimlanes !== undefined;
+  const viewState = useStateValue<KanbanView>(view, "board", onViewChange);
+  const showViewSwitch = view !== undefined;
   const builtinEditor = cardEditor ?? editable;
   const canMove = draggable && (typeof onMove === "function" || !state.controlled);
 
@@ -1025,8 +1039,8 @@ export function Kanban(props: KanbanProps = {}): Element {
 
   const titleNode = (col: KanbanColumn): Child => {
     if (bulkRename()) {
-      return h("input", {
-        class: "sp-input sp-kanban-rename",
+      return Input({
+        class: "sp-kanban-rename",
         type: "text",
         value: () => drafts()[col.id] ?? (typeof col.title === "string" ? col.title : ""),
         draggable: false,
@@ -1038,8 +1052,8 @@ export function Kanban(props: KanbanProps = {}): Element {
       });
     }
     if (renamingColumn() === col.id) {
-      return h("input", {
-        class: "sp-input sp-kanban-rename sp-kanban-rename-single",
+      return Input({
+        class: "sp-kanban-rename sp-kanban-rename-single",
         type: "text",
         value: () => renameDraft(),
         draggable: false,
@@ -1577,8 +1591,8 @@ export function Kanban(props: KanbanProps = {}): Element {
       : null;
 
     const titleNode = editing
-      ? h("input", {
-          class: "sp-input sp-kanban-card-edit",
+      ? Input({
+          class: "sp-kanban-card-edit",
           type: "text",
           value: () => editDraft(),
           draggable: false,
@@ -1876,8 +1890,8 @@ export function Kanban(props: KanbanProps = {}): Element {
       const stopAction = (event: Event): void => event.stopPropagation();
       return h("div", { class: "sp-kanban-add sp-kanban-add-form" }, [
         h("div", { class: "sp-kanban-add-row" }, [
-          h("input", {
-            class: "sp-input sp-kanban-add-input",
+          Input({
+            class: "sp-kanban-add-input",
             type: "text",
             placeholder: t("sp.addCard"),
             value: () => addDraft(),
@@ -1922,9 +1936,9 @@ export function Kanban(props: KanbanProps = {}): Element {
             t("sp.cancel"),
           ),
         ]),
-        h("textarea", {
-          class: "sp-input sp-kanban-add-desc",
-          rows: "2",
+        Textarea({
+          class: "sp-kanban-add-desc",
+          rows: 2,
           placeholder: t("sp.descriptionOptional"),
           value: () => addDescriptionDraft(),
           draggable: false,
@@ -2160,8 +2174,8 @@ export function Kanban(props: KanbanProps = {}): Element {
             : null,
           titleNode(col),
           editingWip() === col.id
-            ? h("input", {
-                class: "sp-input sp-kanban-wip-input",
+            ? Input({
+                class: "sp-kanban-wip-input",
                 type: "number",
                 min: "1",
                 value: () => wipDraft(),
@@ -2244,7 +2258,7 @@ export function Kanban(props: KanbanProps = {}): Element {
   /* ---- board header & toolbar -------------------------------------------------------- */
 
   const hasTitle = title != null && title !== false;
-  const showHeader = hasTitle || editable || archivable || undoable || batch;
+  const showHeader = hasTitle || editable || archivable || undoable || batch || showViewSwitch;
 
   const archivedColumns = (): KanbanColumn[] =>
     getColumns().filter((col) => col.archived === true);
@@ -2264,8 +2278,29 @@ export function Kanban(props: KanbanProps = {}): Element {
   const boardHeader = showHeader
     ? h("div", { class: "sp-kanban-board-header" }, [
         hasTitle ? h("span", { class: "sp-kanban-board-title" }, title) : null,
-        editable || archivable || undoable || batch
+        editable || archivable || undoable || batch || showViewSwitch
           ? h("span", { class: "sp-kanban-board-actions" }, [
+              ...(showViewSwitch
+                ? [
+                    tip(
+                      Select({
+                        items: [
+                          { value: "board", label: t("sp.viewBoard")() },
+                          { value: "gantt", label: t("sp.viewGantt")() },
+                        ],
+                        value: () => viewState.read(),
+                        onValueChange: (value: string) =>
+                          viewState.write(value as KanbanView),
+                        placeholder: t("sp.view")(),
+                        size: "sm",
+                        class: "sp-kanban-view-select",
+                        "aria-label": t("sp.view"),
+                      }),
+                      t("sp.view"),
+                      "bottom",
+                    ),
+                  ]
+                : []),
               ...(batch
                 ? [
                     () => {
@@ -2411,8 +2446,8 @@ export function Kanban(props: KanbanProps = {}): Element {
     searchable || filterable || sortable || showSwimlanes || selectableEnabled
       ? h("div", { class: "sp-kanban-toolbar" }, [
           searchable
-            ? h("input", {
-                class: "sp-input sp-kanban-search",
+            ? Input({
+                class: "sp-kanban-search",
                 type: "search",
                 placeholder: t("sp.searchCards"),
                 value: () => queryState.read(),
@@ -2565,8 +2600,8 @@ export function Kanban(props: KanbanProps = {}): Element {
             { variant: "outline", size: "sm", class: "sp-kanban-bulk-move", onclick: bulkMove },
             t("sp.moveSelected"),
           ),
-          h("input", {
-            class: "sp-input sp-kanban-bulk-label",
+          Input({
+            class: "sp-kanban-bulk-label",
             type: "text",
             placeholder: t("sp.addLabel"),
             value: () => bulkLabel(),
@@ -2678,6 +2713,7 @@ export function Kanban(props: KanbanProps = {}): Element {
         },
         currentUser,
         users,
+        cards: () => getColumns().flatMap((col) => cardsOf(col)),
         onUpload,
         confirmDelete,
         editable: () => {
@@ -2839,11 +2875,40 @@ export function Kanban(props: KanbanProps = {}): Element {
       )
     : null;
 
+  const boardView = h(
+    "div",
+    {
+      class: "sp-kanban-board-view",
+      hidden: () => viewState.read() === "gantt",
+    },
+    [toolbarNode, selectionBar, tracksEl],
+  );
+
+  const ganttView = h(
+    "div",
+    {
+      class: "sp-kanban-gantt-view",
+      hidden: () => viewState.read() !== "gantt",
+    },
+    [
+      Gantt({
+        columns: () => getColumns(),
+        editable,
+        permissions,
+        onColumnsChange: (next) => commit(next),
+        onCardUpdate: (cardId, patch) => onCardUpdate?.(cardId, patch),
+        onCardClick: (card, col, event) => {
+          if (onCardClick) onCardClick(card, col, event);
+          else if (builtinEditor && editable) openCardDetail(card.id);
+        },
+      }),
+    ],
+  );
+
   boardRoot = h("div", { ...rest, class: mergeClass("sp-kanban", cls) }, [
     boardHeader,
-    toolbarNode,
-    selectionBar,
-    tracksEl,
+    boardView,
+    ganttView,
     h(
       "div",
       { class: "sp-kanban-live", "aria-live": "polite", "aria-atomic": "true" },

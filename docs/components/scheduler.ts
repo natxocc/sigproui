@@ -3,13 +3,18 @@ import type { ComponentPage } from "../page.ts";
 export const schedulerPage: ComponentPage = {
   id: "scheduler",
   title: "Scheduler",
+  kind: "app",
   description:
     "Full calendar for agendas and events with month, week, day, year and agenda views.",
   demos: [
     {
       id: "basic",
       label: "Month view",
-      code: `const today = new Date();
+      code: `// import { signal } from "sigpro";
+// import { Scheduler } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+const today = new Date();
 const y = today.getFullYear();
 const m = today.getMonth();
 const d = today.getDate();
@@ -36,7 +41,11 @@ return Scheduler({
     {
       id: "week",
       label: "Week view",
-      code: `const today = new Date();
+      code: `// import { signal } from "sigpro";
+// import { Scheduler } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+const today = new Date();
 const y = today.getFullYear();
 const m = today.getMonth();
 const d = today.getDate();
@@ -63,7 +72,11 @@ return Scheduler({
     {
       id: "calendars",
       label: "Calendars & visible range",
-      code: `const today = new Date();
+      code: `// import { signal } from "sigpro";
+// import { Scheduler } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+const today = new Date();
 const y = today.getFullYear();
 const m = today.getMonth();
 const d = today.getDate();
@@ -107,7 +120,12 @@ return Scheduler({
     {
       id: "views",
       label: "Views",
-      code: `const today = new Date();
+      code: `// import { signal } from "sigpro";
+// import { exposeTags } from "sigpro/tags"; // call exposeTags() once
+// import { Scheduler } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+const today = new Date();
 const y = today.getFullYear();
 const m = today.getMonth();
 const d = today.getDate();
@@ -133,7 +151,10 @@ return div({ class: "flex flex-col gap-3" }, [
     {
       id: "agenda",
       label: "Agenda view",
-      code: `const today = new Date();
+      code: `// import { Scheduler } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+const today = new Date();
 const y = today.getFullYear();
 const m = today.getMonth();
 const d = today.getDate();
@@ -156,7 +177,10 @@ return Scheduler({
     {
       id: "year",
       label: "Year view",
-      code: `const today = new Date();
+      code: `// import { Scheduler } from "sigproui/apps";
+// import "sigproui/apps.css";
+
+const today = new Date();
 const y = today.getFullYear();
 const m = today.getMonth();
 const d = today.getDate();

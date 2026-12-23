@@ -11,7 +11,7 @@
 
 import { rm, mkdir, cp } from "node:fs/promises";
 
-const ENTRYPOINTS = ["src/index.ts", "src/lang/index.ts", "src/helpers/request.ts"];
+const ENTRYPOINTS = ["src/index.ts", "src/apps/index.ts", "src/lang/index.ts", "src/components/request.ts", "src/livekit.ts"];
 
 // Expected dist layout mirrors src/ (Bun keeps entry paths relative to their
 // common root). Verified after the build — fail loudly if this ever changes.
@@ -27,7 +27,7 @@ const result = await Bun.build({
   format: "esm",
   minify: { whitespace: true, identifiers: true, syntax: true },
   sourcemap: "linked",
-  external: ["sigpro"],
+  external: ["sigpro", "livekit-client"],
   splitting: true,
 });
 if (!result.success) {

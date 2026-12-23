@@ -16,7 +16,7 @@ import {
   sortKanbanCards,
   updateKanbanCard,
   type KanbanColumn,
-} from "../src/components/kanban.ts";
+} from "../src/apps/kanban.ts";
 
 const baseColumns = (): KanbanColumn[] => [
   { id: "todo", title: "To do", cards: [{ id: "a", title: "A" }, { id: "b", title: "B" }] },
@@ -205,6 +205,15 @@ describe("Kanban card helpers", () => {
     expect(cols()[0]!.cards![0]!.estimate).toBe(5);
     expect(document.querySelectorAll(".sp-kanban-detail-datepicker").length).toBe(2);
     expect(document.querySelectorAll("input[type='date']").length).toBe(0);
+
+    const depSelect = document.querySelector(
+      ".sp-kanban-detail-dependency-select",
+    ) as HTMLElement;
+    const depTrigger = depSelect.querySelector(".sp-select-trigger") as HTMLElement;
+    depTrigger.click();
+    const depMenu = document.getElementById(depTrigger.getAttribute("aria-controls")!);
+    (depMenu!.querySelector('.sp-select-option[data-value="c"]') as HTMLElement).click();
+    expect(cols()[0]!.cards![0]!.dependsOn).toEqual(["c"]);
     board.remove();
   });
 

@@ -1,4 +1,4 @@
-import { effect, h, mount, signal } from "sigpro";
+import { effect, h, mount, signal, untrack } from "sigpro";
 import { exposeTags } from "sigpro/tags";
 import { Button, CommandDialog, Drawer, Icon, Select, Toaster, locale } from "../src/index.ts";
 import { pages } from "./components/index.ts";
@@ -12,9 +12,10 @@ import { exportPage } from "./export-page.ts";
 import { colorHelperPage } from "./color-helper-page.ts";
 import { textPage } from "./text-page.ts";
 import { reactivityPage } from "./reactivity-page.ts";
-import { requestPage } from "./components/request.ts";
+import { aiSkillsPage } from "./ai-skills-page.ts";
 import { toastPosition } from "./components/toast.ts";
 import { renderComponentPage } from "./page.ts";
+import type { ComponentPage } from "./page.ts";
 import { Playground, TypingPlayground, highlightJs } from "./live-playground.ts";
 import { typingDemos } from "./typing-demo.ts";
 import pkg from "../package.json";
@@ -158,7 +159,8 @@ bun add sigproui sigpro`),
     p({ class: "demo-example-desc" }, "Import the CSS once in your app entry."),
     codeBlock(`import "sigproui/theme.css";
 import "sigproui/components.css";
-import "sigproui/layout.css";`),
+import "sigproui/layout.css";
+// import "sigproui/apps.css";   // only if you use the Apps (Chat, Mail, Kanban…)`),
   ]),
   div({ class: "demo-example" }, [
     h3({ class: "demo-example-title" }, "3. Use components"),
@@ -199,7 +201,8 @@ Button({ onclick: () => toast(\`Hello \${name()}\`) }, "Greet");`),
     codeBlock(`import "sigproui/theme.css";
 import "./theme-custom.css";   // your overrides
 import "sigproui/components.css";
-import "sigproui/layout.css";`),
+import "sigproui/layout.css";
+// import "sigproui/apps.css";   // only if you use the Apps`),
     p({ class: "demo-example-desc", style: "margin-top:.75rem;" }, "Scope tokens to a section with any selector (or nested selectors). You can also apply .dark on any element to force dark mode for that subtree:"),
     codeBlock(`.sidebar {
   --primary: oklch(0.6 0.2 250);
@@ -227,9 +230,30 @@ Theme({ primary: "oklch(0.62 0.2 145)" },
 /* --------------------------------------------------------------- layout -- */
 
 const app = (): Element => {
-  const componentEntries = [...pages]
-    .sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }))
-    .map((page) => ({ id: page.id, title: page.title, isNew: page.isNew, isModified: page.isModified, element: renderComponentPage(page, true) }));
+  const sortedPages = [...pages].sort((a, b) =>
+    a.title.localeCompare(b.title, "en", { sensitivity: "base" }),
+  );
+  const toEntry = (page: ComponentPage) => ({
+    id: page.id,
+    title: page.title,
+    element: renderComponentPage(page, true),
+  });
+  const componentEntries = sortedPages
+    .filter((page) => page.kind !== "app")
+    .map(toEntry);
+  const appEntries = sortedPages
+    .filter((page) => page.kind === "app")
+    .map(toEntry);
+  // AI Skills is listed under the Home nav group (after Installation).
+  const aiSkillsEntries = [
+    {
+      id: "ai-skills",
+      title: "AI Skills",
+      element: aiSkillsPage(
+        appEntries.map((entry) => ({ id: entry.id, title: entry.title })),
+      ),
+    },
+  ];
   const cssEntries = [{ id: layoutPage.id, title: layoutPage.title, element: renderComponentPage(layoutPage) }];
   const langEntries = [{ id: langPage.id, title: langPage.title, element: renderComponentPage(langPage) }];
   const helperEntries = [
@@ -241,38 +265,97 @@ const app = (): Element => {
     formatPage,
     exportPage,
     reactivityPage,
-    requestPage,
   ].map((page) => ({ id: page.id, title: page.title, element: renderComponentPage(page) }));
 
-  const navList = (list: { id: string; title: string; isNew?: boolean; isModified?: boolean }[]): Element =>
+  const navList = (list: { id: string; title: string }[]): Element =>
     ul(list.map((entry) =>
       li(a({ href: `#${entry.id}`, class: () => (route() === entry.id ? "is-active" : ""), onclick: () => navOpen(false) }, [
         entry.title,
-        entry.isNew ? span({ class: "docs-nav-new" }, "New") : null,
-        entry.isModified ? span({ class: "docs-nav-mod" }, "Mod") : null,
       ]))
     ));
 
   const view = (entry: { id: string; element: Element }): Element =>
     div({ class: () => (route() === entry.id ? "" : "hidden") }, entry.element);
 
+  const mainEntries = [ ...cssEntries, ...langEntries, ...aiSkillsEntries, ...componentEntries, ...appEntries, ...helperEntries ];
 
-  const mainEntries = [ ...cssEntries, ...langEntries, ...helperEntries, ...componentEntries ];
+  /* ---- collapsible sidebar groups --------------------------------------- */
+
+  const NAV_OPEN_KEY = "docs-nav-open";
+  const readNavOpen = (): Record<string, boolean> => {
+    try {
+      const raw = localStorage.getItem(NAV_OPEN_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    } catch {
+      return {};
+    }
+  };
+  const openGroups = signal<Record<string, boolean>>(readNavOpen());
+  const setGroupOpen = (key: string, open: boolean): void => {
+    const next = { ...openGroups(), [key]: open };
+    openGroups(next);
+    try {
+      localStorage.setItem(NAV_OPEN_KEY, JSON.stringify(next));
+    } catch {
+      /* storage unavailable: keep in-memory state */
+    }
+  };
+
+  const groupDefs = [
+    { key: "components", title: "Components", entries: componentEntries },
+    ...(appEntries.length > 0 ? [{ key: "apps", title: "Apps", entries: appEntries }] : []),
+    { key: "helpers", title: "Helpers", entries: helperEntries },
+  ];
+
+  // Open the section containing the active route, without re-opening it when
+  // the user manually collapses it afterwards.
+  effect(() => {
+    const current = route();
+    const match = groupDefs.find((group) =>
+      group.entries.some((entry) => entry.id === current),
+    );
+    if (!match) return;
+    untrack(() => {
+      if (!openGroups()[match.key]) setGroupOpen(match.key, true);
+    });
+  });
+
+  const navGroup = (
+    title: string,
+    key: string,
+    entries: { id: string; title: string }[],
+  ): Element =>
+    div({ class: "docs-nav-group" }, [
+      h(
+        "button",
+        {
+          type: "button",
+          class: "docs-nav-title docs-nav-group-toggle",
+          "aria-expanded": () => (openGroups()[key] ? "true" : "false"),
+          onclick: () => setGroupOpen(key, !openGroups()[key]),
+        },
+        [
+          span(title),
+          Icon({ name: "chevron-right", size: "sm", class: "docs-nav-chevron" }),
+        ],
+      ),
+      div(
+        { class: "docs-nav-group-body", hidden: () => !openGroups()[key] },
+        navList(entries),
+      ),
+    ]);
 
   /** Shared navigation content — used by the desktop sidebar and the mobile drawer. */
   const navSections = (): Element[] => [
     p({ class: "docs-nav-title" }, "Home"),
-    navList([{ id: "", title: "Overview" }]),
-    p({ class: "docs-nav-title" }, "Get started"),
-    navList([{ id: "get-started", title: "Installation" }]),
-    p({ class: "docs-nav-title" }, "CSS"),
-    navList(cssEntries),
-    p({ class: "docs-nav-title" }, "Language"),
-    navList(langEntries),
-    p({ class: "docs-nav-title" }, "Helpers"),
-    navList(helperEntries),
-    p({ class: "docs-nav-title" }, "Components"),
-    navList(componentEntries),
+    navList([
+      { id: "", title: "Overview" },
+      { id: "get-started", title: "Installation" },
+      ...aiSkillsEntries,
+      ...cssEntries,
+      ...langEntries,
+    ]),
+    ...groupDefs.map((group) => navGroup(group.title, group.key, group.entries)),
   ];
 
   return div({ class: "docs" }, [
@@ -313,10 +396,12 @@ const app = (): Element => {
       items: [
         { value: "#", label: "Home" },
         { value: "#get-started", label: "Get started" },
+        ...aiSkillsEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...cssEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...langEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...helperEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
         ...componentEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
+        ...appEntries.map(e => ({ value: `#${e.id}`, label: e.title })),
       ],
       onSelect: (v) => { window.location.hash = v; },
     }),
