@@ -148,15 +148,6 @@ const roleIcon = (role: string): string => {
   return "folder";
 };
 
-const initialsOf = (text: string): string =>
-  text
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("") || "?";
-
 const hasRemoteImages = (html?: string): boolean =>
   Boolean(html && /\bsrc\s*=\s*["']https?:/i.test(html));
 
@@ -996,7 +987,6 @@ export function Mail(props: MailProps): Element {
     return {
       id: message.id,
       avatar: {
-        text: initialsOf(sender),
         alt: sender,
         size: "sm",
       },
@@ -1071,7 +1061,6 @@ export function Mail(props: MailProps): Element {
       h("header", { class: "ig-mail-message-head" }, [
         Avatar({
           alt: mailSenderName(message),
-          text: initialsOf(mailSenderName(message)),
           size: "default",
         }),
         h("div", { class: "ig-mail-message-meta" }, [

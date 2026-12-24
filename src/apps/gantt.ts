@@ -1,7 +1,7 @@
 import { h, signal } from "ignajs";
 import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
-import { addDays, startOfWeek } from "../core/dates.ts";
+import { addDays, startOfDay, startOfWeek } from "../core/dates.ts";
 import { useStateValue } from "../core/state.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import { t } from "../lang/index.ts";
@@ -23,7 +23,7 @@ import {
   type KanbanPermissions,
   type KanbanPriority,
 } from "./kanban-model.ts";
-import type { ListTagInput } from "../components/list.ts";
+import { childText, tagLabel } from "./_kanban-parts.ts";
 
 export type GanttScale = "day" | "week" | "month" | "quarter";
 export type GanttGroupBy = "column" | "assignee" | "priority" | "label";
@@ -77,29 +77,6 @@ const dateFromSerial = (serial: number): Date => {
     0,
   );
 };
-
-const startOfDay = (d: Date): Date =>
-  new Date(d.getFullYear(), d.getMonth(), d.getDate());
-
-const childText = (value: Child | undefined): string => {
-  if (value == null || typeof value === "boolean") return "";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (Array.isArray(value)) return value.map((v) => childText(v as Child)).join(" ");
-  if (typeof value === "function") {
-    try {
-      return childText(value() as Child);
-    } catch {
-      return "";
-    }
-  }
-  if (typeof Node !== "undefined" && value instanceof Node) {
-    return (value.textContent ?? "").trim();
-  }
-  return "";
-};
-
-const tagLabel = (tag: ListTagInput): string =>
-  typeof tag === "string" ? tag : childText(tag.label);
 
 const cardTitle = (card: KanbanCard): string =>
   childText(card.title) || card.id;

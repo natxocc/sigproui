@@ -8,6 +8,7 @@ import { t } from "../lang/index.ts";
 import { formatDate } from "../lang/format.ts";
 import { Avatar, AvatarGroup } from "../components/avatar.ts";
 import { FileChip } from "../components/_file-chip.ts";
+import { renderListTag } from "../components/item.ts";
 import { Button } from "../components/button.ts";
 import { Checkbox } from "../components/checkbox.ts";
 import { DatePicker } from "../components/date-picker.ts";
@@ -19,10 +20,8 @@ import { Markdown } from "../components/markdown.ts";
 import { Select } from "../components/select.ts";
 import { Spinner } from "../components/spinner.ts";
 import { Tag } from "../components/tag.ts";
-import { Tooltip } from "../components/tooltip.ts";
 import { Winbox } from "../components/winbox.ts";
 import type { WinboxProps } from "../components/winbox.ts";
-import type { ListTagInput } from "../components/list.ts";
 import type { FileItem } from "../components/_file-chip.ts";
 import { uid } from "../primitives/dom.ts";
 import {
@@ -33,6 +32,7 @@ import {
   kanbanUserAvatar,
   kanbanUserKey,
   kanbanUserName,
+  parseKanbanDate,
   type KanbanActivity,
   type KanbanCard,
   type KanbanCardType,
@@ -41,6 +41,7 @@ import {
   type KanbanPriority,
   type KanbanUser,
 } from "./kanban-model.ts";
+import { childText, commentIcon, priorityLabel, tagLabel, tip } from "./_kanban-parts.ts";
 
 export interface KanbanCardDetailProps {
   /** Card to show; accepts a getter for reactive updates while open. */
@@ -75,81 +76,13 @@ export interface KanbanCardDetailProps {
   [key: string]: unknown;
 }
 
-const textOf = (value: Child | undefined): string => {
-  if (value == null || typeof value === "boolean") return "";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (Array.isArray(value)) return value.map((v) => textOf(v as Child)).join(" ");
-  if (typeof value === "function") {
-    try {
-      return textOf(value() as Child);
-    } catch {
-      return "";
-    }
-  }
-  if (typeof Node !== "undefined" && value instanceof Node) {
-    return (value.textContent ?? "").trim();
-  }
-  return "";
-};
-
-const parseDueDate = (value: Date | string | number | undefined): Date | null => {
-  if (value == null) return null;
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
-
 const dateInputValue = (value: Date | string | number | undefined): string => {
-  const date = parseDueDate(value);
+  const date = parseKanbanDate(value);
   if (!date) return "";
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
 };
-
-const priorityLabel = (priority: KanbanPriority): (() => string) => {
-  const key =
-    priority === "low"
-      ? "ig.priorityLow"
-      : priority === "medium"
-        ? "ig.priorityMedium"
-        : priority === "high"
-          ? "ig.priorityHigh"
-          : "ig.priorityUrgent";
-  return t(key);
-};
-
-const tagLabel = (tag: ListTagInput): string =>
-  typeof tag === "string" ? tag : textOf(tag.label);
-
-const renderTag = (tag: ListTagInput): Element =>
-  typeof tag === "string"
-    ? Tag({}, tag)
-    : Tag({ variant: tag.variant }, tag.label);
-
-const COMMENT_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "14",
-      height: "14",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", {
-      d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
-    }),
-  );
-
-const tip = (
-  trigger: Element,
-  label: Child,
-  side: "top" | "bottom" | "left" | "right" = "top",
-): Element => Tooltip({ trigger, side }, label);
 
 interface DetailControls {
   comment: () => string;
@@ -230,7 +163,7 @@ const detailBody = (
   if (!card) return h("div", { class: "ig-kanban-detail" });
 
   const stats = kanbanChecklistStats(card.checklist);
-  const due = parseDueDate(card.dueDate);
+  const due = parseKanbanDate(card.dueDate);
   const attachmentCount = kanbanAttachmentsCount(card);
   const commentCount = kanbanCommentsCount(card);
   const assignees = card.assignees ?? [];
@@ -340,7 +273,7 @@ const detailBody = (
     meta.push(
       tip(
         h("span", { class: "ig-kanban-card-meta-item" }, [
-          COMMENT_SVG(),
+          commentIcon(14),
           String(commentCount),
         ]),
         t("ig.comments"),
@@ -367,10 +300,10 @@ const detailBody = (
         Input({
           class: "ig-kanban-detail-title-input",
           type: "text",
-          value: () => textOf(card.title),
+          value: () => childText(card.title),
           onchange: (event: Event) => {
             const value = (event.target as HTMLInputElement).value.trim();
-            if (value && value !== textOf(card.title)) onUpdate?.({ title: value });
+            if (value && value !== childText(card.title)) onUpdate?.({ title: value });
           },
         }),
       ]),
@@ -397,7 +330,7 @@ const detailBody = (
       placeholderKey: string,
     ): Element => {
       const readDate = (): Date | null =>
-        parseDueDate(card[field]);
+        parseKanbanDate(card[field]);
       return h("div", { class: "ig-kanban-detail-date" }, [
         DatePicker({
           value: readDate,
@@ -517,7 +450,7 @@ const detailBody = (
           tags.map((tag, index) =>
             canEdit
               ? h("span", { class: "ig-kanban-detail-tag" }, [
-                  renderTag(tag),
+                  renderListTag(tag),
                   tip(
                     Button(
                       {
@@ -533,7 +466,7 @@ const detailBody = (
                     t("ig.removeFile", { name: tagLabel(tag) }),
                   ),
                 ])
-              : renderTag(tag),
+              : renderListTag(tag),
           ),
         ),
       );
@@ -657,7 +590,7 @@ const detailBody = (
           { class: "ig-kanban-detail-tags" },
           dependsOn.map((depId, index) => {
             const target = byId.get(depId);
-            const label = target ? textOf(target.title) || target.id : depId;
+            const label = target ? childText(target.title) || target.id : depId;
             return h("span", { class: "ig-kanban-detail-tag" }, [
               Tag({ variant: "outline" }, label),
               canEdit
@@ -692,7 +625,7 @@ const detailBody = (
         Select({
           items: available.map((entry) => ({
             value: entry.id,
-            label: textOf(entry.title) || entry.id,
+            label: childText(entry.title) || entry.id,
           })),
           value: () => null,
           onValueChange: (depId: string) => {
@@ -723,10 +656,10 @@ const detailBody = (
           class: "ig-kanban-detail-description-input",
           rows: 4,
           placeholder: t("ig.noDescription"),
-          value: () => textOf(card.description),
+          value: () => childText(card.description),
           onchange: (event: Event) => {
             const value = (event.target as HTMLTextAreaElement).value;
-            if (value !== textOf(card.description)) onUpdate?.({ description: value });
+            if (value !== childText(card.description)) onUpdate?.({ description: value });
           },
         }),
       ]),
@@ -788,7 +721,7 @@ const detailBody = (
                 ? Input({
                     class: "ig-kanban-detail-check-input",
                     type: "text",
-                    value: () => textOf(item.label),
+                    value: () => childText(item.label),
                     onchange: (event: Event) => {
                       const value = (event.target as HTMLInputElement).value.trim();
                       if (!value) return;
@@ -850,7 +783,7 @@ const detailBody = (
                           variant: "ghost",
                           size: "icon",
                           class: "ig-kanban-detail-remove",
-                          "aria-label": t("ig.removeFile", { name: textOf(item.label) }),
+                          "aria-label": t("ig.removeFile", { name: childText(item.label) }),
                           onclick: () =>
                             updateChecklist(
                               checklistItems.filter((_, i) => i !== index),
@@ -858,7 +791,7 @@ const detailBody = (
                         },
                         Icon({ name: "trash-2", size: "sm", class: "ig-kanban-trash" }),
                       ),
-                      t("ig.removeFile", { name: textOf(item.label) }),
+                      t("ig.removeFile", { name: childText(item.label) }),
                     ),
                   ])
                 : null,
@@ -1064,7 +997,7 @@ const detailBody = (
                               "aria-label": t("ig.edit"),
                               onclick: () => {
                                 controls.setCommentEditIndex(index);
-                                controls.setCommentEditDraft(textOf(comment.text));
+                                controls.setCommentEditDraft(childText(comment.text));
                               },
                             },
                             Icon({ name: "pencil", size: "sm" }),

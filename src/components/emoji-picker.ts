@@ -3,7 +3,7 @@ import type { PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { readProp } from "../core/props.ts";
 import { onCleanup } from "../primitives/dom.ts";
-import { createPopup } from "./_popup.ts";
+import { pickerShell } from "./_picker.ts";
 import { Button } from "./button.ts";
 import { emojiData } from "./emoji-data.ts";
 import type { Align, Side } from "../primitives/popper.ts";
@@ -181,27 +181,26 @@ export function EmojiPicker(props: EmojiPickerProps = {}): Element {
   } = props;
   const emit = onSelect ?? onPick;
 
-  const popup = createPopup({
-    trigger:
-      trigger ??
+  return pickerShell<unknown>({
+    trigger,
+    open,
+    onOpenChange,
+    side,
+    align,
+    label: () => "",
+    isPlaceholder: () => false,
+    value: () => undefined,
+    renderDefaultTrigger: () =>
       Button({ variant: "outline", size: "icon", class: triggerClass }, "😀"),
-    content: (api) =>
+    panel: (close) =>
       Emoji({
         ...rest,
         role: "dialog",
         tabindex: "-1",
         onSelect: (e) => {
           emit?.(e);
-          if (readProp(autoClose, true)) api.setOpen(false);
+          if (readProp(autoClose, true)) close();
         },
       }) as HTMLElement,
-    open,
-    onOpenChange,
-    side,
-    align,
-    sideOffset: 6,
-    toggleOnClick: true,
-    ariaHaspopup: "dialog",
   });
-  return popup.root;
 }

@@ -1,5 +1,9 @@
 import type { DataTableSize } from "./data-table-types.ts";
+import { toISO } from "../core/dates.ts";
+import { clamp } from "../core/math.ts";
 import { Icon } from "./icon.ts";
+
+export { clamp };
 
 export const ROW_H: Record<DataTableSize, number> = { sm: 32, default: 40, lg: 48 };
 export const LEAD_W = 44;
@@ -43,11 +47,7 @@ export const download = (name: string, content: string, type: string) => {
   a.click();
   URL.revokeObjectURL(a.href);
 };
-export const clamp = (n: number, min: number, max: number) =>
-  Math.max(min, Math.min(max, n));
-export const pad2 = (n: number) => String(n).padStart(2, "0");
-export const isoDate = (d: Date) =>
-  `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+export const isoDate = (d: Date) => toISO(d);
 export const parseIso = (v: string | undefined): Date | null => {
   if (!v) return null;
   const [y, m, d] = v.split("-").map(Number);

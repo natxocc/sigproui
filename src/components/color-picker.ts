@@ -4,8 +4,7 @@ import { cn, mergeClass } from "../core/cn.ts";
 import { DEFAULT_COLOR, normalizeHex } from "../core/color.ts";
 import { readProp } from "../core/props.ts";
 import { useStateValue } from "../core/state.ts";
-import { createPopup, type PopupApi } from "./_popup.ts";
-import type { PickerTrigger } from "./_picker.ts";
+import { pickerShell, type PickerTrigger } from "./_picker.ts";
 import { Color, type ColorProps } from "./color.ts";
 
 export type ColorPickerSize = "sm" | "default" | "lg";
@@ -39,37 +38,17 @@ export function ColorPicker(props: ColorPickerProps): Element {
 
   const raw = () => state.read() || DEFAULT_COLOR;
   const hex = () => normalizeHex(raw());
-
-  const panel = (api: PopupApi): HTMLElement =>
-    h(
-      "div",
-      { class: "ig-color-picker-panel", role: "dialog", tabindex: "-1" },
-      Color({
-        value: () => hex() ?? DEFAULT_COLOR,
-        onValueChange: (v: string) => {
-          state.write(v);
-          // Palette mode is a dropdown of final choices: close after picking.
-          if (mode === "palette") api.setOpen(false);
-        },
-        presets: presets as string[] | undefined,
-        mode,
-        size,
-      }),
-    ) as HTMLElement;
-
   const currentColor = (): string => hex() ?? raw();
-  const popup = createPopup({
-    trigger: (api) => {
-      if (typeof trigger === "function") {
-        return trigger({
-          open: api.open,
-          label: currentColor,
-          isPlaceholder: () => false,
-          value: currentColor,
-        });
-      }
-      if (trigger) return trigger;
-      return h(
+
+  return pickerShell<string>({
+    trigger,
+    open,
+    onOpenChange,
+    label: currentColor,
+    isPlaceholder: () => false,
+    value: currentColor,
+    renderDefaultTrigger: () =>
+      h(
         "button",
         {
           type: "button",
@@ -85,17 +64,22 @@ export function ColorPicker(props: ColorPickerProps): Element {
           ...rest,
         },
         h("span", { class: "ig-color-picker-dot", style: () => `background:${raw()};` }),
-      ) as HTMLButtonElement;
-    },
-    content: panel,
-    open,
-    onOpenChange,
-    side: "bottom",
-    align: "start",
-    sideOffset: 6,
-    toggleOnClick: true,
-    ariaHaspopup: "dialog",
+      ) as HTMLButtonElement,
+    panel: (close) =>
+      h(
+        "div",
+        { class: "ig-color-picker-panel", role: "dialog", tabindex: "-1" },
+        Color({
+          value: () => hex() ?? DEFAULT_COLOR,
+          onValueChange: (v: string) => {
+            state.write(v);
+            // Palette mode is a dropdown of final choices: close after picking.
+            if (mode === "palette") close();
+          },
+          presets: presets as string[] | undefined,
+          mode,
+          size,
+        }),
+      ) as HTMLElement,
   });
-
-  return popup.root;
 }

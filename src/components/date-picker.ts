@@ -3,8 +3,7 @@ import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { cva } from "../core/variants.ts";
 import { useStateValue } from "../core/state.ts";
-import { createPopup } from "./_popup.ts";
-import type { PickerTrigger } from "./_picker.ts";
+import { pickerShell, type PickerTrigger } from "./_picker.ts";
 import { Calendar, CalendarRange, mirrorControlledRange, type DateRange, type WeekStart } from "./calendar.ts";
 import { Icon } from "./icon.ts";
 import { t } from "../lang/index.ts";
@@ -22,85 +21,6 @@ const datePickerStyles = cva("ig-datepicker-trigger", {
     },
   },
 });
-
-interface PickerShellOptions<T> {
-  class?: PropValue<string>;
-  /** Props forwarded to the default trigger button. */
-  rest: Record<string, unknown>;
-  /** Extra trigger modifier, e.g. the range variant. */
-  triggerClass?: string;
-  size?: PropValue<DatePickerSize>;
-  /** True while the picker holds no value, so the muted style applies. */
-  isPlaceholder: () => boolean;
-  /** Text shown inside the default trigger. */
-  label: () => string;
-  /** Current picker value, exposed to a trigger builder. */
-  value: () => T;
-  /** Custom trigger element or builder; replaces the default button. */
-  trigger?: PickerTrigger<T>;
-  /** Controlled open state. */
-  open?: PropValue<boolean>;
-  onOpenChange?: (open: boolean) => void;
-  /** Builds the popover panel once; `close` closes the popover. */
-  panel: (close: () => void) => HTMLElement;
-}
-
-/**
- * Shared internals for DatePicker and DatePickerRange: trigger, floating panel,
- * outside-click dismissal and focus restore. Both pickers differ only in the
- * value type and in the panel they render, so their behaviour stays in sync.
- */
-function pickerShell<T>(options: PickerShellOptions<T>): Element {
-  const {
-    class: cls,
-    rest,
-    triggerClass,
-    size,
-    isPlaceholder,
-    label,
-    value,
-    trigger,
-    open,
-    onOpenChange,
-    panel,
-  } = options;
-  const popup = createPopup({
-    trigger: (api) => {
-      if (typeof trigger === "function") {
-        return trigger({ open: api.open, label, isPlaceholder, value });
-      }
-      if (trigger) return trigger;
-      return h(
-        "button",
-        {
-          type: "button",
-          class: mergeClass(datePickerStyles({ size }), mergeClass(triggerClass ?? "", cls)),
-          ...rest,
-        },
-        [
-          CALENDAR_SVG(),
-          h(
-            "span",
-            {
-              class: () =>
-                isPlaceholder() ? "ig-datepicker-placeholder" : "ig-datepicker-value",
-            },
-            label,
-          ),
-        ],
-      ) as HTMLButtonElement;
-    },
-    content: (api) => panel(() => api.setOpen(false)),
-    open,
-    onOpenChange,
-    side: "bottom",
-    align: "start",
-    sideOffset: 6,
-    toggleOnClick: true,
-    ariaHaspopup: "dialog",
-  });
-  return popup.root;
-}
 
 export interface DatePickerProps {
   value?: PropValue<Date | null>;
@@ -145,9 +65,6 @@ export function DatePicker(props: DatePickerProps = {}): Element {
   );
 
   return pickerShell<Date | null>({
-    class: cls,
-    rest,
-    size,
     trigger,
     open,
     onOpenChange,
@@ -157,6 +74,28 @@ export function DatePicker(props: DatePickerProps = {}): Element {
       state.read()
         ? formatDate(state.read() as Date, locale, time)
         : (placeholder ?? ""),
+    renderDefaultTrigger: (pickerState) =>
+      h(
+        "button",
+        {
+          type: "button",
+          class: mergeClass(datePickerStyles({ size }), cls),
+          ...rest,
+        },
+        [
+          CALENDAR_SVG(),
+          h(
+            "span",
+            {
+              class: () =>
+                pickerState.isPlaceholder()
+                  ? "ig-datepicker-placeholder"
+                  : "ig-datepicker-value",
+            },
+            pickerState.label,
+          ),
+        ],
+      ) as HTMLButtonElement,
     panel: (close) =>
       h(
         "div",
@@ -272,15 +211,37 @@ export function DatePickerRange(props: DatePickerRangeProps = {}): Element {
   };
 
   return pickerShell<DateRange | null>({
-    class: cls,
-    rest,
-    triggerClass: "ig-datepicker-trigger--range",
     trigger,
     open,
     onOpenChange,
     isPlaceholder: () => !hasValue(),
     value: () => selected(),
     label,
+    renderDefaultTrigger: (pickerState) =>
+      h(
+        "button",
+        {
+          type: "button",
+          class: mergeClass(
+            datePickerStyles({}),
+            mergeClass("ig-datepicker-trigger--range", cls),
+          ),
+          ...rest,
+        },
+        [
+          CALENDAR_SVG(),
+          h(
+            "span",
+            {
+              class: () =>
+                pickerState.isPlaceholder()
+                  ? "ig-datepicker-placeholder"
+                  : "ig-datepicker-value",
+            },
+            pickerState.label,
+          ),
+        ],
+      ) as HTMLButtonElement,
     panel: (close) => {
       const apply = (range: DateRange): void => {
         write(range);

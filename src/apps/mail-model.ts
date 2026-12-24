@@ -1,4 +1,4 @@
-import { fold } from "../core/text.ts";
+import { escapeHtml, fold } from "../core/text.ts";
 import { sameDay } from "../core/dates.ts";
 import type { FileItem } from "../components/_file-chip.ts";
 
@@ -299,13 +299,6 @@ export function mailForwardSubject(subject: string): string {
   const base = subject.trim();
   return FORWARD_PREFIX.test(base) ? base : `Fwd: ${base}`;
 }
-
-const escapeHtml = (value: string): string =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 
 /** Strip tags and collapse whitespace from an HTML snippet. */
 export function mailPlainText(html: string | undefined): string {

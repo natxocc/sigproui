@@ -18,7 +18,6 @@ import { formatDate } from "../lang/format.ts";
 import { Avatar, AvatarGroup } from "../components/avatar.ts";
 import type { AvatarProps } from "../components/avatar.ts";
 import { Tag } from "../components/tag.ts";
-import type { ListTagInput } from "../components/list.ts";
 import type { FileItem } from "../components/_file-chip.ts";
 import { Button } from "../components/button.ts";
 import { Checkbox } from "../components/checkbox.ts";
@@ -28,10 +27,11 @@ import { ColorPicker } from "../components/color-picker.ts";
 import { DropdownMenu } from "../components/dropdown-menu.ts";
 import { Gantt } from "./gantt.ts";
 import { Select } from "../components/select.ts";
-import { Tooltip } from "../components/tooltip.ts";
+import { renderListTag } from "../components/item.ts";
 import { Winbox } from "../components/winbox.ts";
 import { KanbanCardDetail } from "./kanban-card-detail.ts";
 import type { MenuEntry } from "../components/menu.ts";
+import { childText, commentIcon, priorityLabel, tagLabel, tip } from "./_kanban-parts.ts";
 
 import {
   addKanbanActivity,
@@ -116,32 +116,6 @@ export {
   updateKanbanCard,
 };
 
-const renderTag = (tag: ListTagInput): Element =>
-  typeof tag === "string"
-    ? Tag({}, tag)
-    : Tag({ variant: tag.variant }, tag.label);
-
-/** Best-effort text extraction from a Child (used for search/filter/screen readers). */
-const childText = (value: Child | undefined): string => {
-  if (value == null || typeof value === "boolean") return "";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (Array.isArray(value)) return value.map((v) => childText(v as Child)).join(" ");
-  if (typeof value === "function") {
-    try {
-      return childText(value() as Child);
-    } catch {
-      return "";
-    }
-  }
-  if (typeof Node !== "undefined" && value instanceof Node) {
-    return (value.textContent ?? "").trim();
-  }
-  return "";
-};
-
-const tagLabel = (tag: ListTagInput): string =>
-  typeof tag === "string" ? tag : childText(tag.label);
-
 /* ---- column drag ids -------------------------------------------------- */
 
 /** Column reordering drags use prefixed ids so card drops and column drops
@@ -160,43 +134,6 @@ const stripColPrefix = (id: string): string =>
  * programmatically; the board renders it as a 15% mix. */
 const NEUTRAL = "#FFFFFF";
 const SOFT_PRESETS = [NEUTRAL, "#BFDBFE", "#BBF7D0", "#FDE68A", "#FECACA", "#DDD6FE", "#A5F3FC"];
-
-const priorityLabel = (priority: KanbanPriority): (() => string) => {
-  const key =
-    priority === "low"
-      ? "ig.priorityLow"
-      : priority === "medium"
-        ? "ig.priorityMedium"
-        : priority === "high"
-          ? "ig.priorityHigh"
-          : "ig.priorityUrgent";
-  return t(key);
-};
-
-const COMMENT_SVG = (): Element =>
-  h(
-    "svg",
-    {
-      viewBox: "0 0 24 24",
-      width: "13",
-      height: "13",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    h("path", {
-      d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
-    }),
-  );
-
-const tip = (
-  trigger: Element,
-  label: Child,
-  side: "top" | "bottom" | "left" | "right" = "top",
-): Element => Tooltip({ trigger, side }, label);
 
 export type KanbanView = "board" | "gantt";
 
@@ -1727,7 +1664,7 @@ export function Kanban(props: KanbanProps = {}): Element {
       content.push(h("div", { class: "ig-kanban-card-description" }, card.description));
     }
     if (card.tags && card.tags.length > 0) {
-      content.push(h("div", { class: "ig-kanban-card-tags" }, card.tags.map(renderTag)));
+      content.push(h("div", { class: "ig-kanban-card-tags" }, card.tags.map(renderListTag)));
     }
 
     const stats = kanbanChecklistStats(card.checklist);
@@ -1863,7 +1800,7 @@ export function Kanban(props: KanbanProps = {}): Element {
             {
               class: "ig-kanban-card-meta-item",
             },
-            [COMMENT_SVG(), String(commentCount)],
+            [commentIcon(13), String(commentCount)],
           ),
           t("ig.comments"),
         ),

@@ -15,6 +15,8 @@
  * });
  */
 
+import { escapeHtml } from "../core/text.ts";
+
 /** Semantic per-cell style; colors become real Excel fills/fonts. */
 export interface XlsxCellStyle {
   background?: string;
@@ -158,13 +160,6 @@ function zipStore(entries: ZipEntry[]): Uint8Array {
 
 /* ---- XML helpers ---------------------------------------------------------------- */
 
-const esc = (s: unknown): string =>
-  String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
 /** 0-based column index → spreadsheet letters (A, B, … Z, AA, …). */
 const colName = (i: number): string => {
   let s = "";
@@ -262,7 +257,7 @@ function cellXml(v: unknown, ref: string, s?: number): string {
   const sAttr = s === undefined ? "" : ` s="${s}"`;
   if (v == null || v === "") return s === undefined ? "" : `<c r="${ref}"${sAttr}/>`;
   if (typeof v === "number") {
-    if (!Number.isFinite(v)) return `<c r="${ref}" t="inlineStr"${sAttr}><is><t>${esc(v)}</t></is></c>`;
+    if (!Number.isFinite(v)) return `<c r="${ref}" t="inlineStr"${sAttr}><is><t>${escapeHtml(v)}</t></is></c>`;
     return `<c r="${ref}"${sAttr}><v>${v}</v></c>`;
   }
   if (typeof v === "boolean") return `<c r="${ref}" t="b"${sAttr}><v>${v ? 1 : 0}</v></c>`;
@@ -270,7 +265,7 @@ function cellXml(v: unknown, ref: string, s?: number): string {
     const serial = toSerial(v);
     if (Number.isFinite(serial)) return `<c r="${ref}" s="${s === undefined ? 2 : s}"><v>${serial}</v></c>`;
   }
-  return `<c r="${ref}" t="inlineStr"${sAttr}><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  return `<c r="${ref}" t="inlineStr"${sAttr}><is><t xml:space="preserve">${escapeHtml(v)}</t></is></c>`;
 }
 
 /* ---- public API -------------------------------------------------------------------- */
@@ -308,7 +303,7 @@ export function buildXlsx(opts: XlsxOptions = {}): Uint8Array {
   if (cols.length) {
     rowXml.push(
       `<row r="1">${cols
-        .map((c, i) => `<c r="${colName(i)}1" s="1" t="inlineStr"><is><t xml:space="preserve">${esc(c.header)}</t></is></c>`)
+        .map((c, i) => `<c r="${colName(i)}1" s="1" t="inlineStr"><is><t xml:space="preserve">${escapeHtml(c.header)}</t></is></c>`)
         .join("")}</row>`,
     );
   }
@@ -388,7 +383,7 @@ export function buildXlsx(opts: XlsxOptions = {}): Uint8Array {
   const workbookXml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-    `<sheets><sheet name="${esc(sheetName)}" sheetId="1" r:id="rId1"/></sheets>` +
+    `<sheets><sheet name="${escapeHtml(sheetName)}" sheetId="1" r:id="rId1"/></sheets>` +
     "</workbook>";
 
   const workbookRels =

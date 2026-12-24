@@ -1,5 +1,5 @@
 import "./dom-setup.ts";
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
 import { locale } from "../src/lang/index.ts";
 import { Mail } from "../src/apps/mail.ts";
 import { createMailDemo } from "../src/apps/mail-demo.ts";
@@ -10,9 +10,9 @@ locale("en");
 const wait = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function waitFor(check: () => boolean, timeout = 600): Promise<void> {
-  const started = Date.now();
+  const started = performance.now();
   while (!check()) {
-    if (Date.now() - started > timeout) throw new Error("Timed out waiting for UI state");
+    if (performance.now() - started > timeout) throw new Error("Timed out waiting for UI state");
     await wait(10);
   }
 }
@@ -93,8 +93,14 @@ function isComposeOpen(): boolean {
   return Boolean(document.querySelector(".ig-mail-compose-dialog:not([hidden])"));
 }
 
+beforeEach(() => {
+  // Fixed mid-day clock so relative date buckets ("Today", "Yesterday"…) are deterministic.
+  setSystemTime(new Date(2026, 5, 15, 12, 0, 0));
+});
+
 afterEach(() => {
   document.body.innerHTML = "";
+  setSystemTime();
 });
 
 describe("Mail workspace", () => {

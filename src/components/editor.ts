@@ -4,6 +4,7 @@ import { onCleanup } from "../primitives/dom.ts";
 import type { Child, PropValue } from "ignajs";
 import { mergeClass } from "../core/cn.ts";
 import { isChildArg } from "../core/args.ts";
+import { escapeHtml } from "../core/text.ts";
 import { createDismissGuard } from "../primitives/dismissable.ts";
 import { createFloating } from "../primitives/floating.ts";
 import { Toolbar } from "./toolbar.ts";
@@ -170,9 +171,6 @@ export interface EditorProps {
   class?: PropValue<string>;
   [key: string]: unknown;
 }
-
-const escapeHtml = (s: string): string =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 interface ToolAction {
   id: string;
