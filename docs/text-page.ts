@@ -16,7 +16,7 @@ const text = signal("García");
 const value = signal(15);
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
-  Input({ bind: text }), // ignajs-native two-way binding
+  Input({ value: () => text(), oninput: (e) => text(e.target.value) }),
   Input({ type: "number", value, oninput: (e) => value(Number(e.target.value)) }),
   p(() => "fold: " + fold(text())),
   p(() => "clamp(0, 10): " + clamp(value(), 0, 10)),

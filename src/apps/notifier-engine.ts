@@ -45,7 +45,7 @@ export class NotifierEngine {
 
   constructor(sources: NotifierSource[], options: NotifierEngineOptions = {}) {
     this.clock = options.clock ?? (() => new Date());
-    this.mode = options.mode ?? "available";
+    this.mode = options.mode ?? "online";
     const now = this.now();
 
     for (const source of sources) {

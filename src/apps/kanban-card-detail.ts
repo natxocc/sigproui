@@ -10,6 +10,7 @@ import { Avatar, AvatarGroup } from "../components/avatar.ts";
 import { FileChip } from "../components/_file-chip.ts";
 import { renderListTag } from "../components/item.ts";
 import { Button } from "../components/button.ts";
+import { ConfirmDialog } from "../components/confirm-dialog.ts";
 import { Checkbox } from "../components/checkbox.ts";
 import { DatePicker } from "../components/date-picker.ts";
 import { Field } from "../components/field.ts";
@@ -416,6 +417,35 @@ const detailBody = (
         Field(
           { label: t("ig.dueDate"), class: "ig-kanban-detail-field" },
           dueInput,
+        ),
+        Field(
+          {
+            label: t("ig.reminder"),
+            description: () => (!card.dueDate ? t("ig.reminderNeedsDue")() : undefined),
+            class: "ig-kanban-detail-field",
+          },
+          Select({
+            items: [
+              { value: "none", label: t("ig.reminderNone")() },
+              { value: "0", label: t("ig.reminderAtDue")() },
+              { value: "10", label: t("ig.reminder10m")() },
+              { value: "30", label: t("ig.reminder30m")() },
+              { value: "60", label: t("ig.reminder1h")() },
+              { value: "1440", label: t("ig.reminder1d")() },
+              { value: "10080", label: t("ig.reminder1w")() },
+            ],
+            value: () => {
+              const current = card.reminders?.[0]?.minutesBefore;
+              return current == null ? "none" : String(current);
+            },
+            disabled: !card.dueDate,
+            onValueChange: (val: unknown) => {
+              const raw = String(Array.isArray(val) ? val[0] : val);
+              const reminders =
+                raw === "none" ? [] : [{ minutesBefore: Number(raw) }];
+              onUpdate?.({ reminders });
+            },
+          }),
         ),
         Field(
           { label: t("ig.estimate"), class: "ig-kanban-detail-field" },
@@ -1206,7 +1236,7 @@ export function KanbanCardDetail(props: KanbanCardDetailProps): Element {
     readProp(editable) !== false && typeof onUpdate === "function";
   const canCommentNow = (): boolean => readProp(canComment) !== false;
   const canDeleteNow = (): boolean => readProp(canDelete) !== false;
-  const pendingDelete = signal(false);
+  const confirmDeleteOpen = signal(false);
 
   const commentDraft = useStateValue<string>(undefined, "");
   const assigneeDraft = useStateValue<string>(undefined, "");
@@ -1236,48 +1266,46 @@ export function KanbanCardDetail(props: KanbanCardDetailProps): Element {
   const footerNode = () => {
     if (!hasFooter()) return null;
     return [
-        ...(onDelete && canDeleteNow()
-          ? [
-              ...(pendingDelete()
-                ? [
-                    Button(
-                      {
-                        variant: "outline",
-                        size: "sm",
-                        onclick: () => pendingDelete(false),
-                      },
-                      t("ig.cancel"),
-                    ),
-                  ]
-                : []),
-              Button(
-                {
-                  variant: "error",
-                  size: "sm",
-                  onclick: () => {
-                    if (confirmDelete && !pendingDelete()) {
-                      pendingDelete(true);
-                      return;
-                    }
-                    pendingDelete(false);
-                    onDelete();
-                    state.write(false);
-                  },
+      ...(onDelete && canDeleteNow()
+        ? [
+            Button(
+              {
+                variant: "error",
+                size: "sm",
+                onclick: () => {
+                  if (confirmDelete) {
+                    confirmDeleteOpen(true);
+                    return;
+                  }
+                  onDelete();
+                  state.write(false);
                 },
-                pendingDelete() ? t("ig.confirmDelete") : t("ig.delete"),
-              ),
-            ]
-          : []),
-        footer ?? null,
+              },
+              t("ig.delete"),
+            ),
+          ]
+        : []),
+      footer ?? null,
     ];
   };
+  const deleteConfirmDialog = ConfirmDialog({
+    open: () => confirmDeleteOpen() && state.read(),
+    onOpenChange: (value: boolean) => confirmDeleteOpen(value),
+    title: t("ig.confirmDelete"),
+    description: t("ig.kanban.deleteCardConfirm"),
+    confirmLabel: t("ig.delete"),
+    onConfirm: () => {
+      onDelete?.();
+      state.write(false);
+    },
+  });
 
   return Winbox(
     {
       ...(rest as Partial<WinboxProps>),
       open: state.read,
       onOpenChange: (value: boolean) => {
-        if (!value) pendingDelete(false);
+        if (!value) confirmDeleteOpen(false);
         state.write(value);
       },
       class: mergeClass("ig-kanban-detail-dialog", cls),
@@ -1292,16 +1320,19 @@ export function KanbanCardDetail(props: KanbanCardDetailProps): Element {
       minWidth: 320,
       minHeight: 240,
     },
-    () =>
-      detailBody(getCard(), {
-        onUpdate,
-        canEdit: canEditNow(),
-        canComment: canCommentNow(),
-        controls,
-        currentUser,
-        users: readProp(users) ?? [],
-        cards: readProp(cards) ?? [],
-        onUpload,
-      }),
+    [
+      () =>
+        detailBody(getCard(), {
+          onUpdate,
+          canEdit: canEditNow(),
+          canComment: canCommentNow(),
+          controls,
+          currentUser,
+          users: readProp(users) ?? [],
+          cards: readProp(cards) ?? [],
+          onUpload,
+        }),
+      deleteConfirmDialog,
+    ],
   );
 }

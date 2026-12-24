@@ -11,7 +11,9 @@ export type NotifierDate = string | number | Date;
 
 export type NotifierPriority = "low" | "normal" | "high" | "critical";
 
-export type NotifierMode = "available" | "focus" | "paused";
+export type NotifierMode = "online" | "away" | "busy" | "offline";
+
+export const NOTIFIER_MODES: readonly NotifierMode[] = ["online", "away", "busy", "offline"];
 
 export type NotifierStatus = "active" | "snoozed" | "done";
 
@@ -176,9 +178,16 @@ export function shouldInterruptNotifier(
   priority: NotifierPriority,
   mode: NotifierMode,
 ): boolean {
-  if (mode === "paused") return false;
-  if (mode === "focus") return priority === "critical";
-  return priority !== "low";
+  switch (mode) {
+    case "offline":
+      return false;
+    case "busy":
+      return priority === "critical";
+    case "away":
+      return priority === "critical" || priority === "high";
+    case "online":
+      return priority !== "low";
+  }
 }
 
 /** Active/unread first, then priority, then most recently updated. */

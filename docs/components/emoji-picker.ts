@@ -31,7 +31,11 @@ const text = signal("");
 
 return div({ class: "flex flex-col gap-2 w-full", style: "max-width:26rem;" }, [
   Join(
-    Input({ bind: text, placeholder: "Type or pick emojis…" }), // ignajs-native two-way binding
+    Input({
+      value: () => text(),
+      oninput: (e) => text(e.target.value),
+      placeholder: "Type or pick emojis…",
+    }),
     EmojiPicker({ autoClose: false, onSelect: (e) => text(text() + e) }),
   ),
 ]);`,
@@ -65,7 +69,7 @@ const text = signal("");
 return Field(
   { label: "Message", description: "Input with an emoji picker." },
   Join(
-    Input({ bind: text }), // ignajs-native two-way binding
+    Input({ value: () => text(), oninput: (e) => text(e.target.value) }),
     EmojiPicker({ autoClose: false, onSelect: (e) => text(text() + e) }),
   ),
 );`,

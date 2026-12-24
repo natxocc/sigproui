@@ -35,8 +35,8 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
 ]);`,
     },
     {
-      id: "bind",
-      label: "Two-way bind",
+      id: "two-way",
+      label: "Two-way binding",
       code: `// import { signal } from "ignajs";
 // import { exposeTags } from "ignajs/tags"; // call exposeTags() once
 // import { Input } from "ignaui";
@@ -45,7 +45,8 @@ const name = signal("Ada");
 
 return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
   Input({
-    bind: name, // ignajs-native two-way binding
+    value: () => name(),
+    oninput: (e) => name(e.target.value),
     placeholder: "Your name",
   }),
   p({ class: "demo-desc" }, () => "value = " + name()),
@@ -59,7 +60,6 @@ return div({ class: "flex flex-col gap-2 w-full max-w-88" }, [
     { name: "icon", type: "Child", description: "Leading icon inside the input." },
     { name: "passwordToggle", type: "boolean", description: "Shows a visibility toggle for password inputs." },
     { name: "value", type: "string | (() => string)", description: "Controlled or initial value." },
-    { name: "bind", type: "Signal<string>", description: "Two-way binding to a signal (ignajs-native, forwarded to h())." },
     { name: "placeholder, disabled, id…", type: "Native attributes", description: "Any <input> attribute is forwarded." },
   ],
 };

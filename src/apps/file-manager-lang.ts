@@ -94,6 +94,9 @@ export const fileManagerLang = {
     "ig.fileManager.markdownType": "Markdown",
     "ig.fileManager.htmlType": "HTML",
     "ig.fileManager.textType": "Text",
+    "ig.fileManager.emptyTrashAction": "Empty trash",
+    "ig.fileManager.emptyTrashTitle": "Empty trash?",
+    "ig.fileManager.emptyTrashDesc": "All items in the trash will be permanently deleted.",
   },
   es: {
     "ig.fileManager.title": "Archivos",
@@ -187,6 +190,9 @@ export const fileManagerLang = {
     "ig.fileManager.markdownType": "Markdown",
     "ig.fileManager.htmlType": "HTML",
     "ig.fileManager.textType": "Texto",
+    "ig.fileManager.emptyTrashAction": "Vaciar papelera",
+    "ig.fileManager.emptyTrashTitle": "¿Vaciar la papelera?",
+    "ig.fileManager.emptyTrashDesc": "Todos los elementos de la papelera se eliminarán definitivamente.",
   },
   ca: {
     "ig.fileManager.title": "Fitxers",
@@ -280,6 +286,9 @@ export const fileManagerLang = {
     "ig.fileManager.markdownType": "Markdown",
     "ig.fileManager.htmlType": "HTML",
     "ig.fileManager.textType": "Text",
+    "ig.fileManager.emptyTrashAction": "Buida la paperera",
+    "ig.fileManager.emptyTrashTitle": "Volar la paperera?",
+    "ig.fileManager.emptyTrashDesc": "Tots els elements de la paperera s'esborraran definitivament.",
   },
 };
 

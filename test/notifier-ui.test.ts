@@ -109,7 +109,7 @@ describe("Notifier component", () => {
     unmount(root);
   });
 
-  test("live notices peek while closed, respect Focus, and can be dismissed", async () => {
+  test("live notices peek while closed, respect Busy, and can be dismissed", async () => {
     const demo = createNotifierDemo({ now: Date.now() });
     const root = Notifier({ sources: demo.sources });
     document.body.appendChild(root);
@@ -125,34 +125,38 @@ describe("Notifier component", () => {
     await wait(0);
     expect(root.querySelector(".ig-notifier-peek")).toBeNull();
 
-    // Switch to Focus from the compact panel's mode selector.
+    // Switch to Busy from the compact panel's presence selector.
     root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
     await wait(0);
     const panel = root.querySelector(".ig-notifier-panel")!;
     panel.querySelector<HTMLButtonElement>(".ig-notifier-mode-select .ig-select-trigger")!.click();
     await wait(0);
-    const focusOption = Array.from(document.querySelectorAll<HTMLElement>(".ig-select-option")).find(
-      (option) => option.textContent?.trim() === "Focus",
+    const optionLabels = Array.from(document.querySelectorAll<HTMLElement>(".ig-select-option")).map((option) =>
+      option.textContent?.trim(),
     );
-    expect(focusOption).toBeDefined();
-    focusOption!.click();
+    expect(optionLabels).toEqual(["Online", "Away", "Busy", "Offline"]);
+    const busyOption = Array.from(document.querySelectorAll<HTMLElement>(".ig-select-option")).find(
+      (option) => option.textContent?.trim() === "Busy",
+    );
+    expect(busyOption).toBeDefined();
+    busyOption!.click();
     await wait(0);
-    expect(root.classList.contains("mode-focus")).toBe(true);
+    expect(root.classList.contains("mode-busy")).toBe(true);
     expect(panel.textContent).toContain("Only critical alerts interrupt you.");
 
     // Close the panel; a high-priority notice is muted, a critical one peeks through.
     root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
     await wait(0);
-    demo.chat.push(liveNotice({ id: "focus-high", groupKey: "focus-high", title: "Aviso alto en enfoque", priority: "high" }));
+    demo.chat.push(liveNotice({ id: "busy-high", groupKey: "busy-high", title: "Aviso alto ocupado", priority: "high" }));
     await wait(0);
     expect(root.querySelector(".ig-notifier-peek")).toBeNull();
     expect(root.querySelector(".ig-notifier-badge")?.textContent).toBe("7");
 
     demo.chat.push(
       liveNotice({
-        id: "focus-critical",
-        groupKey: "focus-critical",
-        title: "Crítico en enfoque",
+        id: "busy-critical",
+        groupKey: "busy-critical",
+        title: "Crítico ocupado",
         priority: "critical",
         actions: [{ id: "open-chat", label: "Open in Chat", kind: "open", primary: true }],
       }),
@@ -160,7 +164,45 @@ describe("Notifier component", () => {
     await wait(0);
     peek = root.querySelector(".ig-notifier-peek");
     expect(peek).not.toBeNull();
-    expect(peek?.textContent).toContain("Crítico en enfoque");
+    expect(peek?.textContent).toContain("Crítico ocupado");
+    unmount(root);
+  });
+
+  test("status is controlled by mode and emits onModeChange", async () => {
+    const { signal } = await import("ignajs");
+    const demo = createNotifierDemo({ now: Date.now() });
+    const external = signal<"online" | "away" | "busy" | "offline">("online");
+    const changes: string[] = [];
+    const root = Notifier({
+      sources: demo.sources,
+      mode: external,
+      onModeChange: (mode) => {
+        changes.push(mode);
+        external(mode);
+      },
+    });
+    document.body.appendChild(root);
+    await wait(0);
+    expect(root.classList.contains("mode-online")).toBe(true);
+
+    external("offline");
+    await wait(0);
+    expect(root.classList.contains("mode-offline")).toBe(true);
+    expect(root.querySelector(".ig-notifier-mode-select")?.textContent).toContain("Offline");
+
+    root.querySelector<HTMLButtonElement>(".ig-notifier-bubble")!.click();
+    await wait(0);
+    const panel = root.querySelector(".ig-notifier-panel")!;
+    expect(panel.textContent).toContain("All alerts are muted while you are offline.");
+    panel.querySelector<HTMLButtonElement>(".ig-notifier-mode-select .ig-select-trigger")!.click();
+    await wait(0);
+    const awayOption = Array.from(document.querySelectorAll<HTMLElement>(".ig-select-option")).find(
+      (option) => option.textContent?.trim() === "Away",
+    );
+    awayOption!.click();
+    await wait(0);
+    expect(changes).toEqual(["away"]);
+    expect(root.classList.contains("mode-away")).toBe(true);
     unmount(root);
   });
 

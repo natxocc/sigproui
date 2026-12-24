@@ -209,7 +209,8 @@ const composer = () =>
     Input({
       size: "sm",
       placeholder: "Write a message…",
-      bind: draft, // ignajs-native two-way binding
+      value: () => draft(),
+      oninput: (e) => draft(e.target.value),
     }),
     Button({ size: "sm", onclick: send }, "Send"),
   ]);

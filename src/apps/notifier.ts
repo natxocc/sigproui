@@ -1,13 +1,17 @@
-import { h, signal } from "ignajs";
+import { effect, h, signal, untrack } from "ignajs";
+import type { PropValue } from "ignajs";
+import { readProp } from "../core/props.ts";
 import { cn } from "../core/cn.ts";
 import { locale, t } from "../lang/index.ts";
 import { onCleanup } from "../primitives/dom.ts";
 import { Icon } from "../components/icon.ts";
+import { Indicator } from "../components/indicator.ts";
 import { Input } from "../components/input.ts";
 import { Select } from "../components/select.ts";
 import { Tag } from "../components/tag.ts";
 import { NotifierEngine } from "./notifier-engine.ts";
 import {
+  NOTIFIER_MODES,
   notifierCounts,
   notifierFilterMatches,
 } from "./notifier-model.ts";
@@ -31,8 +35,17 @@ export interface NotifierProps {
   /** Quick-access shortcuts shown in the compact panel. */
   shortcuts?: NotifierShortcut[];
   position?: "bottom-right" | "bottom-left";
-  /** Initial interruption policy. Default "available". */
+  /** Initial interruption policy. Default "online". */
   defaultMode?: NotifierMode;
+  /** Controlled presence/mode. When provided it overrides the internal selector state. */
+  mode?: PropValue<NotifierMode>;
+  /** Called when the user picks another presence/mode in the Notifier menu. */
+  onModeChange?: (mode: NotifierMode) => void;
+  /** Controlled full notification centre. Setting true opens the full panel; closing calls onOpenChange(false). */
+  open?: PropValue<boolean>;
+  onOpenChange?: (open: boolean) => void;
+  /** Size of the unread badge on the floating bubble. Default "default" (21px). */
+  badgeSize?: "sm" | "default" | "lg";
   title?: string;
   class?: string | (() => string | undefined);
 }
@@ -80,12 +93,17 @@ export function Notifier(props: NotifierProps): Element {
     onOpen,
     shortcuts = [],
     position = "bottom-right",
-    defaultMode = "available",
+    defaultMode = "online",
+    mode: controlledMode,
+    onModeChange,
+    open,
+    onOpenChange,
+    badgeSize = "default",
     title,
     class: cls,
   } = props;
 
-  const engine = new NotifierEngine(sources, { mode: defaultMode });
+  const engine = new NotifierEngine(sources, { mode: readProp(controlledMode) ?? defaultMode });
   const snapshot = signal(engine.snapshot());
   const stage = signal<Stage>("closed");
   const peeks = signal<NotifierNotice[]>([]);
@@ -168,12 +186,15 @@ export function Notifier(props: NotifierProps): Element {
     clearPeeks();
     feedback(null);
     stage("full");
+    onOpenChange?.(true);
     queueMicrotask(() => centerPanel?.focus());
   }
 
   function closeAll(): void {
+    const wasOpen = stage() !== "closed";
     feedback(null);
     stage("closed");
+    if (wasOpen) onOpenChange?.(false);
     queueMicrotask(() => bubbleEl?.focus());
   }
 
@@ -609,16 +630,25 @@ export function Notifier(props: NotifierProps): Element {
 
   function modeSelect(): Element {
     return Select({
-      items: () => [
-        { value: "available", label: L("ig.notifier.mode.available") },
-        { value: "focus", label: L("ig.notifier.mode.focus") },
-        { value: "paused", label: L("ig.notifier.mode.paused") },
-      ],
+      items: () =>
+        NOTIFIER_MODES.map((mode) => ({
+          value: mode,
+          label: L(`ig.notifier.mode.${mode}`),
+          icon: Indicator({
+            variant: mode === "online" ? "online" : mode === "away" ? "away" : mode === "busy" ? "error" : "offline",
+            size: "sm",
+            "aria-label": mode,
+          }),
+        })),
       value: () => snapshot().mode,
       size: "sm",
       class: "ig-notifier-mode-select",
       "aria-label": L("ig.notifier.mode"),
-      onValueChange: (value) => engine.setMode(value as NotifierMode),
+      onValueChange: (value) => {
+        const mode = value as NotifierMode;
+        engine.setMode(mode);
+        onModeChange?.(mode);
+      },
     });
   }
 
@@ -806,7 +836,10 @@ export function Notifier(props: NotifierProps): Element {
       onclick: () => (stage() === "closed" ? openCompact() : closeAll()),
     },
     Icon({ name: "inbox", size: 24 }),
-    h("span", { class: "ig-notifier-badge", "aria-hidden": "true" }, () => {
+    h("span", {
+      class: cn("ig-notifier-badge", badgeSize !== "default" && `ig-notifier-badge--${badgeSize}`),
+      "aria-hidden": "true",
+    }, () => {
       const count = snapshot().unreadCount;
       return count > 99 ? "99+" : count ? String(count) : "";
     }),
@@ -840,6 +873,21 @@ export function Notifier(props: NotifierProps): Element {
   compactPanel = compactPanelEl as HTMLElement;
   centerPanel = centerEl as HTMLElement;
   bubbleEl = bubble as HTMLButtonElement;
+
+  effect(() => {
+    const wanted = readProp(open);
+    if (wanted === undefined) return;
+    untrack(() => {
+      if (wanted && stage() !== "full") openFull();
+      else if (!wanted && stage() === "full") closeAll();
+    });
+  });
+
+  effect(() => {
+    const wanted = readProp(controlledMode);
+    if (wanted === undefined) return;
+    untrack(() => engine.setMode(wanted));
+  });
 
   document.addEventListener("keydown", handleEscape, true);
   const offSnapshot = engine.subscribe(() => {

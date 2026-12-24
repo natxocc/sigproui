@@ -6,6 +6,7 @@ import { isChildArg } from "../core/args.ts";
 
 export type BadgeVariant = "default" | "secondary" | "info" | "success" | "warning" | "error";
 export type BadgePosition = "top-right" | "top-left" | "bottom-right" | "bottom-left";
+export type BadgeSize = "sm" | "default" | "lg";
 
 export interface BadgeProps {
   /** Value shown in the badge (number, text, or custom content). */
@@ -15,6 +16,8 @@ export interface BadgeProps {
   showZero?: boolean;
   variant?: PropValue<BadgeVariant>;
   position?: BadgePosition;
+  /** Visual size. Default "default" (1.1rem). */
+  size?: PropValue<BadgeSize>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -29,6 +32,7 @@ export function Badge(props: BadgeProps | Child = {}, child?: Child): Element  {
     showZero = false,
     variant = "error",
     position = "top-right",
+    size = "default",
     class: cls,
     ...rest
   } = props as BadgeProps;
@@ -52,7 +56,14 @@ export function Badge(props: BadgeProps | Child = {}, child?: Child): Element  {
       ? h("span", {
           class: () => {
             const v = readProp(variant);
-            return cn("ig-badge", `ig-badge--${v}`, `ig-badge--${position}`, dot && "ig-badge--dot");
+            const s = readProp(size);
+            return cn(
+              "ig-badge",
+              `ig-badge--${v}`,
+              `ig-badge--${position}`,
+              `ig-badge--size-${s}`,
+              dot && "ig-badge--dot",
+            );
           },
         }, dot ? null : text())
       : null,

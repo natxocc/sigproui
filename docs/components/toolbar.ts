@@ -84,7 +84,8 @@ return Toolbar({ role: "toolbar", "aria-label": "Filters", class: "items-center"
   Toolbar({ group: true }, [
     Input({
       placeholder: "Search…",
-      bind: query, // ignajs-native two-way binding
+      value: () => query(),
+      oninput: (e) => query(e.target.value),
       style: "width: 12rem",
     }),
   ]),

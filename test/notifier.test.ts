@@ -32,17 +32,19 @@ const liveNotice = (patch: Partial<NotifierNoticeInput> = {}): NotifierNoticeInp
 });
 
 describe("notifier model helpers", () => {
-  test("interruption policy follows mode and priority", () => {
-    expect(shouldInterruptNotifier("normal", "available")).toBe(true);
-    expect(shouldInterruptNotifier("low", "available")).toBe(false);
-    expect(shouldInterruptNotifier("high", "focus")).toBe(false);
-    expect(shouldInterruptNotifier("critical", "focus")).toBe(true);
-    expect(shouldInterruptNotifier("critical", "paused")).toBe(false);
+  test("interruption policy follows presence mode and priority", () => {
+    expect(shouldInterruptNotifier("normal", "online")).toBe(true);
+    expect(shouldInterruptNotifier("low", "online")).toBe(false);
+    expect(shouldInterruptNotifier("normal", "away")).toBe(false);
+    expect(shouldInterruptNotifier("high", "away")).toBe(true);
+    expect(shouldInterruptNotifier("high", "busy")).toBe(false);
+    expect(shouldInterruptNotifier("critical", "busy")).toBe(true);
+    expect(shouldInterruptNotifier("critical", "offline")).toBe(false);
   });
 
   test("filters and counts notices", () => {
     const { engine, demo } = setup();
-    engine.setMode("available");
+    engine.setMode("online");
     demo.chat.push(liveNotice({ id: "s1", unread: false, createdAt: T0 + 2000 }));
     const notices = engine.snapshot().notices;
     const counts = notifierCounts(notices);
@@ -60,7 +62,7 @@ describe("NotifierEngine hydration and grouping", () => {
     expect(snapshot.notices).toHaveLength(5);
     expect(snapshot.unreadCount).toBe(5);
     expect(snapshot.criticalUnread).toBe(1);
-    expect(snapshot.mode).toBe("available");
+    expect(snapshot.mode).toBe("online");
     expect(alerts).toHaveLength(0);
     expect(snapshot.notices.find((n) => n.sourceId === "chatwoot")?.target?.source).toBe("chatwoot");
     expect(snapshot.notices.find((n) => n.sourceId === "chatwoot")?.sourceName).toBe("Chatwoot");
@@ -171,22 +173,29 @@ describe("NotifierEngine state and actions", () => {
 });
 
 describe("NotifierEngine interruption policy", () => {
-  test("available, focus and paused control which live notices emit alerts", () => {
+  test("online, away, busy and offline control which live notices emit alerts", () => {
     const { demo, engine, alerts } = setup();
-    engine.setMode("available");
+    engine.setMode("online");
     demo.chat.push(liveNotice({ id: "a1", priority: "normal", groupKey: "a1" }));
     demo.chat.push(liveNotice({ id: "a2", priority: "low", groupKey: "a2" }));
     demo.chat.push(liveNotice({ id: "a3", priority: "critical", groupKey: "a3" }));
     expect(alerts.map((a) => a.notice.groupKey)).toEqual(["a1", "a3"]);
 
     alerts.length = 0;
-    engine.setMode("focus");
+    engine.setMode("away");
+    demo.chat.push(liveNotice({ id: "w1", priority: "normal", groupKey: "w1" }));
+    demo.chat.push(liveNotice({ id: "w2", priority: "high", groupKey: "w2" }));
+    demo.chat.push(liveNotice({ id: "w3", priority: "critical", groupKey: "w3" }));
+    expect(alerts.map((a) => a.notice.groupKey)).toEqual(["w2", "w3"]);
+
+    alerts.length = 0;
+    engine.setMode("busy");
     demo.chat.push(liveNotice({ id: "f1", priority: "high", groupKey: "f1" }));
     demo.chat.push(liveNotice({ id: "f2", priority: "critical", groupKey: "f2" }));
     expect(alerts.map((a) => a.notice.groupKey)).toEqual(["f2"]);
 
     alerts.length = 0;
-    engine.setMode("paused");
+    engine.setMode("offline");
     demo.chat.push(liveNotice({ id: "p1", priority: "critical", groupKey: "p1" }));
     expect(alerts).toHaveLength(0);
     expect(engine.snapshot().notices.find((n) => n.groupKey === "p1")?.unread).toBe(true);
@@ -194,7 +203,7 @@ describe("NotifierEngine interruption policy", () => {
 
   test("waking a snoozed critical notice alerts, but a muted normal one does not", () => {
     const { engine, now, alerts } = setup();
-    engine.setMode("focus");
+    engine.setMode("busy");
     const critical = engine.snapshot().notices.find((n) => n.priority === "critical")!;
     engine.snooze(critical.id, T0 + 10 * MIN);
     alerts.length = 0;

@@ -1322,8 +1322,8 @@
   padding: 0 5px;
   border: 2px solid var(--background);
   border-radius: 999px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--error);
+  color: var(--error-foreground);
   font-size: 10px;
   font-weight: 750;
   line-height: 1;
@@ -1342,8 +1342,9 @@
   border-radius: 50%;
   background: var(--success);
 }
-.ig-notifier.mode-focus .ig-notifier-mode-ring { background: var(--warning); }
-.ig-notifier.mode-paused .ig-notifier-mode-ring { background: var(--muted-foreground); }
+.ig-notifier.mode-away .ig-notifier-mode-ring { background: var(--warning); }
+.ig-notifier.mode-busy .ig-notifier-mode-ring { background: var(--error); }
+.ig-notifier.mode-offline .ig-notifier-mode-ring { background: var(--muted-foreground); }
 
 /* Shared buttons and controls */
 .ig-notifier-iconbtn {
@@ -1472,8 +1473,9 @@
   line-height: 1.3;
 }
 .ig-notifier-policy-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
-.ig-notifier-policy-dot[data-mode="focus"] { background: var(--warning); }
-.ig-notifier-policy-dot[data-mode="paused"] { background: var(--muted-foreground); }
+.ig-notifier-policy-dot[data-mode="away"] { background: var(--warning); }
+.ig-notifier-policy-dot[data-mode="busy"] { background: var(--error); }
+.ig-notifier-policy-dot[data-mode="offline"] { background: var(--muted-foreground); }
 
 .ig-notifier-compact-body {
   display: flex;
@@ -2872,3 +2874,24 @@ button.ig-notifier-peek-main:hover .ig-notifier-item-title { text-decoration: un
 @media (prefers-reduced-motion: reduce) {
   .ig-file-manager-tile { transition: none; }
 }
+
+/* ---- Chat mention highlighting ------------------------------------------ */
+.ig-chat-mention {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: calc(var(--radius) * 0.45);
+  padding: 0 0.18em;
+  font-weight: 650;
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.ig-chat-mention--me {
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+.ig-bubble .ig-chat-mention {
+  color: inherit;
+}
+
+.ig-file-manager-nav-btn--trash .ig-icon { color: var(--error); }
+.ig-file-manager-tree-wrap [data-node-id]:hover { background: var(--accent); }

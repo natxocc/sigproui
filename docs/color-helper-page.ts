@@ -17,7 +17,8 @@ const raw = signal("#abc");
 
 return div({ class: "flex flex-col gap-3 items-start" }, [
   Input({
-    bind: raw, // ignajs-native two-way binding
+    value: () => raw(),
+    oninput: (e) => raw(e.target.value),
     placeholder: "#7C3AED",
   }),
   p(() => "normalizeHex: " + (normalizeHex(raw()) ?? "null (invalid)")),

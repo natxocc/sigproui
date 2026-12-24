@@ -3,6 +3,11 @@ import type { AvatarProps } from "../components/avatar.ts";
 import type { ListTagInput } from "../components/list.ts";
 import type { FileItem } from "../components/_file-chip.ts";
 
+/** Reminder rule relative to the card due date (minutes before due). */
+export interface KanbanReminder {
+  minutesBefore: number;
+}
+
 /** Checklist item shown on a card; toggling calls the board `onUpdate` /
  * `KanbanCardDetail` callback when present. */
 export interface KanbanChecklistItem {
@@ -102,6 +107,8 @@ export interface KanbanCard {
   assignees?: KanbanUser[];
   /** Due date; overdue dates are highlighted on the card. */
   dueDate?: Date | string | number;
+  /** Reminder rules relative to the due date (notify before due). */
+  reminders?: KanbanReminder[];
   /** Start date (shown in `KanbanCardDetail` / card meta). */
   startDate?: Date | string | number;
   /** Checklist progress object or full list of items. */

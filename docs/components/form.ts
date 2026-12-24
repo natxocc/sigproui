@@ -38,11 +38,13 @@ return Form({
 },
   FieldGroup({ columns: 2 },
     Field({ label: "Name", required: true }, Input({
-      bind: name, // ignajs-native two-way binding
+      value: () => name(),
+      oninput: (e) => name(e.target.value),
     })),
     Field({ label: "Email", description: "We don't share your email." }, Input({
       type: "email",
-      bind: email, // ignajs-native two-way binding
+      value: () => email(),
+      oninput: (e) => email(e.target.value),
     })),
     Field({ label: "Department" }, Select({
       value: department,
@@ -65,7 +67,8 @@ return Form({
     })),
   ),
   Field({ label: "Bio", float: true }, Textarea({
-    bind: bio, // ignajs-native two-way binding
+    value: () => bio(),
+    oninput: (e) => bio(e.target.value),
   })),
 );`,
     },

@@ -4,7 +4,7 @@ import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { isChildArg, flattenChildren } from "../core/args.ts";
 
-export type AvatarPresence = "online" | "away" | "offline" | (string & {});
+export type AvatarPresence = "online" | "busy" | "away" | "offline" | (string & {});
 
 export interface AvatarProps {
   src?: string;

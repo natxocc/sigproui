@@ -1,9 +1,9 @@
-import { effect, h } from "ignajs";
+import { effect, h, unmount } from "ignajs";
 import { readProp } from "../core/props.ts";
 import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
 import { useStateValue } from "../core/state.ts";
-import { uid } from "../primitives/dom.ts";
+import { onCleanup, uid } from "../primitives/dom.ts";
 import { t } from "../lang/index.ts";
 
 export type TabsVariant = "default" | "line" | "boxed";
@@ -26,6 +26,12 @@ export interface TabsProps {
   closable?: PropValue<boolean>;
   /** Called when a tab's close button is pressed; remove the item yourself. */
   onClose?: (value: string) => void;
+  /**
+   * Keep every opened tab's content mounted and only hide inactive panels.
+   * Useful for app workspaces where tabs hold forms, scroll or subscriptions.
+   * Default false (only the active content is rendered).
+   */
+  keepAlive?: PropValue<boolean>;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -39,6 +45,7 @@ export function Tabs(props: TabsProps): Element {
     onValueChange,
     closable,
     onClose,
+    keepAlive,
     class: cls,
     ...rest
   } = props;
@@ -153,25 +160,28 @@ export function Tabs(props: TabsProps): Element {
       ),
   );
 
-  const panel = h(
-    "div",
-    {
-      class: "ig-tabs-panel",
-      role: "tabpanel",
-      tabindex: "0",
-      "aria-labelledby": () => {
-        const i = getItems().findIndex((t) => t.value === state.read());
-        return `${base}-tab-${i < 0 ? 0 : i}`;
-      },
-      id: () => {
-        const i = getItems().findIndex((t) => t.value === state.read());
-        return `${base}-panel-${i < 0 ? 0 : i}`;
-      },
-    },
-    () => getItems().find((t) => t.value === state.read())?.content ?? null,
-  );
+  const keepAliveMode = Boolean(readProp(keepAlive, false));
+  const panel = keepAliveMode
+    ? h("div", { class: "ig-tabs-panels" })
+    : h(
+        "div",
+        {
+          class: "ig-tabs-panel",
+          role: "tabpanel",
+          tabindex: "0",
+          "aria-labelledby": () => {
+            const i = getItems().findIndex((t) => t.value === state.read());
+            return `${base}-tab-${i < 0 ? 0 : i}`;
+          },
+          id: () => {
+            const i = getItems().findIndex((t) => t.value === state.read());
+            return `${base}-panel-${i < 0 ? 0 : i}`;
+          },
+        },
+        () => getItems().find((t) => t.value === state.read())?.content ?? null,
+      );
 
-  return h(
+  const root = h(
     "div",
     {
       ...rest,
@@ -182,4 +192,41 @@ export function Tabs(props: TabsProps): Element {
     },
     [list, panel],
   );
+
+  if (keepAliveMode) {
+    const host = panel as HTMLElement;
+    const cache = new Map<string, HTMLElement>();
+    effect(() => {
+      const items = getItems();
+      const active = state.read();
+      const ids = new Set(items.map((item) => item.value));
+      for (const [value, el] of cache) {
+        if (!ids.has(value)) {
+          unmount(el);
+          cache.delete(value);
+        }
+      }
+      items.forEach((item, index) => {
+        let el = cache.get(item.value);
+        if (!el) {
+          el = h(
+            "div",
+            { class: "ig-tabs-panel", role: "tabpanel", tabindex: "0" },
+            item.content,
+          ) as HTMLElement;
+          cache.set(item.value, el);
+        }
+        el.id = `${base}-panel-${index}`;
+        el.setAttribute("aria-labelledby", `${base}-tab-${index}`);
+        el.hidden = active !== item.value;
+        host.appendChild(el);
+      });
+    });
+    onCleanup(root, () => {
+      for (const el of cache.values()) unmount(el);
+      cache.clear();
+    });
+  }
+
+  return root;
 }

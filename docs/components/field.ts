@@ -54,7 +54,8 @@ return div({ class: "flex flex-col gap-4 w-full max-w-80" }, [
   p({ class: "demo-desc" },
     "Field owns the error: message, aria-invalid and invalid styling in one place. " +
     "The control stays dumb — no invalid prop needed. Use Input({ invalid }) only for standalone inputs."),
-  Field({ label: "Password", error: () => error() }, Input({ type: "password", bind: password })),
+  Field({ label: "Password", error: () => error() },
+    Input({ type: "password", value: () => password(), oninput: (e) => password(e.target.value) })),
 ]);`,
     },
     {

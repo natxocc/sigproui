@@ -131,6 +131,8 @@ export type {
 } from "./components/select.ts";
 export { Dialog, Modal } from "./components/dialog.ts";
 export type { DialogProps } from "./components/dialog.ts";
+export { ConfirmDialog } from "./components/confirm-dialog.ts";
+export type { ConfirmDialogProps } from "./components/confirm-dialog.ts";
 export { Drawer, Sheet } from "./components/sheet.ts";
 export type { DrawerProps, DrawerSide, SheetProps, SheetSide } from "./components/sheet.ts";
 export { Winbox } from "./components/winbox.ts";

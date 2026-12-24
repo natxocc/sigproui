@@ -169,7 +169,7 @@ import { Button, Input, toast } from "ignaui";
 
 const name = signal("");
 
-Input({ value: name, onInput: (e) => name(e.target.value), placeholder: "Your name" });
+Input({ value: () => name(), oninput: (e) => name(e.target.value), placeholder: "Your name" });
 Button({ onclick: () => toast(\`Hello \${name()}\`) }, "Greet");`),
   ]),
   div({ class: "demo-example" }, [

@@ -9,6 +9,7 @@ import { addDays, addMonths, addYears, endOfDay, sameDay, startOfDay, startOfWee
 import { clamp } from "../core/math.ts";
 import { Button } from "../components/button.ts";
 import { Dialog } from "../components/dialog.ts";
+import { ConfirmDialog } from "../components/confirm-dialog.ts";
 import { Winbox } from "../components/winbox.ts";
 import { Input, Textarea } from "../components/input.ts";
 import { DatePickerRange } from "../components/date-picker.ts";
@@ -299,6 +300,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   const draftRange = signal<{ from: Date | null; to: Date | null }>({ from: null, to: null });
   const draftTags = signal<string[]>([]);
   const draftCalendarId = signal<string | undefined>(undefined);
+  const draftReminder = signal<number | null>(null);
   const draftTimeZone = signal<string | undefined>(undefined);
   const toolsOpen = signal(false);
   const tagsDialogOpen = signal(false);
@@ -306,6 +308,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   /** Local (client-side) overrides for calendar name/color, keyed by calendar id. */
   const calOverrides = signal<Record<string, { name?: string; color?: string }>>({});
   const confirmMove = signal<{ ev: NormEvent; start: Date; end: Date } | null>(null);
+  const confirmDelete = signal<CalendarEvent | null>(null);
   let suppressClickUntil = 0;
   const dragGhost = signal<{ evId: string; dayKey: string; startMin: number; endMin: number } | null>(null);
   const rangeSel = signal<{ dayKey: string; startMin: number; endMin: number } | null>(null);
@@ -349,7 +352,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
   const tagAccent = (ev: { tags?: CalendarEventTag[] }): string | undefined =>
     ev.tags?.find((tg) => tg.color)?.color;
   const showField = (field: SchedulerEventField): boolean =>
-    (fields ?? ["description", "calendar", "color", "tags"]).includes(field);
+    (fields ?? ["description", "calendar", "color", "tags", "reminders"]).includes(field);
   const step = (): number => Math.max(1, snapMinutes);
 
   const visibleRange = (d: Date, viewName: SchedulerView): SchedulerRange => {
@@ -413,6 +416,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     draftAllDay(base.allDay ?? !!base.fromMonth);
     draftRange({ from: new Date(base.start), to: new Date(base.end) });
     draftTags((base.tags || []).map((tg) => tg.label));
+    draftReminder(base.reminders?.[0]?.minutesBefore ?? null);
     detailOpen(false);
     editorOpen(true);
   };
@@ -443,6 +447,9 @@ export function Scheduler(props: SchedulerProps = {}): Element {
       tags,
       calendarId: draftCalendarId(),
       timeZone: draftTimeZone(),
+      ...(showField("reminders")
+        ? { reminders: draftReminder() == null ? [] : [{ minutesBefore: draftReminder()! }] }
+        : {}),
       data: prev?.data,
     };
     closeEditor();
@@ -912,7 +919,7 @@ export function Scheduler(props: SchedulerProps = {}): Element {
         tagsRow(ev),
         canEditEvent(ev) ? h("div", { class: "ig-scheduler-event-detail-actions" }, [
           Button({ size: "sm", variant: "outline", onclick: () => openEditor({ ...cleanEvent(ev), title: ev._title, description: ev._description, start: ev._start, end: ev._end }) }, t("ig.editEvent")),
-          Button({ size: "sm", variant: "ghost", onclick: () => { const cur = selected(); detailOpen(false); if (cur) onEventDelete?.(cleanEvent(cur)); } }, t("ig.delete")),
+          Button({ size: "sm", variant: "ghost", onclick: () => { const cur = selected(); detailOpen(false); if (cur) confirmDelete(cleanEvent(cur)); } }, t("ig.delete")),
         ]) : null,
       ].filter(Boolean) as Child[]);
     },
@@ -1132,9 +1139,41 @@ export function Scheduler(props: SchedulerProps = {}): Element {
               )
             : null,
         ]) : null,
+        showField("reminders") ? h("div", { class: "ig-scheduler-field" }, [
+          h("span", { class: "ig-scheduler-label" }, t("ig.reminder")),
+          Select({
+            items: [
+              { value: "none", label: t("ig.reminderNone")() },
+              { value: "10", label: t("ig.reminder10m")() },
+              { value: "30", label: t("ig.reminder30m")() },
+              { value: "60", label: t("ig.reminder1h")() },
+              { value: "1440", label: t("ig.reminder1d")() },
+            ],
+            value: () => (draftReminder() == null ? "none" : String(draftReminder())),
+            onValueChange: (val: unknown) => {
+              const raw = String(Array.isArray(val) ? val[0] : val);
+              draftReminder(raw === "none" ? null : Number(raw));
+            },
+          }),
+        ]) : null,
       ].filter(Boolean) as Child[]);
     },
   );
+
+  const deleteEventDialog = ConfirmDialog({
+    open: () => confirmDelete() !== null,
+    onOpenChange: (value: boolean) => {
+      if (!value) confirmDelete(null);
+    },
+    title: t("ig.deleteEvent"),
+    description: t("ig.deleteEventConfirm"),
+    confirmLabel: t("ig.delete"),
+    onConfirm: () => {
+      const event = confirmDelete();
+      confirmDelete(null);
+      if (event) onEventDelete?.(event);
+    },
+  });
 
   return h("div", { ...rest, class: mergeClass("ig-scheduler", cls) }, [
     Toolbar({ class: "ig-scheduler-toolbar" }, [
@@ -1171,5 +1210,6 @@ export function Scheduler(props: SchedulerProps = {}): Element {
     editorWinbox,
     tagsDialog,
     calendarsDialog,
+    deleteEventDialog,
   ]);
 }

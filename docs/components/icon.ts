@@ -9,19 +9,36 @@ export const iconPage: ComponentPage = {
     {
       id: "gallery",
       label: "Gallery",
-      code: `// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
-// import { Icon, iconNames } from "ignaui";
+      code: `// import { computed, signal } from "ignajs";
+// import { exposeTags } from "ignajs/tags"; // call exposeTags() once
+// import { Icon, Input, iconNames } from "ignaui";
 
-return div({ class: "w-full" },
+const query = signal("");
+const icons = computed(() => {
+  const q = query().trim().toLowerCase();
+  return iconNames().filter((name) => name.toLowerCase().includes(q));
+});
+
+return div({ class: "flex flex-col gap-3 w-full" }, [
+  Input({
+    type: "search",
+    size: "sm",
+    placeholder: "Search icons…",
+    value: () => query(),
+    oninput: (e) => query(e.target.value),
+    class: "w-56",
+  }),
   div({ class: "grid gap-1", style: "grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));" },
-    iconNames().map((name) =>
-      div({ class: "flex flex-col items-center gap-1 p-2 rounded-md", style: "background:var(--muted);" }, [
-        Icon({ name, size: 22 }),
-        span({ style: "font-size:.65rem;color:var(--muted-foreground);text-align:center;word-break:break-all;" }, name),
-      ]),
-    ),
+    () => icons().length
+      ? icons().map((name) =>
+          div({ class: "flex flex-col items-center gap-1 p-2 rounded-md", style: "background:var(--muted);" }, [
+            Icon({ name, size: 22 }),
+            span({ style: "font-size:.65rem;color:var(--muted-foreground);text-align:center;word-break:break-all;" }, name),
+          ]),
+        )
+      : p({ class: "demo-desc", style: "grid-column:1/-1;" }, "No icons match."),
   ),
-);`,
+]);`,
     },
     {
       id: "sizes",

@@ -383,6 +383,61 @@ const resetComposer = (state: ComposerState): void => {
  * and feed them from your backend. Every user intent is emitted through
  * `onEvent` so you can forward it over WebSocket/HTTP.
  */
+/** Highlight `@Name` tokens in message text using the user directory. */
+export function chatContentWithMentions(
+  content: string,
+  users: ChatUser[],
+  currentUserId?: string,
+): Child {
+  if (!content || !content.includes("@")) return content;
+  const candidates = users
+    .filter((user) => user.name && user.name.trim())
+    .map((user) => ({ id: user.id, name: user.name }))
+    .sort((a, b) => b.name.length - a.name.length);
+  if (candidates.length === 0) return content;
+
+  const parts: Child[] = [];
+  let cursor = 0;
+  let buffer = "";
+  const flush = () => {
+    if (buffer) {
+      parts.push(buffer);
+      buffer = "";
+    }
+  };
+  while (cursor < content.length) {
+    if (content[cursor] === "@") {
+      const match = candidates.find((candidate) => {
+        if (!content.startsWith(candidate.name, cursor + 1)) return false;
+        const next = content[cursor + 1 + candidate.name.length];
+        return !next || !/[\p{L}\p{N}_]/u.test(next);
+      });
+      if (match) {
+        flush();
+        parts.push(
+          h(
+            "span",
+            {
+              class: cn(
+                "ig-chat-mention",
+                match.id === currentUserId && "ig-chat-mention--me",
+              ),
+              "data-user-id": match.id,
+            },
+            `@${match.name}`,
+          ),
+        );
+        cursor += 1 + match.name.length;
+        continue;
+      }
+    }
+    buffer += content[cursor];
+    cursor++;
+  }
+  flush();
+  return parts.length > 0 ? parts : content;
+}
+
 export function Chat(props: ChatProps = {}): Element {
   const {
     users: usersProp,
@@ -1982,7 +2037,7 @@ export function Chat(props: ChatProps = {}): Element {
         highlighted: () =>
           highlightId() === message.id ||
           (!own && chatMessageMentions(message, meUser)),
-        content: message.content,
+        content: deleted ? "" : chatContentWithMentions(message.content, getUsers(), userId),
         ...(message.images ? { image: message.images } : {}),
         ...(message.attachments ? { file: message.attachments } : {}),
         ...(message.linkPreview ? { linkPreview: message.linkPreview } : {}),
