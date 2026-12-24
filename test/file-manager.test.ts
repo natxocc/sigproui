@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { locale } from "../src/lang/index.ts";
 import { FileManager } from "../src/apps/file-manager.ts";
 import {
+  fileManagerCanManage,
   fileManagerCanMove,
   fileManagerFolderChain,
   fileManagerFolderTree,
@@ -91,6 +92,27 @@ describe("FileManager model", () => {
     expect(fileManagerSubtreeIds(entries, ["docs"]).sort()).toEqual(["data", "docs", "reports"]);
     expect(fileManagerCanMove(entries, ["readme"], "docs")).toBe(true);
     expect(fileManagerCanMove(entries, ["docs"], "reports")).toBe(false);
+  });
+
+  test("ownership permissions gate management helpers", () => {
+    // readOnly always wins.
+    expect(fileManagerCanManage({ readOnly: true, owner: "me" }, "me")).toBe(false);
+    // Owner match / mismatch.
+    expect(fileManagerCanManage({ readOnly: false, owner: "me" }, "me")).toBe(true);
+    expect(fileManagerCanManage({ readOnly: false, owner: "alice" }, "me")).toBe(false);
+    // Without a current user, ownership is not enforced.
+    expect(fileManagerCanManage({ owner: "alice" }, undefined)).toBe(true);
+    // Entries without an owner stay manageable by anyone.
+    expect(fileManagerCanManage({}, "me")).toBe(true);
+
+    const owned: FileManagerEntry[] = [
+      { id: "docs", name: "Documents", kind: "folder", parentId: null },
+      { id: "mine", name: "mine.txt", kind: "file", parentId: null, owner: "me" },
+      { id: "theirs", name: "theirs.txt", kind: "file", parentId: null, owner: "alice" },
+    ];
+    expect(fileManagerCanMove(owned, ["mine"], "docs", "me")).toBe(true);
+    expect(fileManagerCanMove(owned, ["theirs"], "docs", "me")).toBe(false);
+    expect(fileManagerCanMove(owned, ["theirs"], "docs", undefined)).toBe(true);
   });
 });
 
@@ -263,5 +285,56 @@ describe("FileManager UI", () => {
     document.body.append(root);
     expect(root.querySelectorAll(".ig-file-manager-skeleton-tile")).toHaveLength(8);
     expect(root.querySelectorAll(".ig-file-manager-tile")).toHaveLength(0);
+  });
+
+  test("currentUser makes other users' entries read-only", async () => {
+    const changes: FileManagerEntry[][] = [];
+    const root = FileManager({
+      entries: [
+        { id: "docs", name: "Documents", kind: "folder", parentId: null },
+        { id: "mine", name: "mine.txt", kind: "file", parentId: null, mime: "text/plain", owner: "me" },
+        { id: "theirs", name: "theirs.txt", kind: "file", parentId: null, mime: "text/plain", owner: "alice" },
+      ],
+      currentUser: "me",
+      onEntriesChange: (list) => changes.push(list),
+      fill: false,
+    }) as HTMLElement;
+    document.body.append(root);
+
+    // Other users' entries are not draggable; own entries are.
+    expect(tileByName(root, "theirs.txt").getAttribute("draggable")).toBeNull();
+    expect(tileByName(root, "mine.txt").getAttribute("draggable")).toBe("");
+
+    // F2 renames own entries but not other users'.
+    tileByName(root, "theirs.txt").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await wait();
+    key(root, "F2");
+    await wait();
+    expect(root.querySelector(".ig-file-manager-rename-input")).toBeNull();
+    tileByName(root, "mine.txt").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await wait();
+    key(root, "F2");
+    await wait();
+    expect(root.querySelector(".ig-file-manager-rename-input")).toBeTruthy();
+    key(root.querySelector(".ig-file-manager-rename-input")!, "Escape");
+    await wait();
+
+    // The selection-bar delete button is disabled for other users' entries.
+    tileByName(root, "theirs.txt").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await wait();
+    const deleteButton = Array.from(
+      root.querySelectorAll<HTMLButtonElement>(".ig-file-manager-selection button"),
+    ).find((button) => button.textContent?.includes("Move to trash"));
+    expect(deleteButton?.disabled).toBe(true);
+
+    // Locally created folders are stamped with the current user as owner.
+    buttonContaining(root, "New folder").click();
+    await wait();
+    const dialog = document.querySelector<HTMLElement>(".ig-file-manager-dialog:not([hidden])") ?? document.querySelector<HTMLElement>(".ig-file-manager-dialog");
+    const nameInput = dialog!.querySelector<HTMLInputElement>("input")!;
+    typeInto(nameInput, "Projects");
+    key(nameInput, "Enter");
+    await wait();
+    expect(changes.at(-1)?.find((entry) => entry.name === "Projects")?.owner).toBe("me");
   });
 });

@@ -140,6 +140,7 @@ export type { AppLinkWidgetOptions } from "./dashboard.ts";
 export { FileManager } from "./file-manager.ts";
 export type { FileManagerProps } from "./file-manager.ts";
 export {
+  fileManagerCanManage,
   fileManagerCanMove,
   fileManagerFold,
   fileManagerFolderChain,
@@ -348,12 +349,13 @@ export { createNotifierDemo } from "./notifier-demo.ts";
 export type { NotifierDemo, NotifierDemoSource } from "./notifier-demo.ts";
 
 export {
+  NOTIFIER_MODES,
+  notifierMs,
   shouldInterruptNotifier,
   sortNotifierNotices,
   notifierFilterMatches,
   notifierCounts,
   notifierPriorityRank,
-  notifierMs,
 } from "./notifier-model.ts";
 export type {
   NotifierDate,
@@ -406,3 +408,19 @@ export type {
 
 export { createJmapGateway, createStalwartJmapGateway } from "./mail-jmap.ts";
 export type { JmapFetch, JmapGatewayOptions } from "./mail-jmap.ts";
+
+export {
+  cardReminderTriggers,
+  normalizeReminderRules,
+  reminderTriggersAt,
+  zonedDateTimeToUtc,
+  isReminderDue,
+  KANBAN_REMINDER_OPTIONS,
+  EVENT_REMINDER_OPTIONS,
+} from "./reminders.ts";
+export type {
+  ReminderRule,
+  ReminderTrigger,
+  KanbanReminderOption,
+  CardReminderInput,
+} from "./reminders.ts";

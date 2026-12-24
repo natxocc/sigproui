@@ -35,15 +35,47 @@ return div({ style: "width:100%;max-width:1180px;height:660px;display:flex;" }, 
   }),
 ]);`;
 
+const ownershipDemoCode = `// import { FileManager } from "ignaui";
+
+// currentUser decides what is manageable: entries owned by other users are
+// read-only (no rename, no trash, no move); entries without an owner stay
+// manageable by anyone. Folders/files created locally are stamped with the
+// current user as owner automatically.
+const me = "natxo";
+const now = Date.now();
+const entries = [
+  { id: "team", name: "Team files", kind: "folder", parentId: null, owner: "alice", modifiedAt: now - 86400000 },
+  { id: "my-folder", name: "My folder", kind: "folder", parentId: null, owner: me, modifiedAt: now - 3600000 },
+  { id: "contract", name: "contract.pdf", kind: "file", parentId: "team", size: 82000, mime: "application/pdf", owner: "alice", modifiedAt: now - 7200000 },
+  { id: "notes", name: "notes.md", kind: "file", parentId: null, size: 1200, mime: "text/markdown", owner: me, modifiedAt: now - 1800000,
+    content: "# My notes\\n\\nOwned by me: rename, trash and move are enabled." },
+  { id: "team-doc", name: "team-doc.md", kind: "file", parentId: null, size: 900, mime: "text/markdown", owner: "alice", modifiedAt: now - 900000,
+    content: "# Team doc\\n\\nOwned by alice: read-only for me." },
+  { id: "public", name: "public.txt", kind: "file", parentId: null, size: 64, mime: "text/plain", modifiedAt: now - 600000,
+    content: "No owner: manageable by anyone." },
+];
+
+return div({ style: "width:100%;max-width:1180px;height:520px;display:flex;" }, [
+  FileManager({
+    entries,
+    currentUser: me,
+    fill: true,
+  }),
+]);`;
+
 export const fileManagerPage: ComponentPage = {
   id: "file-manager",
   title: "FileManager",
   kind: "app",
   description:
-    "Nextcloud-style file browser composed from existing ignaui components: Resizable sidebar with a folder Tree and quick locations, Breadcrumb navigation, toolbar with search, sort, layout switch and selection actions, grid and list views, context and dropdown menus, inline rename, new-folder and upload dialogs, drag files onto folders to move, drop files from the desktop to upload, image/audio/video/PDF/text/Markdown/HTML preview panel (Drawer on small screens), Viewer lightbox, favorites, recent, trash with restore/delete, loading skeletons and empty states. Data is a plain `FileManagerEntry[]` (uncontrolled) or a reactive getter (controlled); every mutation emits onEntriesChange plus a specific callback so a backend adapter can be layered on later.",
-  demos: [{ id: "workspace", label: "File workspace", code: demoCode }],
+    "Nextcloud-style file browser composed from existing ignaui components: Resizable sidebar with a folder Tree and quick locations, Breadcrumb navigation, toolbar with search, sort, layout switch and selection actions, grid and list views, context and dropdown menus, inline rename, new-folder and upload dialogs, drag files onto folders to move, drop files from the desktop to upload, image/audio/video/PDF/text/Markdown/HTML preview panel (Drawer on small screens), Viewer lightbox, favorites, recent, trash with restore/delete, loading skeletons and empty states. Per-user permissions: set `currentUser` and stamp `entry.owner` to make other users' entries read-only. Data is a plain `FileManagerEntry[]` (uncontrolled) or a reactive getter (controlled); every mutation emits onEntriesChange plus a specific callback so a backend adapter can be layered on later.",
+  demos: [
+    { id: "workspace", label: "File workspace", code: demoCode },
+    { id: "ownership", label: "Ownership permissions", code: ownershipDemoCode },
+  ],
   usage: `<FileManager({
   entries,              // FileManagerEntry[] or () => FileManagerEntry[]
+  currentUser?,         // user id; entries owned by others become read-only
   initialFolderId?,     // folder id or null for the root
   folderId?,            // controlled current folder
   onFolderChange?,
@@ -78,7 +110,8 @@ export const fileManagerPage: ComponentPage = {
         { name: "url", type: "string", description: "Download/open URL (object URLs work)." },
         { name: "previewUrl", type: "string", description: "Thumbnail or image preview URL." },
         { name: "content", type: "string", description: "Inline text, Markdown or HTML content for the preview panel." },
-        { name: "readOnly", type: "boolean", description: "Disables rename, delete and move for the entry." },
+        { name: "readOnly", type: "boolean", description: "Hard flag: disables rename, delete and move for the entry." },
+        { name: "owner", type: "string", description: "Owner user id. With `currentUser`, entries owned by other users become read-only; entries without an owner stay manageable." },
         { name: "favorite", type: "boolean", description: "Shows the entry under Favorites." },
         { name: "trashed", type: "boolean", description: "Shows the entry under Trash." },
         { name: "shared", type: "boolean", description: "Shows a shared indicator." },
@@ -86,6 +119,7 @@ export const fileManagerPage: ComponentPage = {
       ],
     },
     { name: "initialFolderId", type: "string | null", default: "null", description: "Folder opened initially (null for the root)." },
+    { name: "currentUser", type: "string | (() => string)", description: "Current user id. When set, entries whose `owner` differs are read-only (rename, trash, move and drag disabled); entries without an owner stay manageable. Locally created entries (upload, new folder) are stamped with this owner." },
     { name: "folderId", type: "string | null | (() => string | null)", description: "Controlled current folder id." },
     { name: "layout", type: '"grid" | "list" | (() => ...)', default: '"grid"', description: "Controlled or initial view layout." },
     { name: "loading", type: "boolean | (() => boolean)", default: "false", description: "Shows skeleton tiles/rows instead of the listing." },

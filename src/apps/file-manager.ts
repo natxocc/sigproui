@@ -32,6 +32,7 @@ import type { TreeItem } from "../components/tree.ts";
 import { Viewer } from "../components/viewer.ts";
 import "./file-manager-lang.ts";
 import {
+  fileManagerCanManage,
   fileManagerCanMove,
   fileManagerFolderChain,
   fileManagerFolderTree,
@@ -65,6 +66,12 @@ export type {
 export interface FileManagerProps {
   /** Folders and files. A plain array seeds internal state; a getter makes it controlled. */
   entries: PropValue<FileManagerEntry[]>;
+  /**
+   * Current user id. When set, entries whose `owner` differs become read-only
+   * (rename, trash, move and drag are disabled for them). Entries without an
+   * owner and `readOnly: false` entries stay manageable by anyone.
+   */
+  currentUser?: PropValue<string>;
   /** Initial folder id (null/undefined for the root). */
   initialFolderId?: string | null;
   /** Controlled current folder id. */
@@ -88,6 +95,8 @@ export interface FileManagerProps {
   onMove?: (entries: FileManagerEntry[], targetId: string | null) => void;
   onFavoriteChange?: (entry: FileManagerEntry, favorite: boolean) => void;
   onDownload?: (entry: FileManagerEntry) => void;
+  /** Permanently delete everything currently in the trash. */
+  onEmptyTrash?: () => void;
   class?: PropValue<string>;
   [key: string]: unknown;
 }
@@ -146,6 +155,7 @@ const isNarrowViewport = (): boolean =>
 export function FileManager(props: FileManagerProps): Element {
   const {
     entries,
+    currentUser,
     initialFolderId = null,
     folderId,
     onFolderChange,
@@ -165,6 +175,7 @@ export function FileManager(props: FileManagerProps): Element {
     onMove,
     onFavoriteChange,
     onDownload,
+    onEmptyTrash,
     class: cls,
     ...rest
   } = props;
@@ -181,6 +192,11 @@ export function FileManager(props: FileManagerProps): Element {
   const renamingId = signal<string | null>(null);
   const renameValue = signal("");
   const newFolderOpen = signal(false);
+  const emptyTrashOpen = signal(false);
+  const renameDialogOpen = signal(false);
+  const renameDialogTarget = signal<FileManagerEntry | null>(null);
+  const renameDialogName = signal("");
+  const treeContextId = signal<string | null>(null);
   const newFolderName = signal("");
   const uploadOpen = signal(false);
   const deleteOpen = signal(false);
@@ -207,6 +223,16 @@ export function FileManager(props: FileManagerProps): Element {
   const isLoading = (): boolean => Boolean(readProp(loading));
   const currentView = (): FileManagerView => view();
   const currentFolder = (): string | null => folderState.read() ?? null;
+
+  /** Current user id (static or reactive); null when the host does not track users. */
+  const currentUserId = (): string | null => {
+    const value = readProp(currentUser);
+    return typeof value === "string" && value ? value : null;
+  };
+
+  /** True when the current user may rename, trash, move or drag the entry. */
+  const canManage = (entry: FileManagerEntry): boolean =>
+    fileManagerCanManage(entry, currentUserId());
 
   const folderChain = (): FileManagerEntry[] =>
     fileManagerFolderChain(getEntries(), currentFolder());
@@ -452,19 +478,16 @@ export function FileManager(props: FileManagerProps): Element {
     for (const entry of targets) onFavoriteChange?.(entry, nextFavorite);
   };
 
-  const commitRename = (entry: FileManagerEntry): void => {
-    if (renamingId() !== entry.id) return;
-    const raw = renameValue().trim();
-    renamingId(null);
-    renameValue("");
-    if (!raw || raw === entry.name) return;
+  const applyRename = (entry: FileManagerEntry, rawInput: string): boolean => {
+    const raw = rawInput.trim();
+    if (!raw || raw === entry.name) return false;
     const name = fileManagerUniqueName(
       getEntries(),
       entry.parentId ?? null,
       raw,
       entry.id,
     );
-    if (name === entry.name) return;
+    if (name === entry.name) return false;
     entriesState.write(
       getEntries().map((item) =>
         item.id === entry.id ? { ...item, name, modifiedAt: new Date() } : item,
@@ -472,12 +495,44 @@ export function FileManager(props: FileManagerProps): Element {
     );
     onRename?.(entry, name);
     toast(L("renamed"));
+    return true;
+  };
+
+  const commitRename = (entry: FileManagerEntry): void => {
+    if (renamingId() !== entry.id) return;
+    const raw = renameValue();
+    renamingId(null);
+    renameValue("");
+    applyRename(entry, raw);
   };
 
   const startRename = (entry: FileManagerEntry): void => {
-    if (entry.readOnly || entry.trashed) return;
+    if (!canManage(entry) || entry.trashed) return;
     renamingId(entry.id);
     renameValue(entry.name);
+  };
+
+  const openRenameDialog = (entry: FileManagerEntry): void => {
+    if (!canManage(entry) || entry.trashed) return;
+    renameDialogTarget(entry);
+    renameDialogName(entry.name);
+    renameDialogOpen(true);
+  };
+
+  const closeRenameDialog = (): void => {
+    renameDialogOpen(false);
+    renameDialogTarget(null);
+    renameDialogName("");
+  };
+
+  const confirmRenameDialog = (): void => {
+    const target = renameDialogTarget();
+    if (!target) {
+      closeRenameDialog();
+      return;
+    }
+    applyRename(target, renameDialogName());
+    closeRenameDialog();
   };
 
   const cancelRename = (): void => {
@@ -501,6 +556,7 @@ export function FileManager(props: FileManagerProps): Element {
       kind: "folder",
       parentId: parent,
       modifiedAt: new Date(),
+      owner: currentUserId() ?? undefined,
     };
     entriesState.write([...getEntries(), entry]);
     if (parent && !expanded().includes(parent)) expanded([...expanded(), parent]);
@@ -536,6 +592,7 @@ export function FileManager(props: FileManagerProps): Element {
         modifiedAt: now,
         url,
         previewUrl: kind === "image" ? url : undefined,
+        owner: currentUserId() ?? undefined,
       };
       added.push(entry);
       next = [...next, entry];
@@ -581,7 +638,7 @@ export function FileManager(props: FileManagerProps): Element {
 
   const requestDelete = (targets: FileManagerEntry[]): void => {
     if (targets.length === 0) return;
-    if (targets.some((entry) => entry.readOnly)) return;
+    if (targets.some((entry) => !canManage(entry))) return;
     deleteTargets(targets);
     deleteOpen(true);
   };
@@ -620,7 +677,7 @@ export function FileManager(props: FileManagerProps): Element {
   };
 
   const moveEntries = (ids: string[], targetId: string | null): void => {
-    if (!fileManagerCanMove(getEntries(), ids, targetId)) return;
+    if (!fileManagerCanMove(getEntries(), ids, targetId, currentUserId())) return;
     const movedIds = new Set(ids);
     const moved = getEntries()
       .filter((entry) => movedIds.has(entry.id))
@@ -664,7 +721,7 @@ export function FileManager(props: FileManagerProps): Element {
         });
       }
       items.push("-");
-      if (single && !entry.readOnly) {
+      if (single && canManage(entry)) {
         items.push({
           label: t("ig.fileManager.rename"),
           shortcut: "F2",
@@ -682,7 +739,7 @@ export function FileManager(props: FileManagerProps): Element {
       items.push({
         label: t("ig.fileManager.delete"),
         shortcut: "Del",
-        disabled: targets.some((target) => target.readOnly),
+        disabled: targets.some((target) => !canManage(target)),
         onSelect: () => requestDelete(targets),
       });
     } else {
@@ -831,7 +888,7 @@ export function FileManager(props: FileManagerProps): Element {
       "data-entry-id": entry.id,
       role: "listitem",
       tabindex: "0",
-      draggable: !entry.readOnly && !entry.trashed,
+      draggable: canManage(entry) && !entry.trashed,
       onclick: (event: MouseEvent) => handleEntryClick(entry, event),
       ondblclick: (event: MouseEvent) => {
         event.preventDefault();
@@ -847,7 +904,7 @@ export function FileManager(props: FileManagerProps): Element {
         }
       },
       ondragstart: (event: DragEvent) => {
-        if (entry.readOnly || entry.trashed) {
+        if (!canManage(entry) || entry.trashed) {
           event.preventDefault();
           return;
         }
@@ -871,7 +928,7 @@ export function FileManager(props: FileManagerProps): Element {
                 : false;
               if (!hasFiles) {
                 const ids = draggingIds();
-                if (!fileManagerCanMove(getEntries(), ids, entry.id)) return;
+                if (!fileManagerCanMove(getEntries(), ids, entry.id, currentUserId())) return;
               }
               event.preventDefault();
               if (drag) drag.dropEffect = hasFiles ? "copy" : "move";
@@ -912,7 +969,7 @@ export function FileManager(props: FileManagerProps): Element {
           dropTargetId() === entry.id && "is-drop-target",
           draggingIds().includes(entry.id) && "is-dragging",
           entry.trashed && "is-trashed",
-          entry.readOnly && "is-readonly",
+          !canManage(entry) && "is-readonly",
         ),
       },
       [
@@ -959,7 +1016,7 @@ export function FileManager(props: FileManagerProps): Element {
           dropTargetId() === entry.id && "is-drop-target",
           draggingIds().includes(entry.id) && "is-dragging",
           entry.trashed && "is-trashed",
-          entry.readOnly && "is-readonly",
+          !canManage(entry) && "is-readonly",
         ),
       },
       [
@@ -1221,28 +1278,116 @@ export function FileManager(props: FileManagerProps): Element {
     return fileManagerFolderTree(getEntries()).map(mapNode);
   };
 
+  const locationMenuEntries = (v: FileManagerView): MenuEntry[] => {
+    const items: MenuEntry[] = [
+      {
+        label: t("ig.fileManager.open"),
+        onSelect: () => {
+          if (v === "files") navigate("files", null);
+          else navigate(v, currentFolder());
+        },
+      },
+    ];
+    if (v === "trash") {
+      items.push({
+        label: L("emptyTrashAction"),
+        disabled: trashCount() === 0 || !onEmptyTrash,
+        onSelect: () => emptyTrashOpen(true),
+      });
+    }
+    if (onRefresh) {
+      items.push("-");
+      items.push({ label: L("refresh"), onSelect: () => onRefresh() });
+    }
+    return items;
+  };
+
+  const withLocationMenu = (v: FileManagerView, trigger: Element): Element =>
+    ContextMenu({
+      trigger,
+      items: () => locationMenuEntries(v),
+    });
+
+  const treeContextEntry = (): FileManagerEntry | undefined =>
+    getEntries().find((entry) => entry.id === treeContextId() && entry.kind === "folder" && !entry.trashed);
+
+  const treeMenuEntries = (): MenuEntry[] => {
+    const folder = treeContextEntry();
+    if (!folder) return [];
+    const items: MenuEntry[] = [
+      { label: t("ig.fileManager.open"), onSelect: () => navigate("files", folder.id) },
+    ];
+    if (canManage(folder)) {
+      items.push({ label: t("ig.fileManager.rename"), shortcut: "F2", onSelect: () => openRenameDialog(folder) });
+    }
+    items.push({
+      label: folder.favorite ? L("removeFavorite") : L("addFavorite"),
+      onSelect: () => toggleFavorite([folder]),
+    });
+    if (canManage(folder)) {
+      items.push("-");
+      items.push({ label: t("ig.fileManager.delete"), onSelect: () => requestDelete([folder]) });
+    }
+    return items;
+  };
+
   const navButton = (
     v: FileManagerView,
     iconName: string,
     count?: () => number,
   ): Element =>
-    Button({
-      variant: "ghost",
-      size: "sm",
-      class: () => cn("ig-file-manager-nav-btn", view() === v && "is-active"),
-      onclick: () => {
-        if (v === "files") navigate("files", null);
-        else navigate(v, currentFolder());
+    withLocationMenu(
+      v,
+      Button({
+        variant: "ghost",
+        size: "sm",
+        class: () => cn(
+          "ig-file-manager-nav-btn",
+          view() === v && "is-active",
+          v === "trash" && "ig-file-manager-nav-btn--trash",
+        ),
+        onclick: () => {
+          if (v === "files") navigate("files", null);
+          else navigate(v, currentFolder());
+        },
       },
-    },
-    Icon({ name: iconName, size: 16 }),
-    h("span", { class: "ig-file-manager-nav-label" }, () => L(VIEW_META[v].label)),
-    count
-      ? h("span", { class: "ig-file-manager-nav-count" }, () => {
-          const value = count();
-          return value > 0 ? String(value) : "";
-        })
-      : null);
+      Icon({ name: iconName, size: 16 }),
+      h("span", { class: "ig-file-manager-nav-label" }, () => L(VIEW_META[v].label)),
+      count
+        ? h("span", { class: "ig-file-manager-nav-count" }, () => {
+            const value = count();
+            return value > 0 ? String(value) : "";
+          })
+        : null),
+    );
+
+  const treeWithMenu = (): Element => {
+    const wrap = h(
+      "div",
+      {
+        class: "ig-file-manager-tree-wrap",
+        oncontextmenu: (event: MouseEvent) => {
+          const target = event.target as Element | null;
+          const node = target?.closest?.("[data-node-id]");
+          treeContextId(node?.getAttribute("data-node-id") ?? null);
+        },
+      },
+      [
+        h("div", { class: "ig-file-manager-section-label" }, () => L("folders")),
+        Tree({
+          items: treeItems,
+          selected: () => (view() === "files" ? currentFolder() : null),
+          onSelect: (id) => navigate("files", id),
+          expanded: () => expanded(),
+          onExpandedChange: (ids) => expanded(ids),
+          searchable: true,
+          searchPlaceholder: L("searchFolders"),
+          empty: L("noResults"),
+        }),
+      ],
+    );
+    return ContextMenu({ trigger: wrap, items: () => treeMenuEntries() });
+  };
 
   const sidebarBody = (): Element =>
     h("div", { class: "ig-file-manager-sidebar" }, [
@@ -1256,19 +1401,7 @@ export function FileManager(props: FileManagerProps): Element {
         navButton("recent", "clock", recentCount),
         navButton("trash", "trash-2", trashCount),
       ]),
-      h("div", { class: "ig-file-manager-tree-wrap" }, [
-        h("div", { class: "ig-file-manager-section-label" }, () => L("folders")),
-        Tree({
-          items: treeItems,
-          selected: () => (view() === "files" ? currentFolder() : null),
-          onSelect: (id) => navigate("files", id),
-          expanded: () => expanded(),
-          onExpandedChange: (ids) => expanded(ids),
-          searchable: true,
-          searchPlaceholder: L("searchFolders"),
-          empty: L("noResults"),
-        }),
-      ]),
+      treeWithMenu(),
     ]);
 
   /* ------------------------------ topbar --------------------------------- */
@@ -1420,7 +1553,7 @@ export function FileManager(props: FileManagerProps): Element {
     const targets = selectedEntries();
     if (targets.length === 0) return null;
     const single = targets.length === 1;
-    const editable = targets.every((entry) => !entry.readOnly);
+    const editable = targets.every((entry) => canManage(entry));
     const trash = view() === "trash";
     const buttons: Element[] = [];
     if (trash) {
@@ -1635,6 +1768,56 @@ export function FileManager(props: FileManagerProps): Element {
     ],
   });
 
+  const renameDialog = Dialog({
+    open: renameDialogOpen,
+    onOpenChange: (open: boolean) => {
+      if (!open) closeRenameDialog();
+    },
+    title: () => L("rename"),
+    class: "ig-file-manager-dialog",
+    footer: [
+      Button({ variant: "outline", onclick: closeRenameDialog }, t("ig.cancel")),
+      Button({
+        variant: "default",
+        disabled: () => !renameDialogName().trim(),
+        onclick: confirmRenameDialog,
+      }, () => L("rename")),
+    ],
+  },
+    Input({
+      type: "text",
+      value: () => renameDialogName(),
+      "aria-label": L("rename"),
+      "data-autofocus": "",
+      autofocus: true,
+      oninput: (event: Event) => renameDialogName((event.target as HTMLInputElement).value),
+      onkeydown: (event: KeyboardEvent) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          confirmRenameDialog();
+        }
+      },
+    }),
+  );
+
+  const emptyTrashDialog = Dialog({
+    open: emptyTrashOpen,
+    onOpenChange: (open: boolean) => emptyTrashOpen(open),
+    title: () => L("emptyTrashTitle"),
+    description: () => L("emptyTrashDesc"),
+    class: "ig-file-manager-dialog",
+    footer: [
+      Button({ variant: "outline", onclick: () => emptyTrashOpen(false) }, t("ig.cancel")),
+      Button({
+        variant: "error",
+        onclick: () => {
+          emptyTrashOpen(false);
+          onEmptyTrash?.();
+        },
+      }, () => L("emptyTrashAction")),
+    ],
+  });
+
   const previewDrawer = Drawer({
     open: previewDrawerOpen,
     onOpenChange: (open: boolean) => {
@@ -1736,6 +1919,8 @@ export function FileManager(props: FileManagerProps): Element {
       uploadDialog,
       newFolderDialog,
       deleteDialog,
+      emptyTrashDialog,
+      renameDialog,
       previewDrawer,
       navDrawer,
       viewer,

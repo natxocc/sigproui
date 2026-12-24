@@ -16,7 +16,10 @@ export interface FileManagerEntry {
   previewUrl?: string;
   /** Text/Markdown/HTML content for inline preview. */
   content?: string;
+  /** Hard read-only flag: disables rename, trash, move and drag for the entry. */
   readOnly?: boolean;
+  /** Owner user id. With `FileManager({ currentUser })`, entries owned by other users become read-only. */
+  owner?: string;
   favorite?: boolean;
   trashed?: boolean;
   shared?: boolean;
@@ -300,18 +303,35 @@ export function fileManagerSubtreeIds(entries: FileManagerEntry[], ids: string[]
   return [...out];
 }
 
+/**
+ * True when the current user may manage the entry (rename, trash, move).
+ *
+ * `readOnly` always wins; otherwise, when `currentUser` is set, an entry is
+ * manageable only when it has no `owner` or the owner matches. Without a
+ * current user, ownership is not enforced (everything stays manageable).
+ */
+export function fileManagerCanManage(
+  entry: Pick<FileManagerEntry, "readOnly" | "owner">,
+  currentUser?: string | null,
+): boolean {
+  if (entry.readOnly) return false;
+  if (!currentUser) return true;
+  return entry.owner == null || entry.owner === currentUser;
+}
+
 /** True when the entries can be moved into `targetId` (folder or root null). */
 export function fileManagerCanMove(
   entries: FileManagerEntry[],
   ids: string[],
   targetId: string | null,
+  currentUser?: string | null,
 ): boolean {
   if (ids.length === 0) return false;
   const target = targetId ? entries.find((entry) => entry.id === targetId) : null;
   if (targetId && (!target || target.kind !== "folder" || target.trashed)) return false;
   for (const id of ids) {
     const entry = entries.find((item) => item.id === id);
-    if (!entry || entry.trashed || entry.readOnly) return false;
+    if (!entry || entry.trashed || !fileManagerCanManage(entry, currentUser)) return false;
     const parentId = entry.parentId ?? null;
     if (parentId === targetId) return false;
     if (targetId && (id === targetId || isDescendant(entries, targetId, id))) return false;
