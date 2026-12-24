@@ -65,7 +65,7 @@
     "build:docs": "bun run scripts/build-docs.ts"
   },
   "peerDependencies": {
-    "ignajs": "^1.0.1",
+    "ignajs": "^1.0.2",
     "livekit-client": "^2.0.0"
   },
   "peerDependenciesMeta": {
