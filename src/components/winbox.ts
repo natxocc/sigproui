@@ -1,7 +1,6 @@
-import { effect, h, signal, unmount, untrack } from "ignajs";
+import { effect, h, signal, unmount } from "ignajs";
 import type { Child, PropValue } from "ignajs";
 import { cn, mergeClass } from "../core/cn.ts";
-import { readProp } from "../core/props.ts";
 import { flattenChildren } from "../core/args.ts";
 import { clamp } from "../core/math.ts";
 import { animateIn } from "../primitives/animation.ts";
@@ -47,13 +46,6 @@ export interface WinboxProps {
   closable?: boolean;
   /** Close the frontmost window on Escape. Default true. */
   closeOnEscape?: boolean;
-  /**
-   * Controlled focus flag. When it becomes true the window is restored
-   * (if minimized) and raised above the other windows.
-   */
-  focused?: PropValue<boolean>;
-  /** Called whenever the window is raised to the front. */
-  onFocus?: () => void;
   class?: PropValue<string>;
   onMinimizeChange?: (minimized: boolean) => void;
   onMaximizeChange?: (maximized: boolean) => void;
@@ -157,8 +149,6 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
     maximizable = true,
     closable = true,
     closeOnEscape = true,
-    focused,
-    onFocus,
     class: cls,
     onOpenChange,
     onMinimizeChange,
@@ -228,9 +218,7 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
   };
 
   const bringToFront = (): void => {
-    const wasFront = windowStack[windowStack.length - 1] === root;
     raise(root);
-    if (!wasFront) onFocus?.();
   };
 
   /** Clicking bare window content focuses the window so Escape works there. */
@@ -626,18 +614,6 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
     wasOpen = visible;
   });
 
-  const stopFocused = effect(() => {
-    const wanted = readProp(focused);
-    if (!wanted || !isOpen()) return;
-    untrack(() => {
-      if (minimized()) {
-        minimized(false);
-        onMinimizeChange?.(false);
-      }
-      bringToFront();
-    });
-  });
-
   const onViewportResize = (): void => {
     viewportWidth(window.innerWidth);
     viewportHeight(window.innerHeight);
@@ -684,7 +660,6 @@ export function Winbox(props: WinboxProps, ...kids: Child[]): Element {
     stopResize();
     stopState();
     stopOpen();
-    stopFocused();
     const index = windowStack.indexOf(root);
     if (index >= 0) windowStack.splice(index, 1);
     unmount(root);
