@@ -72,6 +72,12 @@ export interface FileManagerProps {
    * owner and `readOnly: false` entries stay manageable by anyone.
    */
   currentUser?: PropValue<string>;
+  /**
+   * True when the current user is an administrator. Admins manage every
+   * entry (ownership is bypassed) and are the only ones who can empty the
+   * trash when `currentUser` is set. `readOnly` entries stay read-only.
+   */
+  isAdmin?: PropValue<boolean>;
   /** Initial folder id (null/undefined for the root). */
   initialFolderId?: string | null;
   /** Controlled current folder id. */
@@ -156,6 +162,7 @@ export function FileManager(props: FileManagerProps): Element {
   const {
     entries,
     currentUser,
+    isAdmin,
     initialFolderId = null,
     folderId,
     onFolderChange,
@@ -230,9 +237,12 @@ export function FileManager(props: FileManagerProps): Element {
     return typeof value === "string" && value ? value : null;
   };
 
+  /** True when the current user is an administrator (bypasses ownership). */
+  const isAdminUser = (): boolean => Boolean(readProp(isAdmin));
+
   /** True when the current user may rename, trash, move or drag the entry. */
   const canManage = (entry: FileManagerEntry): boolean =>
-    fileManagerCanManage(entry, currentUserId());
+    fileManagerCanManage(entry, currentUserId(), isAdminUser());
 
   const folderChain = (): FileManagerEntry[] =>
     fileManagerFolderChain(getEntries(), currentFolder());
@@ -622,6 +632,7 @@ export function FileManager(props: FileManagerProps): Element {
 
   const restoreEntries = (targets: FileManagerEntry[]): void => {
     if (targets.length === 0) return;
+    if (targets.some((entry) => !canManage(entry))) return;
     const ids = new Set(fileManagerSubtreeIds(getEntries(), targets.map((entry) => entry.id)));
     const restored = getEntries()
       .filter((entry) => ids.has(entry.id))
@@ -677,7 +688,7 @@ export function FileManager(props: FileManagerProps): Element {
   };
 
   const moveEntries = (ids: string[], targetId: string | null): void => {
-    if (!fileManagerCanMove(getEntries(), ids, targetId, currentUserId())) return;
+    if (!fileManagerCanMove(getEntries(), ids, targetId, currentUserId(), isAdminUser())) return;
     const movedIds = new Set(ids);
     const moved = getEntries()
       .filter((entry) => movedIds.has(entry.id))
@@ -743,12 +754,15 @@ export function FileManager(props: FileManagerProps): Element {
         onSelect: () => requestDelete(targets),
       });
     } else {
+      const manageable = targets.every((target) => canManage(target));
       items.push({
         label: t("ig.fileManager.restore"),
+        disabled: !manageable,
         onSelect: () => restoreEntries(targets),
       });
       items.push({
         label: t("ig.fileManager.deletePermanent"),
+        disabled: !manageable,
         onSelect: () => requestDelete(targets),
       });
     }
@@ -928,7 +942,7 @@ export function FileManager(props: FileManagerProps): Element {
                 : false;
               if (!hasFiles) {
                 const ids = draggingIds();
-                if (!fileManagerCanMove(getEntries(), ids, entry.id, currentUserId())) return;
+                if (!fileManagerCanMove(getEntries(), ids, entry.id, currentUserId(), isAdminUser())) return;
               }
               event.preventDefault();
               if (drag) drag.dropEffect = hasFiles ? "copy" : "move";
@@ -1291,7 +1305,7 @@ export function FileManager(props: FileManagerProps): Element {
     if (v === "trash") {
       items.push({
         label: L("emptyTrashAction"),
-        disabled: trashCount() === 0 || !onEmptyTrash,
+        disabled: trashCount() === 0 || !onEmptyTrash || (currentUserId() !== null && !isAdminUser()),
         onSelect: () => emptyTrashOpen(true),
       });
     }
@@ -1561,11 +1575,13 @@ export function FileManager(props: FileManagerProps): Element {
         Button({
           variant: "outline",
           size: "sm",
+          disabled: !editable,
           onclick: () => restoreEntries(targets),
         }, Icon({ name: "undo-2", size: 14 }), () => L("restore")),
         Button({
           variant: "error",
           size: "sm",
+          disabled: !editable,
           onclick: () => requestDelete(targets),
         }, Icon({ name: "trash-2", size: 14 }), () => L("deletePermanent")),
       );

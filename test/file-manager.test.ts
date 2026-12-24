@@ -113,6 +113,11 @@ describe("FileManager model", () => {
     expect(fileManagerCanMove(owned, ["mine"], "docs", "me")).toBe(true);
     expect(fileManagerCanMove(owned, ["theirs"], "docs", "me")).toBe(false);
     expect(fileManagerCanMove(owned, ["theirs"], "docs", undefined)).toBe(true);
+
+    // Admins bypass ownership; readOnly still wins even for admins.
+    expect(fileManagerCanManage({ readOnly: false, owner: "alice" }, "me", true)).toBe(true);
+    expect(fileManagerCanManage({ readOnly: true, owner: "me" }, "me", true)).toBe(false);
+    expect(fileManagerCanMove(owned, ["theirs"], "docs", "me", true)).toBe(true);
   });
 });
 
@@ -336,5 +341,35 @@ describe("FileManager UI", () => {
     key(nameInput, "Enter");
     await wait();
     expect(changes.at(-1)?.find((entry) => entry.name === "Projects")?.owner).toBe("me");
+  });
+
+  test("isAdmin manages other users' entries and owns the trash", async () => {
+    const root = FileManager({
+      entries: [
+        { id: "theirs", name: "theirs.txt", kind: "file", parentId: null, mime: "text/plain", owner: "alice" },
+      ],
+      currentUser: "me",
+      isAdmin: true,
+      fill: false,
+    }) as HTMLElement;
+    document.body.append(root);
+
+    // Admins can drag and rename entries owned by other users.
+    expect(tileByName(root, "theirs.txt").getAttribute("draggable")).toBe("");
+    tileByName(root, "theirs.txt").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await wait();
+    key(root, "F2");
+    await wait();
+    expect(root.querySelector(".ig-file-manager-rename-input")).toBeTruthy();
+    key(root.querySelector(".ig-file-manager-rename-input")!, "Escape");
+    await wait();
+
+    // The selection-bar delete button is enabled for admins.
+    tileByName(root, "theirs.txt").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await wait();
+    const deleteButton = Array.from(
+      root.querySelectorAll<HTMLButtonElement>(".ig-file-manager-selection button"),
+    ).find((button) => button.textContent?.includes("Move to trash"));
+    expect(deleteButton?.disabled).toBe(false);
   });
 });

@@ -76,6 +76,7 @@ export const fileManagerPage: ComponentPage = {
   usage: `<FileManager({
   entries,              // FileManagerEntry[] or () => FileManagerEntry[]
   currentUser?,         // user id; entries owned by others become read-only
+  isAdmin?,             // admin manages everything and empties the trash
   initialFolderId?,     // folder id or null for the root
   folderId?,            // controlled current folder
   onFolderChange?,
@@ -120,6 +121,7 @@ export const fileManagerPage: ComponentPage = {
     },
     { name: "initialFolderId", type: "string | null", default: "null", description: "Folder opened initially (null for the root)." },
     { name: "currentUser", type: "string | (() => string)", description: "Current user id. When set, entries whose `owner` differs are read-only (rename, trash, move and drag disabled); entries without an owner stay manageable. Locally created entries (upload, new folder) are stamped with this owner." },
+    { name: "isAdmin", type: "boolean | (() => boolean)", description: "Admin role. Admins manage every entry (ownership is bypassed; `readOnly` entries stay read-only) and are the only ones who can empty the trash when `currentUser` is set." },
     { name: "folderId", type: "string | null | (() => string | null)", description: "Controlled current folder id." },
     { name: "layout", type: '"grid" | "list" | (() => ...)', default: '"grid"', description: "Controlled or initial view layout." },
     { name: "loading", type: "boolean | (() => boolean)", default: "false", description: "Shows skeleton tiles/rows instead of the listing." },
