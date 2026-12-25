@@ -27,27 +27,20 @@ return div(
           onclick: () =>
             demo.chat.push({
               id: "live-" + Date.now(),
-              groupKey: "launch",
               title: "Nueva mención en #lanzamiento",
-              body: "¿Puedes revisar la cifra antes de publicar?",
+              body: "Tienes una mención pendiente en Chat.",
               priority: "high",
               createdAt: Date.now(),
               target: { path: "/chat/launch", label: "Chat" },
-              actions: [{ id: "open-chat", label: "Open in Chat", kind: "open", primary: true }],
             }),
         },
         "Simulate a live Chat mention",
       ),
-      span({ style: "color:var(--muted-foreground);font-size:.8rem;" }, "Then use the bubble in the bottom-right corner (or switch it to Focus first)."),
+      span({ style: "color:var(--muted-foreground);font-size:.8rem;" }, "Then open the bell in the top bar."),
     ]),
     Notifier({
       sources: demo.sources,
       onOpen: open,
-      shortcuts: [
-        { id: "chat", label: "Chat", icon: "at-sign", color: "var(--success)", onSelect: () => open({ source: "chat", path: "/chat", label: "Chat" }) },
-        { id: "mail", label: "Mail", icon: "mail", color: "var(--warning)", onSelect: () => open({ source: "mail", path: "/mail", label: "Mail" }) },
-        { id: "chatwoot", label: "Chatwoot", icon: "inbox", color: "var(--info)", onSelect: () => open({ source: "chatwoot", path: "/chatwoot", label: "Chatwoot" }) },
-      ],
     }),
   ],
 );`;
@@ -57,70 +50,56 @@ export const notifierPage: ComponentPage = {
   title: "Notifier",
   kind: "app",
   description:
-    "One cross-app notification and action center. Closed it is a floating bubble with the pending count; compact it shows a recommendation and urgent notices; full it becomes the notification center with history, filters, sources and search. Apps emit a short summary, a deep-link target and the actions they allow: Notifier groups updates, tracks read/snooze/done, applies an Available/Focus/Paused interruption policy and delegates every action back to the source adapter. It never renders an email or a chat conversation. `createNotifierDemo()` provides simulated Chat, Mail and Chatwoot sources with no backend.",
-  demos: [{ id: "ecosystem", label: "Ecosystem bubble + center", code: demoCode }],
+    "A notification bell with a dropdown panel. Each source owns its notices and read state: it returns the current summaries from list(), calls subscribers when they change and handles quick actions through execute(). Notifier only counts unread notices, displays them, links each one to its target and delegates actions. It never copies an email or a chat conversation and keeps no local timers or read state. `createNotifierDemo()` provides simulated Chat, Mail and Chatwoot sources with no backend.",
+  demos: [{ id: "ecosystem", label: "Bell + sources", code: demoCode }],
   usage: `Notifier({
-  sources,          // apps that emit notices and execute quick actions
+  sources,          // apps that own notices and execute quick actions
   onOpen,           // host-owned deep-link navigation
-  shortcuts?,       // quick-access buttons
-  position?,        // "bottom-right" | "bottom-left"
-  defaultMode?,     // "available" | "focus" | "paused"
+  title?,           // panel title, defaults to "Notifications"
 })`,
   props: [
     {
       name: "sources",
       type: "NotifierSource[]",
       description:
-        "Apps connected to the center. Each source exposes id, name, icon, color, initial list(), subscribe() for live events and optional execute() for its quick actions.",
+        "Apps connected to the bell. Each source exposes id, name, icon, color, list() for its current notices, subscribe() for changes and optional execute() for quick actions.",
     },
     {
       name: "onOpen",
       type: "(target: NotifierTarget, notice: NotifierNotice) => void",
       description:
-        "Called when the user opens a notice or an open action. The host routes to the exact place in Chat, Mail, Chatwoot or any other app.",
-    },
-    {
-      name: "shortcuts",
-      type: "NotifierShortcut[]",
-      description: "Quick-access buttons or links shown in the compact panel (apps, pinned destinations…).",
-    },
-    {
-      name: "position",
-      type: "\"bottom-right\" | \"bottom-left\"",
-      default: "\"bottom-right\"",
-      description: "Corner for the bubble, compact panel and peek cards. Use bottom-left when another widget owns the right corner.",
-    },
-    {
-      name: "defaultMode",
-      type: "\"available\" | \"focus\" | \"paused\"",
-      default: "\"available\"",
-      description:
-        "Initial interruption policy. Available lets normal/high/critical notices peek; Focus only lets critical ones through; Paused mutes all peeks while still collecting notices.",
+        "Called when the user opens a notice. The host routes to the exact place in Chat, Mail, Calendar or any other app and updates read state on the owning app.",
     },
     {
       name: "title",
       type: "string",
       default: "\"Notifications\"",
-      description: "Label used for the compact panel and bubble.",
+      description: "Label used for the panel header and trigger.",
     },
   ],
   events: [
     {
-      name: "source.subscribe(listener)",
-      type: "(event: NotifierSourceEvent) => void",
+      name: "source.list()",
+      type: "() => NotifierNoticeInput[]",
       description:
-        "Source reports `{ type: \"upsert\", notice }` or `{ type: \"retract\", id? | groupKey? }`. Upserts sharing a groupKey update one notice and revive done/snoozed ones. Retracting removes stale notices when the app resolves them elsewhere.",
+        "Returns the app's current notices. Each notice carries a short summary, optional target and the quick actions the app allows.",
+    },
+    {
+      name: "source.subscribe(listener)",
+      type: "(listener: () => void) => () => void",
+      description:
+        "Calls the listener whenever the source's notices or read state changed. Notifier re-reads all sources. No event shape is needed.",
     },
     {
       name: "source.execute(notice, action)",
-      type: "(notice, action) => NotifierActionOutcome | void | Promise<…>",
+      type: "(notice, action) => void | Promise<void>",
       description:
-        "Runs a `quick` action inside the source app. Return `{ remove: true, message? }` to mark the notice done, or throw to show an error. `open` actions go through `onOpen` instead.",
+        "Runs a quick action inside the source app and updates its own list. Errors thrown here are shown in the panel.",
     },
   ],
   content: {
     type: "—",
     description:
-      "Notifier renders its own bubble, compact panel, peek cards and full center. Mount it once in the application shell.",
+      "Notifier renders the bell and its dropdown panel. Mount it once in the application top bar (for example in Nav.end).",
   },
 };

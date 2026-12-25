@@ -349,33 +349,19 @@ export { createNotifierDemo } from "./notifier-demo.ts";
 export type { NotifierDemo, NotifierDemoSource } from "./notifier-demo.ts";
 
 export {
-  NOTIFIER_MODES,
   notifierMs,
-  shouldInterruptNotifier,
-  sortNotifierNotices,
-  notifierFilterMatches,
-  notifierCounts,
   notifierPriorityRank,
+  sortNotifierNotices,
+  notifierUnreadCount,
 } from "./notifier-model.ts";
 export type {
   NotifierDate,
   NotifierPriority,
-  NotifierMode,
-  NotifierStatus,
-  NotifierFilter,
   NotifierTarget,
   NotifierAction,
-  NotifierSuggestion,
   NotifierNoticeInput,
   NotifierNotice,
-  NotifierSourceEvent,
-  NotifierActionOutcome,
   NotifierSource,
-  NotifierSnapshot,
-  NotifierAlert,
-  NotifierActionResult,
-  NotifierShortcut,
-  NotifierCounts,
 } from "./notifier-model.ts";
 
 export { Notifier } from "./notifier.ts";
